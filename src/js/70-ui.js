@@ -41,9 +41,9 @@ let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
-  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='hunt'?RULES.huntTime:RULES.bossTime;
+  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
-  if(round){$('#chrono i').style.transform=`scaleX(${clamp(G.timer/max,0,1)})`;set($('#chrono b'),Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',G.timer<10)}
+  if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
   set($('#sname'),G.mode==='raid'?'Raid niveau '+S.raid:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
@@ -58,7 +58,7 @@ function hud(force){
   cls($('#b-passe'),'dot',passReady());
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
-  cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&S.huntN<RULES.huntDay&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
+  cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   cls($('#b-renaissance'),'lock',S.max<RULES.rebirthAt);
@@ -143,10 +143,12 @@ const SHEETS={
   <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
   <div class="hint">${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
   <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<RULES.petPrice?'no':'g'}" data-a="pet" data-v="jade">Invoquer ${cur('jade',RULES.petPrice)}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
- chasse(){const left=RULES.huntDay-S.huntN,w=Math.max(1,S.hunt-4);return ['Chasse aux voleurs',`<div class="body"><div class="hero" style="background:#584a8f"><svg viewBox="-60 -104 120 112" style="width:36%">${rich(THIEF)}</svg><b class="o">Record : vague ${S.hunt}</b>Tu commences à la vague ${w}</div>
-  <div class="row">${icon('ambre')}<div><b>${RULES.huntAmber(w)} ambres et plus par vague</b>pour invoquer des compagnons</div></div>
-  <p>Arrête tous les voleurs pendant 90 secondes. Si un seul atteint tes pandas, la chasse s'arrête. Comme en raid, les améliorations en bambou ne comptent pas.</p>
-  <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="hunt">Chasser · ${left}/${RULES.huntDay} aujourd'hui</button></div></div>`]},
+ chasse(){const w=S.hunt,nx=Math.ceil(w/10)*10;return ['Défendre le château',`<div class="body"><div class="hero keep"><svg viewBox="-150 -295 300 340">${rich(CASTLE_SVG)}</svg><b class="o">Vague ${w}</b><span class="o">Meilleure vague de la semaine : ${S.huntW}</span></div>
+  <div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn r play" data-a="hunt">Défendre</button></div>
+  <p>Les ennemis arrivent de partout. Si un seul touche le château, c'est fini, et tu reprendras à la même vague. Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.</p>
+  <div class="row">${icon('ambre')}<div><b>Vague ${w} : ${RULES.huntAmber(w)} ambres</b>une seule fois par vague${S.huntN?'':`<br>Première vague du jour : ${RULES.huntBonus} de plus`}</div></div>
+  <div class="row">${icon('boss')}<div><b>Chef à la vague ${nx}</b><div class="prices">${cur('amber',RULES.huntAmber(nx))}${cur('jade',RULES.huntJade(nx))}</div></div></div>
+  ${RULES.castleUp?`<h3>Améliorer le château</h3>${Object.keys(CASTLE).map(k=>{const c=CASTLE[k],n=S.castle[k],m=n>=c[2];return `<div class="row"><div><b>${c[0]} · ${n}/${c[2]}</b>${c[1]}</div>${m?'<span>Au maximum</span>':`<button class="btn ${S.amber>=castleCost(k)?'g':'no'}" data-a="castle" data-v="${k}">${cur('amber',castleCost(k))}</button>`}</div>`}).join('')}<div class="stat">Ton ambre : ${fmt(S.amber)}</div>`:''}</div>`]},
  boost(){return ['Boosts',`<div class="body"><div class="hero" style="background:#3f8f5a"><b class="o">${boostAll()?'Les 3 sont actifs : ×4 !':'Un boost : ×2. Les trois ensemble : ×4 !'}</b></div>
   ${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×${boostAll()?4:2}</b><span id="bt-${k}"></span></div><button class="btn g" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Gratuits, jusqu'à 30 minutes d'avance. Ils ne comptent pas dans les raids et la chasse.</p></div>`]},
  synergie(){return ['Synergies',`<div class="body"><div class="stat">Réunis une série complète : tous tes dégâts sont multipliés.<br>Total actuel : ${pct(synBonus())}</div>${SYN.map(y=>`<div class="row ${synDone(y)?'done':''}"><div><b>${y.n} ${synDone(y)?'✓':''}</b>Dégâts ${pct(y.b)}</div><div class="mini" style="flex:none">${y.l.map(k=>`<span class="${S.skins.includes(k)?'':'off'}" style="background:${TIERBG[SKIN[k].t-1]};width:calc(92*var(--k));height:calc(98*var(--k));display:grid;place-items:center">${pandaPic(k,88)}</span>`).join('')}</div></div>`).join('')}<button class="btn" data-a="tocol">Collection d'armes</button></div>`]},
@@ -163,7 +165,7 @@ const SHEETS={
   <div class="body pass">${PASSF.map((_,i)=>`<div class="prow ${i<lv?'ok':''}" ${i===Math.max(0,lv-1)?'id="pnow"':''}>${box(i,0)}<b>${i+1}</b>${box(i,1)}</div>`).join('')}</div>
   <div class="hint">Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.<br>Le jade Premium sert aux skins, jamais aux invocations.</div>
   <div class="foot"><button class="btn no" data-a="premium">${icon('cadenas')}Premium : bientôt</button></div>`]},
- missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3><div class="gifts">${GIFTS.map((x,i)=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
+ missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3>${loyal()?`<div class="stat">Bonus de fidélité : +${Math.round(loyal()*100)}\u00a0%</div>`:'<div class="stat">Chaque semaine terminée ajoute 10\u00a0% aux cadeaux. Un jour raté ne fait rien perdre.</div>'}<div class="gifts">${GIFTS.map((_,i)=>[giftAt(i),i]).map(([x,i])=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
   ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
  mine(){const left=RULES.mineDay-S.mineN,n=mineStart();return ['Mine de jade',`<div class="body"><div class="hero" style="background:linear-gradient(${CAVE.far},${CAVE.ground})"><svg viewBox="-72 -118 144 130" style="width:36%">${CRYSTAL}</svg><b class="o">Avec ta force actuelle : galerie ${n}</b><span class="o">Record : galerie ${S.mine}</span></div>
@@ -203,7 +205,8 @@ const ACT={
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouvelle recette !':'C\'est prêt !'}</h2>${dishPic(x.r,56)}<div class="big" style="font-size:calc(40*var(--k))">${DISH[x.r]}</div><p>Dégâts ${pct(FPOW(x.r))}</p>`,[['À table !','g']])},
  pet(c){const x=drawPet(c);if(!x){sfx('no');toast(c==='amber'?'Gagne de l\'ambre à la chasse':'Pas assez de jade gagné');return}
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouveau compagnon !':'Encore lui !'}</h2>${petPic(x.r,52)}<div class="big" style="font-size:calc(40*var(--k))">${PETS[x.r]}</div><p>Récolte ${pct(PMON[x.r])}, marche ${pct(PMOVE(x.r))}</p>`,[['Bienvenue !','g']])},
- hunt(){if(S.huntN>=RULES.huntDay){sfx('no');toast('Reviens demain pour chasser encore');return}closeSheet();startHunt()},
+ hunt(){closeSheet();startHunt()},
+ castle(k){if(upCastle(k)){sfx('buy');save();drawSheet()}else{sfx('no');toast('Pas assez d\'ambre')}},
  pass(v){const [i,pay]=v.split(',').map(Number),r=claimPass(i,pay);if(typeof r==='string'){sfx('no');toast({sac:'Le sac est plein : fusionne des armes',cuisine:'La cuisine est pleine : fusionne des plats',non:'Pas encore débloqué'}[r]);return}
   sfx(r[0]==='jade'?'jade':'chest');syncSquad();save();drawSheet();hud(true)},
  premium(){sfx('no');toast('La voie Premium n\'est pas encore en vente')},
@@ -307,7 +310,7 @@ function overModal(o){
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
   else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,back);
-  else if(o.kind==='hunt')modal(`<h2>${o.amber?'Belle chasse !':'Ils sont passés…'}</h2><p>Tu as tenu jusqu'à la vague ${o.wave}.</p><div class="big">${icon('ambre')}+${o.amber}</div>${S.amber>=RULES.petAmber?'<p>Tu peux invoquer un compagnon !</p>':''}`,back);
+  else if(o.kind==='hunt')modal(`<h2>Le château est touché !</h2><p>${o.won?`Vagues repoussées : ${o.won}.`:'Aucune vague repoussée cette fois.'} Tu reprendras à la vague ${o.wave}.</p>${o.amber?`<div class="big">${icon('ambre')}+${o.amber}</div>`:''}${o.jade?`<div class="big">${icon('jade')}+${o.jade}</div>`:''}<p>${S.amber>=RULES.petAmber?'Tu peux invoquer un compagnon !':'Fusionne tes armes et achète des skins pour aller plus loin.'}</p>`,[['Réessayer','r',()=>{startHunt();hud(true)}],["Retour à l'aventure",'',back[0][2]]]);
   else if(o.win)modal(`<h2>Dragon vaincu !</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le prochain sera plus coriace : niveau ${S.raid}.</p>`,back);
   else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
 }

@@ -25,8 +25,8 @@ await tap('[data-a=view]');info.defile=await p.evaluate(()=>[...document.querySe
 await tap('#ff');await shot('b4-plat');await tap('#modal .btn');info.apresTirage=await p.evaluate(()=>T.S.fish.length);
 await p.evaluate(()=>{T.closeSheet();T.openSheet('amis')});await p.waitForTimeout(400);await tap('[data-a=pet][data-v=amber]');await shot('b5-compagnon');await tap('#modal .btn');info.pets=await p.evaluate(()=>[T.S.pets,T.S.amber]);
 await p.evaluate(()=>{T.closeSheet();T.S.gold=1e5;window.lv=T.S.lv.p});await tap('#auto');await p.waitForTimeout(900);info.auto=await p.evaluate(()=>T.S.lv.p>lv);
-await p.evaluate(()=>{T.S.hunt=1;T.startHunt()});await p.waitForTimeout(3500);await shot('b6-chasse');info.chasse=await p.evaluate(()=>[T.G.mode,T.G.wave,T.G.amber]);
-await p.evaluate(()=>{T.G.trees.push({...T.G.trees[0],hp:1e30,max:1e30,u:T.G.cam+60})});await p.waitForTimeout(900);await shot('b7-fin');info.fin=await p.evaluate(()=>T.G.over&&T.G.over.kind);await tap('#modal .btn');info.retour=await p.evaluate(()=>T.G.mode);
+await p.evaluate(()=>{T.S.hunt=9;T.S.castle={t:3,p:2,b:1};T.startHunt()});await p.waitForTimeout(3500);await shot('b6-chasse');info.chasse=await p.evaluate(()=>[T.G.mode,T.G.wave,T.G.amber]);
+await p.evaluate(()=>{T.G.shield=0;T.G.trees.push({...T.G.trees[0],hp:1e30,max:1e30,u:T.G.cu+60,v:0})});await p.waitForTimeout(900);await shot('b7-fin');info.fin=await p.evaluate(()=>T.G.over&&T.G.over.kind);await tap('#modal .btn:last-child');info.retour=await p.evaluate(()=>T.G.mode);
 // Diriger la bande : le chef suit le doigt, puis revient seul
 await p.evaluate(()=>{T.RULES.hp=()=>1e30;T.S.s=5;T.startStage()});await p.waitForTimeout(2600);
 const off=()=>p.evaluate(()=>{const x=T.G.pandas[0];return [Math.round(x.u-T.G.cam),Math.round(x.v)]});
@@ -54,6 +54,12 @@ await grab();o.push(await G());await p.evaluate(()=>T.closeSheet());o.push(await
 await p.evaluate(()=>T.openSheet('armes'));await p.waitForTimeout(300);await shot('fusion-auto-non');await p.evaluate(()=>document.querySelector('.sw').click());await p.waitForTimeout(3500);o.push(await p.evaluate(()=>[T.S.autoMerge,T.S.eq[0],T.S.bag.filter(Boolean)]));await shot('fusion-auto');await p.evaluate(()=>{T.S.autoMerge=false;T.closeSheet()});info.glisse=o}
 // Missions : à prendre en tête, prises en bas
 info.missions=await p.evaluate(()=>{const S=T.S,l=()=>[...document.querySelectorAll('#sheet [data-m^=day]')].map(e=>e.dataset.m.slice(3)).join('');S.dc=[];S.dn={cut:10,boss:3,merge:1,frenzy:5};T.openSheet('missions');const o=[l()];for(let i=0;i<2;i++){document.querySelector('#sheet [data-a=day]').click();o.push(l())}return o});await p.waitForTimeout(400);await shot('missions-ordre');await p.evaluate(()=>T.closeSheet());
+// Château : touche = fin, bouclier = pardon ; une vague ne paie qu'une fois et on reprend à la vague perdue
+info.chateau=await p.evaluate(()=>{const S=T.S,G=T.G,o=[],go=()=>{for(let i=0;i<4000&&!G.over;i++)T.step(.05);const r=G.over;G.over=null;return r},hp=T.RULES.huntHp;S.castle={t:0,p:0,b:0};S.hunt=9;S.huntN=0;S.amber=0;const j=S.jade;
+ T.RULES.huntHp=w=>w<11?1:1e30;T.startHunt();let r=go();o.push(r.won,r.wave,S.hunt,S.amber,S.jade-j,S.huntW);T.startHunt();r=go();o.push(r.won,r.amber,S.hunt);
+ S.castle.b=1;T.startHunt();for(let i=0;i<4000&&G.shield&&!G.over;i++)T.step(.05);o.push(G.over===null,G.shield);T.RULES.huntHp=hp;G.over=null;T.startStage();return o});
+// Un chef, pour l'image
+await p.evaluate(()=>{T.S.hunt=20;T.S.castle={t:5,p:3,b:2};T.setLang('fr');T.startHunt()});await p.waitForTimeout(5000);await shot('chateau-chef');await p.evaluate(()=>{T.startStage()});
 // Mine : deux entrées par jour, et une bande plus forte descend plus bas et gagne plus
 await p.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.setLang('fr');T.closeSheet();T.S.max=Math.max(T.S.max,20);T.S.mineN=0;T.openSheet('mine')});await p.waitForTimeout(500);await shot('mine-fiche');
 await p.evaluate(()=>document.querySelector('#sheet [data-a="mine"]').click());await p.waitForTimeout(3500);await shot('mine-jeu');await p.evaluate(()=>{T.G.timer=.05});await p.waitForTimeout(900);await shot('mine-fin');

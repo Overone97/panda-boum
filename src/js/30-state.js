@@ -3,17 +3,21 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
+  // Partie d'avant le nouvel équilibre : elle reprend à une étape et une arène à sa portée, sans rien perdre d'autre
+  if(d&&(d.bal||1)<2){const f=bandDps();while(S.s>0&&RULES.hp(S.s)*3>f)S.s--;while(S.arena>1&&RULES.arenaHp(S.arena)*RULES.arenaTrees(S.arena)>f*30)S.arena--;S.farm=false;S.bal=2}
+  // Avant le château, la chasse repartait 4 vagues avant le record
+  if(d&&!d.castle)S.hunt=Math.max(1,S.hunt-4);
   newDay();
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
   newSeason();
   if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
-  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[]}
+  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0}
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
@@ -22,7 +26,10 @@ const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
 function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
 const giftReady=()=>S.giftDay!==today();
-function claimGift(){if(!giftReady())return null;const g=GIFTS[S.giftN%7];S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
+// Fidélité : chaque semaine de cadeaux terminée ajoute 10 %, jusqu'au double. Un jour raté ne fait rien perdre
+const loyal=()=>Math.min(10,Math.floor(S.giftN/7))*.1;
+const giftAt=i=>[GIFTS[i][0],Math.round(GIFTS[i][1]*(1+loyal()))];
+function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
 // Étoiles : un échec garde l'étoile et ajoute 10 % de chance au prochain essai
 const starOdds=i=>Math.min(1,STARS[S.star[i]][2]+S.luck[i]*.1);
 function upStar(i){
@@ -93,6 +100,12 @@ const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+st
 const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
 // Galerie de départ : la plus profonde que la bande nettoie en deux secondes environ
 const mineStart=()=>{const d=bandDps()*2;let n=1;while(n<400&&RULES.mineHp(n+1)*RULES.mineRocks<d)n++;return n};
+// Château : la tour suit la force permanente de la bande, comme le reste de la chasse
+const castleLv=k=>RULES.castleUp?S.castle[k]:0;
+const castleCost=k=>Math.round(CASTLE[k][3]*Math.pow(CASTLE[k][4],S.castle[k]));
+function upCastle(k){const c=castleCost(k);if(!RULES.castleUp||S.castle[k]>=CASTLE[k][2]||S.amber<c)return false;S.amber-=c;S.castle[k]++;return true}
+const towerPow=()=>castleLv('t')*.08,trapPow=()=>castleLv('p')*.05;
+const flatDps=()=>S.eq.reduce((a,k,i)=>a+(k?hitDamage(true)*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i])):0),0);
 const usedBy=(k,skip)=>S.eq.filter((e,i)=>e===k&&i!==skip).length;
 const freeCount=(k,skip)=>(S.inv[k]||0)-usedBy(k,skip);
 const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b)=>keyRank(b)-keyRank(a))[0]||null;

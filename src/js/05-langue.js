@@ -13,6 +13,36 @@ Gratuit|Free
 Premium|Premium
 Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.|Level up with daily missions, the arena, the mine, raids and hunts.
 Mine|Mine
+Défendre le château|Defend the castle
+Défendre|Defend
+Vague #|Wave #
+Meilleure vague de la semaine : #|Best wave this week: #
+Les ennemis arrivent de partout. Si un seul touche le château, c'est fini, et tu reprendras à la même vague. Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.|Enemies come from every side. If a single one touches the castle, it is over, and you will restart at the same wave. Play as much as you like. As in raids, bamboo upgrades do not count.
+Vague # : # ambres|Wave #: # amber
+une seule fois par vague|only once per wave
+Première vague du jour : # de plus|First wave of the day: # extra
+Chef à la vague #|Chief at wave #
+Améliorer le château|Upgrade the castle
+Tour de guet|Watchtower
+Tire sur l'ennemi le plus proche|Shoots the nearest enemy
+Pièges|Traps
+Ralentissent les ennemis près des murs|Slow enemies near the walls
+Bouclier|Shield
+Pardonne une touche par partie et par niveau|Forgives one hit per run and per level
+Au maximum|Maxed
+Ton ambre : #|Your amber: #
+Pas assez d'ambre|Not enough amber
+Le château est touché !|The castle was hit!
+Vagues repoussées : #.|Waves repelled: #.
+Aucune vague repoussée cette fois.|No wave repelled this time.
+Tu reprendras à la vague #.|You will restart at wave #.
+Fusionne tes armes et achète des skins pour aller plus loin.|Merge weapons and buy skins to go further.
+Réessayer|Try again
+Un chef arrive, protège le château !|A chief is coming, protect the castle!
+Aucun ennemi ne doit toucher le château !|No enemy may touch the castle!
+Bouclier !|Shield!
+Bonus de fidélité : #|Loyalty bonus: #
+Chaque semaine terminée ajoute # aux cadeaux. Un jour raté ne fait rien perdre.|Every finished week adds # to the gifts. Missing a day loses nothing.
 Fusion auto|Auto merge
 Tes armes du sac fusionnent toutes seules|Weapons in your bag now merge by themselves
 Fusion à la main|Merging by hand
@@ -181,13 +211,7 @@ Place libre|Free spot
 Marche #|Walk #
 Chances d'invocation|Summon odds
 Invoquer|Summon
-Chasse aux voleurs|Thief hunt
-Record : vague #|Best: wave #
-Tu commences à la vague #|You start at wave #
-# ambres et plus par vague|# amber or more per wave
 pour invoquer des compagnons|to summon companions
-Arrête tous les voleurs pendant # secondes. Si un seul atteint tes pandas, la chasse s'arrête. Comme en raid, les améliorations en bambou ne comptent pas.|Stop every thief for # seconds. If a single one reaches your pandas, the hunt ends. As in raids, bamboo upgrades do not count.
-Chasser|Hunt
 # aujourd'hui|# today
 Les # sont actifs : # !|All # active: #!
 Un boost : #. Les trois ensemble : # !|One boost: #. All three together: #!
@@ -241,7 +265,6 @@ Encore lui !|You again!
 Récolte #, marche #|Harvest #, walk #
 récolte #|harvest #
 Bienvenue !|Welcome!
-Reviens demain pour chasser encore|Come back tomorrow to hunt again
 Cadeau du jour !|Today's gift!
 Merci !|Thanks!
 Choisis d'abord une arme en dessous|First pick a weapon below
@@ -291,9 +314,6 @@ dégâts|damage
 # s|# s
 Français|Français
 English|English
-Belle chasse !|Great hunt!
-Ils sont passés…|They got through…
-Tu as tenu jusqu'à la vague #.|You held until wave #.
 Tu peux invoquer un compagnon !|You can summon a companion!
 Dragon vaincu !|Dragon defeated!
 Le prochain sera plus coriace : niveau #.|The next one will be tougher: level #.
@@ -314,7 +334,6 @@ Renforce tes pandas, puis retente le boss|Power up, then try the boss again
 Nouveau monde !|New world!
 Nouveau panda !|New panda!
 Une arme de plus = un panda de plus|One more weapon = one more panda
-Ne laisse passer aucun voleur !|Let no thief through!
 Butin repris !|Loot recovered!
 Défie le raid # fois|Fight the raid # time
 Raid : bats le niveau #|Raid: beat level #

@@ -61,11 +61,39 @@ function gallery(){
   for(let i=0;i<n;i++)addTree(G.cam+300+Math.floor(i/3)*125+rand(-18,18),[-130,45,215][i%3]+(i>2?-45:0)+rand(-15,15),RULES.mineHp(G.lvl),{rock:true});
 }
 function endMine(){const n=G.lvl-1,rec=G.dug>0&&n>S.mine;if(rec)S.mine=n;G.over={kind:'mine',win:G.dug>0,jade:G.dug,gold:G.rich,n,rec}}
-// Chasse : des vagues de voleurs foncent sur la bande. Un seul qui passe, et c'est fini.
+// Chasse : la bande défend un château. Les ennemis arrivent de partout ; le premier qui touche les murs met fin à la partie.
+// Pas de limite d'entrées : on reprend toujours à la vague perdue, et chaque vague ne paie qu'une fois.
+const WALL=104;
 function startHunt(){
-  G.mode='hunt';G.shots=[];G.throws=[];G.thief=null;G.timer=RULES.huntTime;G.clearT=0;G.over=null;G.amber=0;G.wave=Math.max(1,S.hunt-4);G.trees=[];S.huntN++;huntWave();
+  view(true);G.mode='hunt';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.timer=0;G.clearT=0;G.over=null;G.amber=0;G.jade=0;G.won=0;G.shield=castleLv('b');G.towerIn=1;
+  G.cu=G.cam+MIDU;G.rad=455;huntWave();
 }
-function huntWave(){for(let i=0;i<8;i++)addTree(G.cam+640+i*70+rand(-15,15),[-140,205,20,-65,120][i%5]+rand(-15,15),RULES.huntHp(G.wave),{mob:true,sp:rand(52,70)});emit('wave',{n:G.wave})}
+function huntWave(){
+  const w=G.wave=S.hunt,king=w%10===0,n=king?Math.ceil(RULES.huntCount(w)*.6):RULES.huntCount(w),open=FOES.filter(f=>w>=f[4]),a0=Math.random()*6.283,run=1+Math.min(.5,w*.012);
+  const foe=(f,a,d,o)=>addTree(G.cu+Math.cos(a)*d,Math.sin(a)*d*1.12,RULES.huntHp(w)*f[1]*(o.k||1),{mob:true,foe:f[0],sp:f[2]*run*(o.v||1)*rand(.92,1.08),z:f[3],...o});
+  // L'angle d'or répartit les arrivées tout autour du château
+  for(let i=0;i<n;i++)foe(i%3===2?open[open.length-1]:pick(open),a0+i*2.4,640+i*(king?60:44),{});
+  if(king){const f=FOES[(w/10-1)%FOES.length];foe([f[0],1,30,f[0]==='singe'?1:f[3]],a0+1,660,{king:true,k:RULES.kingHp,r:80})}
+  G.done=0;G.total=alive().length;emit('wave',{n:w,king});
+}
+function waveWon(){
+  const w=G.wave,day=!S.huntN,a=RULES.huntAmber(w)+(day?RULES.huntBonus:0),j=RULES.huntJade(w);
+  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;S.huntW=Math.max(S.huntW,w);huntWave();
+}
+function moveFoes(dt){
+  const slow=trapPow();
+  for(const t of alive()){
+    const du=t.u-G.cu,d=Math.hypot(du,t.v)||1,v=t.sp*(d<340?1-slow:1)*dt;t.u-=du/d*v;t.v-=t.v/d*v;
+    if(d<WALL+(t.king?26:0)){
+      if(G.shield>0){G.shield--;emit('shield',{});for(const x of alive()){const a=x.u-G.cu,l=Math.hypot(a,x.v)||1;if(l<420){const k=Math.max(1,430/l);x.u=G.cu+a*k;x.v*=k}}return}
+      emit('breach',{u:t.u,v:t.v});G.over={kind:'hunt',win:false,amber:G.amber,jade:G.jade,wave:G.wave,won:G.won};return;
+    }
+  }
+  if(castleLv('t')&&(G.towerIn-=dt)<=0){
+    const t=alive().filter(inRange).sort((a,b)=>Math.hypot(a.u-G.cu,a.v)-Math.hypot(b.u-G.cu,b.v))[0];
+    if(t){G.towerIn=.7;G.shots.push({p:0,w:'sarbacane',r:3,a:{u:G.cu,v:0},m:[0,-205],t,q:0,d:flatDps()*towerPow()*.7,crit:false,bend:20})}
+  }
+}
 
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
@@ -77,6 +105,7 @@ function chooseTarget(p,L){
   const o=G.pandas.filter(x=>x!==p),m=G.mid||{u:G.cam,v:0};let best=null,bd=1e9;
   for(const t of L){
     if(!inRange(t))continue;
+    if(G.mode==='hunt'){const d=Math.hypot(t.u-G.cu,t.v)/(t.sp||50)*50+Math.hypot(t.u-p.u,t.v-p.v)*.25+o.filter(x=>x.goal===t).length*90;if(d<bd){bd=d;best=t}continue}
     // Le plus proche d'abord, en évitant le bambou déjà pris par un autre
     const d=Math.hypot(t.u-p.u,(t.v-p.v)*1.1)+(G.round?0:Math.max(0,t.u-m.u)*.35)+o.filter(x=>x.goal===t).length*(t.boss?0:95);
     if(d<bd){bd=d;best=t}
@@ -107,17 +136,21 @@ function moveSquad(dt){
         gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;
         // Dans l'arène, il tire depuis l'intérieur de la clairière, où que soit le bambou
         if(G.round){const b=Math.atan2(m.v*.4-t.v,G.cu*.6+m.u*.4-t.u)+p.arc*.7;gu=t.u+Math.cos(b)*d*.8;gv=t.v+Math.sin(b)*d*.8}
-        if(G.mode==='hunt'){gu=G.cam+clamp(gu-G.cam,-95,15);gv=t.v*.85+POS[p.i][1]*.35}
-      }else{gu=m.u+150;gv=POS[p.i][1]}
+        // Chasse : il se place entre le château et l'ennemi
+        if(G.mode==='hunt'){const b=Math.atan2(t.v,t.u-G.cu)+p.side*.28;gu=G.cu+Math.cos(b)*195;gv=Math.sin(b)*195}
+      }else if(G.mode==='hunt'){gu=G.cu+Math.cos(p.i*1.57+.8)*195;gv=Math.sin(p.i*1.57+.8)*195}
+      else{gu=m.u+150;gv=POS[p.i][1]}
       if((G.round?Math.hypot(gu-p.u,gv-p.v):gu-p.u)>260)fast=400;
       // La laisse : personne ne quitte la tribu
-      const lu=gu-m.u,lv=gv-m.v,l=Math.hypot(lu,lv);if(t&&l>LEASH&&P.length>1){gu=m.u+lu/l*LEASH;gv=m.v+lv/l*LEASH}
+      const lu=gu-m.u,lv=gv-m.v,l=Math.hypot(lu,lv);if(t&&l>LEASH&&P.length>1&&G.mode!=='hunt'){gu=m.u+lu/l*LEASH;gv=m.v+lv/l*LEASH}
     }
     if(!G.round){gu=clamp(gu,G.cam-330,G.cam+520);gv=clamp(gv,VMIN,VMAX)}
     // Écart entre pandas et contournement des bambous
     let pu=0,pv=0;
     for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<128){const k=(128-d)/128;pu+=du/d*k*330;pv+=(dv/d||(n%2?1:-1))*k*330}}
     for(const t of L)if(!t.mob){const du=p.u-t.u,dv=p.v-t.v,d=Math.hypot(du,dv)||1,min=t.r+30;if(d<min+26){const k=(min+26-d)/26;pu+=du/d*k*230;pv+=dv/d*k*230}}
+    // On contourne le château, on ne le traverse pas
+    if(G.mode==='hunt'){const a=p.u-G.cu,b=p.v,l=Math.hypot(a,b)||1;if(l<165){const k=(165-l)/60*420;pu+=a/l*k;pv+=b/l*k}if(l<240&&((gu-G.cu)*a+gv*b)<0){const q=(gu-G.cu)*-b+gv*a>0?1:-1;pu+=-b/l*q*300;pv+=a/l*q*300}}
     const du=gu-p.u,dv=gv-p.v,d=Math.hypot(du,dv),max=fast*sp,s=p.hold>0&&!st||p.stun>0?0:d<14?0:Math.min(max,d*3.2);
     // Accélération progressive : le mouvement est souple, jamais saccadé
     const k=Math.min(1,dt*(st?10:5.5));
@@ -132,11 +165,11 @@ function moveSquad(dt){
     const k=Math.min(1,dt*2.6),a=q.u,b=q.v;q.u+=(gu-q.u)*k;q.v+=(gv-q.v)*k;q.run=Math.hypot(q.u-a,q.v-b)>40*dt});
   // Caméra : zone morte puis glissement lent, seulement le long du chemin
   if(G.round){
-    const e=Math.max(0,G.rad-210),k=Math.min(1,dt*2.2);
+    const e=G.mode==='hunt'?0:Math.max(0,G.rad-210),k=Math.min(1,dt*2.2);
     G.cam+=(clamp(m.u-G.cu,-e,e)*.9+G.cu-MIDU-G.cam)*k;G.cv+=(clamp(m.v,-e,e)*.9-G.cv)*k;
-  }else if(G.mode!=='hunt'){const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}else G.camTo=G.cam;
+  }else{const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}
 }
-const inRange=t=>G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
+const inRange=t=>G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
 function target(p){
   let best=null,bd=1e9;
   if(G.aimT<=0&&p.goal&&p.goal.hp>0&&inRange(p.goal)&&G.trees.includes(p.goal))return p.goal;
@@ -178,7 +211,7 @@ function hit(t,d,crit){
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
-  if(t.mob){emit('thief',{u:t.u,v:t.v,mob:1});if(!alive().length){const a=RULES.huntAmber(G.wave);G.amber+=a;S.amber+=a;G.wave++;if(G.wave>S.hunt)S.hunt=G.wave;huntWave()}return}
+  if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
     if(!alive().length){const j=G.dug?1:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
@@ -229,7 +262,7 @@ function step(dt){
   if(G.frenzy>0)G.frenzy-=dt;else G.gauge=Math.max(0,G.gauge-dt*.045);
   if(G.mode==='stage')G.earnT+=dt;else G.earn=G.earnT=0;if(G.earnT>=20){S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
-  for(const t of L)if(t.mob){t.u-=t.sp*dt;if(t.u-G.cam<62){if(G.amber)passXp(PASS.hunt);G.over={kind:'hunt',win:G.amber>0,amber:G.amber,wave:G.wave};return}}
+  if(G.mode==='hunt'){moveFoes(dt);if(G.over)return}
   moveSquad(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
@@ -253,7 +286,6 @@ function step(dt){
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
-      if(G.mode==='hunt'){passXp(PASS.hunt);G.over={kind:'hunt',win:true,amber:G.amber,wave:G.wave};return}
       if(G.mode==='mine'){endMine();return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){S.seal+=1;G.over={kind:'raid',win:false,seal:1,left:b.hp/b.max};return}

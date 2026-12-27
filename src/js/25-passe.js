@@ -1,7 +1,7 @@
 // Passe de combat : 30 niveaux, une saison par mois. Récompenses fixes, visibles d'avance, sans tirage au hasard.
 // La voie payante n'est PAS achetable (aucun paiement branché). Elle ne donne ni sceaux ni ambre, qui servent à des tirages,
 // et son jade va dans S.jadeBuy, réservé aux achats sans hasard.
-const PASS={xp:500,day:100,arena:60,replay:30,raid:40,hunt:40,mine:40};
+const PASS={xp:500,day:100,arena:60,replay:30,raid:40,hunt:15,huntDay:40,mine:40};
 const PASSF=[['jade',20],['arme','sarbacane_0'],['ambre',30],['jade',20],['arme','riz_1'],['sceau',5],['plat',1],['jade',25],['arme','patate_0'],['pet',1],
  ['jade',25],['arme','baguettes_0'],['ambre',40],['sceau',6],['arme','jaderay_1'],['jade',30],['plat',2],['arme','riz_0'],['ambre',50],['pet',2],
  ['jade',30],['arme','patate_1'],['sceau',8],['jade',35],['arme','baguettes_2'],['ambre',60],['plat',3],['jade',40],['sceau',12],['arme','jaderay_3']];

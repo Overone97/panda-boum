@@ -174,3 +174,6 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .sw{display:flex;align-items:center;gap:calc(10*var(--k));flex:none;font:inherit;font-size:calc(23*var(--k));color:var(--ink);background:#fff7e2;border:calc(2.5*var(--k)) solid #8a5a2c;border-radius:99px;padding:calc(6*var(--k)) calc(8*var(--k)) calc(6*var(--k)) calc(16*var(--k));cursor:pointer}
 .sw i{position:relative;width:calc(62*var(--k));height:calc(34*var(--k));border-radius:99px;background:#a89d92;transition:background .15s}.sw i::after{content:'';position:absolute;left:calc(4*var(--k));top:calc(4*var(--k));width:calc(26*var(--k));height:calc(26*var(--k));border-radius:50%;background:#fff;transition:left .15s}
 .sw.on i{background:#46b04a}.sw.on i::after{left:calc(32*var(--k))}
+/* Château */
+.hero.keep{background:linear-gradient(#40356f,#7b6bb5)}.hero.keep svg{height:calc(250*var(--k));width:auto}.prices{display:flex;gap:calc(14*var(--k))}
+#chrono.foes>svg{display:none}#chrono.foes i{background:linear-gradient(#ff8f80,#d63b4a)}
