@@ -5,12 +5,12 @@ const {chromium,devices}=createRequire('/')('playwright');const out=process.argv
 const url='file://'+join(dirname(fileURLToPath(import.meta.url)),'../dist/index.html')+'?test=1';
 const b=await chromium.launch(),errs=[];
 const c=await b.newContext({...devices['iPhone 13'],locale:'fr-BE',deviceScaleFactor:1.5});const p=await c.newPage();
-p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+p.on('pageerror',e=>errs.length<4&&errs.push(e.stack.slice(0,400)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 const shot=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:85});
 await p.goto(url);await p.waitForSelector('#boot',{state:'detached'});await p.waitForTimeout(900);await shot('1-debut');
 for(let i=0;i<14;i++){await p.touchscreen.tap(240,330);await p.waitForTimeout(70)}await shot('2-touchers');
 const info=await p.evaluate(()=>({taps:T.S.taps,pandas:T.G.pandas.length,gold:T.S.gold}));
-await p.waitForTimeout(1500);await p.evaluate(()=>{T.S.gold=Math.max(T.S.gold,60)});await p.touchscreen.tap(70,600);await p.waitForTimeout(200);
+await p.waitForTimeout(1500);await p.evaluate(()=>{T.S.gold=Math.max(T.S.gold,60)});await p.touchscreen.tap(70,612);await p.waitForTimeout(200);
 info.lvP=await p.evaluate(()=>T.S.lv.p);
 // Partie avancée
 await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:7,max:22,gold:4e9,jade:5200,seal:80,cut:900,tuto:3,gps:900});S.lv={p:70,v:60,r:50};S.skins=['classique','glouton','chef','sushi','kungfu','lanterne','ninja'];S.wear=['chef','ninja','lanterne','sushi'];
@@ -26,7 +26,7 @@ for(const k of ['armes','skins','synergie','raid','mine','renaissance','missions
 // Fusion par glisser-déposer
 await p.evaluate(()=>{T.closeSheet();T.openSheet('armes')});await p.evaluate(()=>{T.giveWeapon('sarbacane_1');T.giveWeapon('sarbacane_1');T.drawSheet()});await p.waitForTimeout(350);
 const drag=await p.evaluate(()=>{const l=[...document.querySelectorAll('.grid.w .wc[data-k=sarbacane_1]')].slice(0,2);l[1].scrollIntoView({block:'center'});return l.map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})});info.avant=await p.evaluate(()=>T.S.inv.sarbacane_1);
-if(drag.length>1){await p.mouse.move(...drag[0]);await p.mouse.down();await p.mouse.move(drag[0][0]+20,drag[0][1]+5,{steps:3});await p.mouse.move(...drag[1],{steps:5});await p.mouse.up();await p.waitForTimeout(250)}
+info.drag=await p.evaluate(d=>d.map(([x,y])=>{const e=document.elementFromPoint(x,y),c=e&&e.closest('.wc,.foot,#toast');return c?c.dataset.k||c.className:e&&e.tagName}),drag);if(drag.length>1){await p.mouse.move(...drag[0]);await p.mouse.down();await p.mouse.move(drag[0][0]+20,drag[0][1]+5,{steps:3});await p.mouse.move(...drag[1],{steps:5});await p.mouse.up();await p.waitForTimeout(250)}
 info.fusion=await p.evaluate(()=>[T.S.inv.sarbacane_1,T.S.inv.sarbacane_2]);await shot('7-fusion');
 // Règles de fusion : familles différentes acceptées au même palier, paliers différents refusés, famille gardée si identiques
 info.regles=await p.evaluate(()=>{const inv=T.S.inv,o={...inv},e=[...T.S.eq];Object.assign(inv,{sarbacane_0:5,riz_0:5,riz_1:5});const a=T.merge('sarbacane_0','riz_0'),b=T.merge('riz_0','riz_1'),c=T.merge('riz_0');for(const k in inv)delete inv[k];Object.assign(inv,o);T.S.eq=e;return [/_1$/.test(a),b,c]});

@@ -3,7 +3,7 @@
 import fs from 'fs';import vm from 'vm';import path from 'path';import {fileURLToPath} from 'url';
 const dir=path.join(path.dirname(fileURLToPath(import.meta.url)),'../src/js');
 const mins=+process.argv[2]||120,cps=+(process.argv[3]??3);
-let code=['00-core','05-langue','10-pandas','11-objets','12-animaux','13-icones','20-data','30-state','40-game'].map(f=>fs.readFileSync(`${dir}/${f}.js`,'utf8')).join('\n');
+let code=fs.readdirSync(dir).filter(f=>f<'50').sort().map(f=>f.slice(0,-3)).map(f=>fs.readFileSync(`${dir}/${f}.js`,'utf8')).join('\n');
 for(const m of (process.env.SET||'').split(';').filter(Boolean)){const [a,b]=m.split('=>>');code=code.replaceAll(a,b)}
 const run=`
 loadState();syncSquad();startStage();const out=[];let t=0,clock0=Date.now(),tapAcc=0,fails=0,lastStage=-1;const seen={};

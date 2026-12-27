@@ -1,4 +1,4 @@
-// Vérifie que rien ne tremble : compare des images successives pendant le tir, sur le décor et sur les pandas.
+// Vérifie que l'écran ne bouge pas et que les pandas se déplacent sans à-coups pendant le tir.
 // Usage : node tools/stable.mjs <dossier>
 import {createRequire} from 'node:module';import {mkdirSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';
 const {chromium,devices}=createRequire('/')('playwright');const out=process.argv[2]||'/tmp/bb3';mkdirSync(out,{recursive:true});
@@ -12,8 +12,10 @@ const r=await p.evaluate(async()=>{
   D.setTransform=function(...a){if(this.canvas===cv)log.mats.add(a.map(x=>Math.round(x*100)/100).join());return sT.apply(this,a)};
   const dI=D.drawImage;D.drawImage=function(...a){if(this.canvas===cv&&a.length===5&&(a[1]===-144||a[1]===-110)){const m=this.getTransform();if(a[1]===-144){const k=[...T.G.pandas].map(x=>x.i).length;(log.pos[a[0].id||(a[0].id='p'+Math.random())]??=[]).push([m.e,m.f,m.b])}else log.ang.add(Math.round(m.b*1000))}return dI.apply(this,a)};
   await new Promise(r=>setTimeout(r,2500));D.setTransform=sT;D.drawImage=dI;
-  const span=l=>Math.max(...l)-Math.min(...l);
-  return {matricesEcran:log.mats.size,pandas:Object.values(log.pos).map(l=>[0,1,2].map(i=>+span(l.map(x=>x[i])).toFixed(2))),anglesArmes:log.ang.size,images:Object.values(log.pos)[0].length};
+  // Déplacement total (la bande vit) et à-coups d'une image à l'autre (elle ne tremble pas), en points d'écran
+  const k=T.R.dpr,q=Object.values(log.pos),span=l=>(Math.max(...l)-Math.min(...l))/k;
+  const saut=l=>{const v=l.slice(1).map((x,i)=>Math.hypot(x[0]-l[i][0],x[1]-l[i][1])/k).sort((a,b)=>a-b);return +v[Math.floor(v.length*.98)].toFixed(2)};
+  return {matricesEcran:log.mats.size,trajet:q.map(l=>[0,1].map(i=>Math.round(span(l.map(x=>x[i]))))),sautMax98:q.map(saut),inclinaison:q.map(l=>+span(l.map(x=>x[2])).toFixed(3)),anglesArmes:log.ang.size};
 });
-for(let i=0;i<4;i++)await p.screenshot({path:join(out,'s'+i+'.jpg'),type:'jpeg',quality:88});
+for(let i=0;i<4;i++,await p.waitForTimeout(900))await p.screenshot({path:join(out,'s'+i+'.jpg'),type:'jpeg',quality:88});
 console.log(JSON.stringify(r),'erreurs :',errs);await b.close();

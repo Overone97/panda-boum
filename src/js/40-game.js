@@ -21,7 +21,7 @@ function startStage(){
   }else{
     // Étapes déjà écrasées : deux fois moins de bambous, pour revenir vite après une renaissance
     const easy=G.pandas.length&&wMult(wpn(S.eq[G.pandas[0].i]||'sarbacane_0').r)*hitDamage()*speedMult()>RULES.hp(S.s)*4;G.total=easy?6:RULES.trees;
-    for(let i=0;i<G.total;i++)addTree(G.cam+260+Math.floor(i/3)*108+rand(-20,20),[-92,4,96][i%3]+rand(-14,14),RULES.hp(S.s));
+    for(let i=0;i<G.total;i++)addTree(G.cam+260+Math.floor(i/3)*104+(i%3)*22+rand(-26,26),clamp([-92,28,148][i%3]+(Math.floor(i/3)%2?34:-14)+rand(-24,24),-100,172),RULES.hp(S.s));
   }
 }
 function startRaid(){
@@ -36,28 +36,76 @@ function startMine(){
 function startHunt(){
   G.mode='hunt';G.shots=[];G.throws=[];G.thief=null;G.timer=RULES.huntTime;G.clearT=0;G.over=null;G.amber=0;G.wave=Math.max(1,S.hunt-4);G.trees=[];S.huntN++;huntWave();
 }
-function huntWave(){for(let i=0;i<8;i++)addTree(G.cam+420+i*70+rand(-15,15),[-95,95,0,-50,60][i%5]+rand(-15,15),RULES.huntHp(G.wave),{mob:true,sp:rand(52,70)});emit('wave',{n:G.wave})}
-function fillMine(){while(G.trees.filter(t=>t.hp>0).length<8){const i=G.rock=(G.mode==='mine'&&G.trees.length?G.rock:0)+1;addTree(G.cam+230+(i%4)*85+rand(-15,15)+(i>8?90:0),[-80,70,0][i%3]+rand(-12,12),Math.round(12+i*1.2),{rock:true})}}
+function huntWave(){for(let i=0;i<8;i++)addTree(G.cam+420+i*70+rand(-15,15),[-85,120,10,-40,75][i%5]+rand(-15,15),RULES.huntHp(G.wave),{mob:true,sp:rand(52,70)});emit('wave',{n:G.wave})}
+function fillMine(){while(G.trees.filter(t=>t.hp>0).length<8){const i=G.rock=(G.mode==='mine'&&G.trees.length?G.rock:0)+1;addTree(G.cam+230+(i%4)*85+rand(-15,15)+(i>8?90:0),[-75,135,30][i%3]+rand(-12,12),Math.round(12+i*1.2),{rock:true})}}
 
 const alive=()=>G.trees.filter(t=>t.hp>0);
-// Chaque panda garde sa place dans la formation, décalée par (ox, oy) quand la bande se déplace
-const pandaAt=p=>({u:G.cam+POS[p.i][0]+(p.ox||0),v:POS[p.i][1]+(p.oy||0)});
+// Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
+// sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
+const VMIN=-108,VMAX=178,LEASH=185;
+const pandaAt=p=>({u:p.u===undefined?G.cam+POS[p.i][0]:p.u,v:p.v===undefined?POS[p.i][1]:p.v});
+const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150};
+function chooseTarget(p,L){
+  const o=G.pandas.filter(x=>x!==p),m=G.mid||{u:G.cam,v:0};let best=null,bd=1e9;
+  for(const t of L){
+    if(t.u-G.cam>430)continue;
+    // Le plus proche d'abord, en évitant le bambou déjà pris par un autre
+    const d=Math.hypot(t.u-p.u,(t.v-p.v)*1.1)+Math.max(0,t.u-m.u)*.35+o.filter(x=>x.goal===t).length*(t.boss?0:95);
+    if(d<bd){bd=d;best=t}
+  }
+  return best;
+}
 function moveSquad(dt){
-  const L=alive(),st=G.steer;let u=0,v=0;G.free=st?1:Math.max(0,(G.free||0)-dt);
-  if(st){u=clamp(st.u-POS[0][0],-70,240);v=clamp(st.v,-95,105)}
-  // Sans doigt : la bande glisse vers la cible la plus proche, sans changer d'avis à chaque instant
-  else{if((G.autoT=(G.autoT||0)-dt)<=0){G.autoT=1.6;const n=L.filter(inRange).sort((a,b)=>a.u-b.u)[0];G.autoV=n&&!n.boss?clamp(n.v*.3,-28,28):0}v=G.autoV||0}
-  G.pandas.sort((a,b)=>a.i-b.i).forEach((p,n)=>{
-    const tv=v*(n?.75:1),y=POS[p.i][1]+tv;let tu=u;
-    // Personne ne traverse un bambou, un rocher ou un boss
-    if(u>0)for(const t of L)if(Math.abs(t.v-y)<t.r+22)tu=Math.min(tu,Math.max(0,t.u-G.cam-POS[p.i][0]-t.r-36));
-    p.ox=p.ox||0;p.oy=p.oy||0;const max=(st?460:G.free?260:60)*(1+petSum(PMOVE))*dt,dx=tu-p.ox,dy=tv-p.oy,d=Math.hypot(dx,dy),k=d?Math.min(1,max/d,dt*(9-n*1.6)*(1+20/d)):0;
-    p.ox+=dx*k;p.oy+=dy*k;p.run=d>(p.run?5:16);
+  const L=alive(),st=G.steer,P=G.pandas,sp=1+petSum(PMOVE);if(!P.length)return;
+  P.sort((a,b)=>a.i-b.i);
+  for(const p of P)if(p.u===undefined){p.u=G.cam+POS[p.i][0];p.v=POS[p.i][1];p.vu=p.vv=0}
+  const m=G.mid={u:P.reduce((a,p)=>a+p.u,0)/P.length,v:P.reduce((a,p)=>a+p.v,0)/P.length};
+  P.forEach((p,n)=>{
+    p.hold=Math.max(0,(p.hold||0)-dt);p.think=(p.think||0)-dt;
+    let gu,gv,fast=205;
+    if(st){
+      // Le chef suit le doigt, la tribu l'entoure
+      const c=P[0];if(!n){gu=G.cam+st.u;gv=st.v}else{gu=c.u+(POS[p.i][0]-POS[0][0])*.95;gv=c.v+(POS[p.i][1]-POS[0][1])*.95}
+      fast=440;p.goal=null;p.think=0;
+    }else{
+      if(!p.goal||p.goal.hp<=0||p.think<=0||!G.trees.includes(p.goal)){
+        const t=chooseTarget(p,L);p.think=rand(1.6,3.2);
+        if(t!==p.goal||!p.side)p.side=Math.random()<.5?-1:1;else p.side=-p.side;
+        p.goal=t;p.arc=p.side*rand(.25,.95);p.far=rand(.85,1.12);
+      }
+      const t=p.goal,w=S.eq[p.i]?wpn(S.eq[p.i]).t:'sarbacane';
+      if(t){
+        const d=(t.boss?Math.max(235,REACH[w]+70):t.rock?120:REACH[w])*p.far;
+        gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;
+        if(G.mode==='hunt'){gu=G.cam+clamp(gu-G.cam,-95,15);gv=t.v*.85+POS[p.i][1]*.35}
+      }else{gu=m.u+150;gv=POS[p.i][1]}
+      if(gu-p.u>260)fast=400;
+      // La laisse : personne ne quitte la tribu
+      const lu=gu-m.u,lv=gv-m.v,l=Math.hypot(lu,lv);if(t&&l>LEASH&&P.length>1){gu=m.u+lu/l*LEASH;gv=m.v+lv/l*LEASH}
+    }
+    gu=clamp(gu,G.cam-150,G.cam+330);gv=clamp(gv,VMIN,VMAX);
+    // Écart entre pandas et contournement des bambous
+    let pu=0,pv=0;
+    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<92){const k=(92-d)/92;pu+=du/d*k*260;pv+=(dv/d||(n%2?1:-1))*k*260}}
+    for(const t of L)if(!t.mob){const du=p.u-t.u,dv=p.v-t.v,d=Math.hypot(du,dv)||1,min=t.r+30;if(d<min+26){const k=(min+26-d)/26;pu+=du/d*k*230;pv+=dv/d*k*230}}
+    const du=gu-p.u,dv=gv-p.v,d=Math.hypot(du,dv),max=fast*sp,s=p.hold>0&&!st||p.stun>0?0:d<14?0:Math.min(max,d*3.2);
+    // Accélération progressive : le mouvement est souple, jamais saccadé
+    const k=Math.min(1,dt*(st?10:5.5));
+    p.vu+=((d?du/d*s:0)+pu-p.vu)*k;p.vv+=((d?dv/d*s:0)+pv-p.vv)*k;
+    p.u+=p.vu*dt;p.v=clamp(p.v+p.vv*dt,VMIN,VMAX);
+    p.run=Math.hypot(p.vu,p.vv)>(p.run?22:46);
   });
+  // Les compagnons trottinent derrière
+  G.pets=G.pets||[{},{},{}];
+  G.pets.forEach((q,i)=>{const p=P[(i*2+1)%P.length],gu=p.u-46-i*8,gv=Math.min(VMAX+22,p.v+44+i*9);if(q.u===undefined||Math.abs(q.u-gu)>600){q.u=gu;q.v=gv}
+    const k=Math.min(1,dt*2.6),a=q.u,b=q.v;q.u+=(gu-q.u)*k;q.v+=(gv-q.v)*k;q.run=Math.hypot(q.u-a,q.v-b)>40*dt});
+  // Caméra : zone morte puis glissement lent, seulement le long du chemin
+  if(G.mode!=='hunt'){const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}else G.camTo=G.cam;
 }
 const inRange=t=>t.u-G.cam<430;
 function target(p){
   let best=null,bd=1e9;
+  if(G.aimT<=0&&p.goal&&p.goal.hp>0&&inRange(p.goal)&&G.trees.includes(p.goal))return p.goal;
   for(const t of G.trees){
     if(t.hp<=0||!inRange(t))continue;
     const d=G.aimT>0&&G.aim?Math.hypot(t.u-G.aim.u,t.v-G.aim.v):(a=>Math.hypot(t.u-a.u,(t.v-a.v)*(G.steer?1:.6)))(pandaAt(p));
@@ -143,10 +191,7 @@ function step(dt){
   if(G.frenzy>0)G.frenzy-=dt;else G.gauge=Math.max(0,G.gauge-dt*.045);
   G.earnT+=dt;if(G.earnT>=20){if(G.mode==='stage')S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
-  for(const t of L)if(t.mob){t.u-=t.sp*dt;if(t.u-G.cam<70){G.over={kind:'hunt',win:G.amber>0,amber:G.amber,wave:G.wave};return}}
-  const near=L.reduce((m,t)=>Math.min(m,t.u),1e9),gap=near-G.cam,want=L.some(t=>t.boss)?300:G.mode==='mine'?190:200;
-  G.walk=G.mode!=='hunt'&&(gap>want||!L.length);
-  if(G.walk)G.cam+=Math.min(L.length?gap-want:1e9,(gap>420?430:190)*(1+petSum(PMOVE))*dt);
+  for(const t of L)if(t.mob){t.u-=t.sp*dt;if(t.u-G.cam<62){G.over={kind:'hunt',win:G.amber>0,amber:G.amber,wave:G.wave};return}}
   moveSquad(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
@@ -160,7 +205,7 @@ function step(dt){
   G.trees=G.trees.filter(t=>t.hp>0||G.time-t.dead<.5);
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);
-  if(b&&inRange(b)){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
+  if(b&&inRange(b)){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
   for(const c of G.throws){c.q+=dt/1.7;c.u=c.su+(c.tu-c.su)*c.q;c.v=c.sv+(c.tv-c.sv)*c.q-Math.sin(c.q*Math.PI)*90;if(c.q>=1&&!c.gone){c.gone=true;const a=pandaAt(c.p);if(Math.hypot(a.u-c.tu,a.v-40-c.tv)<75){c.p.stun=2.2;emit('stun',{p:c.p.i})}else emit('dodge',{u:c.tu,v:c.tv})}}
   G.throws=G.throws.filter(c=>!c.gone);
   if(G.mode==='stage'&&!isBoss()){

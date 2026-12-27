@@ -5,7 +5,7 @@ const {chromium,devices}=createRequire('/')('playwright');const out=process.argv
 const url='file://'+join(dirname(fileURLToPath(import.meta.url)),'../dist/index.html')+'?test=1';
 const b=await chromium.launch(),errs=[];
 const c=await b.newContext({...devices['iPhone 13'],locale:'fr-BE',deviceScaleFactor:1.5});const p=await c.newPage();
-p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+p.on('pageerror',e=>errs.length<4&&errs.push(e.stack.slice(0,400)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 const shot=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:85});
 await p.goto(url);await p.waitForSelector('#boot',{state:'detached'});const info={};
 await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:12,max:25,gold:5e5,jade:600,amber:400,tuto:3,taps:99});S.lv={p:40,v:30,r:30};S.fish=[0,0,1,2,3,4,6,9,12,15];S.fish.forEach(r=>S.fishDisc[r]=1);S.pets={5:1,10:1,7:1,0:2,3:1};S.petEq=[5,10,7];['riz_2','patate_3','fusee_4'].forEach(T.giveWeapon);T.syncSquad();T.startStage()});
@@ -24,12 +24,12 @@ await p.evaluate(()=>{T.S.hunt=1;T.startHunt()});await p.waitForTimeout(3500);aw
 await p.evaluate(()=>{T.G.trees.push({...T.G.trees[0],hp:1e30,max:1e30,u:T.G.cam+60})});await p.waitForTimeout(900);await shot('b7-fin');info.fin=await p.evaluate(()=>T.G.over&&T.G.over.kind);await tap('#modal .btn');info.retour=await p.evaluate(()=>T.G.mode);
 // Diriger la bande : le chef suit le doigt, puis revient seul
 await p.evaluate(()=>{T.RULES.hp=()=>1e30;T.S.s=5;T.startStage()});await p.waitForTimeout(2600);
-const off=()=>p.evaluate(()=>{const x=T.G.pandas[0];return [Math.round(x.ox),Math.round(x.oy)]});
+const off=()=>p.evaluate(()=>{const x=T.G.pandas[0];return [Math.round(x.u-T.G.cam),Math.round(x.v)]});
 info.avantDoigt=await off();await p.mouse.move(240,470);await p.mouse.down();await p.waitForTimeout(900);info.doigtTenu=await off();await shot('b8-diriger');
 await p.mouse.move(110,330,{steps:4});await p.waitForTimeout(900);info.doigtGlisse=await off();await p.mouse.up();await p.waitForTimeout(1200);info.relache=await off();
 // Noix de coco esquivée
 await p.evaluate(()=>{T.S.s=9;T.RULES.bossHp=()=>1e30;T.startStage();T.G.throwIn=.1});await p.waitForTimeout(2500);
-await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:T.G.cam+34+q.ox,v:6+q.oy};T.G.throwIn=9;T.G.throws.push({p:q,q:0,su:a.u+300,sv:-60,tu:a.u,tv:a.v-40,u:0,v:0})});
+await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:q.u,v:q.v};q.hold=3;T.G.throwIn=9;T.G.throws.push({p:q,q:0,su:a.u+300,sv:-60,tu:a.u,tv:a.v-40,u:0,v:0})});
 await p.mouse.move(150,480);await p.mouse.down();await p.waitForTimeout(2000);info.esquive=await p.evaluate(()=>T.G.pandas[0].stun===0);await p.mouse.up();
 // Anglais : ouvre tout et relève les textes non traduits
 await p.evaluate(()=>{T.closeSheet();T.openSheet('reglages');document.querySelector('[data-v=en]').click();T.closeSheet();Object.assign(T.S,{max:60,seeds:1e6,seal:900,jade:9000,skins:['classique','glouton','chef']});T.S.dc=[];T.S.farm=true;T.startStage()});

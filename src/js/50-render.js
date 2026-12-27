@@ -133,14 +133,14 @@ function loot(x,y,k){if(R.loot.length<90)R.loot.push({k,x,y,vx:rand(-190,190),vy
 function render(dt){
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
-  R.flash=Math.max(0,R.flash-dt*1.8);G.wk=(G.wk||0)+((G.walk?1:0)-(G.wk||0))*Math.min(1,dt*7);
+  R.flash=Math.max(0,R.flash-dt*1.8);
   cx.setTransform(1,0,0,1,0,0);cx.drawImage(background(i),0,0);
   cx.setTransform(q,0,0,q,0,0);
   scenery(i);
   const L=[];
   for(const t of G.trees)L.push([toY(t.u,t.v),()=>drawTree(t,i)]);
   for(const p of G.pandas){const a=pandaAt(p);L.push([toY(a.u,a.v),()=>drawPanda(p,a)])}
-  S.petEq.forEach((r,i)=>{if(r===null)return;const [du,dv]=[[-118,58],[-66,128],[18,122]][i],ld=G.pandas[Math.min(i,G.pandas.length-1)]||{},u=G.cam+du+(ld.ox||0)*.9,v=dv+(ld.oy||0)*.8,s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62),b=Math.abs(Math.sin(G.time*8+i*2))*G.wk*9;L.push([toY(u,v),()=>draw(s,toX(u),toY(u,v)-b,1,1,0)])});
+(G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const b=Math.abs(Math.sin(G.time*13));draw(thiefSprite(),toX(m.u),toY(m.u,m.v)-b*13,-1-m.hurt*.15,1-m.hurt*.15,Math.sin(G.time*13)*.09)}])}
   L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
   drawBeams();
@@ -200,7 +200,7 @@ function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.re
 function label(x,y,s,z,c='#fff'){cx.textAlign='center';cx.font=z+'px Lilita';cx.lineWidth=z*.26;cx.lineJoin='round';cx.strokeStyle=INK;cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
 function drawPanda(p,a){
   const s=pandaSprite(p.i);let x=toX(a.u),y=toY(a.u,a.v);if(!s)return;
-  p.wk=(p.wk||0)+((G.walk||p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
+  p.wk=(p.wk||0)+((p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
   if(SKIN[S.wear[p.i]].t===4)draw(glow('gl','#ffd84a'),x,y-60,1.7+Math.sin(G.time*4)*.12,undefined,0,.75);
   cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);
   const f=G.frenzy>0?1.12:1;cx.scale(.66*f*born,.66*f*born);cx.drawImage(s.c,-144,-276,290,294);cx.restore();
