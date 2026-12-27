@@ -5,7 +5,7 @@ function view(round){
 }
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
 const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
-const POS=[[45,6],[-28,-95],[-55,95],[-128,-4]];          // place des pandas dans la formation
+const POS=[[45,6],[-28,-95],[-55,95],[-128,-4],[-20,0]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
 function syncSquad(){
@@ -15,6 +15,7 @@ function syncSquad(){
     if(S.eq[i]&&j<0){G.pandas.push({i,cd:Math.random()*.4,kick:0,stun:0,born:G.time});if(i&&G.time)emit('recruit',{i})}
     if(!S.eq[i]&&j>=0)G.pandas.splice(j,1);
   }
+  if(S.guest&&!G.guest||G.guest&&!G.pandas.some(p=>p.i===4))joinGuest();
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){
@@ -25,7 +26,7 @@ function startStage(){
     addTree(G.cam+440,20,RULES.bossHp(S.s),{boss:world().boss,r:95});emit('boss',{});
   }else{
     // Étapes déjà écrasées : deux fois moins de bambous, pour revenir vite après une renaissance
-    const easy=G.pandas.length&&wMult(wpn(S.eq[G.pandas[0].i]||'sarbacane_0').r)*hitDamage()*speedMult()>RULES.hp(S.s)*4;G.total=easy?6:RULES.trees;
+    const easy=G.pandas.length&&wMult(wpn(eqOf(G.pandas[0].i)||'sarbacane_0').r)*hitDamage()*speedMult()>RULES.hp(S.s)*4;G.total=easy?6:RULES.trees;
     for(let i=0;i<G.total;i++)addTree(G.cam+290+Math.floor(i/4)*112+(i%4)*20+rand(-28,28),clamp([-165,-28,108,245][i%4]+(Math.floor(i/4)%2?34:-16)+rand(-26,26),-185,295),RULES.hp(S.s));
   }
 }
@@ -147,7 +148,7 @@ function moveSquad(dt){
         if(t!==p.goal||!p.side)p.side=Math.random()<.5?-1:1;else p.side=-p.side;
         p.goal=t;p.arc=p.side*rand(.25,.95);p.far=rand(.85,1.12);
       }
-      const t=p.goal,w=S.eq[p.i]?wpn(S.eq[p.i]).t:'sarbacane';
+      const t=p.goal,w=eqOf(p.i)?wpn(eqOf(p.i)).t:'sarbacane';
       if(t){
         const d=(t.boss?Math.max(235,REACH[w]+70):REACH[w])*p.far;
         gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;
@@ -200,13 +201,13 @@ function target(p){
 // Raid et chasse : seule la puissance permanente compte
 const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode';
 function fire(p,extra){
-  let t=S.eq[p.i]&&target(p);if(!t||p.stun>0)return false;
-  const w=wpn(S.eq[p.i]);
+  let t=eqOf(p.i)&&target(p);if(!t||p.stun>0)return false;
+  const w=wpn(eqOf(p.i));
   if(w.t==='fusee'&&G.aimT<=0&&!flatMode()){const c=n=>alive().filter(x=>Math.hypot(x.u-n.u,x.v-n.v)<170).length;t=alive().filter(inRange).sort((a,b)=>c(b)-c(a))[0]}
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
   let d=hitDamage(flatMode())*wMult(w.r)*T.k*over;
   const crit=Math.random()<critRate();if(crit)d*=critMult();
-  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(1+starBonus(S.star[p.i]))*yyMult(w.t)*pagHit(w.t);
+  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(p.i<4?1+starBonus(S.star[p.i]):guestMult())*yyMult(w.t)*pagHit(w.t);
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
@@ -279,9 +280,9 @@ function tap(u,v){
   if(G.frenzy<=0){G.gauge+=1/45;if(G.gauge>=1){G.gauge=0;G.frenzy=RULES.frenzyTime;daily('frenzy');emit('frenzy',{})}}
 }
 function step(dt){
-  G.time+=dt;if(G.pandas.length!==squad())syncSquad();
+  G.time+=dt;if(G.pandas.length!==squad()+(G.guest?1:0))syncSquad();
   if(G.over)return;
-  G.aimT-=dt;
+  if(G.guest)guestStep(dt);G.aimT-=dt;
   if(G.frenzy>0)G.frenzy-=dt;else G.gauge=Math.max(0,G.gauge-dt*.045);
   if(G.mode==='stage')G.earnT+=dt;else G.earn=G.earnT=0;if(G.earnT>=20){S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
@@ -290,9 +291,9 @@ function step(dt){
   moveSquad(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
-    if(!S.eq[p.i])continue;
+    if(!eqOf(p.i))continue;
     p.stun=Math.max(0,p.stun-dt);p.kick=Math.max(0,p.kick-dt*7);p.cd-=dt;
-    if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(S.eq[p.i],flatMode()))*fz;p.cd=fire(p)?1/r:.08}
+    if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(eqOf(p.i),flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
   if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}

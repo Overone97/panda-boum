@@ -26,7 +26,7 @@ const CRYSTAL=`<g transform="translate(0,-52) scale(2.1)">${ICONS.mine}</g>`;
 const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].bam,LANDS[i].ex),1);
 const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
-const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
+const pandaSprite=i=>{const sk=wearOf(i);return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
 const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
 const dragonSprite=n=>sprite('dg_'+dragonForm(n),[-30,-50,300,305],()=>dragonSVG(n),1.15);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
@@ -184,6 +184,7 @@ function onEvent(e){
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
     case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
+    case 'guestEnd':banner('À demain !','Le panda de ton ami rentre chez lui','#8fe8ff');break;
     case 'floor':banner(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
     case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
@@ -329,12 +330,12 @@ function label(x,y,s,z,c='#fff'){cx.textAlign='center';cx.font=z+'px Lilita';cx.
 function drawPanda(p,a){
   const s=pandaSprite(p.i);let x=toX(a.u),y=toY(a.u,a.v);if(!s)return;
   p.wk=(p.wk||0)+((p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
-  if(SKIN[S.wear[p.i]].t===4)draw(glow('gl','#ffd84a'),x,y-60,1.7+Math.sin(G.time*4)*.12,undefined,0,.75);
+  if(SKIN[wearOf(p.i)].t===4)draw(glow('gl','#ffd84a'),x,y-60,1.7+Math.sin(G.time*4)*.12,undefined,0,.75);
   const T0=p.tgt&&p.tgt.hp>0?targetXY(p.tgt)[0]-x:p.run?p.vu:0;if(!p.face)p.face=1;if(T0*p.face<-24)p.face=-p.face;const F=p.face;
   cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);
   const f=G.frenzy>0?1.12:1;cx.scale(.66*f*born*F,.66*f*born);cx.drawImage(s.c,-144,-276,290,294);cx.restore();
   // Arme : vise en douceur, recule dans son axe
-  const g=S.eq[p.i]&&gunSprite(S.eq[p.i]),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
+  if(p.i===4)label(x,y+34,G.guest.name,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-110,-98,250,176);cx.restore()}
   if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}

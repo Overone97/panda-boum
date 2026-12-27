@@ -1,5 +1,5 @@
 // Essaie la sauvegarde en ligne et le classement avec la vraie migration SQL sur un Postgres local.
-// Seule la connexion (invité, Google) est simulée. Avant : base « panda » créée avec la migration 013.
+// Seule la connexion (invité, Google) est simulée. Avant : base « panda » créée avec les migrations 013 et suivantes.
 // Usage : node tools/site.mjs && node tools/compte.mjs [dossier de captures]
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFileSync,existsSync,mkdirSync} from 'node:fs';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';import {join,extname} from 'node:path';
 const {chromium}=createRequire('/')('playwright'),docs=fileURLToPath(new URL('../docs/',import.meta.url)),out=process.argv[2]||'/tmp/compte';mkdirSync(out,{recursive:true});
@@ -12,6 +12,7 @@ sql(null,'truncate auth.users cascade;');
 const users={},b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');let seq=1,offline=false;const calls=[];
 const mk=(google)=>{const id=`00000000-0000-4000-8000-${String(seq++).padStart(12,'0')}`;users[id]={id,aud:'authenticated',role:'authenticated',is_anonymous:!google,identities:google?[{id:'1',provider:'google',identity_data:{}}]:[],app_metadata:{},user_metadata:{},created_at:new Date().toISOString()};sql(null,`insert into auth.users values('${id}',${!google});`);return users[id]};
 const sess=u=>({access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:u.id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})}.c2ln`,token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,refresh_token:'r-'+u.id,user:u});
+const classement=p=>p.evaluate(()=>{T.UI.ftab=1;T.closeSheet();T.openSheet('rang')});
 const uidOf=q=>{try{return JSON.parse(Buffer.from(q.headers().authorization.split(' ')[1].split('.')[1],'base64url')).sub}catch{return null}};
 let gUser=null,known=false;// compte Google de l'essai ; known : déjà utilisé dans un autre jeu
 async function api(rt){
@@ -46,15 +47,16 @@ const game=(max,h,skins=['classique'])=>({v:1,bal:2,castle:{t:0,p:0,b:0},max,s:m
 const R={};
 // 1. Alan rejoint le classement en invité
 const A=await phone(game(32,17,['classique','glouton','chef']));await wire(A);await A.goto(HOME+'?test=1');await ready(A);R.sansCompte=[await st(A),calls.length];
-await A.locator('#b-rang').click();await A.waitForTimeout(400);await A.screenshot({path:out+'/rang-vide.jpg',type:'jpeg'});
+await classement(A);await A.waitForTimeout(400);await A.screenshot({path:out+'/rang-vide.jpg',type:'jpeg'});
 await A.locator('[data-a=join]').click();await A.fill('#nom','A');await click(A,'Valider');await A.waitForTimeout(200);await A.fill('#nom','Alan <b>');await click(A,'Valider');await A.waitForTimeout(200);await A.fill('#nom','Alan');await click(A,'Valider');
 await A.waitForFunction(()=>T.NET.board&&T.NET.board.length);R.alan=await st(A);const code=await A.evaluate(()=>T.NET.board[0].code);
 // 2. Une amie arrive par le lien d'invitation, toute nouvelle
 const B=await phone();await wire(B);await B.goto(HOME+'?test=1&ami='+code);await ready(B);R.lienNettoye=await B.evaluate(()=>location.search);await B.waitForSelector('#modal.on');await B.screenshot({path:out+'/invitation.jpg',type:'jpeg'});
 await click(B,'Rejoindre');await B.waitForTimeout(200);await B.fill('#nom','Zoé');await click(B,'Valider');await B.waitForFunction(()=>T.NET.board&&T.NET.board.length===2);R.zoe=await st(B);
-for(const [n,h,m] of [['Karim',23,41],['Lucie',9,14]]){const u=mk(false);sql(u.id,`select panda_push(${lit(game(m,h))},0);select panda_join('${n}');select panda_add('${code}');`)}
-await A.evaluate(()=>{T.closeSheet();T.openSheet('rang')});await A.waitForFunction(()=>T.NET.board.length===4);await A.waitForTimeout(500);await A.screenshot({path:out+'/rang.jpg',type:'jpeg'});R.tableau=(await st(A)).rang;
+for(const [n,h,m,k,w] of [['Karim',23,41,'samourai','dragon_9'],['Lucie',9,14,'dj','riz_3']]){const u=mk(false);sql(u.id,`select panda_push(${lit({...game(m,h),eq:[k&&w],wear:[k]})},0);select panda_join('${n}');select panda_add('${code}');`)}
+await classement(A);await A.waitForFunction(()=>T.NET.board.length===4);await A.waitForTimeout(500);await A.screenshot({path:out+'/rang.jpg',type:'jpeg'});R.tableau=(await st(A)).rang;
 R.noms=await A.locator('#sheet [data-n]').allTextContents();
+await A.evaluate(()=>{T.UI.ftab=0;T.drawSheet()});await A.locator('[data-v="'+await A.evaluate(()=>T.NET.board.find(r=>r.name==='Karim').code)+'"][data-a=borrow]').click();await A.waitForTimeout(500);await A.screenshot({path:out+'/pandas.jpg',type:'jpeg'});R.leader=await A.evaluate(()=>[T.G.pandas.length,T.S.guest,T.guestMult(),T.NET.board.map(r=>r.lead)]);
 // 3. Alan relie Google, déjà connu dans un autre jeu : sa fiche et ses amis suivent
 known=true;gUser=mk(true);await A.evaluate(()=>T.openSheet('reglages'));await A.waitForTimeout(300);await A.locator('#sheet .body').evaluate(e=>e.scrollTop=9999);await A.screenshot({path:out+'/compte.jpg',type:'jpeg'});
 await A.locator('[data-a=google]').click();await A.waitForTimeout(4000);await A.goto(HOME+'?test=1');await ready(A);
@@ -70,5 +72,5 @@ await A.evaluate(()=>{const m=JSON.parse(localStorage.getItem('panda-boum.sync')
 offline=true;await C.goto(HOME+'?test=1');await ready(C);R.coupure=(await st(C)).etat;errs.length&&(R.coupureMsg=errs.splice(0));offline=false;
 await C.evaluate(()=>T.openSheet('reglages'));await C.locator('[data-a=retry]').click();await C.waitForFunction(()=>T.NET.state==='ok');await C.locator('[data-a=forget]').click();await click(C,'Supprimer');await C.waitForTimeout(1200);R.efface=[(await st(C)).etat,sql(null,`select count(*) from panda_players where name='Alan'`),sql(null,`select count(*) from panda_saves where user_id='${gUser.id}'`)];
 // 7. Anglais : aucun texte oublié
-R.manquants=await C.evaluate(()=>{T.setLang('en');for(const k of ['rang','reglages']){T.closeSheet();T.openSheet(k)}return [...T.MISS]});
+R.manquants=await C.evaluate(()=>{T.setLang('en');for(const [k,t] of [['rang',0],['rang',1],['reglages',0]]){T.UI.ftab=t;T.closeSheet();T.openSheet(k)}return [...T.MISS]});
 console.log(JSON.stringify(R,null,1),'erreurs :',errs);await br.close();srv.close();

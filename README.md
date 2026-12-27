@@ -12,3 +12,7 @@ Jeu de tir incrémental en portrait : une bande de pandas récolte des bambous g
 
 `src/js` : langues (05), volumes et dessins (06, 10 à 14), chiffres du jeu (20), sauvegarde et économie (30), simulation (40), affichage (50), sons (60), menus (70), compte et classement (75), démarrage (90).
 Police Lilita One (licence OFL). Aucun autre élément externe.
+
+## Panda leader (v0.11)
+
+`src/js/46-leader.js` : chaque joueur partage un de ses pandas (`S.lead`). Un ami l'appelle comme cinquième panda, 15 minutes par jour (`GUEST.time`), avec une force ramenée entre 60 % et 110 % de celle de son meilleur panda. Le serveur lit le leader dans la sauvegarde (migration orbiluce `014_panda_leader.sql`).
