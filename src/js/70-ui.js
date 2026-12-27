@@ -43,10 +43,10 @@ function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
-  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
+  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'guerre',G.mode==='guerre');
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?'Guerre de territoire':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -111,7 +111,7 @@ const LOCKS={pagode:[PAG.from,'Atteins l\'étape 3-3 pour ouvrir la Pagode'],ran
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang')refreshBoard();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -341,6 +341,7 @@ function dragDishes(){
 }
 function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${weaponPic(n,100)}</span>${wname(n)} !`)}
 function overModal(o){
+  if(o.kind==='guerre'){duelOver(o);return}
   const back=[['Continuer','g',()=>{startStage();hud(true)}]];
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);

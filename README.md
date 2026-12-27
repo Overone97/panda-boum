@@ -16,3 +16,7 @@ Police Lilita One (licence OFL). Aucun autre élément externe.
 ## Panda leader (v0.11)
 
 `src/js/46-leader.js` : chaque joueur partage un de ses pandas (`S.lead`). Un ami l'appelle comme cinquième panda, 15 minutes par jour (`GUEST.time`), avec une force ramenée entre 60 % et 110 % de celle de son meilleur panda. Le serveur lit le leader dans la sauvegarde (migration orbiluce `014_panda_leader.sql`).
+
+## Guildes et guerre de territoire (v0.12)
+
+`src/js/76-guilde.js` (écrans), `src/js/47-duel.js` (combat 4 contre 4 et sa mise en scène), migration orbiluce `015_panda_guildes.sql`. Une guerre dure 24 heures : 5 zones par guilde, les dégâts restent d'une attaque à l'autre. Le téléphone n'envoie que la zone et l'ordre des pandas ; le serveur lit l'équipe dans la sauvegarde, calcule le combat et compte les points. La force d'un membre ne peut pas dépasser de plus de 6 celle du début de la guerre. Règles modifiées dans `47-duel.js` : modifier aussi le SQL, puis `node tools/duel.mjs` (compare les deux calculs et essaie les triches). La guerre d'essai se joue sans guilde ni réseau.

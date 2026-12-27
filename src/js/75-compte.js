@@ -22,6 +22,7 @@ async function startNet(){
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   const back=/[#&?](access_token|error_code|error)=/.test(location.href),err=/error_code=(\w+)/.exec(location.href);
+  const gu=(q.get('guilde')||'').toUpperCase();if(/^G[A-Z2-9]{5}$/.test(gu)){box.set('guilde',gu);q.delete('guilde');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   NET.cfg=await netConfig();
   if(!NET.cfg){NET.state='absent';return}
   if(err)history.replaceState(null,'',location.pathname);
@@ -30,6 +31,7 @@ async function startNet(){
   if(err&&err[1]==='identity_already_exists'&&NET.state==='ok')return signGoogle(false);
   if(err)toast('La connexion Google n\'a pas abouti');
   if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
+  else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la conquête du territoire avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
 }
 async function openClient(){
   await loadLib();
@@ -49,7 +51,7 @@ async function connect(guest){
     if(!session){NET.user=null;NET.state='off';box.set('compte',null);redrawNet();return false}
     NET.user=session.user;box.set('compte',1);
     const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
-    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();
+    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();await joinPending();
   }catch(e){console.warn('Panda Boum en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
@@ -94,6 +96,7 @@ const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
 async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
+async function joinPending(){const c=box.get('guilde');if(!c||!myRow())return;box.set('guilde',null);await guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')}
 async function addFriend(c){
   try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'30 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
   catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
@@ -105,7 +108,7 @@ function joinModal(){
   modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Tes amis verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
     const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
     if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
-    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=1;openSheet('rang')}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();openSheet('rang')}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
   // Posé à part : un nom de joueur n'est jamais lu comme du code
   if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
 }
@@ -130,7 +133,7 @@ function leaderHtml(){
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
-Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Pandas</button><button data-a="ftab" data-v="1" class="${t?'on':''}">Classement</button></div><div class="body">${t?boardHtml():leaderHtml()}</div>`]}});
+Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Pandas</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?boardHtml():leaderHtml()}</div>`]}});
 // Compte, dans les réglages
 function accountHtml(){
   if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
@@ -157,7 +160,7 @@ Object.assign(ACT,{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
-function fillNames(){if(UI.sheet!=='rang')return;const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
+function fillNames(){if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
 Object.assign(EN,{
  'Entre amis':'With friends','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda','Un cinquième panda se bat avec toi, dans tous les modes.':'A fifth panda fights with you, in every mode.','Temps restant aujourd\'hui':'Time left today',
  'Personnage du jeu':'Game character','Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',

@@ -6,9 +6,9 @@ const {chromium}=createRequire('/')('playwright'),docs=fileURLToPath(new URL('..
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.webmanifest':'application/manifest+json'};
 const srv=createServer((q,r)=>{const f=join(docs,new URL(q.url,'http://x').pathname.replace(/\/$/,'/index.html').slice(1));if(!f.startsWith(docs)||!existsSync(f)){r.writeHead(404).end();return}r.writeHead(200,{'content-type':TY[extname(f)]||'text/plain'}).end(readFileSync(f))}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));const HOME=`http://localhost:${srv.address().port}/`,SB='https://faux.supabase.co',URL0=HOME+'?test=1&api='+SB;
-const lit=v=>v===null||v===undefined?'null':`'${(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")}'`;
-const sql=(uid,q)=>{const s=`${uid?`set role authenticated;select set_config('request.jwt.claim.sub','${uid}',false) \\g /dev/null\n`:''}${q}`;return execFileSync('su',['postgres','-c','psql -q -d panda -tA -v ON_ERROR_STOP=1'],{input:s,stdio:['pipe','pipe','pipe']}).toString().trim()};
-sql(null,'truncate auth.users cascade;');
+const lit=v=>Array.isArray(v)?`'{${v}}'`:v===null||v===undefined?'null':`'${(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")}'`;
+const sql=(uid,q)=>{const s=`${uid?`set role authenticated;select set_config('request.jwt.claim.sub','${uid}',false) \\g /dev/null\n`:''}${q}`;return execFileSync('su',['postgres','-c',`psql -q -d ${process.env.BASE||'panda'} -tA -v ON_ERROR_STOP=1`],{input:s,stdio:['pipe','pipe','pipe']}).toString().trim()};
+sql(null,'truncate auth.users,panda_guilds cascade;');
 const users={},b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');let seq=1,offline=false;const calls=[];
 const mk=(google)=>{const id=`00000000-0000-4000-8000-${String(seq++).padStart(12,'0')}`;users[id]={id,aud:'authenticated',role:'authenticated',is_anonymous:!google,identities:google?[{id:'1',provider:'google',identity_data:{}}]:[],app_metadata:{},user_metadata:{},created_at:new Date().toISOString()};sql(null,`insert into auth.users values('${id}',${!google});`);return users[id]};
 const sess=u=>({access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:u.id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})}.c2ln`,token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,refresh_token:'r-'+u.id,user:u});
@@ -37,7 +37,7 @@ async function api(rt){
 const errs=[],br=await chromium.launch();
 const phone=async(save)=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:'fr-BE'});await c.route(SB+'/**',api);
   if(save)await c.addInitScript(s=>{if(location.hostname==='localhost'&&!localStorage.getItem('panda-boum.save'))localStorage.setItem('panda-boum.save',JSON.stringify(s))},save);
-  const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Panda Boum en ligne/.test(m.text()))errs.push(m.text())});return p};
+  c.setDefaultTimeout(9000);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Panda Boum en ligne/.test(m.text()))errs.push(m.text())});return p};
 const ready=async p=>{await p.waitForFunction(()=>window.T&&!document.querySelector('#boot')&&T.NET.cfg&&T.NET.state!=='attente',null,{timeout:20000});await p.waitForTimeout(300)};
 // Google renvoie sans les paramètres d'essai : on les remet en gardant la réponse
 const wire=p=>p.context().route(u=>u.origin+'/'===HOME&&u.pathname==='/online-config.json',r=>r.fulfill({json:{url:SB,key:'test',google:true}}));
@@ -57,10 +57,22 @@ for(const [n,h,m,k,w] of [['Karim',23,41,'samourai','dragon_9'],['Lucie',9,14,'d
 await classement(A);await A.waitForFunction(()=>T.NET.board.length===4);await A.waitForTimeout(500);await A.screenshot({path:out+'/rang.jpg',type:'jpeg'});R.tableau=(await st(A)).rang;
 R.noms=await A.locator('#sheet [data-n]').allTextContents();
 await A.evaluate(()=>{T.UI.ftab=0;T.drawSheet()});await A.locator('[data-v="'+await A.evaluate(()=>T.NET.board.find(r=>r.name==='Karim').code)+'"][data-a=borrow]').click();await A.waitForTimeout(500);await A.screenshot({path:out+'/pandas.jpg',type:'jpeg'});R.leader=await A.evaluate(()=>[T.G.pandas.length,T.S.guest,T.guestMult(),T.NET.board.map(r=>r.lead)]);
+// 2 bis. Guildes : Alan crée la sienne, Zoé arrive par le lien, un autre groupe est défié
+const guilde=p=>p.evaluate(()=>{T.UI.ftab=2;T.closeSheet();T.openSheet('rang')}),gu=p=>p.evaluate(()=>{const g=T.GU();return g.guild?[g.guild.name,g.guild.members.length,g.war&&[g.war.pts,g.war.foe_pts,g.war.used,g.war.max]]:null});
+await guilde(A);await A.waitForSelector('[data-a=gnew]');await A.locator('[data-a=gnew]').click();await A.fill('#gnom','Les putain');await click(A,'Créer');await A.waitForTimeout(500);R.nomRefuse=await A.locator('#toast').innerText();
+await A.locator('[data-a=gnew]').click();await A.fill('#gnom','Bambous <3');await click(A,'Créer');await A.waitForTimeout(200);await A.fill('#gnom','Les Violets');await A.locator('#modal [data-f="4"]').click();await A.screenshot({path:out+'/guilde-creer.jpg',type:'jpeg'});await click(A,'Créer');await A.waitForFunction(()=>T.GU()&&T.GU().guild);
+const gcode=await A.evaluate(()=>T.GU().guild.code);await B.goto(HOME+'?test=1&guilde='+gcode);await ready(B);await B.waitForTimeout(500);await guilde(B);await B.waitForFunction(()=>T.GU()&&T.GU().guild);R.zoeGuilde=await gu(B);
+{const l=[];for(const n of ['Tom','Mia','Noé']){const u=mk(false);l.push(u.id);sql(u.id,`select panda_push(${lit({...game(30,5,['classique','dj']),inv:{riz_1:2,patate_0:1},eq:['riz_1','riz_1','patate_0'],wear:['dj','classique','classique']})},0);select panda_join('${n}');`)}
+ sql(l[0],`select panda_guild_new('Les Rivaux',2)`);const c=sql(null,`select code from panda_guilds where name='Les Rivaux'`);for(const x of l.slice(1))sql(x,`select panda_guild_join('${c}')`);for(const x of l)sql(x,'select panda_guild()');
+ await guilde(A);await A.waitForSelector(`[data-a=gwar][data-v="${c}"]`);await A.waitForTimeout(300);await A.screenshot({path:out+'/guilde.jpg',type:'jpeg'});await A.locator(`[data-a=gwar][data-v="${c}"]`).click();await A.waitForFunction(()=>T.GU().war);
+ sql(l[0],'select panda_attack(0,0,null)');}
+await A.waitForTimeout(400);await guilde(A);await A.waitForTimeout(500);await A.screenshot({path:out+'/guerre.jpg',type:'jpeg'});
+await A.locator('.zone').nth(0).click();await A.locator('[data-go]').first().click();await click(A,'Attaquer');await A.waitForFunction(()=>T.G.duel,null,{timeout:8000});await A.waitForTimeout(3000);await A.mouse.click(200,400);await A.waitForSelector('#modal.on',{timeout:40000});await A.locator('#modal button').click();await A.waitForTimeout(700);R.guerre=await gu(A);
+sql(null,`update panda_wars set ends=now()-interval '1 second'`);await guilde(A);await A.waitForSelector('#modal.on');R.finGuerre=[await A.locator('#modal').innerText(),await A.evaluate(()=>[T.S.jade,T.S.warGot])];await A.locator('#modal button').click();await guilde(A);await A.waitForTimeout(500);R.pasDeuxFois=await A.evaluate(()=>[T.S.jade,document.querySelector('#modal').classList.contains('on')]);await A.evaluate(()=>T.closeSheet());
 // 3. Alan relie Google, déjà connu dans un autre jeu : sa fiche et ses amis suivent
 known=true;gUser=mk(true);await A.evaluate(()=>T.openSheet('reglages'));await A.waitForTimeout(300);await A.locator('#sheet .body').evaluate(e=>e.scrollTop=9999);await A.screenshot({path:out+'/compte.jpg',type:'jpeg'});
 await A.locator('[data-a=google]').click();await A.waitForTimeout(4000);await A.goto(HOME+'?test=1');await ready(A);
-R.google=[await st(A),await A.evaluate(()=>T.NET.user.identities.length),sql(null,`select count(*) from panda_players where name='Alan'`),await A.evaluate(()=>T.NET.board.find(r=>r.me).code)===code];
+R.guildeSuit=sql(null,`select count(*) from panda_members m join panda_players p using(user_id) where p.name='Alan' and m.chief`);R.google=[await st(A),await A.evaluate(()=>T.NET.user.identities.length),sql(null,`select count(*) from panda_players where name='Alan'`),await A.evaluate(()=>T.NET.board.find(r=>r.me).code)===code];
 // 4. Deuxième téléphone, déjà bien joué : le joueur choisit
 known=false;const C=await phone(game(12,3));await wire(C);await C.goto(HOME+'?test=1');await ready(C);await C.evaluate(()=>{T.openSheet('reglages')});await C.locator('[data-a=google]').click();await C.waitForSelector('#modal.on',{timeout:15000});await C.waitForTimeout(400);await C.screenshot({path:out+'/choix.jpg',type:'jpeg'});
 await click(C,'Celle du compte');await C.waitForTimeout(1200);R.choix=await C.evaluate(()=>[JSON.parse(localStorage.getItem('panda-boum.save')).max,document.querySelector('#modal').classList.contains('on')]);
@@ -72,5 +84,5 @@ await A.evaluate(()=>{const m=JSON.parse(localStorage.getItem('panda-boum.sync')
 offline=true;await C.goto(HOME+'?test=1');await ready(C);R.coupure=(await st(C)).etat;errs.length&&(R.coupureMsg=errs.splice(0));offline=false;
 await C.evaluate(()=>T.openSheet('reglages'));await C.locator('[data-a=retry]').click();await C.waitForFunction(()=>T.NET.state==='ok');await C.locator('[data-a=forget]').click();await click(C,'Supprimer');await C.waitForTimeout(1200);R.efface=[(await st(C)).etat,sql(null,`select count(*) from panda_players where name='Alan'`),sql(null,`select count(*) from panda_saves where user_id='${gUser.id}'`)];
 // 7. Anglais : aucun texte oublié
-R.manquants=await C.evaluate(()=>{T.setLang('en');for(const [k,t] of [['rang',0],['rang',1],['reglages',0]]){T.UI.ftab=t;T.closeSheet();T.openSheet(k)}return [...T.MISS]});
+R.manquants=await C.evaluate(()=>{T.setLang('en');for(const [k,t] of [['rang',0],['rang',1],['rang',2],['reglages',0]]){T.UI.ftab=t;T.closeSheet();T.openSheet(k)}T.newTrial();T.UI.trial=true;T.UI.ftab=2;T.closeSheet();T.openSheet('rang');for(let z=0;z<5;z++){T.zoneModal(z);document.querySelector('#modal').classList.remove('on')}T.attackModal(T.trial().theirs[0]);return [...T.MISS]});
 console.log(JSON.stringify(R,null,1),'erreurs :',errs);await br.close();srv.close();

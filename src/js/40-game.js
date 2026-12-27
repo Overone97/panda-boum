@@ -19,6 +19,7 @@ function syncSquad(){
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){
+  if(G.duel)endDuel();
   if(G.round)view(false);
   G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
@@ -266,7 +267,7 @@ function land(s){
 // Le doigt : vise, déclenche une salve, remplit la jauge de fringale
 let tapWin=[];
 function tap(u,v){
-  if(G.over)return;
+  if(G.over)return;if(G.duel){G.duel.fast=3;return}
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
@@ -280,7 +281,8 @@ function tap(u,v){
   if(G.frenzy<=0){G.gauge+=1/45;if(G.gauge>=1){G.gauge=0;G.frenzy=RULES.frenzyTime;daily('frenzy');emit('frenzy',{})}}
 }
 function step(dt){
-  G.time+=dt;if(G.pandas.length!==squad()+(G.guest?1:0))syncSquad();
+  G.time+=dt;if(G.duel){if(!G.over)duelStep(dt);return}
+  if(G.pandas.length!==squad()+(G.guest?1:0))syncSquad();
   if(G.over)return;
   if(G.guest)guestStep(dt);G.aimT-=dt;
   if(G.frenzy>0)G.frenzy-=dt;else G.gauge=Math.max(0,G.gauge-dt*.045);

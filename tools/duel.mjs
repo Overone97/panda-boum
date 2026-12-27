@@ -1,0 +1,30 @@
+// Vérifie que le combat de guilde donne exactement le même résultat dans le jeu et sur le serveur, puis les refus du serveur.
+// Avant : base « panda » locale avec les migrations 013 à 015. Usage : node tools/duel.mjs
+import vm from 'node:vm';import {readFileSync,readdirSync} from 'node:fs';import {execFileSync} from 'node:child_process';
+const dir=new URL('../src/js/',import.meta.url),src=readdirSync(dir).filter(f=>f<'50').sort().map(f=>readFileSync(new URL(f,dir),'utf8')).join('\n');
+const X=vm.createContext({console,Math,Date,localStorage:{getItem(){return null},setItem(){}},document:{documentElement:{}},navigator:{language:'fr'}});vm.runInContext(src+'\n;globalThis.J={duel,duelHp,guard,WTYPES,SKINS,teamForce}',X);const J=X.J;
+const sql=(q,u)=>execFileSync('su',['postgres','-c',`psql -q -d ${process.env.BASE||'panda'} -tA -v ON_ERROR_STOP=1`],{input:(u?`set role authenticated;select set_config('request.jwt.claim.sub','${u}',false) \\g /dev/null\n`:'')+q,maxBuffer:1e9,stdio:['pipe','pipe','pipe']}).toString().trim();
+const pick=a=>a[Math.floor(Math.random()*a.length)],team=()=>Array.from({length:1+Math.floor(Math.random()*4)},()=>({w:pick(Object.keys(J.WTYPES))+'_'+Math.floor(Math.random()*12),s:'dj',l:Math.floor(Math.random()*150)}));
+const N=400,L=[];for(let i=0;i<N;i++){const a=team(),b=team(),h=J.duelHp(b).map((x,i)=>Math.random()<.3?Math.floor(x*Math.random()):x);if(h.every(x=>!x))h[0]=1;L.push([a,b,h])}
+const out=sql(L.map(([a,b,h])=>`select panda_duel('${JSON.stringify(a)}','${JSON.stringify(b)}','${JSON.stringify(h)}');`).join('\n')).split('\n').map(JSON.parse);
+let bad=0;L.forEach(([a,b,h],i)=>{const j=JSON.parse(JSON.stringify(J.duel(a,b,h))),o=out[i];if(JSON.stringify([j.log,j.won,j.hp])!==JSON.stringify([o.log,o.won,o.hp]))bad++});
+let g=0;for(let f=0;f<150;f+=7)for(let z=0;z<5;z++)for(let n=0;n<4;n++){const s=JSON.parse(sql(`select panda_guard(${f},${z},${n})`)),j=J.guard(f,z,n);if(s.some((x,i)=>x.w!==j[i].w||x.s!==j[i].s||x.l!==j[i].l))g++;if(f>20)break}
+console.log(`combats comparés : ${N}, différents : ${bad} ; gardiens différents : ${g}`);
+// Refus et bornes
+sql('truncate auth.users cascade;truncate panda_guilds cascade;');
+const U=[1,2,3,4].map(i=>`00000000-0000-4000-9000-00000000000${i}`),sv=(o)=>`select panda_push('${JSON.stringify({v:1,max:40,...o})}',0,true);`,base={inv:{riz_2:1,patate_2:1},eq:['riz_2','patate_2'],wear:['classique','classique'],skins:['classique'],star:[0,0,0,0]};
+sql(U.map(u=>`insert into auth.users values('${u}',true);`).join(''));U.forEach((u,i)=>sql(sv(base)+`select panda_join('Joueur ${i}')`,u));
+const R={};const t=(k,q,u=U[0])=>{try{R[k]=sql(q,u)}catch(e){R[k]='refus : '+String(e.stderr).split('\n')[0].slice(0,90)}};
+t('creer',`select panda_guild_new('Alpha',1)`);t('deux',`select panda_guild_new('Autre',1)`);t('nomPris',`select panda_guild_new('ALPHA',1)`,U[1]);t('insulte',`select panda_guild_new('Conn4rd s',1)`,U[1]);t('html',`select panda_guild_new('<b>x</b>',1)`,U[1]);
+t('beta',`select panda_guild_new('Beta',9)`,U[1]);const cb=sql(`select code from panda_guilds where name='Beta'`),ca=sql(`select code from panda_guilds where name='Alpha'`);
+t('rejoint',`select panda_guild_join('${ca.toLowerCase()} ')`,U[2]);t('table',`select * from panda_posts`);t('interne',`select panda_war_fill(1,0,1,1,1)`);t('mouvement',`update panda_wars set pa=999`);
+for(const u of U.slice(0,3))sql('select panda_guild()',u);t('rivaux','select panda_rivals()');t('pasChef',`select panda_war_start('${cb}')`,U[2]);t('avant',`select panda_attack(0,0,null)`);
+t('guerre',`select panda_war_start('${cb}')`);t('encore',`select panda_war_start('${cb}')`);t('postes',`select jsonb_array_length(panda_guild()->'war'->'theirs')`);t('ferme',`select panda_attack(4,0,null)`);t('ferme2',`select panda_attack(2,0,null)`);t('horsCarte',`select panda_attack(9,7,'{9,-1,null}')`);
+// Triche : une sauvegarde gonflée pendant la guerre ne donne que 6 niveaux de plus ; une arme non possédée est ignorée
+sql(sv({...base,inv:{dragon_11:4},eq:['dragon_11','dragon_11','dragon_11','dragon_11'],wear:['celeste','celeste','celeste','celeste'],skins:['celeste'],star:[10,10,99,1e9]}),U[0]);
+const f=x=>Math.floor(x.reduce((a,e)=>a+e.l+10,0)/4),faux=JSON.parse(sql(`select panda_team(data,null) from panda_saves where user_id='${U[0]}'`));t('gonfle',`select panda_attack(0,0,null)->'team'`);R.gonfle='force '+f(JSON.parse(R.gonfle))+' au lieu de '+f(faux)+', début de guerre : '+sql(`select f->>'${U[0]}' from panda_wars`);sql(sv({...base,inv:{riz_0:1},eq:['dragon_11','riz_0'],wear:['celeste']}),U[0]);R.volee=sql(`select panda_team(data,null) from panda_saves where user_id='${U[0]}'`);sql(sv({...base,eq:'x',wear:5,inv:[1],star:null,skins:7}),U[0]);t('casse',`select panda_attack(1,0,null)`);sql(sv(base),U[0]);
+sql(`select panda_guild_join('${ca}')`,U[3]);t('tard',`select panda_attack(1,0,null)`,U[3]);sql(`update panda_posts set hp='[99999999,99999999,99999999,99999999]' where side=1 and zone=1`);R.jusquauMax=[];for(let i=0;i<6;i++)R.jusquauMax.push(JSON.parse(sql('select panda_attack(1,0,null)',U[0])).no||'attaque');
+sql(`update panda_wars set ends=now()-interval '1 second'`);t('fini',`select panda_attack(1,0,null)`,U[1]);t('bilan',`select panda_guild()->'done'`);t('bilan2',`select panda_guild()->'done'`);R.trophees=sql(`select string_agg(name||' '||trophies||' '||wins,', ' order by name) from panda_guilds`);
+t('revanche',`select panda_war_start('${cb}')`);t('entrainement','select panda_war_start(null)');sql(`update panda_wars set ends=now()-interval '1 second'`);t('entr2','select panda_war_start(null)');
+t('depart','select panda_guild_leave()');R.chef=sql(`select name from panda_members join panda_players using(user_id) where chief and guild_id=(select id from panda_guilds where name='Alpha')`);sql('select panda_forget()',U[2]);sql('select panda_guild()',U[3]);R.chef2=sql(`select count(*)||' membre, chef '||bool_or(chief) from panda_members where guild_id=(select id from panda_guilds where name='Alpha')`);sql('select panda_guild_leave()',U[3]);R.vide=sql(`select count(*) from panda_guilds where name='Alpha'`);
+console.log(JSON.stringify(R,null,1));

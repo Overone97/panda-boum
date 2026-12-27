@@ -198,6 +198,21 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .huge{font-size:calc(40*var(--k))}
 .lead{flex:none;width:calc(86*var(--k));height:calc(92*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(18*var(--k));display:grid;place-items:center;overflow:hidden;position:relative}.row.ld{gap:calc(10*var(--k))}.lead .tier{left:0;top:0;transform:scale(.8);transform-origin:0 0}
 .leads{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(10*var(--k))}.leads .card{display:grid;justify-items:center;padding:calc(8*var(--k)) calc(4*var(--k))}.leads .sel{outline:calc(6*var(--k)) solid #2fae5f}
+/* Guildes et guerre */
+#sheet:has(.war){height:86%}.flag{width:calc(76*var(--k));height:calc(88*var(--k));flex:none}.podium .flag{width:calc(140*var(--k));height:calc(160*var(--k))}.guerre #chrono{display:none!important}.guerre #ups,.guerre #fz,.guerre #auto,.guerre #mode,.guerre #prog{display:none}.guerre #exit{bottom:calc(40*var(--k) + var(--sb))}
+.row.gl{gap:calc(12*var(--k))}.row.gl>div{flex:1;min-width:0;font-size:calc(23*var(--k))}.row.gl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.big2{background:linear-gradient(#fff3cf,#ffe09a)}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(8*var(--k));margin-bottom:calc(10*var(--k));padding:calc(12*var(--k));border-radius:calc(24*var(--k));border:calc(3*var(--k)) solid var(--ed);background:linear-gradient(90deg,#35539c,#4a2f63 50%,#a5313d);color:#fff}
+.versus>div{display:grid;justify-items:center;text-align:center;min-width:0}.versus b{font-weight:400;font-size:calc(25*var(--k));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.versus span{font-size:calc(48*var(--k));line-height:1;color:#ffe066}.versus i{font-style:normal;font-size:calc(26*var(--k));opacity:.8}
+.tabs.in{padding:0 0 calc(10*var(--k))}.wmap{position:relative;margin-bottom:calc(12*var(--k));border-radius:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);background:radial-gradient(circle at 50% 40%,#8fd3f0,#3f86b8);overflow:hidden}.wmap.def{background:radial-gradient(circle at 50% 40%,#c9b6f2,#5d4a9c)}.wmap>svg{display:block;width:100%}
+.ways path{fill:none;stroke:#8a6a3c;stroke-width:22;stroke-linecap:round;stroke-dasharray:2 34;opacity:.55}.ways .op{stroke:#ffe9a8;stroke-dasharray:none;opacity:.95}.wmap .shut{filter:grayscale(.75) brightness(.75)}.wmap .down{opacity:.5;filter:grayscale(.6)}
+.zone{position:absolute;transform:translate(-50%,-50%);font:inherit;font-size:calc(24*var(--k));line-height:1.1;color:#fff;background:rgba(42,22,38,.86);border:calc(3*var(--k)) solid #8d7f98;border-radius:calc(18*var(--k));padding:calc(6*var(--k)) calc(14*var(--k)) calc(8*var(--k));min-width:calc(170*var(--k));min-height:calc(76*var(--k));cursor:pointer}
+.zone b{display:block;font-weight:400;font-size:calc(20*var(--k));opacity:.9;white-space:nowrap}.zone::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:calc(120*var(--k))}.zone.live{border-color:#ffe066;box-shadow:0 0 calc(16*var(--k)) rgba(255,224,102,.75)}.zone.won{border-color:#7be08a;background:rgba(28,84,46,.9)}.def .zone.won{border-color:#ff8f80;background:rgba(110,24,36,.9)}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k));margin:calc(6*var(--k)) 0 calc(10*var(--k))}.tm{position:relative;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(18*var(--k));padding:calc(8*var(--k)) calc(5*var(--k));display:grid;justify-items:center;min-width:0}.tm>div{display:grid;justify-items:center;width:100%;margin-top:calc(-14*var(--k))}.tm svg{display:block}.tm .cl{position:absolute;left:calc(-6*var(--k));top:calc(-6*var(--k));width:calc(40*var(--k));height:calc(40*var(--k));z-index:1}
+.tm em{font-style:normal;font-size:calc(22*var(--k));line-height:1.1;color:#fff;background:rgba(36,20,44,.86);border-radius:calc(10*var(--k));padding:0 calc(12*var(--k))}.tm .pb{width:100%;height:calc(16*var(--k));border-width:calc(2*var(--k))}.tm .pb i{background:#5fd46a}.tm.ko{filter:grayscale(1);opacity:.45}.tm.sel{outline:calc(6*var(--k)) solid #2fae5f}#lane .tm{cursor:pointer}
+.lane{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k))}.lane i{font-style:normal;font-size:calc(21*var(--k));color:#7c6d58}.lane .adv{color:#1f8f3f}.lane .dis{color:#d2323f}
+.tri3{display:flex;justify-content:space-around;font-size:calc(22*var(--k));margin:0}.tri3 span{display:flex;align-items:center;gap:calc(6*var(--k))}.tri3 .cl{width:calc(34*var(--k));height:calc(34*var(--k))}
+.post{border-top:calc(3*var(--k)) solid rgba(90,58,44,.25);padding-top:calc(8*var(--k))}.post header{display:flex;align-items:center;justify-content:space-between;min-height:calc(60*var(--k))}.post header b{font-weight:400}.post.down{opacity:.55}.row.log{padding:calc(8*var(--k)) calc(16*var(--k))}.row.log.foe{background:#ffe3dd}
+.flags{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k));margin:calc(14*var(--k)) 0}.flags button{border:0;background:none;border-radius:calc(18*var(--k));padding:calc(6*var(--k));cursor:pointer}.flags .sel{background:#ffe27a;box-shadow:0 0 0 calc(4*var(--k)) #2fae5f}.flags .flag{width:calc(90*var(--k));height:calc(104*var(--k))}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
@@ -1261,7 +1276,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,guestT:0});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,guestT:0,warGot:0});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1465,6 +1480,7 @@ function syncSquad(){
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){
+  if(G.duel)endDuel();
   if(G.round)view(false);
   G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
@@ -1712,7 +1728,7 @@ function land(s){
 // Le doigt : vise, déclenche une salve, remplit la jauge de fringale
 let tapWin=[];
 function tap(u,v){
-  if(G.over)return;
+  if(G.over)return;if(G.duel){G.duel.fast=3;return}
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
@@ -1726,7 +1742,8 @@ function tap(u,v){
   if(G.frenzy<=0){G.gauge+=1/45;if(G.gauge>=1){G.gauge=0;G.frenzy=RULES.frenzyTime;daily('frenzy');emit('frenzy',{})}}
 }
 function step(dt){
-  G.time+=dt;if(G.pandas.length!==squad()+(G.guest?1:0))syncSquad();
+  G.time+=dt;if(G.duel){if(!G.over)duelStep(dt);return}
+  if(G.pandas.length!==squad()+(G.guest?1:0))syncSquad();
   if(G.over)return;
   if(G.guest)guestStep(dt);G.aimT-=dt;
   if(G.frenzy>0)G.frenzy-=dt;else G.gauge=Math.max(0,G.gauge-dt*.045);
@@ -1849,7 +1866,7 @@ function moveGuards(dt){
 // Un ami très avancé ne porte personne : la force de l'invité reste proche de celle du meilleur panda du joueur.
 const GUEST={time:900,min:.6,max:1.1,friends:30};
 const WKEY=/^(sarbacane|riz|baguettes|patate|jaderay|fusee|dragon|yin|yang)_(\d|1[01])$/;
-const eqOf=i=>i<4?S.eq[i]:G.guest?G.guest.w:null,wearOf=i=>i<4?S.wear[i]:G.guest?G.guest.skin:'classique';
+const eqOf=i=>G.duel?duelF(i).w:i<4?S.eq[i]:G.guest?G.guest.w:null,wearOf=i=>G.duel?duelF(i).s:i<4?S.wear[i]:G.guest?G.guest.skin:'classique';
 const guestLeft=()=>Math.max(0,GUEST.time-S.guestT);
 const okLead=l=>!!l&&typeof l.w==='string'&&WKEY.test(l.w)&&!!SKIN[l.skin];
 // Personnage du jeu, pour essayer sans ami. Il porte une arme du même palier que le joueur
@@ -1868,6 +1885,66 @@ function guestStep(dt){S.guestT+=dt;if(!guestLeft()){dropGuest();emit('guestEnd'
 function guestMult(){
   const own=Math.max(...S.eq.map((k,i)=>k?weaponPower(k,i):0)),raw=weaponPower(G.guest.w,-1);
   return clamp(raw,own*GUEST.min,own*GUEST.max)/raw;
+}
+
+// ── 47-duel.js
+// Combat de guilde, 4 pandas contre 4. Mêmes règles que la migration 015 : en ligne, c'est le serveur qui calcule
+// et le jeu rejoue son journal. Ici, le calcul ne sert qu'à la guerre d'essai.
+const CLS=['Rapide','Perçant','Explosif'],CLSOF={sarbacane:0,riz:0,jaderay:0,baguettes:1,yin:1,patate:2,fusee:2,dragon:2,yang:2};
+const clsOf=w=>CLSOF[wpn(w).t],beats=(a,b)=>b===(a+2)%3;      // Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide
+const duelPow=l=>{let p=1000;for(let i=0;i<Math.floor(l/10);i++)p=Math.floor(p*12/10);return p+Math.floor(p*2*(l%10)/100)};
+const duelHp=t=>t.map(f=>duelPow(f.l)*4),teamForce=t=>Math.floor(t.reduce((a,f)=>a+f.l+10,0)/4);
+const myTeam=(order=[0,1,2,3])=>order.filter(i=>S.eq[i]).map(i=>{const w=S.eq[i],t=wpn(w).t;return {w,s:S.wear[i],l:wpn(w).r*10+S.star[i]*3+(SKIN[S.wear[i]].t-1)*5+(isYY(w)?S.yy[t]*2:0),i}});
+function duel(A,B,hb){
+  const T=[A,B],P=T.map(t=>t.map(f=>duelPow(f.l))),C=T.map(t=>t.map(f=>clsOf(f.w))),H=[duelHp(A),[...hb]],log=[];
+  fight:for(let r=0;r<12;r++)for(let i=0;i<4;i++)for(let m=0;m<2;m++){
+    if(!(H[m][i]>0))continue;
+    const e=1-m,alive=H[e].map((h,j)=>h>0?j:-1).filter(j=>j>=0);if(!alive.length)break fight;
+    const k=H[e][i]>0?i:alive[0],c=C[m][i],hits=[];
+    for(const j of [k,...alive.filter(j=>j!==k)]){
+      const q=j===k?[120,85,65][c]:c===2?28:c===1&&hits.length===1?45:0;if(!q)continue;
+      const d=Math.floor(Math.floor(P[m][i]*q/100)*(beats(c,C[e][j])?150:beats(C[e][j],c)?70:100)/100);
+      H[e][j]=Math.max(0,H[e][j]-d);hits.push([j,d]);
+    }
+    log.push([m,i,hits]);
+  }
+  return {log,won:H[1].every(h=>h<=0),hp:H[1]};
+}
+// Gardien : personnage du jeu qui tient un poste sans membre
+function guard(force,z,n){
+  const l=Math.max(0,force-10-(z===4?4:z>1?7:10));
+  return [0,1,2,3].map(i=>({w:['jaderay','baguettes','patate'][(i*(1+n%2)+z+n)%3]+'_'+Math.min(11,Math.floor(l/10)),s:['classique','glouton','chef','sushi','boba','pasteque'][(i+z*2+n)%6],l}));
+}
+
+// ── Mise en scène ── les adversaires sont des pandas comme les autres, numérotés à partir de 10
+const DUELPOS=[[-75,95],[-235,30],[70,215],[-120,235]];
+function startDuel(r,done){
+  view(true);G.mode='guerre';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.timer=0;G.clearT=0;G.over=null;G.guest=null;G.cu=G.cam+MIDU;G.rad=405;G.done=0;G.total=1;G.steer=null;
+  const mk=(f,n,foe,hp)=>{const [u,v]=DUELPOS[n],max=duelPow(f.l)*4;return {i:foe?10+n:f.i??n,n,foe,cd:0,kick:0,stun:0,born:G.time,mob:true,max,hp,u:G.cu+(foe?-u:u),v:(foe?-v:v)+30,vu:0,face:foe?-1:1}};
+  const me=r.team.map((f,n)=>mk(f,n,0,duelPow(f.l)*4)),foe=r.foe.map((f,n)=>mk(f,n,1,r.from[n]));
+  G.duel={r,done,me,foe,at:0,wait:1.2,fast:1};G.pandas=[...me,...foe].filter(p=>p.hp>0);emit('duel',{});
+}
+function endDuel(){G.duel=null;G.pandas=[];G.time||(G.time=0);G.shots=[];syncSquad()}
+const duelF=i=>i>9?G.duel.r.foe[i-10]:G.duel.r.team.find((f,n)=>(f.i??n)===i);
+function duelHit(m,i,hits){
+  const D=G.duel,T=m?D.me:D.foe,w=wpn(duelF((m?D.foe:D.me)[i].i).w);
+  for(const [j,d] of hits){const t=T[j];if(t.hp<=0)continue;t.hp-=d;t.hurt=1;emit('hit',{u:t.u,v:t.v,d,crit:beats(CLSOF[w.t],clsOf(duelF(t.i).w)),tr:t});if(t.hp<=0){t.hp=0;t.dead=G.time;emit('ko',{u:t.u,v:t.v,foe:t.foe})}}
+}
+function duelStep(dt){
+  const D=G.duel;dt*=D.fast;
+  for(const p of G.pandas){p.kick=Math.max(0,p.kick-dt*7);p.hurt=Math.max(0,(p.hurt||0)-dt*5)}
+  for(const s of G.shots){const d=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/d;if(s.q>=1){s.gone=true;emit('impact',{u:s.t.u,v:s.t.v,w:s.w,r:s.r});if(s.hits)duelHit(...s.hits)}}
+  G.shots=G.shots.filter(s=>!s.gone);
+  if((D.wait-=dt)>0)return;
+  const a=D.r.log[D.at];
+  if(!a){if(!G.shots.length&&!G.over){G.over={kind:'guerre',win:D.r.won,r:D.r,done:D.done};emit(D.r.won?'duelWon':'fail2',{})}return}
+  const [m,i,hits]=a,p=(m?D.foe:D.me)[i],t=(m?D.me:D.foe)[hits[0][0]],w=wpn(duelF(p.i).w);
+  // Le tour suivant attend que le tir précédent ait touché quand il vise un panda qui vient de tomber
+  if(p.hp<=0||t.hp<=0){if(G.shots.length)return}
+  D.at++;D.wait=.36;p.kick=1;p.tgt=t;const at={u:p.u,v:p.v};
+  if(w.t==='jaderay'){p.beam={t,till:G.time+.3,r:w.r};duelHit(m,i,hits);emit('burn',{u:t.u,v:t.v,r:w.r})}
+  else for(let n=0;n<(w.t==='riz'?4:1);n++)G.shots.push({p:p.i,w:w.t,r:w.r,a:at,t,q:-n*.03,d:0,bend:w.t==='patate'?70:w.t==='riz'?(n-1.5)*34:12,hits:n?null:[m,i,hits]});
+  emit('fire',{p:p.i,w:w.t,r:w.r});
 }
 
 // ── 50-render.js
@@ -1896,7 +1973,7 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 }
 const LANDS=[...WORLDS,CAVE,PAGODA];
 const CRYSTAL=`<g transform="translate(0,-52) scale(2.1)">${ICONS.mine}</g>`;
-const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
+const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'||G.mode==='guerre'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].bam,LANDS[i].ex),1);
 const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
 const pandaSprite=i=>{const sk=wearOf(i);return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
@@ -2044,7 +2121,7 @@ function hurtText(e,x,y){
   const o=R.texts.find(t=>t.tr===e.tr&&t.t<.22);
   if(o){o.d+=e.d;o.crit=o.crit||e.crit;o.t=Math.min(o.t,.05);o.z=Math.min(o.crit?54:44,o.z+1.5)}
   else{const h=e.boss?rand(100,190):rand(75,125);text(x,y-h,'','#fff',e.crit?38:27);const n=R.texts[R.texts.length-1];n.tr=e.tr;n.d=e.d;n.crit=e.crit}
-  const n=o||R.texts[R.texts.length-1];n.s=(n.crit?'CRIT ':'')+fmt(n.d);n.c=n.crit?'#ffb03a':'#fff';
+  const n=o||R.texts[R.texts.length-1];n.s=(n.crit&&!G.duel?'CRIT ':'')+fmt(n.d);n.c=n.crit?'#ffb03a':'#fff';
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
@@ -2057,6 +2134,10 @@ function onEvent(e){
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
     case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
+    case 'duel':banner('À l\'attaque !','Touche l\'écran pour accélérer','#ff8f80');sfx('boss');break;
+    case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
+    case 'duelWon':R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
+    case 'fail2':sfx('fail');break;
     case 'guestEnd':banner('À demain !','Le panda de ton ami rentre chez lui','#8fe8ff');break;
     case 'floor':banner(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
     case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
@@ -2201,6 +2282,7 @@ function bar(x,y,w,h,f,c){cx.fillStyle=INK;rr(x-4,y-4,w+8,h+8,8);cx.fillStyle='#
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()}
 function label(x,y,s,z,c='#fff'){cx.textAlign='center';cx.font=z+'px Lilita';cx.lineWidth=z*.26;cx.lineJoin='round';cx.strokeStyle=INK;cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
 function drawPanda(p,a){
+  if(p.max&&p.hp<=0){const q=(G.time-p.dead)/.5;const s=pandaSprite(p.i),z=.66*(1-q*.5);if(q<1&&s){cx.save();cx.globalAlpha=1-q;cx.translate(toX(p.u),toY(p.u,p.v)-q*40);cx.scale(z*p.face,z);cx.drawImage(s.c,-144,-276,290,294);cx.restore()}return}
   const s=pandaSprite(p.i);let x=toX(a.u),y=toY(a.u,a.v);if(!s)return;
   p.wk=(p.wk||0)+((p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
   if(SKIN[wearOf(p.i)].t===4)draw(glow('gl','#ffd84a'),x,y-60,1.7+Math.sin(G.time*4)*.12,undefined,0,.75);
@@ -2211,8 +2293,13 @@ function drawPanda(p,a){
   if(p.i===4)label(x,y+34,G.guest.name,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-110,-98,250,176);cx.restore()}
+  if(p.max){const X=x-38,Y=y-168;bar(X,Y,76,12,p.hp/p.max,p.foe?'#ff5d5d':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
   if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
+// Pastille de famille en combat de guilde : éclair, flèche ou explosion
+const CLSC=['#3fa9f5','#a35cf0','#ff7a2e'];
+const CLSD=['M3 -14L-9 3H-1L-4 14L10 -4H1Z','M-12 3V-3H1V-10L13 0L1 10V3Z','M0 -14L4 -5L13 -8L8 0L14 7L5 6L2 14L-3 6L-12 9L-8 1L-14 -5L-4 -5Z'];
+function clsBadge(x,y,c){cx.fillStyle=INK;cx.beginPath();cx.arc(x,y,17,0,7);cx.fill();cx.fillStyle=CLSC[c];cx.beginPath();cx.arc(x,y,14,0,7);cx.fill();cx.save();cx.translate(x,y);cx.scale(.8,.8);cx.fillStyle='#fff';cx.fill(new Path2D(CLSD[c]));cx.restore()}
 function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill()}
 function drawParts(dt){
   for(const p of R.parts){
@@ -2391,10 +2478,10 @@ function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
-  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
+  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'guerre',G.mode==='guerre');
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?'Guerre de territoire':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -2459,7 +2546,7 @@ const LOCKS={pagode:[PAG.from,'Atteins l\'étape 3-3 pour ouvrir la Pagode'],ran
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang')refreshBoard();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -2689,6 +2776,7 @@ function dragDishes(){
 }
 function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${weaponPic(n,100)}</span>${wname(n)} !`)}
 function overModal(o){
+  if(o.kind==='guerre'){duelOver(o);return}
   const back=[['Continuer','g',()=>{startStage();hud(true)}]];
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
@@ -2725,6 +2813,7 @@ async function startNet(){
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   const back=/[#&?](access_token|error_code|error)=/.test(location.href),err=/error_code=(\w+)/.exec(location.href);
+  const gu=(q.get('guilde')||'').toUpperCase();if(/^G[A-Z2-9]{5}$/.test(gu)){box.set('guilde',gu);q.delete('guilde');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   NET.cfg=await netConfig();
   if(!NET.cfg){NET.state='absent';return}
   if(err)history.replaceState(null,'',location.pathname);
@@ -2733,6 +2822,7 @@ async function startNet(){
   if(err&&err[1]==='identity_already_exists'&&NET.state==='ok')return signGoogle(false);
   if(err)toast('La connexion Google n\'a pas abouti');
   if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
+  else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la conquête du territoire avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
 }
 async function openClient(){
   await loadLib();
@@ -2752,7 +2842,7 @@ async function connect(guest){
     if(!session){NET.user=null;NET.state='off';box.set('compte',null);redrawNet();return false}
     NET.user=session.user;box.set('compte',1);
     const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
-    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();
+    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();await joinPending();
   }catch(e){console.warn('Panda Boum en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
@@ -2797,6 +2887,7 @@ const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
 async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
+async function joinPending(){const c=box.get('guilde');if(!c||!myRow())return;box.set('guilde',null);await guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')}
 async function addFriend(c){
   try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'30 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
   catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
@@ -2808,7 +2899,7 @@ function joinModal(){
   modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Tes amis verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
     const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
     if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
-    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=1;openSheet('rang')}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();openSheet('rang')}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
   // Posé à part : un nom de joueur n'est jamais lu comme du code
   if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
 }
@@ -2833,7 +2924,7 @@ function leaderHtml(){
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
-Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Pandas</button><button data-a="ftab" data-v="1" class="${t?'on':''}">Classement</button></div><div class="body">${t?boardHtml():leaderHtml()}</div>`]}});
+Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Pandas</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?boardHtml():leaderHtml()}</div>`]}});
 // Compte, dans les réglages
 function accountHtml(){
   if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
@@ -2860,7 +2951,7 @@ Object.assign(ACT,{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
-function fillNames(){if(UI.sheet!=='rang')return;const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
+function fillNames(){if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
 Object.assign(EN,{
  'Entre amis':'With friends','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda','Un cinquième panda se bat avec toi, dans tous les modes.':'A fifth panda fights with you, in every mode.','Temps restant aujourd\'hui':'Time left today',
  'Personnage du jeu':'Game character','Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',
@@ -2874,6 +2965,160 @@ Object.assign(EN,{
  'Ton nom de panda':'Your panda name','Tes amis verront ce nom. N\'écris pas ton vrai nom complet.':'Your friends will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
  'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',
  'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. L\'autre sera remplacée.':'Your account and this device each have a game. The other one will be replaced.','Ton compte':'Your account','Cet appareil':'This device','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});
+
+// ── 76-guilde.js
+// Guildes et guerre de territoire : écrans. En ligne, tout vient du serveur (panda_guild). La guerre d'essai se joue sans guilde.
+const ZONES=[['Porte de l\'ouest',10],['Porte de l\'est',10],['Bambouseraie de l\'ouest',15],['Bambouseraie de l\'est',15],['Temple',25]],ZXY=[[140,455],[480,455],[120,275],[500,275],[310,128]];
+const GMAX=20,WARJADE={win:60,draw:40,lose:25,npc:[40,15]};
+const clsIcon=c=>`<svg class="cl" viewBox="-17 -17 34 34" aria-hidden="true"><circle r="15.500" fill="${CLSC[c]}" stroke="#2a1626" stroke-width="2.500"/><path d="${CLSD[c]}" fill="#fff" transform="scale(.78)"/></svg>`;
+const FLAGS=[['#ff8a5c','#c22f3a','boss'],['#6fd08a','#1f7f56','recolte'],['#7db7ff','#2c4fb0','vitesse'],['#ffd75e','#c77a10','etoile'],['#c9a0ff','#6a35b8','pagode'],['#7fe3dc','#17757e','mine'],['#ffb3d1','#b83a78','cuisine'],['#9aa3b8','#363f5c','chasse']];
+const flagPic=n=>{const [a,b,i]=FLAGS[n]||FLAGS[7],g='fl'+n;return `<svg class="flag" viewBox="-40 -44 80 92" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M-34 -38Q0 -28 34 -38V4Q32 32 0 44Q-32 32 -34 4Z" fill="url(#${g})" stroke="#2a1626" stroke-width="4" stroke-linejoin="round"/><path d="M-28 -31Q0 -22 28 -31V3Q26 27 0 37Q-26 27 -28 3Z" fill="none" stroke="#ffe9b0" stroke-width="2.500" opacity=".85"/><g transform="scale(.78)">${ICONS[i]}</g></svg>`};
+const TORII=V('M-34 40V-14H-22V40ZM22 40V-14H34V40Z','#d8433c','#5c1420',3)+V('M-44 -12H44V-2H-44Z','#e9574b','#5c1420',3)+V('M-54 -34Q0 -20 54 -34L50 -18Q0 -8 -50 -18Z','#3d2a4a','#1d1026',3)+V('M-6 -19H6V-11H-6Z','#ffd75e','#7a4308',2);
+let GU=null,trial=null;   // GU : réponse du serveur ; trial : guerre d'essai
+const G_=()=>UI.trial?trial:GU&&GU.war;
+const zoneOf=(l,z)=>l.filter(p=>p.z===z),fallen=(l,z)=>zoneOf(l,z).every(p=>p.down);
+const zoneOpen=(l,z)=>z<2||z<4&&fallen(l,z-2)||z===4&&(fallen(l,2)||fallen(l,3));
+
+// ── Guerre d'essai : contre des personnages du jeu, sans enjeu ──
+function newTrial(){
+  const f=teamForce(myTeam()),post=(z,n)=>{const team=guard(f,z,n);return {z,n,name:null,team,hp:duelHp(team),down:false}},five=()=>[0,1,2,3,4].map(z=>post(z,0));
+  trial={trial:1,npc:true,k:1,left:86400,pts:0,foe_pts:123,max:8,used:0,foe:null,theirs:five(),mine:five(),log:[]};
+}
+function trialHit(z,n,order){
+  const w=trial,p=w.theirs.find(p=>p.z===z&&p.n===n),team=myTeam(order),r=duel(team,p.team,p.hp),from=[...p.hp];
+  p.hp=r.hp;p.down=r.won;w.used++;const cap=r.won&&fallen(w.theirs,z),pts=r.won?ZONES[z][1]*(cap?3:1):0;w.pts+=pts;
+  return {...r,team,foe:p.team,from,pts,cap};
+}
+
+// ── Réseau ──
+async function loadGuild(){
+  if(NET.state!=='ok'||!myRow())return;
+  try{GU=await rpc('guild');if(GU.war)GU.war.at0=Date.now();if(!GU.guild)GU.list=await rpc('guild_list');else if(GU.guild.chief&&!GU.war)GU.rivals=await rpc('rivals');warGifts()}catch(e){GU=GU||{err:1}}
+  if(UI.sheet==='rang')drawSheet();
+}
+// Une guerre finie paie une seule fois ceux qui ont attaqué ; les gains sont fixes
+function warGifts(){
+  for(const w of GU.done||[])if(w.id>S.warGot){
+    S.warGot=w.id;const j=w.npc?WARJADE.npc[w.win?0:1]:WARJADE[w.win?'win':w.draw?'draw':'lose'];S.jade+=j;save();sfx(w.win?'win':'ui');
+    modal(`<h2>${w.win?'Territoire conquis !':w.draw?'Égalité !':'Guerre perdue'}</h2><p>${w.pts} points contre ${w.foe_pts}</p><div class="big">${icon('jade')}+${j}</div>`,[['Merci !','g']]);
+  }
+}
+const GMSG={fiche:'Choisis d\'abord un nom',deja:'Tu as déjà une guilde',pris:'Ce nom est déjà pris',inconnu:'Ce code n\'existe pas',plein:'Cette guilde est complète',chef:'Seul le chef peut lancer une guerre',encours:'Une guerre est déjà en cours',demain:'Un seul entraînement par jour',
+ fini:'La guerre est finie',arrive:'Tu es arrivé pendant la guerre : tu attaqueras à la prochaine',attaques:'Tu as utilisé toutes tes attaques',tombe:'Ce poste est déjà tombé',ferme:'Fais d\'abord tomber la zone d\'avant',equipe:'Équipe au moins une arme',guilde:'Tu n\'es plus dans cette guilde'};
+async function guildDo(f,a,good){
+  try{const r=await rpc(f,a);if(typeof r==='string'&&r!=='ok'){sfx('no');toast(f==='war_start'&&r==='pris'?'Cette guilde vient de partir en guerre':GMSG[r])}else{sfx('win');if(good)toast(good)}await loadGuild();return r}
+  catch(e){sfx('no');toast(/nom/.test(e&&e.message)?'Ce nom n\'est pas possible':'Connexion impossible, réessaie plus tard')}
+}
+
+// ── Écrans ──
+const mini=(t,hp)=>`<div class="team">${t.map((f,i)=>`<div class="tm ${hp&&hp[i]<=0?'ko':''}" style="background:${TIERBG[SKIN[f.s].t-1]}">${clsIcon(clsOf(f.w))}${pandaPic(f.s,78)}<div>${weaponPic(f.w,74)}</div><em>${f.l+10}</em>${hp?`<span class="pb"><i style="width:${hp[i]/(duelPow(f.l)*4)*100}%"></i></span>`:''}</div>`).join('')}</div>`;
+const RULE3=`<div class="stat tri3"><span>${[0,1,2].map(c=>clsIcon(c)+CLS[c]).join('</span><span>')}</span></div>`;
+function mapHtml(w){
+  const def=UI.wside&&!w.trial,l=def?w.mine:w.theirs,bam=rich(bambooSVG(WORLDS[0].bam,WORLDS[0].ex)),path=(a,b,o)=>`<path d="M${ZXY[a]}Q${(ZXY[a][0]+ZXY[b][0])/2+(ZXY[a][0]<310?-26:26)} ${(ZXY[a][1]+ZXY[b][1])/2} ${ZXY[b]}" class="${o?'op':''}"/>`;
+  const art=z=>z<2?`<g transform="scale(1.35)">${TORII}</g>`:z<4?[-44,34,-6].map((x,i)=>`<g transform="translate(${x},${46+i*8}) scale(${.5+i*.06})">${bam}</g>`).join(''):`<g transform="scale(2.7)">${ICONS.pagode}</g>`;
+  return `<div class="wmap ${def?'def':''}"><svg viewBox="0 0 620 570"><defs><radialGradient id="wsol" cy=".4"><stop stop-color="#b9dd7a"/><stop offset="1" stop-color="#7fb24e"/></radialGradient></defs>
+   <path d="M60 150Q90 30 310 26Q540 30 566 160Q600 300 580 440Q560 552 310 552Q60 552 40 440Q14 290 60 150Z" fill="#5a4a7e" transform="translate(0,16)"/><path d="M60 150Q90 30 310 26Q540 30 566 160Q600 300 580 440Q560 552 310 552Q60 552 40 440Q14 290 60 150Z" fill="url(#wsol)" stroke="#2a1626" stroke-width="5"/>
+   <path d="M250 300Q310 262 372 300Q400 350 350 384Q300 408 254 376Q222 340 250 300Z" fill="#6cc4e8" stroke="#3d7fa8" stroke-width="5"/><path d="M276 322q18 -10 36 0M300 352q18 -10 36 0" fill="none" stroke="#d9f4ff" stroke-width="5" stroke-linecap="round"/>
+   <g class="ways">${path(0,2,fallen(l,0))}${path(1,3,fallen(l,1))}${path(2,4,fallen(l,2))}${path(3,4,fallen(l,3))}</g>
+   ${[4,2,3,0,1].map(z=>`<g transform="translate(${ZXY[z]})" class="${fallen(l,z)?'down':!zoneOpen(l,z)?'shut':''}"><ellipse cy="${z===4?84:58}" rx="${z===4?92:78}" ry="20" fill="rgba(42,22,38,.25)"/>${art(z)}</g>`).join('')}</svg>
+   ${ZONES.map((o,z)=>{const p=zoneOf(l,z),d=p.filter(x=>x.down).length,open=zoneOpen(l,z);return `<button class="zone ${d===p.length?'won':open?'live':''}" data-a="wzone" data-v="${z}" style="left:${ZXY[z][0]/6.2}%;top:${(ZXY[z][1]+(z===4?92:66))/5.7}%"><b>${o[0]}</b>${d===p.length?(def?'Perdu':'Conquis ✓'):open?`${p.length-d} / ${p.length}`:icon('cadenas',22)}</button>`}).join('')}</div>`;
+}
+function warHtml(w){
+  const left=w.max-w.used,g=GU&&GU.guild,foe=w.foe?`<b data-n="foe"></b>`:'<b>Vieux Bambou</b>';
+  return `<div class="versus"><div>${flagPic(w.trial?3:g.flag)}${w.trial?'<b>Ta guilde</b>':'<b data-n="gname"></b>'}<span>${w.pts}</span></div><i>contre</i><div>${flagPic(w.foe?w.foe.flag:7)}${foe}<span>${w.foe_pts}</span></div></div>
+   <div class="stat">${w.trial?'Guerre d\'essai, contre des personnages du jeu':`Fin de la guerre dans ${clock(w.left-(Date.now()-w.at0)/1000)}`}${w.npc?`<br>Score à battre : ${w.foe_pts}`:''}</div>
+   ${w.trial?'':`<div class="tabs in"><button data-a="wside" data-v="0" class="${UI.wside?'':'on'}">Attaquer</button><button data-a="wside" data-v="1" class="${UI.wside?'on':''}">Défense</button></div>`}
+   ${mapHtml(w)}<div class="stat">${w.late?GMSG.arrive:`Attaques restantes : ${Math.max(0,left)} sur ${w.max}`}</div>${w.foe?'<div style="text-align:center"><button class="btn" data-a="greport">Signaler ce nom</button></div>':''}
+   ${(w.log||[]).length?`<h3>Dernières attaques</h3>${w.log.map((x,i)=>`<div class="row log ${x.us?'':'foe'}"><div><b data-l="${i}"></b>${ZONES[x.z][0]}</div><span class="rw">${x.won?`+${x.pts}`:'Repoussé'}</span></div>`).join('')}`:''}`;
+}
+const HOWTO=`<p>Chaque guilde garde 5 zones. Fais tomber une porte pour ouvrir la bambouseraie, puis le temple. Les dégâts restent : si tu perds, le suivant finit le travail.</p><p>Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide : 50\u00a0% de dégâts en plus.</p>`;
+const trialBtn=()=>`<div style="text-align:center"><button class="btn" data-a="trial">Guerre d'essai</button></div>`;
+function guildHtml(){
+  if(UI.trial)return `${warHtml(trial)}${HOWTO}<div style="text-align:center"><button class="btn" data-a="trialoff">Quitter l'essai</button></div>`;
+  const head='<div class="stat">Forme une guilde de 20 pandas au plus, et pars à la conquête du territoire d\'une autre guilde.</div>';
+  if(NET.state==='absent')return `${head}<div class="hero podium">${flagPic(4)}</div><p>Les guildes marchent sur la page web du jeu, pas dans cet aperçu. Tu peux déjà essayer une guerre ici.</p>${trialBtn()}${HOWTO}`;
+  if(!myRow())return `${head}<div class="hero podium">${flagPic(4)}</div>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div>${trialBtn()}${HOWTO}`;
+  if(!GU||GU.err)return `${head}<p>${GU?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>${trialBtn()}`;
+  const g=GU.guild;
+  if(!g)return `${head}<div style="text-align:center"><button class="btn g" data-a="gnew">Créer une guilde</button><button class="btn" data-a="gcode">Entrer un code</button></div>
+   ${(GU.list||[]).length?`<h3>Guildes ouvertes</h3>${GU.list.map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-g="${i}"></b>Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn g" data-a="gjoin" data-v="${x.code}">Rejoindre</button></div>`).join('')}`:''}${trialBtn()}${HOWTO}`;
+  const me=g.members.find(m=>m.me);
+  return `<div class="row gl big2">${flagPic(g.flag)}<div><b data-n="gname"></b>Force ${g.force} · Trophées : ${g.trophies}<br>Victoires : ${g.wins}</div>${g.chief?'<button class="btn" data-a="gset">Régler</button>':''}</div>
+   ${GU.war?warHtml(GU.war):g.chief?`<h3>Défier une guilde</h3>${(GU.rivals||[]).map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-r="${i}"></b>Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn r" data-a="gwar" data-v="${x.code}">Défier</button></div>`).join('')||'<p>Aucune guilde de ta force n\'est libre en ce moment.</p>'}
+    <div class="row gl">${flagPic(7)}<div><b>Vieux Bambou</b>Personnages du jeu, une fois par jour</div><button class="btn r" data-a="gwar" data-v="">Défier</button></div>`:'<div class="stat">Pas de guerre en cours. Ton chef choisit le prochain adversaire.</div>'}
+   <h3>Ton équipe de défense</h3>${GU.def?mini(GU.def):''}<p>Elle garde une zone à ta place pendant les guerres.</p><div style="text-align:center"><button class="btn" data-a="gdef">Mettre mon équipe actuelle</button></div>
+   <h3>Membres : ${g.members.length} sur ${GMAX}</h3>${g.members.map((m,i)=>`<div class="row rk ${m.me?'done':''}"><div><b data-m2="${i}"></b>${m.chief?'Chef · ':''}Force ${m.force}</div>${me.chief&&!m.me?`<button class="off1" data-a="gkick" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`).join('')}
+   <div class="row"><div><b>Code de la guilde</b><span class="code">${g.code}</span></div><button class="btn g" data-a="ginvite">Inviter</button></div>${HOWTO}
+   <div style="text-align:center"><button class="btn r" data-a="gleave">Quitter la guilde</button></div>`;
+}
+// Noms posés comme du texte, jamais lus comme du code
+function fillGuild(){
+  const q=(s,f)=>document.querySelectorAll(s).forEach(e=>{e.textContent=f(e)}),w=G_(),g=GU&&GU.guild;
+  if(g)q('#sheet [data-n=gname]',()=>g.name);if(w&&w.foe)q('#sheet [data-n=foe]',()=>w.foe.name);
+  if(GU){q('#sheet [data-g]',e=>GU.list[e.dataset.g].name);q('#sheet [data-r]',e=>GU.rivals[e.dataset.r].name);q('#sheet [data-m2]',e=>g.members[e.dataset.m2].name)}
+  if(w)q('#sheet [data-l]',e=>w.log[e.dataset.l].name);
+}
+function zoneModal(z){
+  const w=G_(),def=UI.wside&&!w.trial,l=def?w.mine:w.theirs,p=zoneOf(l,z),open=zoneOpen(l,z),can=!def&&open&&w.used<w.max&&!w.late;sfx('ui');
+  modal(`<h2>${ZONES[z][0]}</h2><p>${ZONES[z][1]} points par poste, ${ZONES[z][1]*2} de plus pour la zone entière.</p>${open?'':`<p>${GMSG.ferme}</p>`}<div class="posts">${p.map((x,i)=>`<div class="post ${x.down?'down':''}"><header><b data-p="${i}"></b>${x.down?'Tombé':can?`<button class="btn r" data-go="${i}">Attaquer</button>`:''}</header>${mini(x.team,x.hp)}</div>`).join('')}</div>`,[['Fermer','']]);
+  document.querySelectorAll('#modal [data-p]').forEach(e=>{e.textContent=p[e.dataset.p].name||tr('Gardien')});
+  document.querySelectorAll('#modal [data-go]').forEach(e=>on(e,()=>{$('#modal').classList.remove('on');attackModal(p[e.dataset.go])}));
+}
+// Avant l'attaque : l'ordre compte, chaque panda vise d'abord celui d'en face
+function attackModal(p){
+  let ord=[0,1,2,3].filter(i=>S.eq[i]),sel=-1,busy=false;
+  const lane=()=>{const t=myTeam(ord);return `<div class="lane">${[0,1,2,3].map(i=>{const f=t[i],j=p.hp[i]>0?i:p.hp.findIndex(h=>h>0),e=p.team[j];if(!f)return '<i></i>';const a=clsOf(f.w),b=clsOf(e.w);return `<i class="${beats(a,b)?'adv':beats(b,a)?'dis':''}">${beats(a,b)?'Avantage':beats(b,a)?'Faible':'Égal'}</i>`}).join('')}</div>${mini(t)}`};
+  const draw=()=>{const e=$('#lane');if(!e)return;e.innerHTML=trHTML(lane());e.querySelectorAll('.tm').forEach((c,i)=>{c.classList.toggle('sel',i===sel);on(c,()=>{sfx('ui');if(sel<0)sel=i;else{[ord[sel],ord[i]]=[ord[i],ord[sel]];sel=-1}draw()})})};
+  const go=async()=>{
+    if(busy)return;busy=true;let r;const free=UI.trial;
+    if(free)r=trialHit(p.z,p.n,ord);
+    else try{if(!await push())await syncSave();r=await rpc('attack',{p_zone:p.z,p_n:p.n,p_order:ord})}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard');return}
+    if(r.no){sfx('no');toast(GMSG[r.no]);loadGuild();return}
+    closeSheet();startDuel(r,free);hud(true);
+  };
+  modal(`<h2>À l'attaque !</h2>${mini(p.team,p.hp)}<div id="lane"></div><p>Touche deux pandas pour les échanger.</p>${RULE3}`,[['Attaquer','r',go],['Annuler','']]);draw();
+}
+function duelOver(o){
+  const r=o.r,left=r.hp.reduce((a,b)=>a+b,0)/duelHp(r.foe).reduce((a,b)=>a+b,0),back=()=>{startStage();UI.ftab=2;openSheet('rang')};
+  modal(o.win?`<h2>${r.cap?'Zone conquise !':'Poste gagné !'}</h2><div class="big">+${r.pts}</div><p>points pour ta guilde</p>`:`<h2>Repoussé…</h2><p>Il leur reste ${Math.ceil(left*100)} % de vie. Les dégâts restent pour la prochaine attaque.</p>`,[['Retour à la carte','g',back]]);
+}
+function guildForm(){
+  let fl=0;modal(`<h2>Ta guilde</h2>${field('gnom','','3 à 16 lettres',16)}<div class="flags">${FLAGS.map((_,i)=>`<button data-f="${i}" class="${i?'':'sel'}">${flagPic(i)}</button>`).join('')}</div>`,[['Créer','g',()=>{const n=$('#gnom').value.trim();if(n.length<3||n.length>16||/[<>&"@/\\]/.test(n)){sfx('no');toast('Il faut 3 à 16 lettres, sans symbole');guildForm();return}guildDo('guild_new',{p_name:n,p_flag:fl},'Guilde créée !')}],['Fermer','']]);
+  $('#gnom').style.textTransform='none';const b=[...document.querySelectorAll('#modal [data-f]')];b.forEach(e=>on(e,()=>{fl=+e.dataset.f;sfx('ui');b.forEach(x=>x.classList.toggle('sel',x===e))}));
+}
+const sure=(t,p,b,f)=>modal(`<h2>${t}</h2><p>${p}</p>`,[['Annuler',''],[b,'r',f]]);
+Object.assign(ACT,{
+ trial(){sfx('ui');newTrial();UI.trial=true;UI.wside=0;drawSheet()},
+ trialoff(){sfx('ui');UI.trial=false;drawSheet()},
+ wside(v){UI.wside=+v;sfx('ui');drawSheet()},
+ wzone(z){zoneModal(+z)},
+ gnew(){sfx('ui');guildForm()},
+ gcode(){sfx('ui');modal(`<h2>Code de la guilde</h2>${field('gcod','','6 caractères',6)}`,[['Rejoindre','g',()=>guildDo('guild_join',{p_code:$('#gcod').value.trim()},'Bienvenue dans la guilde !')],['Fermer','']])},
+ gjoin(c){guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')},
+ gwar(c){guildDo('war_start',{p_code:c||null},'La guerre commence !')},
+ async gdef(){try{await push()}catch(e){}guildDo('guild_def',{p_order:null},'Défense enregistrée')},
+ gkick(i){const m=GU.guild.members[+i];sure('Retirer ce membre ?','Il pourra rejoindre une autre guilde.','Retirer',()=>guildDo('guild_kick',{p_code:m.code}))},
+ gleave(){sure('Quitter la guilde ?','Tu ne pourras plus attaquer dans la guerre en cours.','Quitter',()=>guildDo('guild_leave',{}))},
+ gset(){const g=GU.guild;sfx('ui');modal(`<h2>Régler la guilde</h2><div class="flags">${FLAGS.map((_,i)=>`<button data-f="${i}" class="${i===g.flag?'sel':''}">${flagPic(i)}</button>`).join('')}</div><p>${g.open?'Tout le monde peut rejoindre la guilde.':'Il faut le code pour rejoindre la guilde.'}</p>`,[[g.open?'Fermer aux inconnus':'Ouvrir à tous','',()=>guildDo('guild_set',{p_open:!g.open,p_flag:null})],['Terminé','g']]);
+  const b=[...document.querySelectorAll('#modal [data-f]')];b.forEach(e=>on(e,()=>{b.forEach(x=>x.classList.toggle('sel',x===e));guildDo('guild_set',{p_open:null,p_flag:+e.dataset.f})}))},
+ greport(){sure('Signaler ce nom ?','S\'il est insultant ou choquant, il sera caché après plusieurs signalements.','Signaler',()=>guildDo('guild_report',{p_code:GU.war.foe.code},'Merci, c\'est noté'))},
+ async ginvite(){const url=pageUrl()+'?guilde='+GU.guild.code,text=tr('Rejoins ma guilde sur Panda Boum !');
+  try{if(navigator.share)await navigator.share({title:'Panda Boum',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne le code à tes amis')}}
+});
+Object.assign(EN,{
+ 'Guilde':'Guild','Porte de l\'ouest':'West gate','Porte de l\'est':'East gate','Bambouseraie de l\'ouest':'West bamboo grove','Bambouseraie de l\'est':'East bamboo grove','Temple':'Temple','Rapide':'Fast','Perçant':'Piercing','Explosif':'Explosive',
+ 'Territoire conquis !':'Territory conquered!','Égalité !':'It\'s a draw!','Guerre perdue':'War lost','# points contre #':'# points to #','Merci !':'Thanks!','Tu as déjà une guilde':'You already have a guild','Ce nom est déjà pris':'This name is taken','Cette guilde est complète':'This guild is full','Seul le chef peut lancer une guerre':'Only the leader can start a war','Une guerre est déjà en cours':'A war is already on','Un seul entraînement par jour':'One training war per day',
+ 'La guerre est finie':'The war is over','Tu es arrivé pendant la guerre':'You joined during the war','tu attaqueras à la prochaine':'you can attack in the next one','Tu as utilisé toutes tes attaques':'You have used all your attacks','Ce poste est déjà tombé':'This post has already fallen','Fais d\'abord tomber la zone d\'avant':'Take the zone before it first','Équipe au moins une arme':'Equip at least one weapon','Tu n\'es plus dans cette guilde':'You are no longer in this guild',
+ 'Cette guilde vient de partir en guerre':'This guild just went to war','Ce nom n\'est pas possible':'This name isn\'t allowed','Perdu':'Lost','Conquis':'Taken','Vieux Bambou':'Old Bamboo','Ta guilde':'Your guild','contre':'vs','Guerre d\'essai, contre des personnages du jeu':'Trial war, against game characters','Fin de la guerre dans #':'War ends in #','Score à battre':'Score to beat','Attaquer':'Attack','Défense':'Defence',
+ 'Attaques restantes':'Attacks left','# sur #':'# of #','# sur':'# of','Dernières attaques':'Latest attacks','Repoussé':'Held off','Chaque guilde garde # zones. Fais tomber une porte pour ouvrir la bambouseraie, puis le temple. Les dégâts restent : si tu perds, le suivant finit le travail.':'Each guild holds # zones. Take a gate to open the bamboo grove, then the temple. Damage stays: if you lose, the next player finishes the job.',
+ 'Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide : # de dégâts en plus.':'Fast beats Explosive, Explosive beats Piercing, Piercing beats Fast: # more damage.','Guerre d\'essai':'Trial war','Quitter l\'essai':'Leave the trial','Forme une guilde de # pandas au plus, et pars à la conquête du territoire d\'une autre guilde.':'Form a guild of up to # pandas and conquer another guild\'s territory.',
+ 'Les guildes marchent sur la page web du jeu, pas dans cet aperçu. Tu peux déjà essayer une guerre ici.':'Guilds work on the game\'s web page, not in this preview. You can already try a war here.','Choisir un nom':'Pick a name','Créer une guilde':'Create a guild','Guildes ouvertes':'Open guilds','Force #':'Strength #','Trophées':'Trophies','Victoires':'Wins','Régler':'Settings','Défier une guilde':'Challenge a guild','Défier':'Challenge',
+ 'Aucune guilde de ta force n\'est libre en ce moment.':'No guild of your strength is free right now.','Personnages du jeu, une fois par jour':'Game characters, once a day','Pas de guerre en cours. Ton chef choisit le prochain adversaire.':'No war right now. Your leader picks the next opponent.','Ton équipe de défense':'Your defence team','Elle garde une zone à ta place pendant les guerres.':'It holds a zone for you during wars.','Mettre mon équipe actuelle':'Use my current team',
+ 'Membres':'Members','Chef':'Leader','Code de la guilde':'Guild code','Quitter la guilde':'Leave guild','# points par poste, # de plus pour la zone entière.':'# points per post, # more for the whole zone.','Tombé':'Fallen','Gardien':'Guardian','Avantage':'Strong','Faible':'Weak','Égal':'Even','À l\'attaque !':'Attack!','Touche l\'écran pour accélérer':'Tap the screen to speed up','Touche deux pandas pour les échanger.':'Tap two pandas to swap them.','Annuler':'Cancel',
+ 'Zone conquise !':'Zone taken!','Poste gagné !':'Post taken!','points pour ta guilde':'points for your guild','Repoussé…':'Held off…','Il leur reste # de vie. Les dégâts restent pour la prochaine attaque.':'They have # health left. The damage stays for the next attack.','Retour à la carte':'Back to the map','# à # lettres':'# to # letters','Créer':'Create','Guilde créée !':'Guild created!','Bienvenue dans la guilde !':'Welcome to the guild!','La guerre commence !':'The war begins!','Défense enregistrée':'Defence saved',
+ 'Retirer ce membre ?':'Remove this member?','Il pourra rejoindre une autre guilde.':'They can join another guild.','Quitter la guilde ?':'Leave the guild?','Tu ne pourras plus attaquer dans la guerre en cours.':'You won\'t be able to attack in the current war.','Quitter':'Leave','Régler la guilde':'Guild settings','Tout le monde peut rejoindre la guilde.':'Anyone can join the guild.','Il faut le code pour rejoindre la guilde.':'A code is needed to join the guild.','Fermer aux inconnus':'Close to strangers','Ouvrir à tous':'Open to all','Terminé':'Done',
+ 'Signaler ce nom ?':'Report this name?','S\'il est insultant ou choquant, il sera caché après plusieurs signalements.':'If it is offensive, it will be hidden after several reports.','Signaler':'Report','Signaler ce nom':'Report this name','Merci, c\'est noté':'Thanks, noted','Rejoins ma guilde sur Panda Boum !':'Join my guild on Panda Boum!','Donne le code à tes amis':'Give the code to your friends','Guerre de territoire':'Territory war','Une guilde t\'invite !':'A guild invited you!','Pars à la conquête du territoire avec elle.':'Conquer the territory with them.'
+});
 
 // ── 90-main.js
 // Démarrage et boucle principale
@@ -2932,7 +3177,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={callGuest,master,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,master,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>
