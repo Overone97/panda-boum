@@ -157,7 +157,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 #chrono,#exit{display:none}.duel #chrono{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:calc(100*var(--k) + var(--st));width:calc(340*var(--k));height:calc(40*var(--k))}
 #chrono>svg{position:absolute;left:calc(-22*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));z-index:1}#chrono>div{flex:1;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(16*var(--k));background:#241a33;overflow:hidden}#chrono i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#8ff0c4,#2fb87a)}#chrono.vite i{background:linear-gradient(#ff9a86,#e8434b)}#chrono b{position:absolute;left:0;right:0;text-align:center;font-weight:400;font-size:calc(26*var(--k))}
 .duel #exit{display:block;position:absolute;left:0;bottom:calc(206*var(--k) + var(--sb));border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0;font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
-.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #dots{display:none}
+.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #b-renfort,.duel #dots{display:none}
 #sheet:has(.fix){height:84%}
 /* Passe de combat */
 #b-passe{--a:#ffcf5a;--b:#a8500c;left:0;top:calc(216*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
@@ -177,3 +177,5 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 /* Château */
 .hero.keep{background:linear-gradient(#40356f,#7b6bb5)}.hero.keep svg{height:calc(250*var(--k));width:auto}.prices{display:flex;gap:calc(14*var(--k))}
 #chrono.foes>svg{display:none}#chrono.foes i{background:linear-gradient(#ff8f80,#d63b4a)}
+/* Renfort */
+#b-renfort{--a:#ffb35a;--b:#a33a0c;position:absolute;left:calc(88*var(--k));top:calc(216*var(--k) + var(--st))}#b-renfort.rest>svg{filter:grayscale(1);opacity:.55}#b-renfort.live{box-shadow:0 0 0 calc(3*var(--k)) #ffe066,0 0 calc(22*var(--k)) calc(4*var(--k)) #ffb35a}

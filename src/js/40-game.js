@@ -4,7 +4,7 @@ function view(round){
   VX=round?1:.87;VY=round?0:.49;G.cv=0;G.round=round;G.pets=null;G.camTo=undefined;for(const p of G.pandas){p.u=p.v=undefined;p.goal=p.tgt=p.beam=null}
 }
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
-const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null};
+const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
 const POS=[[45,6],[-28,-95],[-55,95],[-128,-4]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
@@ -95,6 +95,20 @@ function moveFoes(dt){
   }
 }
 
+// Renfort : il survole la bande et tire comme les quatre pandas réunis. Son temps ne s'écoule que dans l'aventure
+function callAlly(){
+  if(G.mode!=='stage'||G.ally>0||!allyReady())return false;
+  G.ally=RULES.allyTime;G.allyAge=0;G.allyCd=.9;G.allyPos=null;S.allyAt=Date.now()+RULES.allyEvery*1000;S.allyN++;emit('ally',{});return true;
+}
+function stepAlly(dt){
+  G.ally-=dt;G.allyAge+=dt;G.allyCd-=dt;
+  const m=G.mid||{u:G.cam,v:0},a=G.allyPos=G.allyPos||{u:m.u-60,v:m.v},k=Math.min(1,dt*2.2);a.u+=(m.u-40-a.u)*k;a.v+=(m.v*.6-a.v)*k;
+  if(G.allyCd>0||G.ally<.7)return;
+  const t=alive().filter(inRange).sort((x,y)=>(y.boss?1:0)-(x.boss?1:0)||Math.hypot(x.u-m.u,x.v-m.v)-Math.hypot(y.u-m.u,y.v-m.v))[0];
+  if(!t){G.allyCd=.1;return}
+  const crit=Math.random()<critRate();G.allyCd=RULES.allyRate;G.allyT=t;
+  G.shots.push({p:0,ally:1,w:'sarbacane',r:7,a:{u:a.u,v:a.v},m:[a.f<0?-70:70,-245],t,q:0,d:bandDps()*RULES.allyRate*(crit?critMult():1)*(G.frenzy>0?RULES.frenzyMult:1),crit,bend:10});emit('allyFire',{});
+}
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
 // sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
@@ -270,6 +284,7 @@ function step(dt){
     p.stun=Math.max(0,p.stun-dt);p.kick=Math.max(0,p.kick-dt*7);p.cd-=dt;
     if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(S.eq[p.i],flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
+  if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
   for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);

@@ -163,7 +163,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 #chrono,#exit{display:none}.duel #chrono{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:calc(100*var(--k) + var(--st));width:calc(340*var(--k));height:calc(40*var(--k))}
 #chrono>svg{position:absolute;left:calc(-22*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));z-index:1}#chrono>div{flex:1;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(16*var(--k));background:#241a33;overflow:hidden}#chrono i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#8ff0c4,#2fb87a)}#chrono.vite i{background:linear-gradient(#ff9a86,#e8434b)}#chrono b{position:absolute;left:0;right:0;text-align:center;font-weight:400;font-size:calc(26*var(--k))}
 .duel #exit{display:block;position:absolute;left:0;bottom:calc(206*var(--k) + var(--sb));border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0;font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
-.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #dots{display:none}
+.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #b-renfort,.duel #dots{display:none}
 #sheet:has(.fix){height:84%}
 /* Passe de combat */
 #b-passe{--a:#ffcf5a;--b:#a8500c;left:0;top:calc(216*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
@@ -183,6 +183,8 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 /* Château */
 .hero.keep{background:linear-gradient(#40356f,#7b6bb5)}.hero.keep svg{height:calc(250*var(--k));width:auto}.prices{display:flex;gap:calc(14*var(--k))}
 #chrono.foes>svg{display:none}#chrono.foes i{background:linear-gradient(#ff8f80,#d63b4a)}
+/* Renfort */
+#b-renfort{--a:#ffb35a;--b:#a33a0c;position:absolute;left:calc(88*var(--k));top:calc(216*var(--k) + var(--st))}#b-renfort.rest>svg{filter:grayscale(1);opacity:.55}#b-renfort.live{box-shadow:0 0 0 calc(3*var(--k)) #ffe066,0 0 calc(22*var(--k)) calc(4*var(--k)) #ffb35a}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
@@ -229,6 +231,23 @@ Gratuit|Free
 Premium|Premium
 Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.|Level up with daily missions, the arena, the mine, raids and hunts.
 Mine|Mine
+Économie de batterie|Battery saver
+# images par seconde au lieu de #|# frames per second instead of #
+Renfort|Backup
+Renfort !|Backup!
+Le panda roux arrive, aussi fort que ta bande|The red panda is here, as strong as your squad
+Atteins l'étape # pour appeler le renfort|Reach stage # to call for backup
+Le renfort est déjà là|Backup is already here
+Le renfort ne vient que dans l'aventure|Backup only comes in the adventure
+Le renfort se repose : #|Backup is resting: #
+Une arme gratuite t'attend !|A free weapon is waiting!
+Nettoie une arène pour gagner du jade|Clear an arena to earn jade
+Échange ton jade contre une arme|Trade your jade for a weapon
+Glisse une arme sur une autre du même palier pour les fusionner|Drag a weapon onto another of the same tier to merge them
+Un boss ! Appelle le panda roux|A boss! Call the red panda
+Viens défendre le château|Come defend the castle
+La mine ouvre # fois par jour : choisis ton moment|The mine opens # times a day: pick your moment
+Bloqué ? Renais pour repartir plus fort|Stuck? Be reborn to come back stronger
 Défendre le château|Defend the castle
 Défendre|Defend
 Vague #|Wave #
@@ -902,6 +921,7 @@ Object.assign(ICONS,{
  chasse:O(0,0,28,gr('#ff9a86','#c8202f'),'#64091a')+O(0,0,20.5,'#fff4e2')+O(0,0,14,gr('#ff8a78','#d62a38'))+`<path d="M-19 -5Q0 -14 19 -5Q21 6 10 7Q4 7 0 2Q-4 7 -10 7Q-21 6 -19 -5Z" fill="${gv('#4a4363','#191327')}" stroke="#0d0918" stroke-width="2.2"/><path d="M-13 -2Q-8 -5 -4 0Q-9 4 -13 -2ZM13 -2Q8 -5 4 0Q9 4 13 -2Z" fill="#ffe27a"/>`+W('M-20 -14Q-13 -23 -2 -24',.6,3),
  renaissance:V('M0 18Q-32 20 -30 -1Q-15 -2 0 18ZM0 18Q32 20 30 -1Q15 -2 0 18Z',gv('#f3c4ff','#b04fe6'),'#4a1173')+V('M0 19Q-25 9 -20 -16Q-4 -8 0 19ZM0 19Q25 9 20 -16Q4 -8 0 19Z',gv('#ffdcff','#c667f2','#8d2fce'),'#4a1173')+V('M0 21Q-15 2 0 -28Q15 2 0 21Z',gv('#fff2ff','#e08cff','#9a3bdc'),'#4a1173')+W('M-3 -13Q-7 0 -3 10',.8,2.6)+EL(0,23,17,3.8,gv('#8ff0b8','#249a68'),'#0b4d33')+O(-22,-22,2.4,'#fff')+O(23,-24,1.8,'#fff'),
  mine:V('M-29 25L-23 6L-12 1L2 6L18 2L29 25Z',gv('#8d94b3','#4a4f6d'),'#22253a')+V('M-13 20L-19 -6L-11 -17L-3 -7L-2 20Z',gv('#b8ffdf','#2fc98a','#0f8a5c'),'#054a31')+V('M-6 22L-5 -18L4 -30L13 -17L12 22Z',gv('#dcfff0','#45e0a2','#109a66'),'#054a31')+V('M11 23L14 2L21 -6L26 4L22 23Z',gv('#b8ffdf','#2fc98a','#0f8a5c'),'#054a31')+W('M-1 -16L4 -24L5 16L0 18Z',.55)+W('M-15 -5L-11 -11L-10 14L-12 14Z',.45)+W('M17 3L20.5 -1L20 18H18Z',.45),
+ renfort:V('M-25 -13H25V-7H-25Z',gv('#a8b0d0','#4b5278'),'#1d1a33')+V('M-13 -17Q0 -24 13 -17V-3Q0 4 -13 -3Z',gv('#8cf0c4','#1f8f66'),'#04382a')+C(0,-10,4.5,'#ff5a4a',2)+[-22,22].map(x=>`<ellipse cx="${x}" cy="-18" rx="10" ry="3.2" fill="#e8f4ff" stroke="#1d1a33" stroke-width="2"/>`).join('')+`<path d="M-8 0L-10 9M8 0L10 9" stroke="#ffcf5a" stroke-width="3"/>`+V('M-17 5Q-19 -1 -12 1L-7 5H7L12 1Q19 -1 17 5Q20 27 0 28Q-20 27 -17 5Z',gv('#f59a58','#c04e1c'),'#5c1d05')+V('M-14 9H14Q14 17 7 17Q2 17 0 13Q-2 17 -7 17Q-14 17 -14 9Z',gv('#bff4ff','#3aa6d8'),'#33201a')+`<ellipse cx="0" cy="22" rx="3.5" ry="2.4" fill="#24180f"/>`,
  passe:V('M-17 4L-23 29L-12 24L-6 30L-1 8Z',gv('#ff8a78','#c8202f'),'#64091a')+V('M17 4L23 29L12 24L6 30L1 8Z',gv('#ff8a78','#c8202f'),'#64091a')+V('M0 -31L7 -26L16 -27L19 -18L26 -13L23 -4L26 5L17 9L12 16L3 13L-6 16L-12 9L-21 7L-22 -3L-27 -11L-19 -17L-17 -26L-8 -26Z',GOLD,GO)+O(0,-7,14,gv('#8ff0a0','#2f9a52'),'#14512a')+V('M-1.8 3V-8Q-10 -8 -10 -16Q-2 -16 0 -10Q2 -17 10 -17Q10 -8 2 -7V3Z',gv('#ffffff','#e8ffd0'),'#14512a',1.6),
  missions:V('M-19 -22H17V20Q17 26 11 26H-13Q-19 26 -19 20Z',gv('#fffaf0','#f0d9a8'),'#6b431a')+V('M-24 -28H22Q27 -28 27 -23Q27 -18 22 -18H-24Q-29 -18 -29 -23Q-29 -28 -24 -28Z',gv('#ff8a78','#c8202f'),'#64091a')+W('M-23 -25H20',.55,2)+[-8,5,18].map((y,i)=>`<path d="M-13 ${y}l3 3.4 6 -7" fill="none" stroke="${i<2?'#28a55a':'#c9b48a'}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 ${y}H11" stroke="#b08d5a" stroke-width="3.4" stroke-linecap="round"/>`).join('')+O(18,20,8,GOLDR,GO)+W('M14 18Q15 14.5 18.5 14.5',.8,1.8),
  boost:V('M0 -30Q15 -18 13 5L21 15V24L10 18H-10L-21 24V15L-13 5Q-15 -18 0 -30Z',gv('#ffffff','#e2e7f5','#aab4d3'),'#2b3158')+V('M0 -30Q9 -23 11.5 -13H-11.500Q-9 -23 0 -30Z',gv('#ff8a78','#d62a38'),'#64091a',2.2)+V('M13 5L21 15V24L10 18ZM-13 5L-21 15V24L-10 18Z',gv('#ff8a78','#d62a38'),'#64091a',2.2)+O(0,-3,6,gr('#c9f6ff','#2a8fd6'),'#2b3158')+V('M-7 19H7Q8 26 0 32Q-8 26 -7 19Z',gv('#fff3a0','#ff8a1f'),'#8a2f06',2)+W('M-8 -8V9',.8,2.6),
@@ -980,6 +1000,24 @@ Object.assign(WEAPONS,{
   +k.band(34,15,6)+k.band(-41,14,6)+[-22,-4].map(x=>V(`M${x} -13L${x-5} -25L${x+13} -13Z`,k.tr,k.to,1.7)).join('')+k.gem(-29,7,3.8)+k.glow(100,4,24,'#ffe27a')}
 });
 
+// ── 15-renfort.js
+// Renfort : un panda roux accroché à son drone. Même famille de dessin que la bande, silhouette et couleurs à lui
+const ROTORS=[[22,-104],[178,-104]];
+const allyArt=()=>{
+  const O='#e0702f',D='#8f3410',W='#fff3e2';
+  const tail=`<path d="M136 190Q196 206 204 150Q206 118 184 116" fill="none" stroke="#5c1d05" stroke-width="37" stroke-linecap="round"/><path d="M136 190Q196 206 204 150Q206 118 184 116" fill="none" stroke="${O}" stroke-width="30" stroke-linecap="round"/><path d="M136 190Q196 206 204 150Q206 118 184 116" fill="none" stroke="${D}" stroke-width="30" stroke-dasharray="13 17" stroke-dashoffset="-14"/>`;
+  const ear=k=>`<g transform="${k<0?'translate(200 0) scale(-1 1)':''}">${V('M30 62Q18 22 34 12Q60 14 74 34Z',gv('#f08a48','#b8481a'),'#5c1d05',3.2)}${V('M38 48Q32 28 40 23Q54 26 60 36Z',gv('#ffffff','#f3d9c0'),'#c98a5a',1.4)}</g>`;
+  const cheek=k=>`<g transform="${k<0?'translate(200 0) scale(-1 1)':''}"><path d="M28 88Q42 92 52 112Q60 128 78 134Q50 136 36 118Q28 104 28 88Z" fill="${W}"/><ellipse cx="66" cy="54" rx="13" ry="7.500" transform="rotate(-22 66 54)" fill="${W}"/></g>`;
+  // Le drone : coque blindée, bras, moteurs. Les hélices tournent, elles sont dessinées en direct
+  const drone=`<path d="M62 126L84 -82M138 126L116 -82" stroke="#2a2035" stroke-width="7"/><path d="M62 126L84 -82M138 126L116 -82" stroke="#ffcf5a" stroke-width="3"/>`
+   +ROTORS.map(([x])=>V(`M100 -92L${x} -98V-88L100 -76Z`,gv('#8c94b8','#3f4566'),'#1d1a33',3)+V(`M${x-9} -104h18v20h-18z`,gv('#ffd76a','#c9791a'),'#5c2d05',3)).join('')
+   +V('M62 -92Q66 -116 100 -118Q134 -116 138 -92Q134 -70 100 -68Q66 -70 62 -92Z',gv('#7fe0b4','#1f8f66','#0c5a42'),'#04382a',3.4)+W1('M74 -100Q82 -110 104 -111',.6)
+   +`<circle cx="100" cy="-89" r="11" fill="#12202e" stroke="#04382a" stroke-width="3"/><circle cx="100" cy="-89" r="6" fill="#ff5a4a"/><circle cx="97.500" cy="-91.500" r="2" fill="#fff"/>`;
+  const goggles=V('M34 50Q100 22 166 50L163 66Q100 40 37 66Z',gv('#6b4a34','#33201a'),'#1a0e0a',3)+[74,126].map(x=>V(`M${x-19} 44Q${x} 30 ${x+19} 44Q${x+20} 62 ${x} 63Q${x-20} 62 ${x-19} 44Z`,gv('#ffe9a0','#d98a1a'),'#5c2d05',3)+`<ellipse cx="${x}" cy="48" rx="12.500" ry="9.500" fill="${gv('#d6fbff','#3aa6d8')}"/>`+W1(`M${x-7} 45q4 -5 9 -5`,.85)).join('');
+  return panda({fur:O,black:'#3a2226',hi:'#7a4a48',iris:'#2f8f5a',eye:'fier',noEars:1,back:tail,headIn:cheek(1)+cheek(-1),mouth:'open',over:ear(1)+ear(-1),hat:goggles,bodyOver:L('M66 134L128 200M134 134L72 200','#ffcf5a',6),weapon:'jaderay_6'}).replace(/<ellipse cx="100" cy="224"[^>]*\/>/,'')+drone;
+};
+const W1=(d,o)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="${o}"/>`;
+
 // ── 20-data.js
 // Règles et chiffres du jeu
 const WORLDS=[
@@ -1052,6 +1090,8 @@ const CASTLE={t:['Tour de guet','Tire sur l\'ennemi le plus proche',10,60,1.55],
 // Ennemis du château : [dessin, vie, vitesse, taille, première vague]
 const FOES=[['singe',1,54,1,1],['sanglier',.8,78,.4,4],['yeti',2.2,38,.46,8],['lion',1.6,52,.42,13],['lave',1.3,68,.42,19]];
 const RULES={
+ // Renfort : le panda roux vaut la bande entière à lui seul, une fois par heure, le temps d'un boss. Aventure seulement
+ allyEvery:3600,allyTime:30,allyFrom:4,allyRate:.25,
  // Fusion automatique : ouverte à tous pour l'instant. Passer à false la réserve aux joueurs qui l'ont débloquée (S.autoMergeOwned), sans autre changement
  autoMergeFree:true,mergeEvery:.6,
  dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,boostStep:300,boostMax:1800,
@@ -1111,7 +1151,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1206,6 +1246,7 @@ const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i]));
 const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
+const allyReady=()=>S.max>=RULES.allyFrom&&Date.now()>=S.allyAt;
 // Galerie de départ : la plus profonde que la bande nettoie en deux secondes environ
 const mineStart=()=>{const d=bandDps()*2;let n=1;while(n<400&&RULES.mineHp(n+1)*RULES.mineRocks<d)n++;return n};
 // Château : la tour suit la force permanente de la bande, comme le reste de la chasse
@@ -1298,7 +1339,7 @@ function view(round){
   VX=round?1:.87;VY=round?0:.49;G.cv=0;G.round=round;G.pets=null;G.camTo=undefined;for(const p of G.pandas){p.u=p.v=undefined;p.goal=p.tgt=p.beam=null}
 }
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
-const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null};
+const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
 const POS=[[45,6],[-28,-95],[-55,95],[-128,-4]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
@@ -1389,6 +1430,20 @@ function moveFoes(dt){
   }
 }
 
+// Renfort : il survole la bande et tire comme les quatre pandas réunis. Son temps ne s'écoule que dans l'aventure
+function callAlly(){
+  if(G.mode!=='stage'||G.ally>0||!allyReady())return false;
+  G.ally=RULES.allyTime;G.allyAge=0;G.allyCd=.9;G.allyPos=null;S.allyAt=Date.now()+RULES.allyEvery*1000;S.allyN++;emit('ally',{});return true;
+}
+function stepAlly(dt){
+  G.ally-=dt;G.allyAge+=dt;G.allyCd-=dt;
+  const m=G.mid||{u:G.cam,v:0},a=G.allyPos=G.allyPos||{u:m.u-60,v:m.v},k=Math.min(1,dt*2.2);a.u+=(m.u-40-a.u)*k;a.v+=(m.v*.6-a.v)*k;
+  if(G.allyCd>0||G.ally<.7)return;
+  const t=alive().filter(inRange).sort((x,y)=>(y.boss?1:0)-(x.boss?1:0)||Math.hypot(x.u-m.u,x.v-m.v)-Math.hypot(y.u-m.u,y.v-m.v))[0];
+  if(!t){G.allyCd=.1;return}
+  const crit=Math.random()<critRate();G.allyCd=RULES.allyRate;G.allyT=t;
+  G.shots.push({p:0,ally:1,w:'sarbacane',r:7,a:{u:a.u,v:a.v},m:[a.f<0?-70:70,-245],t,q:0,d:bandDps()*RULES.allyRate*(crit?critMult():1)*(G.frenzy>0?RULES.frenzyMult:1),crit,bend:10});emit('allyFire',{});
+}
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
 // sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
@@ -1564,6 +1619,7 @@ function step(dt){
     p.stun=Math.max(0,p.stun-dt);p.kick=Math.max(0,p.kick-dt*7);p.cd-=dt;
     if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(S.eq[p.i],flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
+  if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
   for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);
@@ -1635,6 +1691,7 @@ const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
 const castleSprite=()=>sprite('castle',[-150,-295,300,340],()=>CASTLE_SVG,.98);
+const allySprite=()=>sprite('ally',[-40,-130,290,372],allyArt,.74);
 const shotSprite=k=>sprite('s_'+k,[-40,-26,80,52],()=>SHOTS[k],.95);
 const lootSprite=()=>sprite('loot',[-16,-32,32,54],()=>SHOOT,.8);
 const jadeSprite=()=>sprite('jade',[-30,-30,60,60],()=>ICONS.jade,.8);
@@ -1643,12 +1700,21 @@ function preload(){for(const i of [0,wi()])treeSprite(i);S.eq.forEach((e,i)=>{if
 
 function resize(){
   const a=document.getElementById('app').getBoundingClientRect();if(!a.width)return;
-  const k=a.width/660,d=Math.min(2,window.devicePixelRatio||1);
+  const k=a.width/660,d=Math.min([2,1.5,1.2][R.low||0],window.devicePixelRatio||1);
   if(Math.abs(k-R.k)>.001||d!==R.dpr)R.sp={};
   R.k=k;R.dpr=d;R.H=a.height/k;cv.width=Math.round(a.width*d);cv.height=Math.round(a.height*d);
   cv.style.width=a.width+'px';cv.style.height=a.height+'px';
   document.documentElement.style.setProperty('--k',k+'px');
   R.top=130;R.WH=R.H/Z;R.cy=(R.top+(R.H-R.top-230)*.6)/Z;R.bg={};
+}
+// Fluidité : on mesure la cadence sur 2 secondes. Trop lente, l'image s'allège d'un cran ; si cela n'aide pas, c'est l'appareil
+// qui se limite lui-même (économie d'énergie), alors on rend la qualité et on n'y touche plus
+const Q={n:0,sum:0,was:0,lock:false};
+function pace(ms){
+  if(Q.lock||S.opt.eco||UI.sheet||ms>120||G.time<4)return;
+  Q.sum+=ms;if(++Q.n<120)return;const m=Q.sum/Q.n;Q.n=Q.sum=0;
+  if(Q.was){if(m>Q.was*.88){R.low--;Q.lock=true;resize()}Q.was=0;return}
+  if(m>21&&(R.low||0)<2){Q.was=m;R.low=(R.low||0)+1;resize()}
 }
 const EDGE0=-275,EDGE1=345;                              // bords du terrain
 // Fond d'un monde : couloir en diagonale, falaise, brume. Dessiné une fois.
@@ -1699,7 +1765,7 @@ function ambient(i,dt){
     cx.save();cx.globalAlpha=.75;cx.translate(a.x,a.y);if(i===0){cx.rotate(a.p);cx.beginPath();cx.ellipse(0,0,sz*.45*a.s,sz*.18*a.s,0,0,7)}else{cx.beginPath();cx.arc(0,0,sz*.35*a.s,0,7)}cx.fill();cx.restore()}
 }
 
-const part=o=>{if(R.parts.length<(S.opt.fx?210:70))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
+const part=o=>{if(R.parts.length<(S.opt.fx?[210,130,70][R.low||0]:70))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
 const text=(x,y,s,c,z=30)=>{if(R.texts.length>14)R.texts.shift();R.texts.push({x:x+rand(-26,26),y:y+rand(-14,14),s:tr(s),c,z:z*1.3,t:0})};
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
@@ -1763,6 +1829,8 @@ function onEvent(e){
     case 'hit':{hurtText(e,x,y);if(Math.random()<.4)burst(x,y-(e.boss?120:70),2,LANDS[wi()].bam.slice(0,2),200);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
+    case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
+    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
     case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
@@ -1807,6 +1875,7 @@ function render(dt){
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(shotSprite('coco'),x,y,2,2,G.time*8)}
+  if(G.ally>0&&G.mode==='stage')drawAlly();
   drawParts(dt);drawLoot(dt);
   const au=G.steer?G.cam+G.steer.u:G.aim&&G.aim.u,av=G.steer?G.steer.v:G.aim&&G.aim.v;
   if(G.steer||G.aimT>0&&G.aim){const x=toX(au),y=toY(au,av);cx.globalAlpha=G.steer?1:clamp(G.aimT,0,1);cx.strokeStyle=G.steer?'#ffe066':'#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,22,0,7);for(let a=0;a<4;a++){const c=Math.cos(a*1.571+G.time),s=Math.sin(a*1.571+G.time);cx.moveTo(x+c*15,y+s*15);cx.lineTo(x+c*31,y+s*31)}cx.stroke();cx.globalAlpha=1}
@@ -1879,6 +1948,20 @@ function drawTree(t,i){
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=t.rock?rockSprite():treeSprite(i),z=t.rock?1.05:.98;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
   if(t.hp<t.max)bar(x-42,y-(t.rock?146:244),84,14,t.hp/t.max,'#ff5d5d');
+}
+// Le renfort descend du ciel, plane doucement, puis remonte. Lui non plus ne tremble pas quand il tire
+function allyXY(){
+  const a=G.allyPos||{u:G.cam,v:0},i=clamp(1-G.allyAge/.8,0,1),o=clamp(1-G.ally/.7,0,1);
+  return [toX(a.u),toY(a.u,a.v)-265+Math.sin(G.time*1.8)*7-i*i*900-o*o*900];
+}
+function drawAlly(){
+  const s=allySprite(),a=G.allyPos;if(!s||!a)return;const [x,y]=allyXY(),t=G.allyT;
+  if(t&&t.hp>0){const d=toX(t.u)-x;if(d*(a.f||1)<-30)a.f=-(a.f||1)}const f=a.f||1;
+  cx.globalAlpha=.2;cx.fillStyle=INK;cx.beginPath();cx.ellipse(x,toY(a.u,a.v)+14,46,13,0,0,7);cx.fill();cx.globalAlpha=1;
+  draw(glow('gr','#ffb35a'),x,y-60,2,undefined,0,.35);
+  cx.save();cx.translate(x,y);cx.scale(f*.9,.9);cx.drawImage(s.c,(-40-100)*.74,(-130-150)*.74,290*.74,372*.74);
+  for(const [rx,ry] of ROTORS){const X=(rx-100)*.74,Y=(ry-150)*.74,w=.55+.45*Math.abs(Math.sin(G.time*31+rx));cx.globalAlpha=.35;cx.fillStyle='#e8f4ff';cx.beginPath();cx.ellipse(X,Y,48,9,0,0,7);cx.fill();cx.globalAlpha=.9;cx.strokeStyle='#2a2035';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(X-46*w,Y-2);cx.lineTo(X+46*w,Y+2);cx.stroke()}
+  cx.restore();cx.globalAlpha=1;
 }
 function drawCastle(){
   const x=toX(G.cu),y=toY(G.cu,0);
@@ -1953,7 +2036,11 @@ function audioOn(){
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
     try{A.ctx=new C()}catch(e){return}
     const c=A.ctx;A.out=c.createDynamicsCompressor();A.out.threshold.value=-16;A.out.connect(c.destination);
-    A.sfx=c.createGain();A.mus=c.createGain();A.sfx.connect(A.out);A.mus.connect(A.out);
+    A.sfx=c.createGain();A.mus=c.createGain();A.lp=c.createBiquadFilter();A.lp.type='lowpass';A.lp.frequency.value=15000;A.sfx.connect(A.out);A.mus.connect(A.lp);A.lp.connect(A.out);
+    // Un écho court donne de l'espace aux mélodies et aux récompenses, pas aux tirs
+    const e=c.createDelay(1),fb=c.createGain(),wet=c.createGain(),cut=c.createBiquadFilter();e.delayTime.value=.27;fb.gain.value=.3;wet.gain.value=.32;cut.type='lowpass';cut.frequency.value=2600;e.connect(cut);cut.connect(fb);fb.connect(e);cut.connect(wet);
+    A.musE=c.createGain();A.musE.connect(A.mus);A.musE.connect(e);wet.connect(A.mus);
+    const e2=c.createDelay(1),w2=c.createGain(),f2=c.createGain();e2.delayTime.value=.14;w2.gain.value=.25;f2.gain.value=.25;e2.connect(f2);f2.connect(e2);e2.connect(w2);w2.connect(A.sfx);A.sfxE=c.createGain();A.sfxE.connect(A.sfx);A.sfxE.connect(e2);
     A.noise=c.createBuffer(1,c.sampleRate*.6,c.sampleRate);const d=A.noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     volumes();A.next=c.currentTime+.1;A.i=0;
   }
@@ -1973,36 +2060,59 @@ function sfx(k,o){
     case 'boom':tone((130-(o||0)*5)*r,t,.26+(o||0)*.03,{to:36,v:.4,type:'sine'});hiss(t,.2,{f:900,to:200,v:.22,q:.6});break;
     case 'cut':tone(420*r,t,.08,{to:190,v:.22});hiss(t,.07,{f:2600*r,v:.2,q:3});tone(780*r,t+.02,.06,{to:500,v:.1});break;
     case 'coin':A.cn=t-(A.ct||0)<.4?Math.min(12,(A.cn||0)+1):0;A.ct=t;tone(note(5+A.cn%8),t,.09,{type:'sine',v:.09});break;
-    case 'jade':tone(note(12),t,.2,{type:'sine',v:.14});tone(note(14),t+.05,.25,{type:'sine',v:.12});break;
+    case 'jade':tone(note(12),t,.2,{type:'sine',v:.14,bus:A.sfxE});tone(note(14),t+.05,.28,{type:'sine',v:.12,bus:A.sfxE});tone(note(12)*2.76,t,.09,{type:'sine',v:.03});break;
     case 'buy':tone(note(4),t,.07,{v:.18});tone(note(7),t+.05,.12,{v:.18});break;
     case 'no':tone(180,t,.12,{to:130,v:.14,type:'square'});break;
     case 'ui':tone(520,t,.05,{to:700,v:.1,type:'sine'});break;
-    case 'merge':for(let i=0;i<5;i++)tone(note(3+i*2),t+i*.06,.22,{v:.2});hiss(t+.2,.4,{f:5000,to:9000,v:.07});break;
+    case 'merge':for(let i=0;i<5;i++)tone(note(3+i*2),t+i*.055,.26,{v:.18,bus:A.sfxE});tone(120,t,.16,{to:52,v:.32,type:'sine'});hiss(t+.2,.4,{f:5000,to:9000,v:.06,bus:A.sfxE});break;
     case 'clear':[5,7,9].forEach((n,i)=>tone(note(n),t+i*.08,.2,{v:.2}));break;
-    case 'win':[3,5,7,8,10].forEach((n,i)=>{tone(note(n),t+i*.1,.35,{v:.24});tone(note(n-5),t+i*.1,.35,{v:.12,type:'square'})});break;
+    case 'win':[3,5,7,8,10].forEach((n,i)=>{tone(note(n),t+i*.1,.42,{v:.22,bus:A.sfxE});tone(note(n-5),t+i*.1,.4,{v:.14});tone(note(n)*2,t+i*.1,.2,{v:.05,type:'sine'})});break;
     case 'fail':[6,4,2].forEach((n,i)=>tone(note(n),t+i*.16,.28,{v:.2}));break;
     case 'boss':tone(82,t,.9,{to:46,v:.5,type:'sawtooth'});hiss(t,.8,{f:400,to:120,v:.3,q:.7});break;
-    case 'frenzy':for(let i=0;i<8;i++)tone(note(2+i),t+i*.045,.16,{v:.18,type:'square'});break;
+    case 'frenzy':for(let i=0;i<8;i++)tone(note(2+i),t+i*.045,.2,{v:.17,bus:A.sfxE});break;
+    case 'ally':hiss(t,1.1,{f:300,to:1500,v:.16,q:1.4});tone(90,t,1,{to:210,v:.12,type:'sawtooth'});[5,8,10].forEach((n,i)=>tone(note(n),t+.45+i*.09,.3,{v:.2,bus:A.sfxE}));break;
     case 'parry':tone(240,t,.12,{to:90,v:.35});hiss(t,.1,{f:3200,v:.25});break;
     case 'stun':tone(300,t,.35,{to:110,v:.25});break;
     case 'thief':tone(700,t,.1,{to:1000,v:.14});tone(800,t+.12,.12,{to:1200,v:.14});break;
-    case 'chest':hiss(t,.35,{f:500,to:3000,v:.15});[4,6,8,11].forEach((n,i)=>tone(note(n),t+.25+i*.07,.3,{v:.2}));break;
+    case 'chest':hiss(t,.35,{f:500,to:3000,v:.15});[4,6,8,11].forEach((n,i)=>tone(note(n),t+.25+i*.07,.34,{v:.18,bus:A.sfxE}));break;
   }
 }
-// Petite boucle : basse, percussions et mélodie, un ton et un motif par monde
+// Musique : une cithare qui pince la mélodie, une flûte pour le refrain, une nappe, une basse ronde et des bois.
+// Forme en 8 mesures (thème, thème, refrain, thème allégé), un ton et un motif par monde. Combats : tambours et tempo plus vif
 const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5],[0,-9,3,-9,7,5,-9,3,0,-9,3,5,10,-9,7,-9]];
+const LEAD=[[9,10,12,10],[8,10,9,7],[12,10,9,10],[7,9,10,9],[10,8,10,12],[7,10,8,5]];
 const BASE=[261.6,220,293.7,246.9,196,220];
+const ROOT=[0,0,3,2,0,3,1,2];
+// Corde pincée : attaque nette, deux harmoniques qui s'éteignent plus vite, un soupçon d'écho
+function pluck(f,t,d,v){tone(f,t,d,{v,bus:A.musE,type:'triangle',a:.003});tone(f*2,t,d*.45,{v:v*.35,bus:A.mus,type:'sine',a:.002});tone(f*3,t,d*.18,{v:v*.16,bus:A.mus,type:'sine',a:.001})}
+function flute(f,t,d,v){
+  const c=A.ctx,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),m=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+.07);
+  l.frequency.value=5.2;m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(f*.007,t+d*.6);l.connect(m);m.connect(o.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(A.musE);o.start(t);l.start(t);o.stop(t+d+.02);l.stop(t+d+.02);hiss(t,.09,{f:f*3,v:v*.12,q:2,bus:A.mus});
+}
+function pad(f,t,d,v){for(const k of [1,1.004]){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d*1.1);o.connect(g);g.connect(A.mus);o.start(t);o.stop(t+d*1.12)}}
+function musicStep(i,t,d,w,boss){
+  const s=i%16,bar=Math.floor(i/16)%8,ref=bar===4||bar===5,light=bar>5,b=BASE[w]*(boss?.89:1),root=ROOT[bar],m=MEL[w][s],bus=A.mus;
+  if(m>-9&&!(ref&&s%4)&&!(light&&s%2))pluck(note(m-(bar%4===2?2:0),b),t,d*(s%4?2.2:3.4),(s%4?.2:.27)*rand(.9,1.08));
+  if(ref&&s%4===0)flute(note(LEAD[w][s/4]-(bar===5&&s===12?2:0),b),t,d*3.7,.17);
+  if(s===0){pad(note(root,b/2),t,d*16,.075);pad(note(root+3,b/2),t,d*16,.05)}
+  if(s%4===0||s===6||s===14)tone(note(root+(s===6?2:s===14?1:0),b/4),t,d*(s%4?1.4:2.8),{v:s%4?.34:.5,bus,type:'sine',a:.012});
+  if(boss?s%4===0||s===6||s===11||s===14:s===0||s===10)tone(boss?96:104,t,.24,{to:44,v:boss?.62:.46,bus,type:'sine',a:.002});
+  if(s===4||s===12)tone(980,t,.055,{to:760,v:.1,bus:A.musE,type:'sine',a:.001});
+  if(s===7&&bar%2||s===15&&!light)tone(1320,t,.04,{to:1100,v:.06,bus:A.musE,type:'sine',a:.001});
+  if(s%2===0||boss)hiss(t,.035,{f:6800,v:(s%4===2?.075:.04)*(boss?1.4:1),bus,type:'highpass'});
+  if(boss&&(s===4||s===12))hiss(t,.13,{f:1700,v:.2,bus,q:.7});
+  if(s===0&&bar===4)hiss(t,1.4,{f:5200,to:3000,v:.05,bus:A.musE,type:'highpass'});
+}
 function music(){
   if(!A.ctx||A.ctx.state!=='running'||!S.opt.mus)return;
   const now=A.ctx.currentTime;if(A.next<now-.5)A.next=now+.05;
+  // Un panneau ouvert étouffe doucement la musique
+  const soft=!!UI.sheet;if(A.soft!==soft){A.soft=soft;A.lp.frequency.setTargetAtTime(soft?1100:15000,now,.18)}
   while(A.next<now+.25){
-    const w=wi(),boss=G.mode!=='stage'||isBoss(),fz=G.frenzy>0,d=60/(boss?132:fz?140:106)/2,i=A.i++,b=BASE[w]*(boss?.89:1),t=A.next,bar=Math.floor(i/16)%4,m=MEL[w][i%16];
-    if(m>-9&&(bar!==3||i%2===0))tone(note(m-(bar===2?2:0),b),t,d*1.6,{v:.3,bus:A.mus,type:'triangle'});
-    if(i%2===0)tone(note([0,0,3,2][bar]-10+(i%8===6?2:0),b),t,d*1.5,{v:.5,bus:A.mus,type:'sine'});
-    if(i%4===0)tone(120,t,.12,{to:45,v:.7,bus:A.mus,type:'sine'});
-    if(i%4===2||boss)hiss(t,.05,{f:6000,v:.16,bus:A.mus,type:'highpass'});
-    if(i%8===4)hiss(t,.12,{f:1900,v:.3,bus:A.mus,q:.8});
-    A.next+=d;
+    const boss=G.mode!=='stage'||isBoss(),d=60/(boss?126:G.frenzy>0?134:100)/2;
+    musicStep(A.i++,A.next,d,wi(),boss);A.next+=d;
   }
 }
 
@@ -2023,14 +2133,15 @@ function buildHud(){
   <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
+  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
   <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
-  document.querySelectorAll('.sq').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
+  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
+  on($('#b-renfort'),()=>{if(callAlly()){save();hud(true);return}sfx('no');toast(S.max<RULES.allyFrom?'Atteins l\'étape 1-5 pour appeler le renfort':G.ally>0?'Le renfort est déjà là':G.mode!=='stage'?'Le renfort ne vient que dans l\'aventure':'Le renfort se repose : '+clock((S.allyAt-Date.now())/1000))});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
   on($('#auto'),()=>{S.autoUp=!S.autoUp;sfx('ui');toast(S.autoUp?'Améliorations automatiques':'Améliorations à la main');hud(true)});
   // Appui long : achète en continu
@@ -2065,6 +2176,7 @@ function hud(force){
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
+  {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
@@ -2079,18 +2191,34 @@ function hud(force){
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
 const arenaReady=()=>S.max>=2&&bandDps()*30>RULES.arenaHp(S.arena)*RULES.arenaTrees(S.arena);
 const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&(s.jade&&skinJade()>=s.jade||s.seal&&S.seal>=s.seal);
-// Trois conseils, au moment où ils servent
+// Premiers pas : un seul conseil à la fois, au moment où il sert. [nom, quand, déjà compris, phrase, bouton à éclairer]
+// Sauf les deux premiers, un conseil ignoré disparaît au bout de 14 secondes et ne revient pas
+const pairs=()=>{const n={};return S.bag.some(k=>k&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
+const STEPS=[
+ ['tir',()=>1,()=>S.taps>=8||S.tuto>0,'Tape l\'écran pour tirer plus vite !'],
+ ['force',()=>S.gold>=upCost('p'),()=>S.tuto>1,'Rends ton panda plus fort','.up[data-k=p]'],
+ ['coffre',()=>S.max>=1&&crateReady(),()=>S.crateAt>0,'Une arme gratuite t\'attend !','#b-armes'],
+ ['doigt',()=>S.max>=2,()=>S.tuto4,'Garde le doigt appuyé pour diriger ta bande'],
+ ['arene',()=>arenaReady(),()=>S.arena>1,'Nettoie une arène pour gagner du jade','#b-arene'],
+ ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre une arme','#b-armes'],
+ ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
+ ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
+ ['skin',()=>S.max>=4&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
+ ['chateau',()=>S.max>=7,()=>S.hunt>1,'Viens défendre le château','#b-chasse'],
+ ['mine',()=>S.max>=8,()=>S.mine>0||S.mineN>0,'La mine ouvre 2 fois par jour : choisis ton moment','#b-mine'],
+ ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];
+let tipT=0,tipK='';
 function tuto(){
-  const t=$('#tip');let m='',b='';
-  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  const t=$('#tip');let m='';document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
   if(!UI.sheet&&G.steer)S.tuto4=1;
-  if(!UI.sheet&&!$('#modal').classList.contains('on')){
-    if(S.taps<8&&S.tuto<1){m='Tape l\'écran pour tirer plus vite !';b=165}
-    else if(S.tuto<2&&S.gold>=upCost('p')){m='Rends ton panda plus fort';b=165;$('.up[data-k=p]').classList.add('hl')}
-    else if(S.tuto<3&&S.max>=4&&S.skins.length===1&&S.jade>=40){m='Achète ton premier skin !';b=165;$('#b-skins').classList.add('hl')}
-    else if(!S.tuto4&&S.max>=2){m='Garde le doigt appuyé pour diriger ta bande';b=165}
-  }
-  t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom=`calc(${b+50}*var(--k) + var(--sb))`}
+  const st=G.mode==='stage'&&!$('#modal').classList.contains('on')&&STEPS.find(x=>!S.tu[x[0]]&&!x[2]()&&x[1]());
+  // Dans l'écran des armes, on éclaire le bouton utile
+  if(st&&UI.sheet==='armes'&&UI.view==='inv'){const e=st[0]==='coffre'?$('#free'):st[0]==='invoque'?$('.big1'):null;if(e)e.classList.add('hl')}
+  if(st&&!UI.sheet){
+    m=st[3];if(st[4])$(st[4]).classList.add('hl');
+    const n=performance.now();if(tipK!==st[0]){tipK=st[0];tipT=n}else if(n-tipT>14000&&st[0]!=='tir'&&st[0]!=='force')S.tu[st[0]]=1;
+  }else tipK='';
+  t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom='calc(215*var(--k) + var(--sb))'}
 }
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
@@ -2193,6 +2321,7 @@ const SHEETS={
  reglages(){return ['Réglages',`<div class="body"><div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Musique</b></div><button class="btn ${S.opt.mus?'g':'no'}" data-a="opt" data-v="mus">${S.opt.mus?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Grands effets</b>Coupe-les si le jeu rame ou si ça clignote trop</div><button class="btn ${S.opt.fx?'g':'no'}" data-a="opt" data-v="fx">${S.opt.fx?'Oui':'Non'}</button></div>
+  <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
   <p>Ta partie est gardée sur cet appareil.</p><button class="btn r" data-a="wipe">Tout effacer</button></div>`]}
@@ -2347,7 +2476,9 @@ function uiEvent(e){
 let last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
 function frame(t){
   if(!running)return;requestAnimationFrame(frame);
-  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  // Batterie : 60 images par seconde au plus, 30 quand un panneau cache le jeu ou en mode économie
+  if(t-last<(S.opt.eco||UI.sheet?31:14.5))return;
+  pace(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
@@ -2378,7 +2509,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>

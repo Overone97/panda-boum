@@ -20,7 +20,9 @@ function uiEvent(e){
 let last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
 function frame(t){
   if(!running)return;requestAnimationFrame(frame);
-  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  // Batterie : 60 images par seconde au plus, 30 quand un panneau cache le jeu ou en mode économie
+  if(t-last<(S.opt.eco||UI.sheet?31:14.5))return;
+  pace(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
@@ -51,5 +53,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

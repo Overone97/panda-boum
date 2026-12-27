@@ -69,6 +69,8 @@ const CASTLE={t:['Tour de guet','Tire sur l\'ennemi le plus proche',10,60,1.55],
 // Ennemis du château : [dessin, vie, vitesse, taille, première vague]
 const FOES=[['singe',1,54,1,1],['sanglier',.8,78,.4,4],['yeti',2.2,38,.46,8],['lion',1.6,52,.42,13],['lave',1.3,68,.42,19]];
 const RULES={
+ // Renfort : le panda roux vaut la bande entière à lui seul, une fois par heure, le temps d'un boss. Aventure seulement
+ allyEvery:3600,allyTime:30,allyFrom:4,allyRate:.25,
  // Fusion automatique : ouverte à tous pour l'instant. Passer à false la réserve aux joueurs qui l'ont débloquée (S.autoMergeOwned), sans autre changement
  autoMergeFree:true,mergeEvery:.6,
  dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,boostStep:300,boostMax:1800,

@@ -14,14 +14,15 @@ function buildHud(){
   <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
+  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
   <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
-  document.querySelectorAll('.sq').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
+  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
+  on($('#b-renfort'),()=>{if(callAlly()){save();hud(true);return}sfx('no');toast(S.max<RULES.allyFrom?'Atteins l\'étape 1-5 pour appeler le renfort':G.ally>0?'Le renfort est déjà là':G.mode!=='stage'?'Le renfort ne vient que dans l\'aventure':'Le renfort se repose : '+clock((S.allyAt-Date.now())/1000))});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
   on($('#auto'),()=>{S.autoUp=!S.autoUp;sfx('ui');toast(S.autoUp?'Améliorations automatiques':'Améliorations à la main');hud(true)});
   // Appui long : achète en continu
@@ -56,6 +57,7 @@ function hud(force){
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
+  {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
@@ -70,18 +72,34 @@ function hud(force){
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
 const arenaReady=()=>S.max>=2&&bandDps()*30>RULES.arenaHp(S.arena)*RULES.arenaTrees(S.arena);
 const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&(s.jade&&skinJade()>=s.jade||s.seal&&S.seal>=s.seal);
-// Trois conseils, au moment où ils servent
+// Premiers pas : un seul conseil à la fois, au moment où il sert. [nom, quand, déjà compris, phrase, bouton à éclairer]
+// Sauf les deux premiers, un conseil ignoré disparaît au bout de 14 secondes et ne revient pas
+const pairs=()=>{const n={};return S.bag.some(k=>k&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
+const STEPS=[
+ ['tir',()=>1,()=>S.taps>=8||S.tuto>0,'Tape l\'écran pour tirer plus vite !'],
+ ['force',()=>S.gold>=upCost('p'),()=>S.tuto>1,'Rends ton panda plus fort','.up[data-k=p]'],
+ ['coffre',()=>S.max>=1&&crateReady(),()=>S.crateAt>0,'Une arme gratuite t\'attend !','#b-armes'],
+ ['doigt',()=>S.max>=2,()=>S.tuto4,'Garde le doigt appuyé pour diriger ta bande'],
+ ['arene',()=>arenaReady(),()=>S.arena>1,'Nettoie une arène pour gagner du jade','#b-arene'],
+ ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre une arme','#b-armes'],
+ ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
+ ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
+ ['skin',()=>S.max>=4&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
+ ['chateau',()=>S.max>=7,()=>S.hunt>1,'Viens défendre le château','#b-chasse'],
+ ['mine',()=>S.max>=8,()=>S.mine>0||S.mineN>0,'La mine ouvre 2 fois par jour : choisis ton moment','#b-mine'],
+ ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];
+let tipT=0,tipK='';
 function tuto(){
-  const t=$('#tip');let m='',b='';
-  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  const t=$('#tip');let m='';document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
   if(!UI.sheet&&G.steer)S.tuto4=1;
-  if(!UI.sheet&&!$('#modal').classList.contains('on')){
-    if(S.taps<8&&S.tuto<1){m='Tape l\'écran pour tirer plus vite !';b=165}
-    else if(S.tuto<2&&S.gold>=upCost('p')){m='Rends ton panda plus fort';b=165;$('.up[data-k=p]').classList.add('hl')}
-    else if(S.tuto<3&&S.max>=4&&S.skins.length===1&&S.jade>=40){m='Achète ton premier skin !';b=165;$('#b-skins').classList.add('hl')}
-    else if(!S.tuto4&&S.max>=2){m='Garde le doigt appuyé pour diriger ta bande';b=165}
-  }
-  t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom=`calc(${b+50}*var(--k) + var(--sb))`}
+  const st=G.mode==='stage'&&!$('#modal').classList.contains('on')&&STEPS.find(x=>!S.tu[x[0]]&&!x[2]()&&x[1]());
+  // Dans l'écran des armes, on éclaire le bouton utile
+  if(st&&UI.sheet==='armes'&&UI.view==='inv'){const e=st[0]==='coffre'?$('#free'):st[0]==='invoque'?$('.big1'):null;if(e)e.classList.add('hl')}
+  if(st&&!UI.sheet){
+    m=st[3];if(st[4])$(st[4]).classList.add('hl');
+    const n=performance.now();if(tipK!==st[0]){tipK=st[0];tipT=n}else if(n-tipT>14000&&st[0]!=='tir'&&st[0]!=='force')S.tu[st[0]]=1;
+  }else tipK='';
+  t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom='calc(215*var(--k) + var(--sb))'}
 }
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
@@ -184,6 +202,7 @@ const SHEETS={
  reglages(){return ['Réglages',`<div class="body"><div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Musique</b></div><button class="btn ${S.opt.mus?'g':'no'}" data-a="opt" data-v="mus">${S.opt.mus?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Grands effets</b>Coupe-les si le jeu rame ou si ça clignote trop</div><button class="btn ${S.opt.fx?'g':'no'}" data-a="opt" data-v="fx">${S.opt.fx?'Oui':'Non'}</button></div>
+  <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
   <p>Ta partie est gardée sur cet appareil.</p><button class="btn r" data-a="wipe">Tout effacer</button></div>`]}

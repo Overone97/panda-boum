@@ -31,6 +31,7 @@ const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
 const castleSprite=()=>sprite('castle',[-150,-295,300,340],()=>CASTLE_SVG,.98);
+const allySprite=()=>sprite('ally',[-40,-130,290,372],allyArt,.74);
 const shotSprite=k=>sprite('s_'+k,[-40,-26,80,52],()=>SHOTS[k],.95);
 const lootSprite=()=>sprite('loot',[-16,-32,32,54],()=>SHOOT,.8);
 const jadeSprite=()=>sprite('jade',[-30,-30,60,60],()=>ICONS.jade,.8);
@@ -39,12 +40,21 @@ function preload(){for(const i of [0,wi()])treeSprite(i);S.eq.forEach((e,i)=>{if
 
 function resize(){
   const a=document.getElementById('app').getBoundingClientRect();if(!a.width)return;
-  const k=a.width/660,d=Math.min(2,window.devicePixelRatio||1);
+  const k=a.width/660,d=Math.min([2,1.5,1.2][R.low||0],window.devicePixelRatio||1);
   if(Math.abs(k-R.k)>.001||d!==R.dpr)R.sp={};
   R.k=k;R.dpr=d;R.H=a.height/k;cv.width=Math.round(a.width*d);cv.height=Math.round(a.height*d);
   cv.style.width=a.width+'px';cv.style.height=a.height+'px';
   document.documentElement.style.setProperty('--k',k+'px');
   R.top=130;R.WH=R.H/Z;R.cy=(R.top+(R.H-R.top-230)*.6)/Z;R.bg={};
+}
+// Fluidité : on mesure la cadence sur 2 secondes. Trop lente, l'image s'allège d'un cran ; si cela n'aide pas, c'est l'appareil
+// qui se limite lui-même (économie d'énergie), alors on rend la qualité et on n'y touche plus
+const Q={n:0,sum:0,was:0,lock:false};
+function pace(ms){
+  if(Q.lock||S.opt.eco||UI.sheet||ms>120||G.time<4)return;
+  Q.sum+=ms;if(++Q.n<120)return;const m=Q.sum/Q.n;Q.n=Q.sum=0;
+  if(Q.was){if(m>Q.was*.88){R.low--;Q.lock=true;resize()}Q.was=0;return}
+  if(m>21&&(R.low||0)<2){Q.was=m;R.low=(R.low||0)+1;resize()}
 }
 const EDGE0=-275,EDGE1=345;                              // bords du terrain
 // Fond d'un monde : couloir en diagonale, falaise, brume. Dessiné une fois.
@@ -95,7 +105,7 @@ function ambient(i,dt){
     cx.save();cx.globalAlpha=.75;cx.translate(a.x,a.y);if(i===0){cx.rotate(a.p);cx.beginPath();cx.ellipse(0,0,sz*.45*a.s,sz*.18*a.s,0,0,7)}else{cx.beginPath();cx.arc(0,0,sz*.35*a.s,0,7)}cx.fill();cx.restore()}
 }
 
-const part=o=>{if(R.parts.length<(S.opt.fx?210:70))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
+const part=o=>{if(R.parts.length<(S.opt.fx?[210,130,70][R.low||0]:70))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
 const text=(x,y,s,c,z=30)=>{if(R.texts.length>14)R.texts.shift();R.texts.push({x:x+rand(-26,26),y:y+rand(-14,14),s:tr(s),c,z:z*1.3,t:0})};
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
@@ -159,6 +169,8 @@ function onEvent(e){
     case 'hit':{hurtText(e,x,y);if(Math.random()<.4)burst(x,y-(e.boss?120:70),2,LANDS[wi()].bam.slice(0,2),200);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
+    case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
+    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
     case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
@@ -203,6 +215,7 @@ function render(dt){
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(shotSprite('coco'),x,y,2,2,G.time*8)}
+  if(G.ally>0&&G.mode==='stage')drawAlly();
   drawParts(dt);drawLoot(dt);
   const au=G.steer?G.cam+G.steer.u:G.aim&&G.aim.u,av=G.steer?G.steer.v:G.aim&&G.aim.v;
   if(G.steer||G.aimT>0&&G.aim){const x=toX(au),y=toY(au,av);cx.globalAlpha=G.steer?1:clamp(G.aimT,0,1);cx.strokeStyle=G.steer?'#ffe066':'#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,22,0,7);for(let a=0;a<4;a++){const c=Math.cos(a*1.571+G.time),s=Math.sin(a*1.571+G.time);cx.moveTo(x+c*15,y+s*15);cx.lineTo(x+c*31,y+s*31)}cx.stroke();cx.globalAlpha=1}
@@ -275,6 +288,20 @@ function drawTree(t,i){
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=t.rock?rockSprite():treeSprite(i),z=t.rock?1.05:.98;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
   if(t.hp<t.max)bar(x-42,y-(t.rock?146:244),84,14,t.hp/t.max,'#ff5d5d');
+}
+// Le renfort descend du ciel, plane doucement, puis remonte. Lui non plus ne tremble pas quand il tire
+function allyXY(){
+  const a=G.allyPos||{u:G.cam,v:0},i=clamp(1-G.allyAge/.8,0,1),o=clamp(1-G.ally/.7,0,1);
+  return [toX(a.u),toY(a.u,a.v)-265+Math.sin(G.time*1.8)*7-i*i*900-o*o*900];
+}
+function drawAlly(){
+  const s=allySprite(),a=G.allyPos;if(!s||!a)return;const [x,y]=allyXY(),t=G.allyT;
+  if(t&&t.hp>0){const d=toX(t.u)-x;if(d*(a.f||1)<-30)a.f=-(a.f||1)}const f=a.f||1;
+  cx.globalAlpha=.2;cx.fillStyle=INK;cx.beginPath();cx.ellipse(x,toY(a.u,a.v)+14,46,13,0,0,7);cx.fill();cx.globalAlpha=1;
+  draw(glow('gr','#ffb35a'),x,y-60,2,undefined,0,.35);
+  cx.save();cx.translate(x,y);cx.scale(f*.9,.9);cx.drawImage(s.c,(-40-100)*.74,(-130-150)*.74,290*.74,372*.74);
+  for(const [rx,ry] of ROTORS){const X=(rx-100)*.74,Y=(ry-150)*.74,w=.55+.45*Math.abs(Math.sin(G.time*31+rx));cx.globalAlpha=.35;cx.fillStyle='#e8f4ff';cx.beginPath();cx.ellipse(X,Y,48,9,0,0,7);cx.fill();cx.globalAlpha=.9;cx.strokeStyle='#2a2035';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(X-46*w,Y-2);cx.lineTo(X+46*w,Y+2);cx.stroke()}
+  cx.restore();cx.globalAlpha=1;
 }
 function drawCastle(){
   const x=toX(G.cu),y=toY(G.cu,0);
