@@ -10,9 +10,9 @@ loadState();syncSquad();startStage();const out=[];let t=0,clock0=Date.now(),tapA
 Date.now=()=>clock0+t*1000;const dt=1/20;
 function manage(){
   for(let i=0;i<40;i++){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break}
-  if(crateReady())openCrate(true);mergeAll();equipBest();while(S.fish.length<POND&&typeof drawFish(false)!=='string');mergeAllFish();while(S.amber>=100)drawPet('amber');mergeAllPets();bestPets();WEEKLY.forEach((_,i)=>claimWeek(i));DAILY.forEach((_,i)=>claimDay(i));claimGift();for(let i=0;i<squad();i++)if(S.star[i]<STARS.length&&S.seal>=STARS[S.star[i]][0])upStar(i);
+  if(crateReady())openCrate(true);mergeAll();equipBest();while(S.fish.length<PANS&&typeof drawDish(false)!=='string');mergeAllDishes();while(S.jade>=(slots()>squad()?25:200))openCrate(false,1);while(S.amber>=100)drawPet('amber');mergeAllPets();bestPets();WEEKLY.forEach((_,i)=>claimWeek(i));DAILY.forEach((_,i)=>claimDay(i));claimGift();for(let i=0;i<squad();i++)if(S.star[i]<STARS.length&&S.seal>=STARS[S.star[i]][0])upStar(i);
   for(const s of SKINS)if(!S.skins.includes(s.id)){if(!buySkin(s.id,'jade'))buySkin(s.id,'seal');break}
-  if(G.mode==='stage'&&S.mineN<RULES.mineDay)startMine();else if(G.mode==='stage'&&S.max>=7&&S.huntN<RULES.huntDay)startHunt();else if(G.mode==='stage'&&S.max>=9&&S.raidN<RULES.raidDay)startRaid();
+  if(G.mode==='stage'&&S.max>=2&&t-(S._ar??-99)>60)startArena();else if(G.mode==='stage'&&S.arena>1&&S.arenaN<RULES.arenaDay)startArena(S.arena-1);else if(G.mode==='stage'&&S.max>=7&&S.huntN<RULES.huntDay)startHunt();else if(G.mode==='stage'&&S.max>=9&&S.raidN<RULES.raidDay)startRaid();
   if(S.farm&&t-(S._f||0)>45){S._f=t;challengeBoss()}
   if(G.mode==='stage'&&S.s>=RULES.rebirthAt+4&&t-(S._adv||0)>300){log('renaissance +'+rebirth());S._adv=t;S._pk=0;startStage()}
   for(let i=0;i<99;i++){const k=['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0];if(!buyRb(k))break}
@@ -20,11 +20,11 @@ function manage(){
 function log(x){out.push((t/60).toFixed(1).padStart(6)+' min  '+stageName().padEnd(6)+' '+x+'  | jade '+S.jade+' sceaux '+S.seal+' skins '+S.skins.length+' perma x'+fmt(perma())+' or '+fmt(S.gold))}
 let nx=0;
 while(t<${mins}*60){t+=dt;tapAcc+=dt*${cps};while(tapAcc>1){tapAcc--;tap(G.cam+300,0)}
-  step(dt);if(G.over){if(G.over.kind==='raid')log('raid '+(G.over.win?'gagné':'perdu')+' niv '+S.raid);else log(G.over.kind==='hunt'?'chasse '+G.over.amber+' vague '+G.over.wave:'mine '+G.over.jade);G.over=null;startStage()}
+  step(dt);if(G.over){if(G.over.kind==='raid')log('raid '+(G.over.win?'gagné':'perdu')+' niv '+S.raid);else log(G.over.kind==='hunt'?'chasse '+G.over.amber+' vague '+G.over.wave:'arène '+G.over.n+(G.over.win?' +'+G.over.jade:' ratée, reste '+G.over.left));if(G.over.kind==='arena'){G.over.win?S._tj=(S._tj||0)+G.over.jade:S._ar=t}G.over=null;startStage()}
   for(const e of G.events)if(e.t==='fail')fails++;G.events=[];
   if(t>=nx){nx+=2;manage()}
   if(S.s>(S._pk||-1)){S._pk=S.s;S._adv=t}
   if(S.max>lastStage){lastStage=S.max;if(S.max%5===0)log('monde '+(S.max/5+1)+' (échecs boss '+fails+')')}}
-log('fin, bambous '+S.cut);${process.env.RESUME?"out.filter(l=>/monde|fin/.test(l)).map(l=>l.trim().replace(/ +/g,' ').split(' ')).map(l=>[+l[0],l[4]]).filter(l=>[2,4,9,15,20,25,30,35,40,50,60].includes(+l[1])).map(l=>'m'+l[1]+':'+l[0].toFixed(0)).join('  ')+' | fin '+stageName(S.max)+' renaissances '+S.rebirths":"out.join('\\n')"}`;
+log('fin, bambous '+S.cut);${process.env.RESUME?"out.filter(l=>/monde|fin/.test(l)).map(l=>l.trim().replace(/ +/g,' ').split(' ')).map(l=>[+l[0],l[4]]).filter(l=>[2,4,9,15,20,25,30,35,40,50,60].includes(+l[1])).map(l=>'m'+l[1]+':'+l[0].toFixed(0)).join('  ')+' | fin '+stageName(S.max)+' renaissances '+S.rebirths+' arène '+S.arena+' jade arène '+S._tj":"out.join('\\n')"}`;
 const ctx=vm.createContext({console,Math,Date:Object.assign(function(...a){return a.length?new Date(...a):new Date()},{now:Date.now}),localStorage:{getItem:()=>null,setItem(){},removeItem(){}}});
 console.log(vm.runInContext(code+run,ctx));

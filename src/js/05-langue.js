@@ -4,14 +4,58 @@ const LANGKEY='panda-boum.lang';
 let LANG=(()=>{try{const l=localStorage.getItem(LANGKEY);if(l)return l}catch(e){}return typeof navigator!=='undefined'&&!/^fr/i.test(navigator.language||'fr')?'en':'fr'})();
 const EN=Object.fromEntries(`Réglages|Settings
 Défier le boss|Fight the boss
+Cuisine|Kitchen
+Jouer|Play
+Arène # : #/#|Arena #: #/#
+Arène #|Arena #
+# bambous en # secondes|# bamboos in # seconds
+# jades|# jade
+si tu coupes tout avant la fin du temps|if you cut everything before time runs out
+Points de vie d'un bambou : #|Bamboo health: #
+Ta bande est prête !|Your crew is ready!
+Ta bande est encore juste : récolte du bambou et améliore-la|Your crew is a bit weak: farm bamboo and upgrade it
+Rejouer l'arène #|Replay arena #
+Reviens demain, ou passe à l'arène suivante|Come back tomorrow, or try the next arena
+Atteins l'étape # pour ouvrir la cuisine|Reach stage # to open the kitchen
+Atteins l'étape # pour ouvrir l'arène|Reach stage # to open the arena
+Arène nettoyée !|Arena cleared!
+L'arène # est ouverte : ses bambous sont plus solides.|Arena # is open: its bamboos are tougher.
+Temps écoulé !|Time's up!
+Il restait # bambou. Récolte dans l'aventure, renforce ta bande, puis reviens.|# bamboo left. Farm in the adventure, power up your crew, then come back.
+Il restait # bambous. Récolte dans l'aventure, renforce ta bande, puis reviens.|# bamboos left. Farm in the adventure, power up your crew, then come back.
+Arène suivante|Next arena
+Retour à l'aventure|Back to adventure
+Coupe tout avant la fin du temps !|Cut everything before time runs out!
+Nettoie une arène|Clear an arena
+Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.|Drag a dish onto its twin to cook the next one up.
+Livre de recettes|Recipe book
+La cuisine est pleine : fusionne des plats|The kitchen is full: merge some dishes
+Prochain plat gratuit bientôt|Next free dish soon
+Nouvelle recette !|New recipe!
+C'est prêt !|Order up!
+À table !|Let's eat!
+Boulette de riz|Rice ball
+Pousses grillées|Grilled shoots
+Brioche vapeur|Steamed bun
+Raviolis dorés|Golden dumplings
+Rouleaux croustillants|Crispy rolls
+Soupe de nouilles|Noodle soup
+Riz sauté|Fried rice
+Brochettes laquées|Glazed skewers
+Crabe au gingembre|Ginger crab
+Fondue du dragon|Dragon hot pot
+Tofu de jade|Jade tofu
+Rôti laqué|Glazed roast
+Gâteau de lune|Moon cake
+Lotus sculpté|Carved lotus
+Bouillon céleste|Celestial broth
+Festin impérial|Imperial feast
 Missions|Missions
 Boosts|Boosts
 Armes|Weapons
 Skins|Skins
-Étang|Pond
 Copains|Pals
 Raid|Raid
-Mine|Mine
 Chasse|Hunt
 Renaître|Rebirth
 Auto|Auto
@@ -19,7 +63,6 @@ Max|Max
 Améliorations automatiques|Automatic upgrades
 Améliorations à la main|Manual upgrades
 Raid niveau #|Raid level #
-Mine : # jade|Mine: # jade
 Vague #|Wave #
 Étape #|Stage #
 Puissance #|Power #
@@ -37,11 +80,9 @@ Tape l'écran pour tirer plus vite !|Tap the screen to shoot faster!
 Garde le doigt appuyé pour diriger ta bande|Hold your finger down to steer your crew
 Rends ton panda plus fort|Make your panda stronger
 Achète ton premier skin !|Buy your first skin!
-Atteins l'étape # pour ouvrir l'étang|Reach stage # to open the pond
 Atteins l'étape # pour adopter des compagnons|Reach stage # to adopt pals
 Atteins l'étape # pour ouvrir la chasse|Reach stage # to open the hunt
 Bats le boss # pour ouvrir les raids|Beat boss # to open raids
-Atteins l'étape # pour ouvrir la mine|Reach stage # to open the mine
 Atteins l'étape # pour renaître|Reach stage # to be reborn
 Termine d'abord ton défi|Finish your challenge first
 Fermer|Close
@@ -86,7 +127,6 @@ Vitesse|Speed
 Récolte|Harvest
 Chance critique|Crit chance
 Dégâts critiques|Crit damage
-Glisse un poisson sur son jumeau pour les fusionner.|Drag a fish onto its twin to merge them.
 Chances de tirage|Draw odds
 Épique|Epic
 Compagnons|Companions
@@ -116,7 +156,7 @@ Niveau #|Level #
 Points de vie : #|Health: #
 # sceaux du dragon|# dragon seals
 pour les skins Guerriers et Légendes, et les étoiles d'armes|for Warrior and Legend skins, and weapon stars
-Bats-le en # minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, tes poissons, tes synergies et tes renaissances font la différence.|Beat it in # minute. Your bamboo upgrades do not count here: only weapons, skins, fish, synergies and rebirths make the difference.
+Bats-le en # minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.|Beat it in # minute. Your bamboo upgrades do not count here: only weapons, skins, kitchen, synergies and rebirths make the difference.
 Défier|Fight
 Missions de la semaine|Weekly missions
 Missions du jour|Daily missions
@@ -125,16 +165,13 @@ Jour #|Day #
 Touche le cadeau du jour pour le prendre.|Tap today's gift to take it.
 Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.|Come back tomorrow for the next one. Missing a day loses nothing.
 Les # missions finies : # sceaux du dragon en plus|All # missions done: # extra dragon seals
-Mine de jade|Jade mine
 # minute chrono|# minute on the clock
-# jades par rocher cassé|# jade per broken rock
 pour les skins et les coffres d'armes|for skins and weapon chests
 Chaque tir retire # point, quelle que soit ta puissance. Le secret : tape l'écran le plus vite possible !|Each shot removes # point, whatever your power. The secret: tap as fast as you can!
-Creuser|Dig
 Renaissance|Rebirth
 # graines|# seeds
 Renaître maintenant en donne #|Being reborn now gives #
-Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :|You restart from stage # with no bamboo or upgrades. You keep your weapons, skins, fish, companions, jade, seals and these permanent bonuses:
+Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :|You restart from stage # with no bamboo or upgrades. You keep your weapons, skins, dishes, companions, jade, seals and these permanent bonuses:
 Niveau #, puis #|Level #, then #
 Bruitages|Sound effects
 Musique|Music
@@ -151,12 +188,7 @@ Tout effacer|Erase everything
 Reçu|Claimed
 Prendre|Take
 Déjà au maximum|Already at the maximum
-L'étang est plein : fusionne des poissons|The pond is full: merge some fish
 Pas assez de jade gagné|Not enough earned jade
-Prochain poisson gratuit bientôt|Next free fish soon
-Nouveau poisson !|New fish!
-Ça mord !|A bite!
-À l'eau !|Splash!
 # fusion|# merge
 # fusions|# merges
 # fusion !|# merge!
@@ -178,7 +210,6 @@ Pas assez de sceaux|Not enough seals
 Meilleure arme obtenue :|Best weapon obtained:
 Super !|Great!
 Reviens demain pour # nouveaux raids|Come back tomorrow for # new raids
-Reviens demain pour creuser encore|Come back tomorrow to dig again
 Tape le plus vite possible !|Tap as fast as you can!
 Reviens à l'étape # pour gagner des graines|Get back to stage # to earn seeds
 Renaître ?|Be reborn?
@@ -220,7 +251,6 @@ dégâts|damage
 # s|# s
 Français|Français
 English|English
-Mine terminée !|Mine cleared!
 Belle chasse !|Great hunt!
 Ils sont passés…|They got through…
 Tu as tenu jusqu'à la vague #.|You held until wave #.
@@ -252,7 +282,6 @@ Coupe # bambous|Cut # bamboo
 Bats # boss|Beat # bosses
 Fusionne # armes|Merge # weapons
 Déclenche # fringales|Trigger # munchies
-Creuse une fois la mine|Dig the mine once
 Forêt de bambous|Bamboo forest
 Marché de nuit|Night market
 Montagne enneigée|Snowy mountain
@@ -324,22 +353,6 @@ Yéti grognon|Grumpy yeti
 Gardien de pierre|Stone guardian
 Démon de lave|Lava demon
 Dragon ancien|Ancient dragon
-Gardon|Roach
-Poisson rouge|Goldfish
-Guppy|Guppy
-Carpe koï|Koi carp
-Combattant|Betta
-Poisson-coffre|Boxfish
-Poisson-chat|Catfish
-Brochet|Pike
-Esturgeon|Sturgeon
-Poisson-lanterne|Lanternfish
-Poisson de jade|Jade fish
-Poisson de feu|Fire fish
-Poisson-dragon|Dragonfish
-Poisson céleste|Celestial fish
-Poisson royal|Royal fish
-Roi de l'étang|King of the pond
 Pousse|Sprout
 Gyoza|Gyoza
 Grenouille|Frog

@@ -1,6 +1,6 @@
 const VX=.87,VY=.49;                                   // pente du couloir à l'écran
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
-const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,clearT:0,timer:0,done:0,total:1,mine:0,events:[],earn:0,earnT:0,over:null};
+const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null};
 const POS=[[34,6],[-22,-70],[-44,70],[-98,-4]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
@@ -28,16 +28,23 @@ function startRaid(){
   G.mode='raid';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.done=0;G.total=1;G.timer=RULES.raidTime;G.clearT=0;G.throwIn=4;G.over=null;
   addTree(G.cam+390,-10,RULES.raidHp(S.raid),{boss:'dragon',r:100});S.raidN++;S.weekN++;emit('boss',{});
 }
-function startMine(){
-  G.mode='mine';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.mine=0;G.done=0;G.timer=RULES.mineTime;G.clearT=0;G.over=null;S.mineN++;daily('mine');
-  fillMine();
+// Mode « Jouer » : une arène, un nombre fixe de bambous, 60 secondes. C'est la source de jade.
+// Les améliorations en bambou comptent : si l'on échoue, on retourne récolter pour devenir plus fort.
+function startArena(n=S.arena){
+  G.mode='arena';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.lvl=n;G.done=0;G.total=RULES.arenaTrees(n);G.timer=RULES.arenaTime;G.clearT=0;G.over=null;
+  for(let i=0;i<G.total;i++)addTree(G.cam+250+Math.floor(i/4)*98+(i%4)*14+rand(-22,22),clamp([-98,-14,74,158][i%4]+(Math.floor(i/4)%2?22:-12)+rand(-18,18),-104,172),RULES.arenaHp(n));
+  emit('arena',{n});
+}
+function winArena(){
+  const n=G.lvl,first=n===S.arena,j=first?RULES.arenaJade(n):Math.round(RULES.arenaJade(n)/2);
+  if(first)S.arena++;else S.arenaN++;
+  S.jade+=j;daily('arena');G.over={kind:'arena',win:true,jade:j,n,first};
 }
 // Chasse : des vagues de voleurs foncent sur la bande. Un seul qui passe, et c'est fini.
 function startHunt(){
   G.mode='hunt';G.shots=[];G.throws=[];G.thief=null;G.timer=RULES.huntTime;G.clearT=0;G.over=null;G.amber=0;G.wave=Math.max(1,S.hunt-4);G.trees=[];S.huntN++;huntWave();
 }
 function huntWave(){for(let i=0;i<8;i++)addTree(G.cam+420+i*70+rand(-15,15),[-85,120,10,-40,75][i%5]+rand(-15,15),RULES.huntHp(G.wave),{mob:true,sp:rand(52,70)});emit('wave',{n:G.wave})}
-function fillMine(){while(G.trees.filter(t=>t.hp>0).length<8){const i=G.rock=(G.mode==='mine'&&G.trees.length?G.rock:0)+1;addTree(G.cam+230+(i%4)*85+rand(-15,15)+(i>8?90:0),[-75,135,30][i%3]+rand(-12,12),Math.round(12+i*1.2),{rock:true})}}
 
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
@@ -75,7 +82,7 @@ function moveSquad(dt){
       }
       const t=p.goal,w=S.eq[p.i]?wpn(S.eq[p.i]).t:'sarbacane';
       if(t){
-        const d=(t.boss?Math.max(235,REACH[w]+70):t.rock?120:REACH[w])*p.far;
+        const d=(t.boss?Math.max(235,REACH[w]+70):REACH[w])*p.far;
         gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;
         if(G.mode==='hunt'){gu=G.cam+clamp(gu-G.cam,-95,15);gv=t.v*.85+POS[p.i][1]*.35}
       }else{gu=m.u+150;gv=POS[p.i][1]}
@@ -86,7 +93,7 @@ function moveSquad(dt){
     gu=clamp(gu,G.cam-150,G.cam+330);gv=clamp(gv,VMIN,VMAX);
     // Écart entre pandas et contournement des bambous
     let pu=0,pv=0;
-    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<92){const k=(92-d)/92;pu+=du/d*k*260;pv+=(dv/d||(n%2?1:-1))*k*260}}
+    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<122){const k=(122-d)/122;pu+=du/d*k*330;pv+=(dv/d||(n%2?1:-1))*k*330}}
     for(const t of L)if(!t.mob){const du=p.u-t.u,dv=p.v-t.v,d=Math.hypot(du,dv)||1,min=t.r+30;if(d<min+26){const k=(min+26-d)/26;pu+=du/d*k*230;pv+=dv/d*k*230}}
     const du=gu-p.u,dv=gv-p.v,d=Math.hypot(du,dv),max=fast*sp,s=p.hold>0&&!st||p.stun>0?0:d<14?0:Math.min(max,d*3.2);
     // Accélération progressive : le mouvement est souple, jamais saccadé
@@ -113,22 +120,23 @@ function target(p){
   }
   return best;
 }
-const flatMode=()=>G.mode!=='stage';
+// Raid et chasse : seule la puissance permanente compte
+const flatMode=()=>G.mode==='raid'||G.mode==='hunt';
 function fire(p,extra){
   let t=S.eq[p.i]&&target(p);if(!t||p.stun>0)return false;
   const w=wpn(S.eq[p.i]);
-  if(w.t==='fusee'&&G.aimT<=0&&G.mode==='stage'){const c=n=>alive().filter(x=>Math.hypot(x.u-n.u,x.v-n.v)<170).length;t=alive().filter(inRange).sort((a,b)=>c(b)-c(a))[0]}
+  if(w.t==='fusee'&&G.aimT<=0&&!flatMode()){const c=n=>alive().filter(x=>Math.hypot(x.u-n.u,x.v-n.v)<170).length;t=alive().filter(inRange).sort((a,b)=>c(b)-c(a))[0]}
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
-  let d=G.mode==='mine'?1:hitDamage(G.mode==='raid'||G.mode==='hunt')*wMult(w.r)*T.k*over;
-  const crit=G.mode!=='mine'&&Math.random()<critRate();if(crit)d*=critMult();
-  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=G.mode==='mine'?1:1+starBonus(S.star[p.i]);
+  let d=hitDamage(flatMode())*wMult(w.r)*T.k*over;
+  const crit=Math.random()<critRate();if(crit)d*=critMult();
+  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=1+starBonus(S.star[p.i]);
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
     p.beam={t,till:G.time+.3,r};
-    for(const o of G.mode==='mine'?[t]:alive().filter(inRange)){const ex=X(o)-ax,ey=Y(o)-ay;if(o===t||(ex*dx+ey*dy>0&&Math.abs(ex*dy-ey*dx)/n<46+r*3))hit(o,d*(o.boss&&G.mode!=='mine'?T.boss:1),crit)}
+    for(const o of alive().filter(inRange)){const ex=X(o)-ax,ey=Y(o)-ay;if(o===t||(ex*dx+ey*dy>0&&Math.abs(ex*dy-ey*dx)/n<46+r*3))hit(o,d*(o.boss?T.boss:1),crit)}
     emit('burn',{u:t.u,v:t.v,r,big:!!t.boss});
-  }else if(w.t==='riz'&&G.mode!=='mine'){
+  }else if(w.t==='riz'){
     const l=alive().filter(inRange).sort((x,y)=>Math.hypot(x.u-t.u,x.v-t.v)-Math.hypot(y.u-t.u,y.v-t.v)).slice(0,3);
     for(let i=0;i<5;i++)G.shots.push({p:p.i,w:w.t,r,a,t:l[i%l.length],q:-i*.03,d,crit,bend:(i-2)*34});
   }else G.shots.push({p:p.i,w:w.t,r,a,t,q:0,d,crit,bend:w.t==='patate'?70:w.t==='fusee'?rand(-60,60):rand(-14,14)});
@@ -144,12 +152,11 @@ function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
   if(t.mob){emit('thief',{u:t.u,v:t.v,mob:1});if(!alive().length){const a=RULES.huntAmber(G.wave);G.amber+=a;S.amber+=a;G.wave++;if(G.wave>S.hunt)S.hunt=G.wave;huntWave()}return}
-  if(t.rock){G.mine+=3;S.jade+=3;emit('rock',{u:t.u,v:t.v});fillMine();return}
+  if(G.mode==='arena'){S.cut++;daily('cut');emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
     if(G.mode==='raid'){const n=RULES.raidSeal(S.raid);S.seal+=n;S.raid++;emit('bossdead',{u:t.u,v:t.v});G.over={kind:'raid',win:true,seal:n};return}
+    // Un boss de l'aventure ne donne que du bambou doré : le jade se gagne dans l'arène
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
-    // Le jade et le coffre d'un boss ne se gagnent qu'une fois par boss
-    if(!S.paid[S.s]){S.paid[S.s]=1;const j=12+3*Math.floor(S.s/5),k=rollWeapon(),isNew=giveWeapon(k);S.jade+=j;if(S.autoMerge)mergeAll();emit('reward',{jade:j,k,isNew,u:t.u,v:t.v})}
     emit('bossdead',{u:t.u,v:t.v});return;
   }
   S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,5);emit('cut',{u:t.u,v:t.v});
@@ -157,8 +164,7 @@ function kill(t){
 function land(s){
   const t=s.t;emit('impact',{u:t.u,v:t.v,w:s.w,r:s.r});
   const area=(r,d)=>{for(const x of alive())if(Math.hypot(x.u-t.u,x.v-t.v)<r)hit(x,x===t?d*1.4:d,s.crit)};
-  if(G.mode==='mine')hit(t,s.d,s.crit);
-  else if(s.w==='patate')area(135,s.d);
+  if(s.w==='patate')area(135,s.d);
   else if(s.w==='fusee')area(170,s.d*.9);
   else if(s.w==='dragon'){area(120,s.d);if(t.hp<=0){const n=alive().filter(x=>x.u>=t.u-40).sort((a,b)=>Math.hypot(a.u-t.u,a.v-t.v)-Math.hypot(b.u-t.u,b.v-t.v)).slice(0,2);for(const x of n)hit(x,s.d*1.2,s.crit)}}
   else if(s.w==='baguettes'){
@@ -197,7 +203,7 @@ function step(dt){
   for(const p of G.pandas){
     if(!S.eq[p.i])continue;
     p.stun=Math.max(0,p.stun-dt);p.kick=Math.max(0,p.kick-dt*7);p.cd-=dt;
-    if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(S.eq[p.i],G.mode!=='stage'))*fz;p.cd=fire(p)?1/r:.08}
+    if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(S.eq[p.i],flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
@@ -216,11 +222,12 @@ function step(dt){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
       if(G.mode==='hunt'){G.over={kind:'hunt',win:true,amber:G.amber,wave:G.wave};return}
-      if(G.mode==='mine'){G.over={kind:'mine',win:true,jade:G.mine};return}
+      if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){S.seal+=1;G.over={kind:'raid',win:false,seal:1,left:b.hp/b.max};return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
     }
   }
+  if(G.mode==='arena'&&!alive().length){winArena();return}
   if(G.mode==='stage'&&!alive().length){
     if(!G.clearT){
       G.clearT=isBoss()?1.8:.75;emit('clear',{boss:isBoss()});

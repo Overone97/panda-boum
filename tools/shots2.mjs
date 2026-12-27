@@ -1,4 +1,4 @@
-// Étang, compagnons, chasse et boosts. Ouvre le jeu au format iPhone, joue avec de vrais touchers et fait des captures.
+// Cuisine, compagnons, chasse et boosts. Ouvre le jeu au format iPhone, joue avec de vrais touchers et fait des captures.
 // Usage : node tools/shots2.mjs <dossier>
 import {createRequire} from 'node:module';import {mkdirSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';
 const {chromium,devices}=createRequire('/')('playwright');const out=process.argv[2]||'/tmp/bb';mkdirSync(out,{recursive:true});
@@ -10,14 +10,14 @@ const shot=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:85});
 await p.goto(url);await p.waitForSelector('#boot',{state:'detached'});const info={};
 await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:12,max:25,gold:5e5,jade:600,amber:400,tuto:3,taps:99});S.lv={p:40,v:30,r:30};S.fish=[0,0,1,2,3,4,6,9,12,15];S.fish.forEach(r=>S.fishDisc[r]=1);S.pets={5:1,10:1,7:1,0:2,3:1};S.petEq=[5,10,7];['riz_2','patate_3','fusee_4'].forEach(T.giveWeapon);T.syncSquad();T.startStage()});
 await p.waitForTimeout(2200);await shot('b1-jeu');
-for(const k of ['etang','amis','chasse','boost','skins']){await p.evaluate(k=>{T.closeSheet();T.openSheet(k)},k);await p.waitForTimeout(500);await shot('b2-'+k)}
+for(const k of ['cuisine','amis','chasse','boost','skins']){await p.evaluate(k=>{T.closeSheet();T.openSheet(k)},k);await p.waitForTimeout(500);await shot('b2-'+k)}
 const tap=async s=>{const e=p.locator(s).first();await e.scrollIntoViewIfNeeded();await e.tap();await p.waitForTimeout(250)};
 await p.evaluate(()=>{T.closeSheet();T.openSheet('boost')});await p.waitForTimeout(300);for(const k of ['p','v','r'])await tap(`[data-a=boost][data-v=${k}]`);await shot('b3-boosts');info.boosts=await p.evaluate(()=>Object.values(T.S.boost).every(x=>x>Date.now()));
-await p.evaluate(()=>{T.closeSheet();T.openSheet('etang')});await p.waitForTimeout(400);
+await p.evaluate(()=>{T.closeSheet();T.openSheet('cuisine')});await p.waitForTimeout(400);
 info.avant=await p.evaluate(()=>T.S.fish.length);
-const pos=await p.evaluate(()=>{const f=[...document.querySelectorAll('.fish')].slice(0,2);return f.map(e=>{e.style.zIndex=5;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})});
+const pos=await p.evaluate(()=>{const f=[...document.querySelectorAll('.dish')].slice(0,2);return f.map(e=>{e.style.zIndex=5;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})});
 await p.mouse.move(...pos[0]);await p.mouse.down();await p.mouse.move(...pos[1],{steps:4});await p.mouse.up();await p.waitForTimeout(200);info.apresFusion=await p.evaluate(()=>T.S.fish.length);
-await tap('#ff');await shot('b4-poisson');await tap('#modal .btn');info.apresTirage=await p.evaluate(()=>T.S.fish.length);
+await tap('#ff');await shot('b4-plat');await tap('#modal .btn');info.apresTirage=await p.evaluate(()=>T.S.fish.length);
 await p.evaluate(()=>{T.closeSheet();T.openSheet('amis')});await p.waitForTimeout(400);await tap('[data-a=petall]');await tap('[data-a=pet][data-v=amber]');await shot('b5-compagnon');await tap('#modal .btn');info.pets=await p.evaluate(()=>[T.S.pets,T.S.amber]);
 await p.evaluate(()=>{T.closeSheet();T.S.gold=1e5;window.lv=T.S.lv.p});await tap('#auto');await p.waitForTimeout(900);info.auto=await p.evaluate(()=>T.S.lv.p>lv);
 await p.evaluate(()=>{T.S.hunt=1;T.startHunt()});await p.waitForTimeout(3500);await shot('b6-chasse');info.chasse=await p.evaluate(()=>[T.G.mode,T.G.wave,T.G.amber]);
@@ -30,14 +30,18 @@ await p.mouse.move(110,330,{steps:4});await p.waitForTimeout(900);info.doigtGlis
 // Noix de coco esquivée
 await p.evaluate(()=>{T.S.s=9;T.RULES.bossHp=()=>1e30;T.startStage();T.G.throwIn=.1});await p.waitForTimeout(2500);
 await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:q.u,v:q.v};q.hold=3;T.G.throwIn=9;T.G.throws.push({p:q,q:0,su:a.u+300,sv:-60,tu:a.u,tv:a.v-40,u:0,v:0})});
-await p.mouse.move(150,480);await p.mouse.down();await p.waitForTimeout(2000);info.esquive=await p.evaluate(()=>T.G.pandas[0].stun===0);await p.mouse.up();
+const loin=await p.evaluate(()=>T.G.pandas[0].v>30);await p.mouse.move(150,loin?300:480);await p.mouse.down();await p.waitForTimeout(2000);info.esquive=await p.evaluate(()=>T.G.pandas[0].stun===0);await p.mouse.up();
 // Anglais : ouvre tout et relève les textes non traduits
 await p.evaluate(()=>{T.closeSheet();T.openSheet('reglages');document.querySelector('[data-v=en]').click();T.closeSheet();Object.assign(T.S,{max:60,seeds:1e6,seal:900,jade:9000,skins:['classique','glouton','chef']});T.S.dc=[];T.S.farm=true;T.startStage()});
-for(const k of ['armes','skins','synergie','etang','amis','raid','mine','chasse','renaissance','missions','boost','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(250);
- if(['armes','skins','etang','raid','reglages'].includes(k))await shot('en-'+k);
+for(const k of ['armes','skins','synergie','cuisine','amis','raid','arene','chasse','renaissance','missions','boost','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(250);
+ if(['armes','skins','cuisine','raid','reglages'].includes(k))await shot('en-'+k);
  const acts=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#sheet [data-a]')].map(e=>e.dataset.a))]);
- for(const a of acts){if(['lang','hunt','raid','mine'].includes(a))continue;await p.evaluate(([k,a])=>{const M=document.querySelector('#modal');for(let i=0;i<6&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click();if(T.UI.sheet!==k)T.openSheet(k);const e=document.querySelector(`#sheet [data-a="${a}"]`);if(e)e.click()},[k,a]);await p.waitForTimeout(40)}
+ for(const a of acts){if(['lang','hunt','raid','arena'].includes(a))continue;await p.evaluate(([k,a])=>{const M=document.querySelector('#modal');for(let i=0;i<6&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click();if(T.UI.sheet!==k)T.openSheet(k);const e=document.querySelector(`#sheet [data-a="${a}"]`);if(e)e.click()},[k,a]);await p.waitForTimeout(40)}
  await p.evaluate(()=>{const M=document.querySelector('#modal');for(let i=0;i<8&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click()})}
 await p.evaluate(()=>{T.closeSheet();T.startStage()});await p.waitForTimeout(500);await shot('en-jeu');
 info.manquants=await p.evaluate(()=>[...T.MISS]);
+// Arène : réussie puis ratée ; seul le jade bouge en cas de réussite
+info.arene=await p.evaluate(()=>{const S=T.S,G=T.G,out=[];T.closeSheet();S.arena=1;S.arenaN=0;S.jade=0;T.RULES.arenaHp=()=>1;T.startArena();for(let i=0;i<900&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena);G.over=null;T.RULES.arenaHp=()=>1e40;T.startArena();for(let i=0;i<1300&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena,G.over.left);G.over=null;
+ // Boss de l'aventure : du bambou doré, ni jade ni arme
+ S.farm=false;S.s=4;S.max=4;T.RULES.bossHp=()=>1;const inv=JSON.stringify(S.inv),g=S.gold;T.startStage();for(let i=0;i<200&&S.s===4;i++)T.step(.05);out.push(S.jade,JSON.stringify(S.inv)===inv,S.gold>g);return out});
 console.log(JSON.stringify(info),'erreurs :',errs);await b.close();

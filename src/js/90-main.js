@@ -14,7 +14,6 @@ function pointer(){
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
-  if(e.t==='reward'){for(let i=0;i<8;i++)loot(toX(e.u),toY(e.u,e.v)-90,'jade');toast(`${icon('jade',26)}+${e.jade}`);toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(UI.sheet==='armes')drawSheet()}
   if(e.t==='drop'){toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(S.autoMerge&&mergeAll().length)sfx('merge')}
 }
 let last=0,savT=0,autT=0,running=true,shownOver=null;
@@ -24,7 +23,7 @@ function frame(t){
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
-  render(dt);hud();swimStep(dt);music();
+  render(dt);hud();music();
   if(G.over&&G.over!==shownOver){shownOver=G.over;setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
   if((savT+=dt)>5){savT=0;save()}
 }
@@ -49,5 +48,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startMine,startHunt,merge,mergeAll,MISS,tr,setLang,EN,drawFish,drawPet,autoUpgrade,syncSquad,giveWeapon,equipBest,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,mergeAll,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,equipBest,drawSheet,fire,RULES,claimGift};
 boot();

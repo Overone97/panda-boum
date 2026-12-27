@@ -49,12 +49,12 @@ const starBonus=n=>n?STARS[n-1][1]:0;
 // Missions de raid, à réclamer chaque semaine
 const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',1,20,'Raid : bats le niveau 1'],['lv',5,30,'Raid : bats le niveau 5'],['lv',10,40,'Raid : bats le niveau 10'],['lv',20,50,'Raid : bats le niveau 20'],['lv',30,60,'Raid : bats le niveau 30']];
 // Missions du jour (jade) et cadeaux de connexion
-const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['mine',1,15,'Creuse une fois la mine']];
+const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une arène']];
 const GIFTS=[['jade',20],['jade',30],['jade',40],['seal',8],['jade',60],['jade',80],['seal',25]];
-// Étang : 20 places. Une fusion vaut toujours mieux que deux poissons séparés
-const POND=20;
+// Cuisine : 20 paniers vapeur. Une fusion vaut toujours mieux que deux plats séparés
+const PANS=20;
 const FPOW=r=>.12*Math.pow(2.35,r),FCRIT=r=>.004+.004*r,FCD=r=>.05*Math.pow(2.1,r);
-const ODDS=[.6,.3,.1];                         // chances des trois raretés d'un tirage de poisson
+const ODDS=[.6,.3,.1];                         // chances des trois raretés d'un tirage de plat
 // Compagnons : récolte et vitesse de marche
 const PMON=[.2,.5,1,2,3.5,5.5,9,16,30,50,90,160],PMOVE=r=>.04+.05*r;
 const PODDS=[.75,.2,.05];
@@ -62,9 +62,10 @@ const BOOST={p:'Dégâts',v:'Vitesse',r:'Récolte'};
 // La courbe se durcit un peu plus à chaque étape : début rapide, puis des paliers de plus en plus longs
 const HP=s=>14*Math.pow(1.52,s)*Math.pow(1.001,s*s);
 const RULES={
- fishEvery:1800,fishMax:5,epicPrice:60,petAmber:100,petPrice:40,huntDay:3,huntTime:90,boostStep:300,boostMax:1800,
+ dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,huntDay:3,huntTime:90,boostStep:300,boostMax:1800,
  huntHp:n=>260*Math.pow(1.35,n-1),huntAmber:n=>8+2*n,
- trees:18,bossTime:30,raidTime:60,mineTime:60,raidDay:3,mineDay:3,crateEvery:600,cratePrice:25,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
+ trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(30,12+2*n),arenaDay:5,raidDay:3,
+ arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>25+4*n,crateEvery:600,cratePrice:25,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
  dropStage:.14,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*30,
  raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>6+2*n,

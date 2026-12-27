@@ -1,8 +1,9 @@
 // Partie sauvegardée et économie (aucun affichage ici)
 let S;
+// S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,mineN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,paid:{},opt:{snd:true,mus:true,fx:true},tuto:0,autoMerge:false,star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
+ day:'',raidN:0,arena:1,arenaN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,autoMerge:false,star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -10,7 +11,7 @@ function loadState(){
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
-  if(S.day!==today()){S.day=today();S.raidN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
+  if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[]}
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
@@ -41,7 +42,7 @@ const synBonus=()=>SYN.reduce((a,y)=>a+(synDone(y)?y.b:0),0);
 const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);
 const wSynBonus=()=>RAR.reduce((a,_,r)=>a+(wSynDone(r)?wSyn(r):0),0);
 const rbMult=k=>Math.pow(RULES.rb[k][2],S.rb[k]);
-const fishPow=()=>S.fish.reduce((a,r)=>a+FPOW(r),0);
+const dishPow=()=>S.fish.reduce((a,r)=>a+FPOW(r),0);
 const critRate=()=>Math.min(.85,.08+S.fish.reduce((a,r)=>a+FCRIT(r),0));
 const critMult=()=>4*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
 const petSum=f=>S.petEq.reduce((a,r)=>a+(r===null?0:f(r)),0);
@@ -50,7 +51,7 @@ const boostAll=()=>boostOn('p')&&boostOn('v')&&boostOn('r');
 const boostMult=k=>boostOn(k)?(boostAll()?4:2):1;
 function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.max(n,S.boost[k])+RULES.boostStep*1000);const ok=t-S.boost[k]>1000;S.boost[k]=t;return ok}
 // Puissance permanente : la seule qui compte dans les raids
-const perma=()=>(1+fishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p');
+const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p');
 const upMult=k=>Math.pow(RULES.up[k][2],S.lv[k]-1);
 const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r');
 const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v');
@@ -123,19 +124,19 @@ function openCrate(free,n=1){
 }
 // Tire une rareté : base, base + 1 ou base + 2
 const draw3=(odds,base,max)=>{const x=Math.random();return Math.min(max,base+(x<odds[2]?2:x<odds[2]+odds[1]?1:0))};
-const fishBase=()=>Math.min(6,Math.floor(S.max/30));
-const freeFish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.fishEvery),0,RULES.fishMax);
-function drawFish(epic){
-  if(S.fish.length>=POND)return 'plein';
+const dishBase=()=>Math.min(6,Math.floor(S.max/30));
+const freeDish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.dishEvery),0,RULES.dishMax);
+function drawDish(epic){
+  if(S.fish.length>=PANS)return 'plein';
   if(epic){if(S.jade<RULES.epicPrice)return 'jade';S.jade-=RULES.epicPrice}
-  else{const n=freeFish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.fishMax*RULES.fishEvery*1000)+RULES.fishEvery*1000}
-  const r=draw3(ODDS,fishBase()+(epic?1:0),FISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
+  else{const n=freeDish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.dishMax*RULES.dishEvery*1000)+RULES.dishEvery*1000}
+  const r=draw3(ODDS,dishBase()+(epic?1:0),DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
 }
-function mergeFish(i,j){
-  if(i===j||S.fish[i]===undefined||S.fish[i]!==S.fish[j]||S.fish[i]>=FISH.length-1)return null;
+function mergeDish(i,j){
+  if(i===j||S.fish[i]===undefined||S.fish[i]!==S.fish[j]||S.fish[i]>=DISH.length-1)return null;
   const r=S.fish[i]+1;S.fish[j]=r;S.fish.splice(i,1);S.fishDisc[r]=1;return r;
 }
-function mergeAllFish(){let n=0,again=true;while(again){again=false;for(let i=0;i<S.fish.length&&!again;i++)for(let j=i+1;j<S.fish.length;j++)if(mergeFish(i,j)!==null){n++;again=true;break}}return n}
+function mergeAllDishes(){let n=0,again=true;while(again){again=false;for(let i=0;i<S.fish.length&&!again;i++)for(let j=i+1;j<S.fish.length;j++)if(mergeDish(i,j)!==null){n++;again=true;break}}return n}
 
 const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
 function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}

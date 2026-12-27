@@ -1,22 +1,4 @@
-// Poissons de l'étang et compagnons, dessinés en SVG
-// Poisson : [nom, corps, ventre, nageoires, forme, détail]
-const FISH=[['Gardon','#b9c6d6','#eef4fa','#e8534f',0],['Poisson rouge','#ff8a2a','#ffd08a','#ff6a1f',0],['Guppy','#4fc3d9','#c9f4fb','#ff6fae',1],['Carpe koï','#fff3e6','#ffffff','#ff7043',0,'koi'],
- ['Combattant','#7a4fd0','#c4a6ff','#e8534f',1],['Poisson-coffre','#ffd84a','#fff3b0','#d9962a',2,'pois'],['Poisson-chat','#7d8799','#d5dce8','#5b6b8c',0,'mous'],['Brochet','#6fae4a','#d5f0b0','#3f7d3a',3,'raie'],
- ['Esturgeon','#5f86ad','#cfe3f7','#2f4f80',3,'dos'],['Poisson-lanterne','#3b3170','#7b6bd0','#ffe066',2,'lamp'],['Poisson de jade','#2fb87a','#a4ffd3','#17845a',0,'gem'],['Poisson de feu','#e8334f','#ffb36b','#ffc93a',1,'raie'],
- ['Poisson-dragon','#d63b4a','#ffe9a8','#f7c948',3,'drag'],['Poisson céleste','#4f5fe0','#bcd0ff','#cfe9ff',1,'star'],['Poisson royal','#ffc93a','#fff3b0','#b3263e',0,'roi'],['Roi de l\'étang','#fff1b8','#ffffff','#8d5cf0',1,'roi']];
-function fishArt(r){
-  const [,b,v,f,sh,d]=FISH[r],W=[44,36,38,54][sh],H=[28,24,35,20][sh],T=sh===1?1.5:1;
-  return P(`M${-W+8} 0Q${-W-14*T} ${-26*T} ${-W-30*T} ${-24*T}Q${-W-20*T} 0 ${-W-30*T} ${24*T}Q${-W-14*T} ${26*T} ${-W+8} 0Z`,f)+P(`M-14 ${-H+5}Q-4 ${-H-22*T} 20 ${-H-8*T}L18 ${-H+7}Z`,f)+P(`M-6 ${H-5}Q-6 ${H+16} 14 ${H+10}L14 ${H-6}Z`,f)
-  +P(`M${W} 0Q${W*.6} ${-H} 0 ${-H}Q${-W*.8} ${-H} ${-W} 0Q${-W*.8} ${H} 0 ${H}Q${W*.6} ${H} ${W} 0Z`,b)+`<path d="M${W-8} ${H*.28}Q0 ${H*.55} ${-W+12} ${H*.2}Q${-W*.6} ${H-4} 0 ${H-4}Q${W*.55} ${H-5} ${W-8} ${H*.28}Z" fill="${v}"/>`
-  +(d==='koi'?`<ellipse cx="4" cy="${-H*.45}" rx="15" ry="9" fill="#ff7043"/><ellipse cx="-24" cy="-3" rx="9" ry="8" fill="#ff7043"/>`:'')+(d==='pois'?[[-18,-14],[0,-20],[-6,0],[-26,4],[12,-10]].map(([x,y])=>C(x,y,3.5,'#8a5836',0)).join(''):'')
-  +(d==='raie'?L(`M-24 ${-H*.6}V${H*.3}M-10 ${-H*.75}V${H*.4}M4 ${-H*.8}V${H*.4}`,f,5):'')+(d==='dos'?[-26,-10,6].map(x=>P(`M${x} ${-H+4}l6 -11l7 10z`,f,3)).join(''):'')
-  +(d==='gem'?P('M-14 -8L-4 -18L8 -8L-3 8Z','#d5ffe9',3):'')+(d==='star'?`<path d="M-8 -14l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#fff"/>`:'')
-  +(d==='lamp'?L(`M14 ${-H}Q26 -66 48 -50`,INK,4)+C(50,-46,9,'#ffe066',4):'')+(d==='mous'?L(`M${W-4} 6Q${W+18} 8 ${W+16} 24M${W-8} 10Q${W+4} 22 ${W-4} 32`,INK,4):'')
-  +(d==='drag'?P(`M12 ${-H}L4 ${-H-24}L28 ${-H+2}Z`,'#f7c948',4)+L(`M${W-6} 4Q${W+20} -2 ${W+18} -20`,'#f7c948',5):'')+(d==='roi'?P(`M4 ${-H+4}L0 ${-H-24}L12 ${-H-12}L20 ${-H-28}L28 ${-H-10}L40 ${-H-18}L34 ${-H+10}Z`,'#ffe066',4):'')
-  +P(`M-4 4Q-18 14 -22 8Q-18 -4 -4 -2Z`,f,3.5)+C(W*.52,-H*.2,7.5,'#fff',3.5)+C(W*.56,-H*.18,3.8,'#1c1426',0)+L(`M${W-6} ${H*.22}Q${W-13} ${H*.36} ${W-18} ${H*.22}`,INK,3);
-}
-const fishPic=(r,w=90)=>`<svg viewBox="-92 -68 164 124" style="width:${w}%;height:auto" aria-hidden="true">${rich(fishArt(r))}</svg>`;
-
+// Compagnons, dessinés en SVG
 // Compagnons : une silhouette ronde, des oreilles et des détails propres à chacun
 const PETS=['Pousse','Gyoza','Grenouille','Canard','Lapin de lune','Panda roux','Grue','Renard','Bébé tigre','Phénix','Bébé dragon','Lion gardien'];
 const pE=(x=13,y=-34)=>C(-x,y,4.5,'#1c1426',0)+C(x,y,4.5,'#1c1426',0)+C(-x+1.5,y-1.5,1.6,'#fff',0)+C(x+1.5,y-1.5,1.6,'#fff',0);

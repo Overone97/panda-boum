@@ -22,7 +22,7 @@ info.fpsMax=await p.evaluate(()=>new Promise(r=>{let n=0,t=performance.now();con
 await p.evaluate(()=>{T.RULES.hp=T.RULES.hp0;T.S.s=7;T.startStage()});await p.waitForTimeout(500);
 await p.evaluate(()=>{T.G.gauge=.99});await p.touchscreen.tap(280,300);await p.waitForTimeout(700);await shot('4-fringale');
 await p.evaluate(()=>{T.S.s=19;T.S.lv.p=36;T.startStage()});await p.waitForTimeout(1200);await shot('5a-boss');await p.waitForTimeout(3200);await shot('5-boss');
-for(const k of ['armes','skins','synergie','raid','mine','renaissance','missions','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(400);await shot('6-'+k)}
+for(const k of ['armes','skins','synergie','raid','arene','renaissance','missions','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(400);await shot('6-'+k)}
 // Fusion par glisser-déposer
 await p.evaluate(()=>{T.closeSheet();T.openSheet('armes')});await p.evaluate(()=>{T.giveWeapon('sarbacane_1');T.giveWeapon('sarbacane_1');T.drawSheet()});await p.waitForTimeout(350);
 const drag=await p.evaluate(()=>{const l=[...document.querySelectorAll('.grid.w .wc[data-k=sarbacane_1]')].slice(0,2);l[1].scrollIntoView({block:'center'});return l.map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})});info.avant=await p.evaluate(()=>T.S.inv.sarbacane_1);
@@ -34,7 +34,7 @@ await p.evaluate(()=>{document.querySelector('[data-a=crate][data-v="10"]').clic
 await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.UI.tier=2;T.openSheet('skins');document.querySelector('[data-a=skin][data-v=dj]').click()});await p.waitForTimeout(400);await shot('9-skin');
 await p.evaluate(()=>document.querySelector('#modal .btn').click());await p.waitForTimeout(400);await shot('9b-achat');info.skins=await p.evaluate(()=>T.S.skins.length);
 await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.closeSheet();T.startRaid()});await p.waitForTimeout(3500);await shot('10-raid');
-await p.evaluate(()=>{T.G.timer=.05});await p.waitForTimeout(900);await shot('11-raid-fin');await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.startMine()});await p.waitForTimeout(2500);await shot('12-mine');
+await p.evaluate(()=>{T.G.timer=.05});await p.waitForTimeout(900);await shot('11-raid-fin');await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.startArena(2)});await p.waitForTimeout(2500);await shot('12-arene');
 await p.evaluate(()=>{T.startStage();T.S.seal=500;T.openSheet('armes');document.querySelector('[data-a=star]').click()});await p.waitForTimeout(400);await shot('13-etoile');
 await p.evaluate(()=>document.querySelector('#modal .btn').click());await p.waitForTimeout(400);info.etoile=await p.evaluate(()=>[T.S.star[0],T.S.seal]);
 await p.evaluate(()=>{document.querySelector('#modal .btn:last-child').click();T.openSheet('missions');document.querySelector('[data-a=gift]').click()});info.cadeau=await p.evaluate(()=>T.S.giftN);
