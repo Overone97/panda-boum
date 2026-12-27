@@ -51,7 +51,7 @@ async function connect(guest){
     if(!session){NET.user=null;NET.state='off';box.set('compte',null);redrawNet();return false}
     NET.user=session.user;box.set('compte',1);
     const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
-    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();await joinPending();
+    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();await joinPending();loadTalks();
   }catch(e){console.warn('Bamboo Brigade en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
@@ -91,14 +91,14 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush()}};
+const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks()}chatTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
 async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
 async function joinPending(){const c=box.get('guilde');if(!c||!myRow())return;box.set('guilde',null);await guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')}
 async function addFriend(c){
-  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'30 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
+  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
   catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
 }
 const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" value="${v}">`;
@@ -115,7 +115,7 @@ function joinModal(){
 const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
 const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
 const titleOf=l=>l&&l.t&&DEC[l.t]&&DEC[l.t].k==='titre'?`<span class="tit">${DEC[l.t].n}</span>`:'';
-const lenders=()=>[...(NET.board||[]).filter(r=>!r.me&&okLead(r.lead)),master()];
+const mates=()=>(NET.board||[]).filter(r=>!r.me),lenders=()=>mates().filter(r=>okLead(r.lead));
 function boardHtml(){
   const l=NET.board||[],me=myRow(),head='<div class="stat">La meilleure vague au château, du lundi au dimanche.<br>Tout le monde repart de zéro chaque semaine.</div>';
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
@@ -124,17 +124,21 @@ function boardHtml(){
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
-   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de nom</button></div>`;
+   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de nom</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
 }
 function leaderHtml(){
-  const n=leadSlot(),left=guestLeft();
-  return `<h3 style="margin-top:0">En renfort</h3><div class="stat">Un cinquième panda se bat avec toi, dans tous les modes.<br>Temps restant aujourd'hui : ${clock(left)}</div>
-   ${lenders().map(f=>{const on=G.guest&&G.guest.code===f.code;return `<div class="row ld ${on?'done':''}">${leadPic(f.lead)}<div><b data-n="${f.code}"></b>${f.code==='maitre'?'Personnage du jeu':`Étape ${stageName(f.stage)}`}</div><button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button></div>`}).join('')}
+  const n=leadSlot(),me=myRow(),l=mates();
+  const list=NET.state==='absent'?'<p>Les amis marchent sur la page web du jeu, pas dans cet aperçu.</p>'
+   :!me?`<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`
+   :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
+    ${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
+    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div><b data-n="${f.code}"></b>${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button></div></div>`}).join('')}`;
+  return `<div class="stat">Chaque ami te prête son panda 15 minutes par jour. Plus tu as d'amis, plus tu as de renfort.</div>${list}
    <p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
-Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Pandas</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?boardHtml():leaderHtml()}</div>`]}});
+Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Amis</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''} ${NET.state==='ok'&&unread(null)?'dot':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?boardHtml():leaderHtml()}</div>`]}});
 // Compte, dans les réglages
 function accountHtml(){
   if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
@@ -145,7 +149,7 @@ function accountHtml(){
 }
 Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet()},
- borrow(c){const f=lenders().find(f=>f.code===c);if(f&&callGuest(f)){sfx('ally');save();drawSheet()}else{sfx('no');toast('Reviens demain : ton temps de renfort est utilisé')}},
+ borrow(c){const f=lenders().find(f=>f.code===c);if(f&&callGuest(f)){sfx('ally');save();drawSheet()}else{sfx('no');toast('Reviens demain : tu as utilisé les 15 minutes de cet ami')}},
  sendback(){dropGuest();sfx('ui');save();drawSheet()},
  setlead(v){S.lead=+v;sfx('buy');save();autoPush();drawSheet()},
  join(){sfx('ui');joinModal()},
@@ -162,11 +166,11 @@ Object.assign(ACT,{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
-function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&NET.user.email||'';if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
+function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&NET.user.email||'';if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=NET.board||[];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
 Object.assign(EN,{
- 'Entre amis':'With friends','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda','Un cinquième panda se bat avec toi, dans tous les modes.':'A fifth panda fights with you, in every mode.','Temps restant aujourd\'hui':'Time left today',
- 'Personnage du jeu':'Game character','Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',
- 'Reviens demain : ton temps de renfort est utilisé':'Come back tomorrow: your extra panda time is used up','À demain !':'See you tomorrow!','Le panda de ton ami rentre chez lui':'Your friend\'s panda is going home','Appelle un cinquième panda en renfort':'Call a fifth panda to help you','Classement entre amis':'Friends leaderboard','La meilleure vague au château, du lundi au dimanche.':'Best castle wave, Monday to Sunday.','Tout le monde repart de zéro chaque semaine.':'Everyone starts over each week.',
+ 'Entre amis':'With friends','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda',
+ 'Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',
+ 'À demain !':'See you tomorrow!','Le panda de ton ami rentre chez lui':'Your friend\'s panda is going home','Classement entre amis':'Friends leaderboard','La meilleure vague au château, du lundi au dimanche.':'Best castle wave, Monday to Sunday.','Tout le monde repart de zéro chaque semaine.':'Everyone starts over each week.',
  'Le classement marche sur la page web du jeu, pas dans cet aperçu.':'The leaderboard works on the game\'s web page, not in this preview.','Choisis un nom, partage ton code, et compare-toi à tes amis.':'Pick a name, share your code and see who goes furthest.','Rejoindre':'Join','Connexion…':'Connecting…',
  'Pas encore joué':'Not played yet','Invite tes amis : ils apparaîtront ici.':'Invite your friends: they will show up here.','Ton code':'Your code','Inviter':'Invite','Entrer un code':'Enter a code','Changer de nom':'Change name',
  'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',

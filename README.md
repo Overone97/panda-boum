@@ -29,3 +29,6 @@ Police Lilita One (licence OFL). Aucun autre élément externe.
 
 ## Fêtes de saison (v0.14)
 `27-fete.js` (dates, paliers, récompenses) et `78-fete.js` (écran). Quatre fêtes par an ; les points viennent des mêmes actions que le passe. Récompenses fixes, sans hasard ni achat, et la décoration de chaque fête sort aussi des coffres toute l'année. Test : `node tools/fete.mjs`.
+
+## Amis et messages (v0.16)
+Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami). `79-messages.js` : conversations entre amis et discussion de guilde, lues toutes les 4 secondes quand elles sont ouvertes. Base : migration 017 (`panda_say`, `panda_chat`, `panda_talks`, `panda_block`, `panda_flag`). Tests : `node tools/compte.mjs` et `node tools/leader.mjs`.

@@ -75,6 +75,7 @@ function guildHtml(){
    ${(GU.list||[]).length?`<h3>Guildes ouvertes</h3>${GU.list.map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-g="${i}"></b>Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn g" data-a="gjoin" data-v="${x.code}">Rejoindre</button></div>`).join('')}`:''}${trialBtn()}${HOWTO}`;
   const me=g.members.find(m=>m.me);
   return `<div class="row gl big2">${flagPic(g.flag)}<div><b data-n="gname"></b>Force ${g.force} · Trophées : ${g.trophies}<br>Victoires : ${g.wins}</div>${g.chief?'<button class="btn" data-a="gset">Régler</button>':''}</div>
+   <div style="text-align:center"><button class="btn g ${unread(null)?'dot':''}" data-a="gchat">Discussion de guilde</button></div>
    ${GU.war?warHtml(GU.war):g.chief?`<h3>Défier une guilde</h3>${(GU.rivals||[]).map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-r="${i}"></b>Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn r" data-a="gwar" data-v="${x.code}">Défier</button></div>`).join('')||'<p>Aucune guilde de ta force n\'est libre en ce moment.</p>'}
     <div class="row gl">${flagPic(7)}<div><b>Vieux Bambou</b>Personnages du jeu, une fois par jour</div><button class="btn r" data-a="gwar" data-v="">Défier</button></div>`:'<div class="stat">Pas de guerre en cours. Ton chef choisit le prochain adversaire.</div>'}
    <h3>Ton équipe de défense</h3>${GU.def?mini(GU.def):''}<p>Elle garde une zone à ta place pendant les guerres.</p><div style="text-align:center"><button class="btn" data-a="gdef">Mettre mon équipe actuelle</button></div>
