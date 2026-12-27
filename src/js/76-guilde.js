@@ -30,7 +30,7 @@ async function loadGuild(){
 // Une guerre finie paie une seule fois ceux qui ont attaqué ; les gains sont fixes
 function warGifts(){
   for(const w of GU.done||[])if(w.id>S.warGot){
-    S.warGot=w.id;const j=w.npc?WARJADE.npc[w.win?0:1]:WARJADE[w.win?'win':w.draw?'draw':'lose'];S.jade+=j;save();sfx(w.win?'win':'ui');
+    S.warGot=w.id;const j=w.npc?WARJADE.npc[w.win?0:1]:WARJADE[w.win?'win':w.draw?'draw':'lose'];S.jade+=j;if(w.win)giveBox();save();sfx(w.win?'win':'ui');
     modal(`<h2>${w.win?'Territoire conquis !':w.draw?'Égalité !':'Guerre perdue'}</h2><p>${w.pts} points contre ${w.foe_pts}</p><div class="big">${icon('jade')}+${j}</div>`,[['Merci !','g']]);
   }
 }

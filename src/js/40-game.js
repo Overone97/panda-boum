@@ -53,7 +53,7 @@ function startArena(n=S.arena){
 }
 function winArena(){
   const n=G.lvl,first=n===S.arena,j=first?RULES.arenaJade(n):Math.round(RULES.arenaJade(n)/2);
-  if(first)S.arena++;else S.arenaN++;
+  if(first){S.arena++;if(n%5===0)giveBox()}else S.arenaN++;
   S.jade+=j;daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
 }
 // Mine : des galeries de cristaux de plus en plus durs, pendant une minute. Les gains tombent galerie par galerie.
@@ -83,7 +83,7 @@ function huntWave(){
 }
 function waveWon(){
   const w=G.wave,day=!S.huntN,a=RULES.huntAmber(w)+(day?RULES.huntBonus:0),j=RULES.huntJade(w);
-  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;S.huntW=Math.max(S.huntW,w);huntWave();
+  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;if(w%10===0)giveBox();S.huntW=Math.max(S.huntW,w);huntWave();
 }
 function moveFoes(dt){
   const slow=trapPow();
@@ -238,7 +238,7 @@ function kill(t){
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
-    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid)S.raid++;G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
+    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid){if(S.raid%5===0)giveBox();S.raid++}G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
     // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
     emit('bossdead',{u:t.u,v:t.v});return;

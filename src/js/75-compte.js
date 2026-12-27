@@ -113,13 +113,14 @@ function joinModal(){
   if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
 }
 const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
-const leadPic=l=>`<span class="lead" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
+const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
+const titleOf=l=>l&&l.t&&DEC[l.t]&&DEC[l.t].k==='titre'?`<span class="tit">${DEC[l.t].n}</span>`:'';
 const lenders=()=>[...(NET.board||[]).filter(r=>!r.me&&okLead(r.lead)),master()];
 function boardHtml(){
   const l=NET.board||[],me=myRow(),head='<div class="stat">La meilleure vague au château, du lundi au dimanche.<br>Tout le monde repart de zéro chaque semaine.</div>';
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
   if(!me)return `${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`;
-  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i><div><b data-n="${r.code}"></b>Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
+  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div><b data-n="${r.code}"></b>${titleOf(r.lead)}Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>

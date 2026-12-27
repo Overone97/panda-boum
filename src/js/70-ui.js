@@ -55,7 +55,7 @@ function hud(force){
   set($('#mode'),UI.mode==='max'?'Max':'×'+UI.mode);
   const z=G.frenzy>0;cls($('#fz'),'on',z);$('#fz i').style.transform=`scaleX(${z?G.frenzy/RULES.frenzyTime:G.gauge})`;set($('#fz b'),z?'FRINGALE ! ×3':'Tape l\'écran : fringale');
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
-  cls($('#b-skins'),'dot',SKINS.some(canBuy));
+  cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
@@ -138,7 +138,7 @@ const SHEETS={
  skins(){
   const l=SKINS.filter(s=>s.t===UI.tier),open=tierOpen(UI.tier);
   return ['Skins',`<div class="tabs">${TIERS.map((n,i)=>`<button data-a="tier" data-v="${i+1}" class="${UI.tier===i+1?'on':''} ${SKINS.some(s=>s.t===i+1&&canBuy(s))?'dot':''}">${n}</button>`).join('')}</div>
-  <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Voir les synergies</button></div>
+  <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Voir les synergies</button><button class="btn ${S.box?'dot':''}" data-a="decos">${icon('coffre')}Décorations</button></div>
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
   <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''} ${canBuy(s)?'dot':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
  armes(){

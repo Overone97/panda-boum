@@ -20,3 +20,7 @@ Police Lilita One (licence OFL). Aucun autre élément externe.
 ## Guildes et guerre de territoire (v0.12)
 
 `src/js/76-guilde.js` (écrans), `src/js/47-duel.js` (combat 4 contre 4 et sa mise en scène), migration orbiluce `015_panda_guildes.sql`. Une guerre dure 24 heures : 5 zones par guilde, les dégâts restent d'une attaque à l'autre. Le téléphone n'envoie que la zone et l'ordre des pandas ; le serveur lit l'équipe dans la sauvegarde, calcule le combat et compte les points. La force d'un membre ne peut pas dépasser de plus de 6 celle du début de la guerre. Règles modifiées dans `47-duel.js` : modifier aussi le SQL, puis `node tools/duel.mjs` (compare les deux calculs et essaie les triches). La guerre d'essai se joue sans guilde ni réseau.
+
+## Décorations et coffres (v0.13)
+
+`src/js/26-deco.js` (liste, chances, coffres), `52-deco.js` (dessin en jeu), `77-deco.js` (écran). 41 pièces en 7 familles, sans aucun bonus. Un coffre ne s'achète jamais, avec aucune monnaie : il se gagne en jouant. Un doublon donne des éclats, qui permettent de choisir n'importe quelle pièce. Environ 18 coffres en une semaine pour un joueur simulé. Le cadre et le titre sont montrés aux amis (migration orbiluce `016_panda_deco.sql`).

@@ -53,7 +53,7 @@ await A.waitForFunction(()=>T.NET.board&&T.NET.board.length);R.alan=await st(A);
 // 2. Une amie arrive par le lien d'invitation, toute nouvelle
 const B=await phone();await wire(B);await B.goto(HOME+'?test=1&ami='+code);await ready(B);R.lienNettoye=await B.evaluate(()=>location.search);await B.waitForSelector('#modal.on');await B.screenshot({path:out+'/invitation.jpg',type:'jpeg'});
 await click(B,'Rejoindre');await B.waitForTimeout(200);await B.fill('#nom','Zoé');await click(B,'Valider');await B.waitForFunction(()=>T.NET.board&&T.NET.board.length===2);R.zoe=await st(B);
-for(const [n,h,m,k,w] of [['Karim',23,41,'samourai','dragon_9'],['Lucie',9,14,'dj','riz_3']]){const u=mk(false);sql(u.id,`select panda_push(${lit({...game(m,h),eq:[k&&w],wear:[k]})},0);select panda_join('${n}');select panda_add('${code}');`)}
+for(const [n,h,m,k,w] of [['Karim',23,41,'samourai','dragon_9'],['Lucie',9,14,'dj','riz_3']]){const u=mk(false);sql(u.id,`select panda_push(${lit({...game(m,h),eq:[k&&w],wear:[k],decoOn:{cadre:'or',titre:'empereur'}})},0);select panda_join('${n}');select panda_add('${code}');`)}
 await classement(A);await A.waitForFunction(()=>T.NET.board.length===4);await A.waitForTimeout(500);await A.screenshot({path:out+'/rang.jpg',type:'jpeg'});R.tableau=(await st(A)).rang;
 R.noms=await A.locator('#sheet [data-n]').allTextContents();
 await A.evaluate(()=>{T.UI.ftab=0;T.drawSheet()});await A.locator('[data-v="'+await A.evaluate(()=>T.NET.board.find(r=>r.name==='Karim').code)+'"][data-a=borrow]').click();await A.waitForTimeout(500);await A.screenshot({path:out+'/pandas.jpg',type:'jpeg'});R.leader=await A.evaluate(()=>[T.G.pandas.length,T.S.guest,T.guestMult(),T.NET.board.map(r=>r.lead)]);

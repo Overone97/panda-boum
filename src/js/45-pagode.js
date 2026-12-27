@@ -44,7 +44,7 @@ function pagWon(){
   const n=G.lvl,h=G.hard,g=pagGift(n,h);S.pag[h?'h':'n']=n;S.pagMax[h?1:0]=Math.max(S.pagMax[h?1:0],n);G.won++;
   for(const k in g)if(k!=='arme'){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}
   if(g.arme){S.yy[g.arme]=1;G.gain.arme=g.arme;syncYY();fixEquip()}
-  if(n%10===0)passXp(PASS.raid);
+  if(n%10===0)passXp(PASS.raid);if(n%20===0)giveBox();
   emit('floorWon',{n});
   if(n>=PAG.top){G.over={kind:'pagode',win:true,lvl:n,hard:h,won:G.won,gain:G.gain};return}
   G.lvl++;G.nextIn=PAG.next;

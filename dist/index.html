@@ -213,6 +213,18 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .tri3{display:flex;justify-content:space-around;font-size:calc(22*var(--k));margin:0}.tri3 span{display:flex;align-items:center;gap:calc(6*var(--k))}.tri3 .cl{width:calc(34*var(--k));height:calc(34*var(--k))}
 .post{border-top:calc(3*var(--k)) solid rgba(90,58,44,.25);padding-top:calc(8*var(--k))}.post header{display:flex;align-items:center;justify-content:space-between;min-height:calc(60*var(--k))}.post header b{font-weight:400}.post.down{opacity:.55}.row.log{padding:calc(8*var(--k)) calc(16*var(--k))}.row.log.foe{background:#ffe3dd}
 .flags{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k));margin:calc(14*var(--k)) 0}.flags button{border:0;background:none;border-radius:calc(18*var(--k));padding:calc(6*var(--k));cursor:pointer}.flags .sel{background:#ffe27a;box-shadow:0 0 0 calc(4*var(--k)) #2fae5f}.flags .flag{width:calc(90*var(--k));height:calc(104*var(--k))}
+/* Décorations */
+.chips{display:flex;flex-wrap:wrap;gap:calc(8*var(--k));justify-content:center}.chip{font:inherit;font-size:calc(23*var(--k));color:#6b4e2a;background:#f3e6c8;border:calc(3*var(--k)) solid #7b6137;border-radius:99px;padding:calc(9*var(--k)) calc(18*var(--k)) calc(12*var(--k));cursor:pointer}.chip.on{background:#ffd154;color:#5a2b06;border-color:#7a4308}
+.boxr{background:linear-gradient(#fff6d8,#ffe2a6)}.boxr>svg{width:calc(84*var(--k));height:calc(84*var(--k));flex:none}.boxr>div{flex:1}.boxr b{display:block}.shd{width:calc(32*var(--k));height:calc(32*var(--k));vertical-align:middle}
+.dc{cursor:pointer;display:grid;grid-template-columns:100%;justify-items:center;align-content:space-between;min-height:calc(206*var(--k));font-size:calc(21*var(--k));line-height:1.1;gap:calc(5*var(--k))}.dc em{font-style:normal;color:#fff;border-radius:99px;padding:calc(3*var(--k)) calc(14*var(--k));font-size:calc(19*var(--k));display:flex;align-items:center;gap:calc(4*var(--k))}.dc.off .dv,.dc.off .dn,.dc.off .fr,.dc.off .ti{opacity:.5;filter:saturate(.55)}.dc.sel{outline:calc(6*var(--k)) solid #2fae5f}
+.dv{width:88%;height:calc(112*var(--k))}.dn{width:100%;display:grid;justify-items:center;height:calc(118*var(--k));align-items:end}.dn svg{transform-origin:50% 60%}.ti svg{width:calc(84*var(--k));height:calc(84*var(--k))}
+.d-bond svg{animation:dB .5s infinite alternate ease-out}@keyframes dB{to{transform:translateY(-14%)}}.d-balance svg{animation:dW .45s infinite alternate ease-in-out}@keyframes dW{0%{transform:rotate(-11deg)}to{transform:rotate(11deg)}}.d-ola svg{animation:dO 1.2s infinite}@keyframes dO{0%,50%,100%{transform:none}25%{transform:translateY(-22%)}}.d-toupie svg{animation:dT 1.6s infinite}@keyframes dT{0%,30%{transform:none}100%{transform:rotateY(720deg)}}.d-salto svg{animation:dS 1.7s infinite}@keyframes dS{0%,25%{transform:none}60%{transform:translateY(-26%) rotate(200deg)}95%,100%{transform:rotate(360deg)}}
+.fr{border:calc(8*var(--k)) solid transparent!important;border-radius:calc(22*var(--k))!important;background-origin:border-box!important}.dc .fr{width:62%;display:grid;justify-items:center;padding:calc(4*var(--k)) 0}
+.f-bambou{box-shadow:inset 0 0 0 calc(7*var(--k)) #6fb93f,0 0 0 calc(3*var(--k)) #2f6d2a}.f-corail{box-shadow:inset 0 0 0 calc(7*var(--k)) #ff8a6c,0 0 0 calc(3*var(--k)) #a8322c}.f-glace{box-shadow:inset 0 0 0 calc(7*var(--k)) #bdeeff,0 0 0 calc(3*var(--k)) #3f92cc,0 0 calc(14*var(--k)) #8fdcff}.f-or{box-shadow:inset 0 0 0 calc(7*var(--k)) #ffd23f,inset 0 0 0 calc(10*var(--k)) #fff3b0,0 0 0 calc(3*var(--k)) #a8690a}.f-nebuleuse{box-shadow:inset 0 0 0 calc(7*var(--k)) #b04fe0,inset 0 0 0 calc(10*var(--k)) #ff9ad8,0 0 0 calc(3*var(--k)) #3a1f9c,0 0 calc(18*var(--k)) #c46bff}
+.tit{display:block;font-size:calc(21*var(--k));color:#8a4fd0;line-height:1.1}.rk .lead{width:calc(66*var(--k));height:calc(72*var(--k))}
+@media(prefers-reduced-motion:reduce){.dn svg{animation:none}}
+/* Un champ de texte ou un bouton caché au bord ne doit jamais décaler l'écran */
+#app,body{overflow:clip}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
@@ -1270,13 +1282,47 @@ function newSeason(){
   S.pass={k,xp:0,f:[],p:[],pay:false};
 }
 
+// ── 26-deco.js
+// Décorations : purement visuelles, aucun bonus. Elles sortent de coffres gagnés en jouant, jamais vendus.
+// Un doublon devient des éclats, et les éclats permettent de choisir la pièce qui manque : tout s'obtient sans payer.
+const RARE=[['Commun','#cfe8c0','#7fb56a',60,10,60],['Rare','#bcdcff','#4f8fe0',30,25,150],['Épique','#f0c8ff','#a24fe0',10,60,400]];   // nom, couleurs, chance %, éclats du doublon, prix en éclats
+const SHAPE={
+ feuille:'M0 -13Q11 -5 6 7Q3 12 0 13Q-3 12 -6 7Q-11 -5 0 -13Z',coeur:'M0 11Q-14 1 -12 -6Q-9 -13 0 -6Q9 -13 12 -6Q14 1 0 11Z',petale:'M0 -11Q9 -9 7 2Q4 10 0 11Q-4 10 -7 2Q-9 -9 0 -11Z',
+ etoile:'M0 -13L4 -4L13 -4L6 2L8 12L0 6L-8 12L-6 2L-13 -4L-4 -4Z',flamme:'M0 -15Q9 -4 8 4Q6 13 0 13Q-6 13 -8 4Q-8 -1 -4 -5Q-3 0 -1 0Q2 -6 0 -15Z',bulle:'M0 -10A10 10 0 1 0 .1 -10ZM-4 -5A3 3 0 1 1 -4.100 -5Z',
+ note:'M-2 7V-13L9 -16V3A5 4 0 1 1 6 0V-9L1 -7V8A5 4 0 1 1 -2 5Z',eclair:'M3 -14L-8 3H-1L-4 14L9 -4H1Z',flocon:'M-1.500 -13H1.500V-3L10 -8L11.500 -5.500L3 0L11.500 5.500L10 8L1.500 3V13H-1.500V3L-10 8L-11.500 5.500L-3 0L-11.500 -5.500L-10 -8L-1.500 -3Z',
+ piece:'M0 -11A11 11 0 1 0 .1 -11ZM-3 -6H3V6H-3Z',papillon:'M0 -4Q8 -16 13 -8Q14 0 3 1Q11 5 7 11Q2 12 0 4Q-2 12 -7 11Q-11 5 -3 1Q-14 0 -13 -8Q-8 -16 0 -4Z',bonbon:'M-6 -6H6L13 -9V9L6 6H-6L-13 9V-9Z',lune:'M4 -13A13 13 0 1 0 12 7A10 10 0 0 1 4 -13Z'};
+const DKIND={aura:['Auras','Elle entoure tes pandas'],trace:['Traînées','Elle suit tes pandas quand ils courent'],boum:['Explosions','Quand un bambou tombe'],decor:['Château','Autour du château, pendant la chasse'],danse:['Danses','Après un boss ou une victoire'],cadre:['Cadres','Autour de ton leader, chez tes amis'],titre:['Titres','Sous ton nom, chez tes amis']};
+// type, identifiant, nom, rareté, forme, couleurs
+const DECO=[
+ ['aura','pluie','Pluie de feuilles',0,'feuille',['#7bd35c','#b6ee8e']],['aura','savon','Bulles de savon',0,'bulle',['#8fdcff','#dff6ff']],['aura','cerisier','Fleurs de cerisier',1,'petale',['#ffb3d1','#ffe0ee']],['aura','braises','Braises',1,'flamme',['#ff7a2e','#ffd75e']],['aura','orage','Orage',2,'eclair',['#7fb8ff','#fff27a']],['aura','constel','Constellation',2,'etoile',['#d9b3ff','#fff6c9']],
+ ['trace','sentier','Sentier vert',0,'feuille',['#5fbf4a','#c6f0a0']],['trace','musique','Musique',0,'note',['#4a3a66','#8a6fd0']],['trace','coeurs','Petits cœurs',0,'coeur',['#ff6f91','#ffc1d0']],['trace','flammes','Flammes',1,'flamme',['#ff5a2a','#ffc93a']],['trace','givre','Givre',1,'flocon',['#a8e6ff','#ffffff']],['trace','arcenciel','Arc-en-ciel',2,'etoile',['#ff6b5a','#ffe066','#7be08a','#5cc8ff','#d99bff']],
+ ['boum','bonbons','Bonbons',0,'bonbon',['#ff7fb0','#7fe3dc','#ffe066']],['boum','fleurs','Bouquet',0,'petale',['#ff9ac0','#fff0a0','#c9a0ff']],['boum','amour','Coup de cœur',1,'coeur',['#ff4f78','#ffb0c4']],['boum','tresor','Trésor',1,'piece',['#ffc93a','#ffe9a0']],['boum','papillons','Papillons',2,'papillon',['#7db7ff','#ffb35a','#d99bff']],['boum','galaxie','Galaxie',2,'etoile',['#b48aff','#7fe3ff','#ffffff']],
+ ['decor','lanternes','Lanternes',0],['decor','fanions','Fanions',0],['decor','cerisiers','Cerisiers',1],['decor','statues','Pandas de pierre',1],['decor','lucioles','Lucioles et lune',2],
+ ['danse','bond','Petits bonds',0],['danse','balance','Balancé',0],['danse','ola','La ola',1],['danse','toupie','Toupie',1],['danse','salto','Salto',2],
+ ['cadre','bambou','Bambou',0,'',['#8ed04b','#3f8f3a']],['cadre','corail','Corail',0,'',['#ff9a7a','#d0453a']],['cadre','glace','Glace',1,'',['#d9f6ff','#4fa8e0']],['cadre','or','Or',1,'',['#fff0a0','#d9940f']],['cadre','nebuleuse','Nébuleuse',2,'',['#ff8ad0','#5a3ad0']],
+ ['titre','gourmand','Ventre sur pattes',0],['titre','levetot','Lève-tôt',0],['titre','bucheron','Terreur des bambous',0],['titre','gardien','Gardien du château',1],['titre','stratege','Fin stratège',1],['titre','dragons','Ami des dragons',1],['titre','empereur','Empereur de la forêt',2],['titre','legende','Légende vivante',2]
+].map(([k,id,n,r,s,c])=>({k,id,n,r,s,c}));
+const DEC=Object.fromEntries(DECO.map(d=>[d.id,d]));
+const decoOn=k=>DEC[S.decoOn[k]];
+function giveBox(n=1){S.box+=n;emit('box',{n})}
+function openBox(){
+  if(S.box<1)return null;S.box--;
+  let x=Math.random()*100,r=0;while(r<2&&x>=RARE[r][3])x-=RARE[r++][3];
+  const d=pick(DECO.filter(d=>d.r===r)),dup=S.deco.includes(d.id),shard=dup?RARE[r][4]:0;
+  if(dup)S.shard+=shard;else{S.deco.push(d.id);if(!S.decoOn[d.k])S.decoOn[d.k]=d.id}
+  return {d,dup,shard};
+}
+function buyDeco(id){const d=DEC[id],c=RARE[d.r][5];if(S.deco.includes(id)||S.shard<c)return false;S.shard-=c;S.deco.push(id);S.decoOn[d.k]=id;return true}
+// Toucher une pièce portée la retire
+function wearDeco(id){const d=DEC[id];if(!S.deco.includes(id))return false;S.decoOn[d.k]=S.decoOn[d.k]===id?'':id;return true}
+
 // ── 30-state.js
 // Partie sauvegardée et économie (aucun affichage ici)
 let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,guestT:0,warGot:0});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,guestT:0,warGot:0,box:1,shard:0,deco:[],decoOn:{}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1294,7 +1340,7 @@ function newDay(){
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length)S.seal+=10;return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox()}return DAILY[i][2]}
 const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
 function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
@@ -1514,7 +1560,7 @@ function startArena(n=S.arena){
 }
 function winArena(){
   const n=G.lvl,first=n===S.arena,j=first?RULES.arenaJade(n):Math.round(RULES.arenaJade(n)/2);
-  if(first)S.arena++;else S.arenaN++;
+  if(first){S.arena++;if(n%5===0)giveBox()}else S.arenaN++;
   S.jade+=j;daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
 }
 // Mine : des galeries de cristaux de plus en plus durs, pendant une minute. Les gains tombent galerie par galerie.
@@ -1544,7 +1590,7 @@ function huntWave(){
 }
 function waveWon(){
   const w=G.wave,day=!S.huntN,a=RULES.huntAmber(w)+(day?RULES.huntBonus:0),j=RULES.huntJade(w);
-  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;S.huntW=Math.max(S.huntW,w);huntWave();
+  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;if(w%10===0)giveBox();S.huntW=Math.max(S.huntW,w);huntWave();
 }
 function moveFoes(dt){
   const slow=trapPow();
@@ -1699,7 +1745,7 @@ function kill(t){
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
-    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid)S.raid++;G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
+    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid){if(S.raid%5===0)giveBox();S.raid++}G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
     // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
     emit('bossdead',{u:t.u,v:t.v});return;
@@ -1845,7 +1891,7 @@ function pagWon(){
   const n=G.lvl,h=G.hard,g=pagGift(n,h);S.pag[h?'h':'n']=n;S.pagMax[h?1:0]=Math.max(S.pagMax[h?1:0],n);G.won++;
   for(const k in g)if(k!=='arme'){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}
   if(g.arme){S.yy[g.arme]=1;G.gain.arme=g.arme;syncYY();fixEquip()}
-  if(n%10===0)passXp(PASS.raid);
+  if(n%10===0)passXp(PASS.raid);if(n%20===0)giveBox();
   emit('floorWon',{n});
   if(n>=PAG.top){G.over={kind:'pagode',win:true,lvl:n,hard:h,won:G.won,gain:G.gain};return}
   G.lvl++;G.nextIn=PAG.next;
@@ -2131,13 +2177,14 @@ function onEvent(e){
     case 'burn':{const Y=y-(e.big?120:70);blast(x,Y,e.r,'jaderay');sfx('beam');break}
     case 'hit':{hurtText(e,x,y);if(Math.random()<.4)burst(x,y-(e.boss?120:70),2,LANDS[wi()].bam.slice(0,2),200);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
-    case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
+    case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});boumFx(x,y);sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
     case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
     case 'duel':banner('À l\'attaque !','Touche l\'écran pour accélérer','#ff8f80');sfx('boss');break;
     case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
-    case 'duelWon':R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
+    case 'duelWon':startDance();R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'fail2':sfx('fail');break;
+    case 'box':toast(`${icon('coffre',30)}Coffre gagné !`);sfx('chest');break;
     case 'guestEnd':banner('À demain !','Le panda de ton ami rentre chez lui','#8fe8ff');break;
     case 'floor':banner(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
     case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
@@ -2151,7 +2198,7 @@ function onEvent(e){
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
     case 'boss':R.bossIn=1;G.mode==='raid'?banner(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):banner(BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
-    case 'bossdead':R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
+    case 'bossdead':startDance();R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
     case 'fail':banner('Trop costaud !','Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
     case 'world':banner(world().n,'Nouveau monde !','#ffe066');break;
@@ -2168,6 +2215,7 @@ const banner=(a,b,c)=>{R.banner={a:tr(a),b:tr(b),c,t:0}};
 function loot(x,y,k){if(R.loot.length<90)R.loot.push({k,x,y,vx:rand(-190,190),vy:rand(-460,-160),fl:y+rand(20,90),r:Math.random()*6,t:-rand(0,.35),s:rand(.95,1.35)})}
 
 function render(dt){
+  R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
@@ -2274,8 +2322,8 @@ function drawAlly(){
   cx.restore();cx.globalAlpha=1;
 }
 function drawCastle(){
-  const x=toX(G.cu),y=toY(G.cu,0);
-  draw(castleSprite(),x,y+34,1);
+  const x=toX(G.cu),y=toY(G.cu,0),d=decoOn('decor');
+  draw(castleSprite(),x,y+34,1);if(d)draw(decorSprite(d.id),x,y+34,1);
   if(G.shield>0){cx.save();cx.translate(x,y-70);cx.globalAlpha=.2+.05*Math.sin(G.time*2);cx.fillStyle='#8fd8ff';cx.beginPath();cx.arc(0,0,172,0,7);cx.fill();cx.globalAlpha=.8;cx.strokeStyle='#dff4ff';cx.lineWidth=6;cx.stroke();cx.restore();for(let i=0;i<G.shield;i++)star(x+(i-(G.shield-1)/2)*34,y-268,14,'#8fd8ff')}
 }
 function bar(x,y,w,h,f,c){cx.fillStyle=INK;rr(x-4,y-4,w+8,h+8,8);cx.fillStyle='#5a4d6b';rr(x,y,w,h,5);cx.fillStyle=c;if(f>0)rr(x,y,Math.max(5,w*f),h,5);cx.fillStyle='rgba(255,255,255,.35)';if(f>.04)rr(x+2,y+2,w*f-4,h*.3,2)}
@@ -2287,12 +2335,13 @@ function drawPanda(p,a){
   p.wk=(p.wk||0)+((p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
   if(SKIN[wearOf(p.i)].t===4)draw(glow('gl','#ffd84a'),x,y-60,1.7+Math.sin(G.time*4)*.12,undefined,0,.75);
   const T0=p.tgt&&p.tgt.hp>0?targetXY(p.tgt)[0]-x:p.run?p.vu:0;if(!p.face)p.face=1;if(T0*p.face<-24)p.face=-p.face;const F=p.face;
-  cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);
+  decoUnder(p,x,y,R.dt);const dn=danceOf(p);
+  cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);if(dn){cx.translate(0,-62-dn.y);cx.rotate(dn.r);cx.scale(dn.sx,1);cx.translate(0,62)}
   const f=G.frenzy>0?1.12:1;cx.scale(.66*f*born*F,.66*f*born);cx.drawImage(s.c,-144,-276,290,294);cx.restore();
   // Arme : vise en douceur, recule dans son axe
   if(p.i===4)label(x,y+34,G.guest.name,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
-  if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-110,-98,250,176);cx.restore()}
+  if(g&&!dn){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-110,-98,250,176);cx.restore()}
   if(p.max){const X=x-38,Y=y-168;bar(X,Y,76,12,p.hp/p.max,p.foe?'#ff5d5d':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
   if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
@@ -2305,6 +2354,7 @@ function drawParts(dt){
   for(const p of R.parts){
     p.t+=dt;const a=p.t/p.life;if(a>=1)continue;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
     switch(p.k){
+      case 'deco':drawBit(p,a);break;
       case 'dot':cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s*(1-a),0,7);cx.fill();break;
       case 'glow':cx.globalCompositeOperation='lighter';draw(glow('g'+p.c,p.c),p.x,p.y,p.s/64*(.7+a*.5),undefined,0,(1-a)*.85);cx.globalCompositeOperation='source-over';break;
       case 'core':cx.globalAlpha=1-a;cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,p.s*(1-a*.6),0,7);cx.fill();cx.globalAlpha=1;break;
@@ -2343,6 +2393,41 @@ function drawBanner(dt){
   cx.beginPath();cx.rect(0,y-h/2,660,h);cx.clip();cx.fillStyle='rgba(255,255,255,.07)';for(let k=-2;k<14;k++){cx.save();cx.translate(k*70+(b.t*60)%70,0);cx.transform(1,0,-.4,1,0,0);cx.fillRect(y*.4,y-70,34,140);cx.restore()}
   label(330+(1-e)*-420,y+2,b.a,b.a.length>18?42:52,b.c);label(330+(1-e)*420,y+38,b.b,24,'#fff');cx.restore();
 }
+
+// ── 52-deco.js
+// Dessin des décorations dans le jeu
+const shapeP={};
+const bit=(id,x,y,o)=>{const d=DEC[id];part({k:'deco',d:d.s,c:pick(d.c),x,y,s:rand(.7,1.15),r:rand(-.6,.6),...o})};
+function drawBit(p,a){const q=shapeP[p.d]=shapeP[p.d]||new Path2D(SHAPE[p.d]);cx.save();cx.globalAlpha=Math.min(1,a*6,(1-a)*2.2);cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(p.s,p.s);cx.lineWidth=2.5;cx.strokeStyle='rgba(42,22,38,.45)';cx.stroke(q);cx.fillStyle=p.c;cx.fill(q);cx.restore()}
+// L'aura est posée au sol, sous le panda ; quelques formes montent doucement
+function decoUnder(p,x,y,dt){
+  const a=decoOn('aura'),t=decoOn('trace');if(p.foe)return;
+  if(a){cx.globalAlpha=.42+.1*Math.sin(G.time*2.4+p.i);cx.fillStyle=a.c[0];cx.beginPath();cx.ellipse(x,y+3,46,15,0,0,7);cx.fill();cx.globalAlpha=.55;cx.strokeStyle=a.c[1];cx.lineWidth=3.5;cx.stroke();cx.globalAlpha=1;
+    if((p.au=(p.au||0)-dt)<=0){p.au=S.opt.fx?rand(.28,.5):1;const q=Math.random()*6.3;bit(a.id,x+Math.cos(q)*44,y-10+Math.sin(q)*12,{vy:rand(-70,-40),vx:rand(-10,10),vr:rand(-1,1),life:1.3,s:rand(.65,1)})}}
+  if(t&&p.run&&(p.tr=(p.tr||0)-dt)<=0){p.tr=S.opt.fx?.13:.4;bit(t.id,x-p.face*14+rand(-8,8),y-rand(0,16),{vy:rand(-26,-8),vr:rand(-1.5,1.5),life:.75})}
+}
+const boumFx=(x,y)=>{const d=decoOn('boum');if(d)for(let i=0;i<8;i++)bit(d.id,x+rand(-16,16),y-rand(30,150),{vx:rand(-230,230),vy:rand(-420,-160),g:820,vr:rand(-6,6),life:.9,s:rand(.8,1.4)})};
+// Danses : seulement après une victoire, arme rangée, sans jamais bouger l'écran
+const DANCE=1.9,startDance=()=>{if(decoOn('danse'))R.dance=DANCE};
+function danceOf(p){
+  const d=decoOn('danse');if(!(R.dance>0)||!d||p.foe||p.stun>0)return null;
+  const t=DANCE-R.dance,e=Math.min(1,t*5,R.dance*5),o={y:0,r:0,sx:1};
+  if(d.id==='bond')o.y=Math.abs(Math.sin(t*8))*24*e;
+  else if(d.id==='balance'){o.r=Math.sin(t*7)*.2*e;o.y=Math.abs(Math.cos(t*7))*7*e}
+  else if(d.id==='ola'){const q=clamp((t-p.i*.16)%.95/.45,0,1);o.y=Math.sin(q*Math.PI)*46}
+  else if(d.id==='toupie'){o.sx=Math.cos(Math.min(1,t/1.5)*Math.PI*6);o.y=8*e}
+  else{const q=clamp((t-.1-p.i*.08)/.8,0,1);o.y=Math.sin(q*Math.PI)*84;o.r=q*q*(3-2*q)*6.2832}
+  return o;
+}
+const PANDASTONE=()=>`<g transform="scale(.42)" style="filter:none">${P('M-40 60H40V84H-40Z','#8b8598')+P('M0 -62Q44 -60 42 -20Q52 0 44 60H-44Q-52 0 -42 -20Q-44 -60 0 -62Z','#c3bccd')+C(-32,-56,14,'#8f889c')+C(32,-56,14,'#8f889c')+C(-16,-24,9,'#7a7388',0)+C(16,-24,9,'#7a7388',0)+P('M-7 -10H7L0 -2Z','#7a7388',0)+L('M-20 24Q0 44 20 24','#8f889c',6)}</g>`;
+const LANT=(x,y,z=1)=>`<g transform="translate(${x},${y}) scale(${z})">${L('M0 -26V-16','#4a2a1a',4)+P('M-17 -12Q0 -22 17 -12Q24 4 17 18Q0 27 -17 18Q-24 4 -17 -12Z','#ff6a4a',4)+P('M-7 -15Q-11 3 -7 21M7 -15Q11 3 7 21','none',2)+P('M-9 -18H9V-12H-9ZM-9 18H9V24H-9Z','#ffd75e',3)+L('M0 25V36','#ffd75e',4)}</g>`;
+const DECOSVG={
+ lanternes:()=>L('M-150 -128Q-96 -84 -58 -150M58 -150Q96 -84 150 -128','#4a2a1a',4)+[[-132,-82],[-98,-68],[98,-68],[132,-82]].map(([x,y])=>LANT(x,y,.95)).join('')+LANT(-128,-2,1.1)+LANT(128,-2,1.1),
+ fanions:()=>L('M-146 -150Q-70 -96 0 -196Q70 -96 146 -150','#4a2a1a',4)+[[-128,-139],[-100,-126],[-68,-128],[-38,-152],[38,-152],[68,-128],[100,-126],[128,-139]].map(([x,y],i)=>P(`M${x-13} ${y}H${x+13}L${x} ${y+30}Z`,['#ff6b5a','#ffe066','#5cc8ff','#7be08a'][i%4],3)).join(''),
+ cerisiers:()=>[-138,138].map(x=>`<g transform="translate(${x},8)">${P('M-8 4Q-4 -40 -12 -70L0 -58L10 -74Q4 -36 9 4Z','#7a4a34')+C(-26,-84,27,'#ff9ac0')+C(24,-88,29,'#ffb3d1')+C(0,-112,31,'#ffc7dd')+[[-30,-90],[-6,-120],[18,-82],[30,-100],[2,-94]].map(([a,b])=>C(a,b,5,'#fff0f6',0)).join('')}</g>`).join(''),
+ statues:()=>[-136,136].map(x=>`<g transform="translate(${x},-22)">${PANDASTONE()}</g>`).join(''),
+ lucioles:()=>`<circle cx="104" cy="-222" r="42" fill="#fff6c9" opacity=".28"/>`+P('M112 -252A32 32 0 1 0 132 -200A25 25 0 0 1 112 -252Z','#fff2b0',4)+[[-132,-40],[-116,-150],[-70,-214],[62,-230],[140,-110],[128,-20],[-44,18],[52,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#f6ff9a" opacity=".35"/><circle cx="${x}" cy="${y}" r="5" fill="#fbffc9"/>`).join('')};
+const decorSprite=id=>sprite('dc_'+id,[-170,-295,340,340],DECOSVG[id],.98);
 
 // ── 60-audio.js
 // Bruitages et musique, fabriqués par le navigateur
@@ -2490,7 +2575,7 @@ function hud(force){
   set($('#mode'),UI.mode==='max'?'Max':'×'+UI.mode);
   const z=G.frenzy>0;cls($('#fz'),'on',z);$('#fz i').style.transform=`scaleX(${z?G.frenzy/RULES.frenzyTime:G.gauge})`;set($('#fz b'),z?'FRINGALE ! ×3':'Tape l\'écran : fringale');
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
-  cls($('#b-skins'),'dot',SKINS.some(canBuy));
+  cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
@@ -2573,7 +2658,7 @@ const SHEETS={
  skins(){
   const l=SKINS.filter(s=>s.t===UI.tier),open=tierOpen(UI.tier);
   return ['Skins',`<div class="tabs">${TIERS.map((n,i)=>`<button data-a="tier" data-v="${i+1}" class="${UI.tier===i+1?'on':''} ${SKINS.some(s=>s.t===i+1&&canBuy(s))?'dot':''}">${n}</button>`).join('')}</div>
-  <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Voir les synergies</button></div>
+  <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Voir les synergies</button><button class="btn ${S.box?'dot':''}" data-a="decos">${icon('coffre')}Décorations</button></div>
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
   <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''} ${canBuy(s)?'dot':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
  armes(){
@@ -2904,13 +2989,14 @@ function joinModal(){
   if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
 }
 const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
-const leadPic=l=>`<span class="lead" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
+const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
+const titleOf=l=>l&&l.t&&DEC[l.t]&&DEC[l.t].k==='titre'?`<span class="tit">${DEC[l.t].n}</span>`:'';
 const lenders=()=>[...(NET.board||[]).filter(r=>!r.me&&okLead(r.lead)),master()];
 function boardHtml(){
   const l=NET.board||[],me=myRow(),head='<div class="stat">La meilleure vague au château, du lundi au dimanche.<br>Tout le monde repart de zéro chaque semaine.</div>';
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
   if(!me)return `${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`;
-  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i><div><b data-n="${r.code}"></b>Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
+  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div><b data-n="${r.code}"></b>${titleOf(r.lead)}Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
@@ -2999,7 +3085,7 @@ async function loadGuild(){
 // Une guerre finie paie une seule fois ceux qui ont attaqué ; les gains sont fixes
 function warGifts(){
   for(const w of GU.done||[])if(w.id>S.warGot){
-    S.warGot=w.id;const j=w.npc?WARJADE.npc[w.win?0:1]:WARJADE[w.win?'win':w.draw?'draw':'lose'];S.jade+=j;save();sfx(w.win?'win':'ui');
+    S.warGot=w.id;const j=w.npc?WARJADE.npc[w.win?0:1]:WARJADE[w.win?'win':w.draw?'draw':'lose'];S.jade+=j;if(w.win)giveBox();save();sfx(w.win?'win':'ui');
     modal(`<h2>${w.win?'Territoire conquis !':w.draw?'Égalité !':'Guerre perdue'}</h2><p>${w.pts} points contre ${w.foe_pts}</p><div class="big">${icon('jade')}+${j}</div>`,[['Merci !','g']]);
   }
 }
@@ -3120,6 +3206,46 @@ Object.assign(EN,{
  'Signaler ce nom ?':'Report this name?','S\'il est insultant ou choquant, il sera caché après plusieurs signalements.':'If it is offensive, it will be hidden after several reports.','Signaler':'Report','Signaler ce nom':'Report this name','Merci, c\'est noté':'Thanks, noted','Rejoins ma guilde sur Panda Boum !':'Join my guild on Panda Boum!','Donne le code à tes amis':'Give the code to your friends','Guerre de territoire':'Territory war','Une guilde t\'invite !':'A guild invited you!','Pars à la conquête du territoire avec elle.':'Conquer the territory with them.'
 });
 
+// ── 77-deco.js
+// Écran des décorations et ouverture des coffres
+const decoPic=d=>{
+  if(d.k==='decor')return `<svg viewBox="-175 -290 350 330" class="dv">${rich(CASTLE_SVG+DECOSVG[d.id]())}</svg>`;
+  if(d.k==='danse')return `<div class="dn d-${d.id}">${pandaPic(S.wear[0],62)}</div>`;
+  if(d.k==='cadre')return `<div class="fr f-${d.id}">${pandaPic(S.wear[0],74)}</div>`;
+  if(d.k==='titre')return `<div class="ti">${icon('rang')}</div>`;
+  const l=d.k==='aura'?[[-34,-10,.9],[34,-14,.9],[-22,-44,.8],[24,-48,1],[0,-62,.7]]:d.k==='trace'?[[-44,14,.6],[-24,6,.8],[-2,10,1],[22,2,1.2],[46,8,1.4]]:[[0,-14,1.5],[-34,-34,1.1],[34,-36,1.1],[-40,8,.9],[40,6,.9],[0,-54,1]];
+  return `<svg viewBox="-64 -78 128 104" class="dv">${d.k==='aura'?`<ellipse cy="8" rx="44" ry="13" fill="${d.c[0]}" opacity=".5"/><ellipse cy="8" rx="44" ry="13" fill="none" stroke="${d.c[1]}" stroke-width="4"/>`:''}${l.map(([x,y,z],i)=>`<path d="${SHAPE[d.s]}" transform="translate(${x},${y}) rotate(${i*37%60-30}) scale(${z})" fill="${d.c[i%d.c.length]}" stroke="#2a1626" stroke-width="2.200" stroke-linejoin="round"/>`).join('')}</svg>`;
+};
+const decoCard=(d,own=S.deco.includes(d.id))=>`<div class="card dc ${own?'':'off'} ${S.decoOn[d.k]===d.id?'sel':''}" data-a="deco" data-v="${d.id}" role="button" style="background:linear-gradient(#fff,${RARE[d.r][1]});border-color:${RARE[d.r][2]}">${decoPic(d)}<span>${d.n}</span><em style="background:${RARE[d.r][2]}">${own?RARE[d.r][0]:`${shardI}${RARE[d.r][5]}`}</em></div>`;
+const shardI='<svg viewBox="-16 -16 32 32" class="shd" aria-hidden="true"><path d="M-3 -14L9 -5L5 12L-8 9L-11 -4Z" fill="#8fe8ff" stroke="#1d5a78" stroke-width="2.500" stroke-linejoin="round"/><path d="M-3 -14L-1 0L5 12M-1 0L-11 -4" fill="none" stroke="#e6fbff" stroke-width="1.800"/></svg>';
+Object.assign(SHEETS,{deco(){
+  const k=UI.dk||'aura',l=DECO.filter(d=>d.k===k);
+  return ['Décorations',`<div class="body deco"><div class="row boxr">${icon('coffre',64)}<div><b>Coffres : ${S.box}</b><span class="both"><span class="price">${shardI}${S.shard}</span></span></div><button class="btn ${S.box?'g':'no'}" data-a="box">Ouvrir</button></div>
+  <div class="chips">${Object.keys(DKIND).map(x=>`<button class="chip ${x===k?'on':''}" data-a="dkind" data-v="${x}">${DKIND[x][0]}</button>`).join('')}</div>
+  <div class="hint">${DKIND[k][1]}. Aucun bonus.</div><div class="grid">${l.map(d=>decoCard(d)).join('')}</div>
+  <h3>Gagner des coffres</h3><div class="stat">Les 5 missions du jour<br>Toutes les 5 arènes et tous les 5 dragons<br>Tous les 20 étages de la Pagode<br>Chaque chef vaincu au château<br>Chaque guerre de guilde gagnée</div>
+  <p>Un coffre contient une décoration au hasard : ${RARE.map(r=>`${r[0]} ${r[3]}\u00a0%`).join(', ')}. Un doublon devient des éclats, pour choisir celle que tu veux. Les coffres ne se vendent pas : ils se gagnent en jouant.</p></div>`]}});
+Object.assign(ACT,{
+ decos(){UI.sheet='deco';sfx('ui');drawSheet()},
+ dkind(k){UI.dk=k;sfx('ui');drawSheet()},
+ deco(id){
+  const d=DEC[id];if(S.deco.includes(id)){wearDeco(id);sfx('buy');save();autoPush();drawSheet();if(d.k==='danse')startDance();return}
+  const c=RARE[d.r][5];sfx('ui');modal(`<h2>${d.n}</h2><div class="rev one">${decoCard(d,true).replace(/data-a="deco"/,'')}</div><p>${S.shard>=c?'Tu peux la prendre avec tes éclats.':`Il te manque ${c-S.shard} éclats. Elle peut aussi sortir d'un coffre.`}</p>`,[...(S.shard>=c?[[`Prendre ${shardI}${c}`,'g',()=>{if(buyDeco(id)){sfx('win');save();drawSheet()}}]]:[]),['Fermer','']])},
+ box(){
+  const x=openBox();if(!x){sfx('no');toast('Pas de coffre : gagne-les en jouant');return}
+  sfx('chest');save();UI.dk=x.d.k;drawSheet();
+  modal(`<h2>${x.dup?'Doublon !':'Nouvelle décoration !'}</h2><div class="rev one">${decoCard(x.d,true).replace(/data-a="deco"/,'')}</div><p>${x.dup?'Tu l\'as déjà : elle devient des éclats.':DKIND[x.d.k][1]+'.'}</p>${x.dup?`<div class="big">${shardI}+${x.shard}</div>`:''}`,[...(S.box?[[`Encore · ${S.box}`,'g',()=>ACT.box()]]:[]),['Super !',S.box?'':'g']])}
+});
+Object.assign(EN,{
+ 'Décorations':'Decorations','Commun':'Common','Rare':'Rare','Épique':'Epic','Auras':'Auras','Elle entoure tes pandas':'Surrounds your pandas','Traînées':'Trails','Elle suit tes pandas quand ils courent':'Follows your pandas when they run','Explosions':'Bursts','Quand un bambou tombe':'When a bamboo falls','Château':'Castle','Autour du château, pendant la chasse':'Around the castle, during the hunt','Danses':'Dances','Après un boss ou une victoire':'After a boss or a win','Cadres':'Frames','Autour de ton leader, chez tes amis':'Around your leader, shown to friends','Titres':'Titles','Sous ton nom, chez tes amis':'Under your name, shown to friends',
+ 'Pluie de feuilles':'Leaf rain','Bulles de savon':'Soap bubbles','Fleurs de cerisier':'Cherry blossom','Braises':'Embers','Orage':'Storm','Constellation':'Constellation','Sentier vert':'Green path','Musique':'Music','Petits cœurs':'Little hearts','Flammes':'Flames','Givre':'Frost','Arc-en-ciel':'Rainbow','Bonbons':'Candy','Bouquet':'Bouquet','Coup de cœur':'Love burst','Trésor':'Treasure','Papillons':'Butterflies','Galaxie':'Galaxy','Lanternes':'Lanterns','Fanions':'Bunting','Cerisiers':'Cherry trees','Pandas de pierre':'Stone pandas','Lucioles et lune':'Fireflies and moon',
+ 'Petits bonds':'Little hops','Balancé':'Sway','La ola':'The wave','Toupie':'Spin','Salto':'Backflip','Bambou':'Bamboo','Corail':'Coral','Glace':'Ice','Or':'Gold','Nébuleuse':'Nebula','Ventre sur pattes':'Belly on legs','Lève-tôt':'Early bird','Terreur des bambous':'Bamboo terror','Gardien du château':'Castle keeper','Fin stratège':'Sharp strategist','Ami des dragons':'Dragon friend','Empereur de la forêt':'Forest emperor','Légende vivante':'Living legend',
+ 'Coffres':'Chests','Ouvrir':'Open','Gagner des coffres':'Earn chests','Les # missions du jour':'The # daily missions','Toutes les # arènes et tous les # dragons':'Every # arenas and every # dragons','Tous les # étages de la Pagode':'Every # Pagoda floors','Chaque chef vaincu au château':'Every chief beaten at the castle','Chaque guerre de guilde gagnée':'Every guild war won',
+ 'Un coffre contient une décoration au hasard : Commun #, Rare #, Épique #. Un doublon devient des éclats, pour choisir celle que tu veux. Les coffres ne se vendent pas : ils se gagnent en jouant.':'A chest holds one random decoration: Common #, Rare #, Epic #. A duplicate turns into shards, to pick the one you want. Chests are never sold: you earn them by playing.',
+ 'Tu peux la prendre avec tes éclats.':'You can get it with your shards.','Il te manque # éclats. Elle peut aussi sortir d\'un coffre.':'You need # more shards. It can also come from a chest.','Prendre':'Get','Pas de coffre : gagne-les en jouant':'No chest: earn them by playing','Doublon !':'Duplicate!','Nouvelle décoration !':'New decoration!','Tu l\'as déjà : elle devient des éclats.':'You already have it: it turns into shards.','Encore':'Another','Super !':'Great!','Coffre gagné !':'Chest earned!','Voir les décorations':'See decorations'
+});
+for(const k in DKIND)EN[DKIND[k][1]+'.']=EN[DKIND[k][1]]+'.',EN[DKIND[k][1]+'. Aucun bonus.']=EN[DKIND[k][1]]+'. No bonus.';
+
 // ── 90-main.js
 // Démarrage et boucle principale
 const save=()=>{S.last=Date.now();store.save(S)};
@@ -3177,7 +3303,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,master,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,master,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>
