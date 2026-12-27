@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -11,12 +11,13 @@ function loadState(){
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
-  if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.huntN=0;S.dn={};S.dc=[]}
+  newSeason();
+  if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[]}
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length)S.seal+=10;return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length)S.seal+=10;return DAILY[i][2]}
 const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
 function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
@@ -89,6 +90,9 @@ const rollWeapon=()=>pick(fams(0))+'_0';
 const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i]));
+const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
+// Galerie de départ : la plus profonde que la bande nettoie en deux secondes environ
+const mineStart=()=>{const d=bandDps()*2;let n=1;while(n<400&&RULES.mineHp(n+1)*RULES.mineRocks<d)n++;return n};
 const usedBy=(k,skip)=>S.eq.filter((e,i)=>e===k&&i!==skip).length;
 const freeCount=(k,skip)=>(S.inv[k]||0)-usedBy(k,skip);
 const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b)=>keyRank(b)-keyRank(a))[0]||null;
@@ -116,6 +120,17 @@ const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
   const w=wpn(k),n=b===k?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
+}
+const autoMergeOpen=()=>RULES.autoMergeFree||S.autoMergeOwned;
+// Fusion automatique : une paire du sac à la fois, les paliers bas d'abord, les jumelles avant les autres. Les armes équipées ne bougent pas
+function autoMergeStep(){
+  const B=syncBag();
+  for(let r=0;r<RAR.length-1;r++){
+    const l=B.flatMap((k,i)=>k&&wpn(k).r===r?[i]:[]);if(l.length<2)continue;
+    let a=l[0],b=l[1];for(const i of l){const j=l.find(j=>j>i&&B[j]===B[i]);if(j!==undefined){a=i;b=j;break}}
+    const n=merge(B[a],B[b]);S.bag[a]=n;S.bag[b]=null;syncBag();return n;
+  }
+  return null;
 }
 const crateReady=()=>Date.now()>=S.crateAt;
 function openCrate(free){

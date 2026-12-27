@@ -5,6 +5,38 @@ let LANG=(()=>{try{const l=localStorage.getItem(LANGKEY);if(l)return l}catch(e){
 const EN=Object.fromEntries(`Réglages|Settings
 Défier le boss|Fight the boss
 Cuisine|Kitchen
+Passe|Pass
+Passe du bambou|Bamboo pass
+Fin de la saison dans # j|Season ends in # d
+Terminé !|Complete!
+Gratuit|Free
+Premium|Premium
+Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.|Level up with daily missions, the arena, the mine, raids and hunts.
+Mine|Mine
+Fusion auto|Auto merge
+Tes armes du sac fusionnent toutes seules|Weapons in your bag now merge by themselves
+Fusion à la main|Merging by hand
+Mine de jade|Jade mine
+Galerie #|Gallery #
+Atteins l'étape # pour ouvrir la mine|Reach stage # to open the mine
+Avec ta force actuelle : galerie #|At your current strength: gallery #
+Record : galerie #|Best: gallery #
+# jades et plus|# jade or more
+# de plus à chaque galerie nettoyée|# more for every gallery cleared
+Beaucoup de bambou doré|Plenty of golden bamboo
+chaque galerie en donne plus que la précédente|each gallery gives more than the last
+Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.|Pick your moment: your weapons, upgrades, boosts and frenzy all count. Go when you are at your strongest, and before rebirth.
+Creuser|Dig
+Reviens demain pour creuser encore|Come back tomorrow to dig again
+Remontée de la mine !|Back from the mine!
+Dernière galerie nettoyée : #.|Last gallery cleared: #.
+Aucune galerie nettoyée cette fois.|No gallery cleared this time.
+Nouveau record !|New record!
+Descends le plus bas possible !|Dig as deep as you can!
+Le jade Premium sert aux skins, jamais aux invocations.|Premium jade buys skins, never summons.
+Premium : bientôt|Premium: coming soon
+La voie Premium n'est pas encore en vente|The Premium track is not on sale yet
+Pas encore débloqué|Not unlocked yet
 Sortir|Exit
 # s|# s
 Glisse une arme en haut pour l'équiper.|Drag a weapon to the top to equip it.

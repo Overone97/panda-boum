@@ -79,7 +79,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .sl{display:flex;flex-direction:column;min-width:0}.star{padding:0;height:calc(46*var(--k));margin:0 calc(12*var(--k)) calc(9*var(--k));font-size:calc(26*var(--k))}.star svg{width:calc(32*var(--k));height:calc(32*var(--k))}.slots{align-items:end}
 .pb{display:block;position:relative;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:99px;background:#d9cfe4;overflow:hidden;margin-top:calc(6*var(--k))}.pb i{position:absolute;inset:0 auto 0 0;background:#7be08a}.pb em{position:absolute;inset:0;font-style:normal;text-align:center;font-size:calc(18*var(--k));line-height:calc(20*var(--k))}
 .gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(10*var(--k));margin-bottom:calc(12*var(--k))}.gifts .card:last-child{grid-column:span 2}.got{opacity:.45}
-#toast{position:absolute;left:50%;top:calc(372*var(--k) + var(--st));transform:translateX(-50%);z-index:15;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center}#sheet.on~#toast{top:calc(226*var(--k) + var(--st))}#toast div{display:flex;align-items:center;gap:calc(10*var(--k));background:#fff;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(24*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(25*var(--k));max-width:calc(600*var(--k));text-align:center;width:max-content;animation:tst 2.4s forwards}@keyframes tst{0%{transform:translateY(-20px) scale(.6);opacity:0}10%,85%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#toast{position:absolute;left:50%;top:calc(372*var(--k) + var(--st));transform:translateX(-50%);z-index:15;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center}#sheet.on~#toast{top:auto;bottom:calc(72% + 8*var(--k))}#sheet.on:has(.pass)~#toast,#sheet.on:has(.fix)~#toast{bottom:calc(84% + 8*var(--k))}#sheet.on~#toast div:not(:last-child){display:none}#toast div{display:flex;align-items:center;gap:calc(10*var(--k));background:#fff;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(24*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(25*var(--k));max-width:calc(600*var(--k));text-align:center;width:max-content;animation:tst 2.4s forwards}@keyframes tst{0%{transform:translateY(-20px) scale(.6);opacity:0}10%,85%{transform:none;opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 #boot{position:absolute;inset:0;background:#7cc243;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(26*var(--k));transition:opacity .35s}#boot b{font-weight:400;font-size:calc(92*var(--k));line-height:.95;text-align:center;color:#fff;-webkit-text-stroke:calc(18*var(--k)) var(--ink);paint-order:stroke fill}#boot i{width:54%;height:calc(30*var(--k));border:calc(5*var(--k)) solid var(--ink);border-radius:99px;background:#4a3a66;overflow:hidden}#boot s{display:block;height:100%;background:#ffe066;width:100%;transform-origin:0 0;transform:scaleX(0)}
 @media(prefers-reduced-motion:reduce){.dot::after,#fz.on,#tip{animation:none}}
 
@@ -99,7 +99,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .sq::before{content:'';position:absolute;inset:0;border-radius:calc(17*var(--k));background:linear-gradient(transparent 60%,rgba(8,4,16,.62) 82%);box-shadow:inset 0 calc(2*var(--k)) 0 rgba(255,255,255,.5)}
 .sq svg{position:absolute;left:50%;top:calc(-8*var(--k));width:calc(62*var(--k));height:calc(62*var(--k));margin-left:calc(-31*var(--k));filter:drop-shadow(0 calc(4*var(--k)) calc(3*var(--k)) rgba(10,4,20,.45))}
 .sq span{position:absolute;left:-10%;right:-10%;bottom:calc(1*var(--k));font-size:calc(18.5*var(--k));line-height:1;-webkit-text-stroke-width:calc(4*var(--k))}
-.side.r .sq{--a:#f0616a;--b:#7c1030}#b-missions,#b-boost{--a:#7d83ee;--b:#2b2a78;position:absolute;left:calc(16*var(--k));top:calc(134*var(--k) + var(--st));}#b-boost{left:calc(104*var(--k))}
+.side.r .sq{--a:#f0616a;--b:#7c1030}#b-missions,#b-boost,#b-passe{--a:#7d83ee;--b:#2b2a78;position:absolute;left:calc(16*var(--k));top:calc(134*var(--k) + var(--st));}#b-boost{left:calc(104*var(--k))}
 #b-boost.on{--a:#ffdf6b;--b:#d9661a;box-shadow:0 0 0 calc(2*var(--k)) #2a1626,0 0 calc(22*var(--k)) calc(4*var(--k)) #ffe066}
 .sq:active{transform:translateY(calc(3*var(--k))) scale(.96)}
 .sq.lock{filter:grayscale(.85) brightness(.62)}
@@ -163,8 +163,23 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 #chrono,#exit{display:none}.duel #chrono{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:calc(100*var(--k) + var(--st));width:calc(340*var(--k));height:calc(40*var(--k))}
 #chrono>svg{position:absolute;left:calc(-22*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));z-index:1}#chrono>div{flex:1;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(16*var(--k));background:#241a33;overflow:hidden}#chrono i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#8ff0c4,#2fb87a)}#chrono.vite i{background:linear-gradient(#ff9a86,#e8434b)}#chrono b{position:absolute;left:0;right:0;text-align:center;font-weight:400;font-size:calc(26*var(--k))}
 .duel #exit{display:block;position:absolute;left:0;bottom:calc(206*var(--k) + var(--sb));border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0;font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
-.duel .side,.duel #b-missions,.duel #b-boost,.duel #dots{display:none}
+.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #dots{display:none}
 #sheet:has(.fix){height:84%}
+/* Passe de combat */
+#b-passe{--a:#ffcf5a;--b:#a8500c;left:0;top:calc(216*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
+#sheet:has(.pass){height:84%}
+.phead{padding:0 calc(24*var(--k)) calc(10*var(--k))}.phead>div{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(22*var(--k));color:#6b4a2c}.phead b{font-weight:400;font-size:calc(34*var(--k));color:var(--ink)}
+.lanes{display:grid;grid-template-columns:1fr calc(64*var(--k)) 1fr;padding:0 calc(22*var(--k)) calc(8*var(--k));text-align:center}.lanes b{font-weight:400;font-size:calc(27*var(--k));border-radius:calc(14*var(--k));padding:calc(5*var(--k));background:#cdeaa6;border:calc(2.5*var(--k)) solid #4c8a3c}.lanes .gold{background:linear-gradient(#ffe88a,#f5b52e);border-color:#8a4a08}
+.prow{position:relative;display:grid;grid-template-columns:1fr calc(64*var(--k)) 1fr;align-items:center;padding:calc(5*var(--k)) 0}.prow::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:calc(10*var(--k));margin-left:calc(-5*var(--k));background:#d8c396}.prow.ok::before{background:#63bd4b}
+.prow>b{position:relative;justify-self:center;width:calc(48*var(--k));height:calc(48*var(--k));border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:calc(24*var(--k));background:#eadbb8;border:calc(3*var(--k)) solid #a98a56}.prow.ok>b{background:#8fe06a;border-color:#2f7a34}
+.gift{position:relative;height:calc(118*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;border:calc(2.5*var(--k)) solid #7da05a;border-radius:calc(20*var(--k));background:linear-gradient(#f6ffe6,#d9efb8);font-size:calc(21*var(--k))}.gift.pay{border-color:#b9812a;background:linear-gradient(#fff6d2,#ffdf8e)}
+.gift svg{display:block;max-height:calc(78*var(--k))}.gift span{line-height:1.1;text-align:center}.gift .lk{position:absolute;right:calc(6*var(--k));top:calc(6*var(--k))}.gift.can{cursor:pointer;box-shadow:0 0 0 calc(4*var(--k)) #3fb13c;animation:hl .6s infinite alternate}.gift.can::after{content:'';position:absolute;right:calc(-7*var(--k));top:calc(-7*var(--k));width:calc(20*var(--k));height:calc(20*var(--k));border-radius:50%;background:#ff4b4b;border:calc(3*var(--k)) solid #fff}
+.gift u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font-size:calc(70*var(--k));color:#2f9a4a;-webkit-text-stroke:calc(3*var(--k)) #fff}.gift.got{opacity:.75}
+/* Interrupteur de la fusion automatique */
+.hint.two{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:calc(10*var(--k));padding:calc(4*var(--k)) calc(22*var(--k))}
+.sw{display:flex;align-items:center;gap:calc(10*var(--k));flex:none;font:inherit;font-size:calc(23*var(--k));color:var(--ink);background:#fff7e2;border:calc(2.5*var(--k)) solid #8a5a2c;border-radius:99px;padding:calc(6*var(--k)) calc(8*var(--k)) calc(6*var(--k)) calc(16*var(--k));cursor:pointer}
+.sw i{position:relative;width:calc(62*var(--k));height:calc(34*var(--k));border-radius:99px;background:#a89d92;transition:background .15s}.sw i::after{content:'';position:absolute;left:calc(4*var(--k));top:calc(4*var(--k));width:calc(26*var(--k));height:calc(26*var(--k));border-radius:50%;background:#fff;transition:left .15s}
+.sw.on i{background:#46b04a}.sw.on i::after{left:calc(32*var(--k))}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
@@ -203,6 +218,38 @@ let LANG=(()=>{try{const l=localStorage.getItem(LANGKEY);if(l)return l}catch(e){
 const EN=Object.fromEntries(`Réglages|Settings
 Défier le boss|Fight the boss
 Cuisine|Kitchen
+Passe|Pass
+Passe du bambou|Bamboo pass
+Fin de la saison dans # j|Season ends in # d
+Terminé !|Complete!
+Gratuit|Free
+Premium|Premium
+Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.|Level up with daily missions, the arena, the mine, raids and hunts.
+Mine|Mine
+Fusion auto|Auto merge
+Tes armes du sac fusionnent toutes seules|Weapons in your bag now merge by themselves
+Fusion à la main|Merging by hand
+Mine de jade|Jade mine
+Galerie #|Gallery #
+Atteins l'étape # pour ouvrir la mine|Reach stage # to open the mine
+Avec ta force actuelle : galerie #|At your current strength: gallery #
+Record : galerie #|Best: gallery #
+# jades et plus|# jade or more
+# de plus à chaque galerie nettoyée|# more for every gallery cleared
+Beaucoup de bambou doré|Plenty of golden bamboo
+chaque galerie en donne plus que la précédente|each gallery gives more than the last
+Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.|Pick your moment: your weapons, upgrades, boosts and frenzy all count. Go when you are at your strongest, and before rebirth.
+Creuser|Dig
+Reviens demain pour creuser encore|Come back tomorrow to dig again
+Remontée de la mine !|Back from the mine!
+Dernière galerie nettoyée : #.|Last gallery cleared: #.
+Aucune galerie nettoyée cette fois.|No gallery cleared this time.
+Nouveau record !|New record!
+Descends le plus bas possible !|Dig as deep as you can!
+Le jade Premium sert aux skins, jamais aux invocations.|Premium jade buys skins, never summons.
+Premium : bientôt|Premium: coming soon
+La voie Premium n'est pas encore en vente|The Premium track is not on sale yet
+Pas encore débloqué|Not unlocked yet
 Sortir|Exit
 # s|# s
 Glisse une arme en haut pour l'équiper.|Drag a weapon to the top to equip it.
@@ -817,6 +864,8 @@ Object.assign(ICONS,{
  arene:V('M-30 -4Q-22 -26 -4 -29Q-10 -12 -22 2Z',gv('#b8f07a','#4f9e2c'),'#23510f')+V('M30 -4Q22 -26 4 -29Q10 -12 22 2Z',gv('#b8f07a','#4f9e2c'),'#23510f')+O(0,2,25,GOLD,GO)+O(0,2,19.5,gv('#58d99a','#1d9a66','#0c6a45'),'#0b4a30',2)+V('M-7 -9.5Q-7 -12 -4.5 -10.8L12 0Q14 2 12 4L-4.5 14.8Q-7 16 -7 13.5Z',gv('#ffffff','#fff3c9'),'#0b4a30',2)+W('M-18 -7Q-14 -17 -3 -19.5',.75,3),
  chasse:O(0,0,28,gr('#ff9a86','#c8202f'),'#64091a')+O(0,0,20.5,'#fff4e2')+O(0,0,14,gr('#ff8a78','#d62a38'))+`<path d="M-19 -5Q0 -14 19 -5Q21 6 10 7Q4 7 0 2Q-4 7 -10 7Q-21 6 -19 -5Z" fill="${gv('#4a4363','#191327')}" stroke="#0d0918" stroke-width="2.2"/><path d="M-13 -2Q-8 -5 -4 0Q-9 4 -13 -2ZM13 -2Q8 -5 4 0Q9 4 13 -2Z" fill="#ffe27a"/>`+W('M-20 -14Q-13 -23 -2 -24',.6,3),
  renaissance:V('M0 18Q-32 20 -30 -1Q-15 -2 0 18ZM0 18Q32 20 30 -1Q15 -2 0 18Z',gv('#f3c4ff','#b04fe6'),'#4a1173')+V('M0 19Q-25 9 -20 -16Q-4 -8 0 19ZM0 19Q25 9 20 -16Q4 -8 0 19Z',gv('#ffdcff','#c667f2','#8d2fce'),'#4a1173')+V('M0 21Q-15 2 0 -28Q15 2 0 21Z',gv('#fff2ff','#e08cff','#9a3bdc'),'#4a1173')+W('M-3 -13Q-7 0 -3 10',.8,2.6)+EL(0,23,17,3.8,gv('#8ff0b8','#249a68'),'#0b4d33')+O(-22,-22,2.4,'#fff')+O(23,-24,1.8,'#fff'),
+ mine:V('M-29 25L-23 6L-12 1L2 6L18 2L29 25Z',gv('#8d94b3','#4a4f6d'),'#22253a')+V('M-13 20L-19 -6L-11 -17L-3 -7L-2 20Z',gv('#b8ffdf','#2fc98a','#0f8a5c'),'#054a31')+V('M-6 22L-5 -18L4 -30L13 -17L12 22Z',gv('#dcfff0','#45e0a2','#109a66'),'#054a31')+V('M11 23L14 2L21 -6L26 4L22 23Z',gv('#b8ffdf','#2fc98a','#0f8a5c'),'#054a31')+W('M-1 -16L4 -24L5 16L0 18Z',.55)+W('M-15 -5L-11 -11L-10 14L-12 14Z',.45)+W('M17 3L20.5 -1L20 18H18Z',.45),
+ passe:V('M-17 4L-23 29L-12 24L-6 30L-1 8Z',gv('#ff8a78','#c8202f'),'#64091a')+V('M17 4L23 29L12 24L6 30L1 8Z',gv('#ff8a78','#c8202f'),'#64091a')+V('M0 -31L7 -26L16 -27L19 -18L26 -13L23 -4L26 5L17 9L12 16L3 13L-6 16L-12 9L-21 7L-22 -3L-27 -11L-19 -17L-17 -26L-8 -26Z',GOLD,GO)+O(0,-7,14,gv('#8ff0a0','#2f9a52'),'#14512a')+V('M-1.8 3V-8Q-10 -8 -10 -16Q-2 -16 0 -10Q2 -17 10 -17Q10 -8 2 -7V3Z',gv('#ffffff','#e8ffd0'),'#14512a',1.6),
  missions:V('M-19 -22H17V20Q17 26 11 26H-13Q-19 26 -19 20Z',gv('#fffaf0','#f0d9a8'),'#6b431a')+V('M-24 -28H22Q27 -28 27 -23Q27 -18 22 -18H-24Q-29 -18 -29 -23Q-29 -28 -24 -28Z',gv('#ff8a78','#c8202f'),'#64091a')+W('M-23 -25H20',.55,2)+[-8,5,18].map((y,i)=>`<path d="M-13 ${y}l3 3.4 6 -7" fill="none" stroke="${i<2?'#28a55a':'#c9b48a'}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 ${y}H11" stroke="#b08d5a" stroke-width="3.4" stroke-linecap="round"/>`).join('')+O(18,20,8,GOLDR,GO)+W('M14 18Q15 14.5 18.5 14.5',.8,1.8),
  boost:V('M0 -30Q15 -18 13 5L21 15V24L10 18H-10L-21 24V15L-13 5Q-15 -18 0 -30Z',gv('#ffffff','#e2e7f5','#aab4d3'),'#2b3158')+V('M0 -30Q9 -23 11.5 -13H-11.500Q-9 -23 0 -30Z',gv('#ff8a78','#d62a38'),'#64091a',2.2)+V('M13 5L21 15V24L10 18ZM-13 5L-21 15V24L-10 18Z',gv('#ff8a78','#d62a38'),'#64091a',2.2)+O(0,-3,6,gr('#c9f6ff','#2a8fd6'),'#2b3158')+V('M-7 19H7Q8 26 0 32Q-8 26 -7 19Z',gv('#fff3a0','#ff8a1f'),'#8a2f06',2)+W('M-8 -8V9',.8,2.6),
  reglages:V('M-5.5 -29H5.500L8 -20L16 -24L24 -16L20 -8L29 -5.500V5.500L20 8L24 16L16 24L8 20L5.5 29H-5.500L-8 20L-16 24L-24 16L-20 8L-29 5.500V-5.500L-20 -8L-24 -16L-16 -24L-8 -20Z',gv('#ffffff','#b9c3dc','#76809f'),'#272c47')+O(0,0,13,gr('#8c96b5','#4c5575'),'#272c47')+O(0,0,6.5,'#1d2136')+W('M-14 -18Q-7 -22 0 -22',.8,2.4),
@@ -902,6 +951,8 @@ const WORLDS=[
  {n:'Montagne enneigée',boss:'yeti',bam:['#7fc4c9','#c9f3f2','#4f97a3','#8bd0c4'],ex:snow,ground:'#e6f3fb',tuft:'#b9d6e8',far:'#a7cbe4',bank:'#7ba6c9',cliff:'#6d8fb3',low:'#a9c4dd'},
  {n:'Temple oublié',boss:'lion',bam:['#d9a441','#ffe08a','#a8742a','#8fae4a'],ex:seal,ground:'#e8cf9b',tuft:'#c9a868',far:'#7f9a62',bank:'#5c7a4c',cliff:'#8d7a66',low:'#bca88b'},
  {n:'Volcan',boss:'lave',bam:['#5c4450','#8f6f7c','#3b2b35','#e8623a'],ex:ember,ground:'#c96f6a',tuft:'#a34f52',far:'#6b2f3a',bank:'#4a222d',cliff:'#3a2230',low:'#6e3540'}];
+// La mine : une grotte à cristaux, hors des mondes de l'aventure
+const CAVE={n:'Mine de jade',bam:['#45e0a2','#dcfff0','#109a66','#2fc98a'],ground:'#5d5a86',tuft:'#7f7bb0',far:'#2b2748',bank:'#221e3b',cliff:'#3a3560',low:'#191630'};
 // Matières des armes : [nom, fond de carte, couleur de l'arme, reflet]
 const RAR=[['Bambou','#d9e8b0','#8ed04b','#c6f07f'],['Pierre','#cfd3dc','#8d96a8','#c9d0dd'],['Bronze','#efc6a0','#c47a3c','#f0b27c'],['Fer','#bcd3ea','#5f86ad','#a9cbea'],
  ['Argent','#e6ecf7','#c3cfe3','#ffffff'],['Or','#ffe27a','#f5b52e','#fff0a0'],['Jade','#a5ecc6','#2fb87a','#a4ffd3'],['Rubis','#ff9d9d','#d92f4c','#ff96a5'],
@@ -959,17 +1010,55 @@ const BOOST={p:'Dégâts',v:'Vitesse',r:'Récolte'};
 // La courbe se durcit un peu plus à chaque étape : début rapide, puis des paliers de plus en plus longs
 const HP=s=>14*Math.pow(1.44,s)*Math.pow(1+s/6.5,3);
 const RULES={
+ // Fusion automatique : ouverte à tous pour l'instant. Passer à false la réserve aux joueurs qui l'ont débloquée (S.autoMergeOwned), sans autre changement
+ autoMergeFree:true,mergeEvery:.6,
  dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,huntDay:3,huntTime:90,boostStep:300,boostMax:1800,
  huntHp:n=>260*Math.pow(1.35,n-1),huntAmber:n=>8+2*n,
- trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:5,raidDay:3,
- arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:600,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
- // Première victoire sur une étape, une seule fois par joueur : une arme à x-2, un peu de jade à x-4, les deux au boss
- firstWeapon:s=>s%5===1||s%5===4,firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
+ trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:3,raidDay:3,
+ arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
+ // Mine : deux descentes par jour. Chaque galerie a 6 cristaux aussi solides que les bambous de l'étape du même rang, et la suivante est plus dure.
+ // Tout compte (améliorations, boosts, fringale) : plus la bande est forte à l'entrée, plus elle descend et plus elle gagne.
+ mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>10+n,mineGold:n=>7*Math.pow(1.27,n-1)*10,
+ // Première victoire sur une étape, une seule fois par joueur : un peu de jade à x-4 et au boss, jamais d'arme
+ firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
  raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>6+2*n,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};
+
+// ── 25-passe.js
+// Passe de combat : 30 niveaux, une saison par mois. Récompenses fixes, visibles d'avance, sans tirage au hasard.
+// La voie payante n'est PAS achetable (aucun paiement branché). Elle ne donne ni sceaux ni ambre, qui servent à des tirages,
+// et son jade va dans S.jadeBuy, réservé aux achats sans hasard.
+const PASS={xp:500,day:100,arena:60,replay:30,raid:40,hunt:40,mine:40};
+const PASSF=[['jade',20],['arme','sarbacane_0'],['ambre',30],['jade',20],['arme','riz_1'],['sceau',5],['plat',1],['jade',25],['arme','patate_0'],['pet',1],
+ ['jade',25],['arme','baguettes_0'],['ambre',40],['sceau',6],['arme','jaderay_1'],['jade',30],['plat',2],['arme','riz_0'],['ambre',50],['pet',2],
+ ['jade',30],['arme','patate_1'],['sceau',8],['jade',35],['arme','baguettes_2'],['ambre',60],['plat',3],['jade',40],['sceau',12],['arme','jaderay_3']];
+const PASSP=[['arme','patate_0'],['jade',30],['plat',1],['jade',30],['pet',1],['jade',30],['arme','riz_0'],['plat',1],['jade',40],['arme','jaderay_1'],
+ ['jade',40],['plat',1],['pet',1],['jade',40],['arme','baguettes_1'],['jade',50],['plat',2],['jade',50],['arme','patate_2'],['pet',2],
+ ['jade',50],['plat',2],['jade',60],['arme','riz_2'],['jade',60],['plat',3],['pet',3],['jade',70],['arme','patate_3'],['pet',4]];
+const seasonKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const seasonLeft=()=>{const d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,1);return Math.ceil((e-d)/864e5)};
+const passLv=()=>Math.min(PASSF.length,Math.floor(S.pass.xp/PASS.xp));
+const passXp=n=>{S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)};
+const passCan=(i,pay)=>i<passLv()&&!S.pass[pay?'p':'f'].includes(i)&&(!pay||S.pass.pay);
+const passReady=()=>PASSF.some((_,i)=>passCan(i,0)||passCan(i,1));
+function givePass([t,v],pay){
+  if(t==='jade')S[pay?'jadeBuy':'jade']+=v;else if(t==='ambre')S.amber+=v;else if(t==='sceau')S.seal+=v;
+  else if(t==='arme')giveWeapon(v);else if(t==='pet'){S.pets[v]=(S.pets[v]||0)+1;S.petDisc[v]=1;fixPets()}else{S.fish.push(v);S.fishDisc[v]=1}
+}
+function claimPass(i,pay){
+  if(!passCan(i,pay))return 'non';const g=(pay?PASSP:PASSF)[i];
+  if(g[0]==='arme'&&bagFull())return 'sac';if(g[0]==='plat'&&S.fish.length>=PANS)return 'cuisine';
+  givePass(g,pay);S.pass[pay?'p':'f'].push(i);return g;
+}
+// Nouvelle saison : ce qui était gagné mais pas encore pris est donné, rien n'est perdu
+function newSeason(){
+  const k=seasonKey();if(S.pass.k===k)return;
+  if(S.pass.k)PASSF.forEach((g,i)=>{for(const pay of [0,1])if(passCan(i,pay)){const r=(pay?PASSP:PASSF)[i];if(r[0]!=='plat'||S.fish.length<PANS)givePass(r,pay)}});
+  S.pass={k,xp:0,f:[],p:[],pay:false};
+}
 
 // ── 30-state.js
 // Partie sauvegardée et économie (aucun affichage ici)
@@ -977,7 +1066,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -985,12 +1074,13 @@ function loadState(){
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
-  if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.huntN=0;S.dn={};S.dc=[]}
+  newSeason();
+  if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[]}
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length)S.seal+=10;return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length)S.seal+=10;return DAILY[i][2]}
 const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
 function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
@@ -1063,6 +1153,9 @@ const rollWeapon=()=>pick(fams(0))+'_0';
 const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i]));
+const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
+// Galerie de départ : la plus profonde que la bande nettoie en deux secondes environ
+const mineStart=()=>{const d=bandDps()*2;let n=1;while(n<400&&RULES.mineHp(n+1)*RULES.mineRocks<d)n++;return n};
 const usedBy=(k,skip)=>S.eq.filter((e,i)=>e===k&&i!==skip).length;
 const freeCount=(k,skip)=>(S.inv[k]||0)-usedBy(k,skip);
 const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b)=>keyRank(b)-keyRank(a))[0]||null;
@@ -1090,6 +1183,17 @@ const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
   const w=wpn(k),n=b===k?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
+}
+const autoMergeOpen=()=>RULES.autoMergeFree||S.autoMergeOwned;
+// Fusion automatique : une paire du sac à la fois, les paliers bas d'abord, les jumelles avant les autres. Les armes équipées ne bougent pas
+function autoMergeStep(){
+  const B=syncBag();
+  for(let r=0;r<RAR.length-1;r++){
+    const l=B.flatMap((k,i)=>k&&wpn(k).r===r?[i]:[]);if(l.length<2)continue;
+    let a=l[0],b=l[1];for(const i of l){const j=l.find(j=>j>i&&B[j]===B[i]);if(j!==undefined){a=i;b=j;break}}
+    const n=merge(B[a],B[b]);S.bag[a]=n;S.bag[b]=null;syncBag();return n;
+  }
+  return null;
 }
 const crateReady=()=>Date.now()>=S.crateAt;
 function openCrate(free){
@@ -1181,8 +1285,18 @@ function startArena(n=S.arena){
 function winArena(){
   const n=G.lvl,first=n===S.arena,j=first?RULES.arenaJade(n):Math.round(RULES.arenaJade(n)/2);
   if(first)S.arena++;else S.arenaN++;
-  S.jade+=j;daily('arena');G.over={kind:'arena',win:true,jade:j,n,first};
+  S.jade+=j;daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
 }
+// Mine : des galeries de cristaux de plus en plus durs, pendant une minute. Les gains tombent galerie par galerie.
+function startMine(){
+  G.mode='mine';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.timer=RULES.mineTime;G.clearT=0;G.over=null;G.lvl=mineStart();G.dug=0;G.rich=0;S.mineN++;passXp(PASS.mine);
+  gallery();emit('mine',{});
+}
+function gallery(){
+  const n=RULES.mineRocks;G.done=0;G.total=n;
+  for(let i=0;i<n;i++)addTree(G.cam+300+Math.floor(i/3)*125+rand(-18,18),[-130,45,215][i%3]+(i>2?-45:0)+rand(-15,15),RULES.mineHp(G.lvl),{rock:true});
+}
+function endMine(){const n=G.lvl-1,rec=G.dug>0&&n>S.mine;if(rec)S.mine=n;G.over={kind:'mine',win:G.dug>0,jade:G.dug,gold:G.rich,n,rec}}
 // Chasse : des vagues de voleurs foncent sur la bande. Un seul qui passe, et c'est fini.
 function startHunt(){
   G.mode='hunt';G.shots=[];G.throws=[];G.thief=null;G.timer=RULES.huntTime;G.clearT=0;G.over=null;G.amber=0;G.wave=Math.max(1,S.hunt-4);G.trees=[];S.huntN++;huntWave();
@@ -1301,10 +1415,15 @@ function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
   if(t.mob){emit('thief',{u:t.u,v:t.v,mob:1});if(!alive().length){const a=RULES.huntAmber(G.wave);G.amber+=a;S.amber+=a;G.wave++;if(G.wave>S.hunt)S.hunt=G.wave;huntWave()}return}
+  if(t.rock){
+    const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
+    if(!alive().length){const j=G.dug?1:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
+    return;
+  }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
-    if(G.mode==='raid'){const n=RULES.raidSeal(S.raid);S.seal+=n;S.raid++;emit('bossdead',{u:t.u,v:t.v});G.over={kind:'raid',win:true,seal:n};return}
-    // Du bambou doré à chaque victoire ; le jade et l'arme ne viennent qu'à la première (voir firstJade)
+    if(G.mode==='raid'){const n=RULES.raidSeal(S.raid);S.seal+=n;S.raid++;passXp(PASS.raid);emit('bossdead',{u:t.u,v:t.v});G.over={kind:'raid',win:true,seal:n};return}
+    // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
     emit('bossdead',{u:t.u,v:t.v});return;
   }
@@ -1346,7 +1465,7 @@ function step(dt){
   if(G.frenzy>0)G.frenzy-=dt;else G.gauge=Math.max(0,G.gauge-dt*.045);
   if(G.mode==='stage')G.earnT+=dt;else G.earn=G.earnT=0;if(G.earnT>=20){S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
-  for(const t of L)if(t.mob){t.u-=t.sp*dt;if(t.u-G.cam<62){G.over={kind:'hunt',win:G.amber>0,amber:G.amber,wave:G.wave};return}}
+  for(const t of L)if(t.mob){t.u-=t.sp*dt;if(t.u-G.cam<62){if(G.amber)passXp(PASS.hunt);G.over={kind:'hunt',win:G.amber>0,amber:G.amber,wave:G.wave};return}}
   moveSquad(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
@@ -1370,7 +1489,8 @@ function step(dt){
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
-      if(G.mode==='hunt'){G.over={kind:'hunt',win:true,amber:G.amber,wave:G.wave};return}
+      if(G.mode==='hunt'){passXp(PASS.hunt);G.over={kind:'hunt',win:true,amber:G.amber,wave:G.wave};return}
+      if(G.mode==='mine'){endMine();return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){S.seal+=1;G.over={kind:'raid',win:false,seal:1,left:b.hp/b.max};return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
@@ -1381,7 +1501,7 @@ function step(dt){
     if(!G.clearT){
       G.clearT=isBoss()?1.8:.75;emit('clear',{boss:isBoss()});
       // S.max ne redescend jamais : après une renaissance, ces étapes ne donnent plus que du bambou
-      if(S.s===S.max){const j=RULES.firstJade(S.s),k=RULES.firstWeapon(S.s)?rollWeapon():null;if(k)giveWeapon(k);S.jade+=j;if(j||k)emit('first',{jade:j,k})}
+      if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;if(j)emit('first',{jade:j})}
     }
     else if((G.clearT-=dt)<=0){
       if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}
@@ -1415,8 +1535,11 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
   cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(sx*s.scale,sy*s.scale);cx.globalAlpha=alpha;
   cx.drawImage(s.c,s.vb[0],s.vb[1],s.vb[2],s.vb[3]);cx.restore();
 }
-const wi=()=>WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
-const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(WORLDS[i].bam,WORLDS[i].ex),1);
+const LANDS=[...WORLDS,CAVE];
+const CRYSTAL=`<g transform="translate(0,-52) scale(2.1)">${ICONS.mine}</g>`;
+const wi=()=>G.mode==='mine'?5:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
+const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].bam,LANDS[i].ex),1);
+const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
 const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
@@ -1441,7 +1564,7 @@ const EDGE0=-275,EDGE1=345;                              // bords du terrain
 function background(i){
   if(R.bg[i])return R.bg[i];
   const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;
-  const g=c.getContext('2d'),w=WORLDS[i],q=R.k*R.dpr*Z;g.scale(q,q);
+  const g=c.getContext('2d'),w=LANDS[i],q=R.k*R.dpr*Z;g.scale(q,q);
   const line=o=>[-30,WW+30].map(x=>[x,R.cy+o-(x-OX)*VY/VX]);
   const band=(a,b,f)=>{const [p,p2]=line(a),[r,r2]=line(b);g.beginPath();g.moveTo(...p);g.lineTo(...p2);g.lineTo(...r2);g.lineTo(...r);g.closePath();g.fillStyle=f;g.fill()};
   const stroke=(o,l=6)=>{const [a,b]=line(o);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.strokeStyle=INK;g.lineWidth=l;g.stroke()};
@@ -1454,7 +1577,7 @@ function background(i){
 }
 const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
 function scenery(i){
-  const w=WORLDS[i],t=treeSprite(i),n0=Math.floor((G.cam-600)/96);
+  const w=LANDS[i],t=i===5?rockSprite():treeSprite(i),n0=Math.floor((G.cam-600)/96);
   for(let n=n0+16;n>=n0;n--){const u=n*96;draw(t,toX(u),toY(u,EDGE0-34-hash(n)*30),.66+hash(n+9)*.1)}
   cx.lineCap='round';cx.lineWidth=5;cx.strokeStyle=w.tuft;
   for(let n=Math.floor((G.cam-560)/40),e=n+37;n<e;n++){
@@ -1467,7 +1590,7 @@ function scenery(i){
 }
 // Arène : une clairière ronde posée dans l'ombre, avec son talus
 function clearing(i){
-  const w=WORLDS[i],x=toX(G.cu),y=toY(G.cu,0),r=G.rad+45,disc=(dy,q,f,l)=>{cx.beginPath();cx.arc(x,y+dy,q,0,7);cx.fillStyle=f;cx.fill();if(l){cx.lineWidth=l;cx.strokeStyle=INK;cx.stroke()}};
+  const w=LANDS[i],x=toX(G.cu),y=toY(G.cu,0),r=G.rad+45,disc=(dy,q,f,l)=>{cx.beginPath();cx.arc(x,y+dy,q,0,7);cx.fillStyle=f;cx.fill();if(l){cx.lineWidth=l;cx.strokeStyle=INK;cx.stroke()}};
   cx.fillStyle=mix(w.bank,'#1d1026',.62);cx.fillRect(0,0,WW,R.WH);
   disc(70,r,w.cliff,6);disc(0,r,w.ground,6);disc(0,r-16,lite(w.ground,.14));disc(0,r-60,w.ground);
   cx.lineCap='round';cx.lineWidth=5;cx.strokeStyle=cx.fillStyle=w.tuft;
@@ -1476,7 +1599,7 @@ function clearing(i){
     else{cx.beginPath();cx.ellipse(X,Y,17,8,0,0,7);cx.fill()}}
 }
 // Feuilles, lucioles, neige, pollen ou braises selon le monde
-const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10]];
+const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10],['#8dffd0',-.18,9]];
 function ambient(i,dt){
   const [c,vy,sz]=AMB[i];
   while(R.amb.length<16)R.amb.push({x:Math.random()*700,y:Math.random()*R.H,p:Math.random()*6,s:rand(.5,1)});
@@ -1490,7 +1613,7 @@ const text=(x,y,s,c,z=30)=>{if(R.texts.length>14)R.texts.shift();R.texts.push({x
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
 const HOLD=[6,-38],aimOf=p=>p.ang===undefined?-.2:p.ang;
-const targetXY=t=>[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.mob?42:75)];
+const targetXY=t=>[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.mob?42:t.rock?52:75)];
 // Un panda se tourne vers sa cible : face = 1 à droite, -1 à gauche. aimOf est l'angle dans son repère, realAim celui de l'écran
 const realAim=p=>p.face<0?Math.PI-aimOf(p):aimOf(p);
 const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pandaAt(p),r=realAim(p);return [toX(a.u)+HOLD[0]*(p.face||1)+Math.cos(r)*82,toY(a.u,a.v)+HOLD[1]+Math.sin(r)*82]};
@@ -1546,9 +1669,11 @@ function onEvent(e){
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
     case 'burn':{const Y=y-(e.big?120:70);blast(x,Y,e.r,'jaderay');sfx('beam');break}
-    case 'hit':{hurtText(e,x,y);if(Math.random()<.4)burst(x,y-(e.boss?120:70),2,WORLDS[wi()].bam.slice(0,2),200);break}
+    case 'hit':{hurtText(e,x,y);if(Math.random()<.4)burst(x,y-(e.boss?120:70),2,LANDS[wi()].bam.slice(0,2),200);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
-    case 'cut':{const c=WORLDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
+    case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
+    case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
+    case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
     case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
     case 'loot':for(let i=0;i<e.n;i++)loot(x,y-rand(10,120),'gold');text(x,y-30,'+'+fmt(e.g),'#ffe066',e.n>5?46:30);break;
     case 'jade':for(let i=0;i<e.n;i++)loot(x,y-30,'jade');break;
@@ -1635,7 +1760,7 @@ function drawMarks(dt){
 function drawBeams(){
   for(const p of G.pandas){
     const b=p.beam;if(!b||b.till<G.time||p.stun>0)continue;
-    const [x0,y0]=muzzle(p.i),t=b.t,x1=toX(t.u),y1=toY(t.u,t.v)-(t.boss?120:t.mob?42:75),n=Math.hypot(x1-x0,y1-y0)||1,go=Math.max(n,560),x2=x0+(x1-x0)/n*go,y2=y0+(y1-y0)/n*go;
+    const [x0,y0]=muzzle(p.i),t=b.t,x1=toX(t.u),y1=toY(t.u,t.v)-(t.boss?120:t.mob?42:t.rock?52:75),n=Math.hypot(x1-x0,y1-y0)||1,go=Math.max(n,560),x2=x0+(x1-x0)/n*go,y2=y0+(y1-y0)/n*go;
     const c=b.r?RAR[b.r]:[0,0,'#2fb87a','#a4ffd3'],w=(12+b.r*3.4)*(1+Math.sin(G.time*50)*.14);
     cx.lineCap='round';for(const [col,z,al] of [[c[2],2.1,.35],[c[2],1.15,1],[c[3],.7,1],['#fff',.3,1]]){cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=w*z;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x2,y2);cx.stroke()}
     if(b.r>=6){cx.globalAlpha=.9;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();for(let i=0;i<=16;i++){const q=i/16,o=Math.sin(i*1.7+G.time*40)*w*.95;cx.lineTo(x0+(x2-x0)*q-(y1-y0)/n*o,y0+(y2-y0)*q+(x1-x0)/n*o)}cx.stroke()}
@@ -1653,9 +1778,9 @@ function drawTree(t,i){
   }
   if(dead)return;
   if(t.mob){const b=Math.abs(Math.sin(G.time*12+t.sp));draw(thiefSprite(),x+sh,y-b*12,-1.25,1.25,Math.sin(G.time*12+t.sp)*.08);if(t.hp<t.max)bar(x-36,y-142,72,12,t.hp/t.max,'#ff5d5d');return}
-  const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(i),z=.98;
-  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),sh*.006+Math.sin(G.time*1.5+t.u)*.014);
-  if(t.hp<t.max)bar(x-42,y-244,84,14,t.hp/t.max,'#ff5d5d');
+  const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=t.rock?rockSprite():treeSprite(i),z=t.rock?1.05:.98;
+  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
+  if(t.hp<t.max)bar(x-42,y-(t.rock?146:244),84,14,t.hp/t.max,'#ff5d5d');
 }
 function bar(x,y,w,h,f,c){cx.fillStyle=INK;rr(x-4,y-4,w+8,h+8,8);cx.fillStyle='#5a4d6b';rr(x,y,w,h,5);cx.fillStyle=c;if(f>0)rr(x,y,Math.max(5,w*f),h,5);cx.fillStyle='rgba(255,255,255,.35)';if(f>.04)rr(x+2,y+2,w*f-4,h*.3,2)}
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()}
@@ -1762,8 +1887,8 @@ function sfx(k,o){
   }
 }
 // Petite boucle : basse, percussions et mélodie, un ton et un motif par monde
-const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5]];
-const BASE=[261.6,220,293.7,246.9,196];
+const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5],[0,-9,3,-9,7,5,-9,3,0,-9,3,5,10,-9,7,-9]];
+const BASE=[261.6,220,293.7,246.9,196,220];
 function music(){
   if(!A.ctx||A.ctx.state!=='running'||!S.opt.mus)return;
   const now=A.ctx.currentTime;if(A.next<now-.5)A.next=now+.05;
@@ -1795,8 +1920,8 @@ function buildHud(){
   <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
-  <div class="side r">${sq('arene','Jouer')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
+  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
+  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
@@ -1822,11 +1947,11 @@ let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
-  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='hunt'?RULES.huntTime:RULES.bossTime;
+  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='hunt'?RULES.huntTime:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
   if(round){$('#chrono i').style.transform=`scaleX(${clamp(G.timer/max,0,1)})`;set($('#chrono b'),Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',G.timer<10)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+S.raid:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+S.raid:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -1836,8 +1961,9 @@ function hud(force){
   const z=G.frenzy>0;cls($('#fz'),'on',z);$('#fz i').style.transform=`scaleX(${z?G.frenzy/RULES.frenzyTime:G.gauge})`;set($('#fz b'),z?'FRINGALE ! ×3':'Tape l\'écran : fringale');
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',SKINS.some(canBuy));
+  cls($('#b-passe'),'dot',passReady());
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&S.huntN<RULES.huntDay&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
@@ -1848,7 +1974,6 @@ function hud(force){
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
-const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
 const arenaReady=()=>S.max>=2&&bandDps()*30>RULES.arenaHp(S.arena)*RULES.arenaTrees(S.arena);
 const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&(s.jade&&skinJade()>=s.jade||s.seal&&S.seal>=s.seal);
 // Trois conseils, au moment où ils servent
@@ -1867,20 +1992,25 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
+const LOCKS={mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
-  if((k==='raid'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();$('#sheet').classList.add('on');hud(true);
+  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
-function closeSheet(){UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
+// Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
+function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
 function drawSheet(){
+  if(UI.drag){UI.redraw=true;return}UI.redraw=false;if(!UI.sheet)return;
   const b=$('#sheet .body'),y=b?b.scrollTop:0,el=$('#sheet'),same=el._k===UI.sheet+UI.tier+UI.view;el._k=UI.sheet+UI.tier+UI.view;
+  const was={};if(same)for(const e of el.querySelectorAll('[data-m]'))was[e.dataset.m]=e.offsetTop;
   const [t,h]=SHEETS[UI.sheet]();
   el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${h}`);
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
   el.querySelectorAll('[data-a]').forEach(e=>on(e,ev=>{ev.stopPropagation();ACT[e.dataset.a](e.dataset.v,e)}));
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
+  // Une mission prise glisse vers le bas, les suivantes remontent
+  for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
   if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
@@ -1903,7 +2033,7 @@ const SHEETS={
   return ['Armes',`<div class="slots">${[0,1,2,3].map(i=>{const k=S.eq[i];
     return `<div class="sl"><button class="btn star ${i<n?'':'no'}" ${i<n?`data-a="star" data-v="${i}"`:''}>${icon('etoile')}${S.star[i]}</button>${i>=n?`<div class="card slot empty">${icon('cadenas',34)}Étape ${stageName(RULES.squadAt[i])}</div>`:
      k?`<div class="card slot arm" data-slot="${i}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k)}${wStats(k,i)}${squad()>1?`<button class="off1" data-a="unequip" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`:`<div class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</div>`}</div>`}).join('')}</div>
-  <div class="hint">Glisse une arme en haut pour l'équiper.</div>
+  <div class="hint two"><span>Glisse une arme en haut pour l'équiper.</span><button class="sw ${S.autoMerge?'on':''}" data-a="automerge">Fusion auto<i></i></button></div>
   <div class="body bag fix">${bagGrid(l,k=>`<div class="tile arm ${k===UI.pop?'pop':''}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</div>`)}</div>
   <div class="hint">${full?'Le sac est plein : fusionne des armes.':'Deux armes du même palier = une arme du palier au-dessus.'}</div>
   <div class="foot gacha"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn big1 ${S.jade<RULES.cratePrice||full?'no':''}" data-a="crate"><small>Invocation</small>${cur('jade',RULES.cratePrice)}</button><div><span class="price">${icon('jade')}${fmt(S.jade)}</span><button class="btn" data-a="view" data-v="col">Collection</button></div></div>`]},
@@ -1929,10 +2059,24 @@ const SHEETS={
  raid(){const left=RULES.raidDay-S.raidN;return ['Raid du dragon',`<div class="body"><div class="hero" style="background:#3d3168"><svg viewBox="-30 -30 300 280" style="width:40%">${rich(BOSS.dragon[1])}</svg><b class="o">Niveau ${S.raid}</b>Points de vie : ${fmt(RULES.raidHp(S.raid))}</div>
   <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux du dragon</b>pour les skins Guerriers et Légendes, et les étoiles d'armes</div></div>
   <p>Bats-le en 1 minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p>
-  <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button></div><h3>Missions de la semaine</h3>${WEEKLY.map((m,i)=>mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)).join('')}</div>`]},
+  <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button></div><h3>Missions de la semaine</h3>${byTurn(WEEKLY,weekReady,S.weekC).map(i=>{const m=WEEKLY[i];return mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)}).join('')}</div>`]},
+ passe(){
+  const lv=passLv(),n=PASSF.length,x=S.pass.xp-lv*PASS.xp,
+   art=([t,v])=>t==='arme'?`<i class="tier" style="${rc(wpn(v).r)}">${wpn(v).r+1}</i>${weaponPic(v,96)}<span>${WTYPES[wpn(v).t].f}</span>`:t==='pet'?`<i class="tier" style="${rc(v)}">${v+1}</i>${petPic(v,62)}<span>${PETS[v]}</span>`:t==='plat'?`${dishPic(v,72)}<span>${DISH[v]}</span>`:`${icon({jade:'jade',ambre:'ambre',sceau:'sceau'}[t],58)}<span>+${v}</span>`,
+   box=(i,pay)=>{const got=S.pass[pay?'p':'f'].includes(i),can=passCan(i,pay);return `<div class="gift ${pay?'pay':''} ${got?'got':''} ${can?'can':''}" ${can?`data-a="pass" data-v="${i},${pay}"`:''}>${art((pay?PASSP:PASSF)[i])}${got?'<u>✓</u>':pay&&!S.pass.pay?icon('cadenas',26).replace('<svg','<svg class="lk"'):''}</div>`};
+  return ['Passe du bambou',`<div class="phead"><div><b>Niveau ${lv}</b><span>Fin de la saison dans ${seasonLeft()} j</span></div><span class="pb"><i style="width:${lv>=n?100:x/PASS.xp*100}%"></i><em>${lv>=n?'Terminé !':`${x}/${PASS.xp}`}</em></span></div>
+  <div class="lanes"><b>Gratuit</b><i></i><b class="gold">Premium</b></div>
+  <div class="body pass">${PASSF.map((_,i)=>`<div class="prow ${i<lv?'ok':''}" ${i===Math.max(0,lv-1)?'id="pnow"':''}>${box(i,0)}<b>${i+1}</b>${box(i,1)}</div>`).join('')}</div>
+  <div class="hint">Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.<br>Le jade Premium sert aux skins, jamais aux invocations.</div>
+  <div class="foot"><button class="btn no" data-a="premium">${icon('cadenas')}Premium : bientôt</button></div>`]},
  missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3><div class="gifts">${GIFTS.map((x,i)=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
-  ${DAILY.map((m,i)=>mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
+  ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
+ mine(){const left=RULES.mineDay-S.mineN,n=mineStart();return ['Mine de jade',`<div class="body"><div class="hero" style="background:linear-gradient(${CAVE.far},${CAVE.ground})"><svg viewBox="-72 -118 144 130" style="width:36%">${CRYSTAL}</svg><b class="o">Avec ta force actuelle : galerie ${n}</b><span class="o">Record : galerie ${S.mine}</span></div>
+  <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>1 de plus à chaque galerie nettoyée</div></div>
+  <div class="row">${icon('bambou')}<div><b>Beaucoup de bambou doré</b>chaque galerie en donne plus que la précédente</div></div>
+  <p>Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.</p>
+  <div style="text-align:center"><button class="btn ${left>0?'g':'no'}" data-a="mine">Creuser · ${left}/${RULES.mineDay} aujourd'hui</button></div></div>`]},
  arene(){const n=S.arena,left=RULES.arenaDay-S.arenaN,w=WORLDS[(n-1)%5];return ['Jouer',`<div class="body"><div class="hero arena" style="background:linear-gradient(${w.far},${w.ground})"><div>${[0,1,2,3,4].map(i=>`<svg viewBox="-80 -250 160 275">${rich(bambooSVG(w.bam,w.ex))}</svg>`).join('')}</div><b class="o">Arène ${n}</b><span class="o">${RULES.arenaTrees(n)} bambous en 60 secondes</span></div>
   <div class="row">${icon('jade')}<div><b>${RULES.arenaJade(n)} jades</b>si tu coupes tout avant la fin du temps</div></div>
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
@@ -1948,7 +2092,9 @@ const SHEETS={
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
   <p>Ta partie est gardée sur cet appareil.</p><button class="btn r" data-a="wipe">Tout effacer</button></div>`]}
 };
-const mission=(n,a,b,c,v,ready,done,act,i)=>`<div class="row ${done?'done':''}"><div><b>${n}</b>${cur(c,v)}<span class="pb"><i style="width:${a/b*100}%"></i><em>${a}/${b}</em></span></div>${done?'<span>Reçu ✓</span>':`<button class="btn ${ready?'g':'no'}" data-a="${act}" data-v="${i}">Prendre</button>`}</div>`;
+// Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
+const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
+const mission=(n,a,b,c,v,ready,done,act,i)=>`<div class="row ${done?'done':''}" data-m="${act+i}"><div><b>${n}</b>${cur(c,v)}<span class="pb"><i style="width:${a/b*100}%"></i><em>${a}/${b}</em></span></div>${done?'<span>Reçu ✓</span>':`<button class="btn ${ready?'g':'no'}" data-a="${act}" data-v="${i}">Prendre</button>`}</div>`;
 const fmtX=x=>x<100?x.toFixed(2).replace('.',','):fmt(x);
 // L'arme invoquée tombe directement dans une case du sac
 function pull(free){
@@ -1964,6 +2110,9 @@ const ACT={
  pet(c){const x=drawPet(c);if(!x){sfx('no');toast(c==='amber'?'Gagne de l\'ambre à la chasse':'Pas assez de jade gagné');return}
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouveau compagnon !':'Encore lui !'}</h2>${petPic(x.r,52)}<div class="big" style="font-size:calc(40*var(--k))">${PETS[x.r]}</div><p>Récolte ${pct(PMON[x.r])}, marche ${pct(PMOVE(x.r))}</p>`,[['Bienvenue !','g']])},
  hunt(){if(S.huntN>=RULES.huntDay){sfx('no');toast('Reviens demain pour chasser encore');return}closeSheet();startHunt()},
+ pass(v){const [i,pay]=v.split(',').map(Number),r=claimPass(i,pay);if(typeof r==='string'){sfx('no');toast({sac:'Le sac est plein : fusionne des armes',cuisine:'La cuisine est pleine : fusionne des plats',non:'Pas encore débloqué'}[r]);return}
+  sfx(r[0]==='jade'?'jade':'chest');syncSquad();save();drawSheet();hud(true)},
+ premium(){sfx('no');toast('La voie Premium n\'est pas encore en vente')},
  day(i){const n=claimDay(+i);if(n){sfx('jade');toast(`${icon('jade',26)}+${n}`);drawSheet()}else sfx('no')},
  week(i){const n=claimWeek(+i);if(n){sfx('jade');toast(`${icon('sceau',26)}+${n}`);drawSheet()}else sfx('no')},
  gift(){const g=claimGift();if(g){sfx('win');save();drawSheet();modal(`<h2>Cadeau du jour !</h2><div class="big">${icon(g[0]==='jade'?'jade':'sceau')}+${g[1]}</div>`,[['Merci !','g']])}},
@@ -1974,7 +2123,9 @@ const ACT={
  skin(v){sfx('ui');skinModal(v)},
  slot(v){const i=+v,k=S.eq[i];if(k)weaponModal(k,i);else toast('Glisse une arme du sac ici')},
  unequip(v){if(unequip(+v)){sfx('ui');syncSquad();drawSheet()}else sfx('no')},
+ automerge(){if(!autoMergeOpen()){sfx('no');return}S.autoMerge=!S.autoMerge;sfx('ui');toast(S.autoMerge?'Tes armes du sac fusionnent toutes seules':'Fusion à la main');save();drawSheet()},
  free(){pull(true)},crate(){pull(false)},
+ mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();startRaid()},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
@@ -2015,15 +2166,15 @@ function dragCards({fit,drop,slot,tap}){
     let st=null,gh=null,over=null;const from=+el.parentNode.dataset.c,k=el.dataset.k;
     const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.cell,[data-slot]');return c&&c!==el.parentNode?c:null};
     const mark=v=>{for(const e of all)if(e!==el){e.classList.toggle('dim',v&&!fit(k,e.dataset.k));e.classList.toggle('can',v&&fit(k,e.dataset.k))}};
-    const end=()=>{mark(false);if(gh)gh.remove();if(over)over.classList.remove('hit');el.style.opacity='';gh=over=st=null};
-    el.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();st=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
+    const end=()=>{if(!st)return;UI.drag=null;mark(false);if(gh)gh.remove();if(over)over.classList.remove('hit');el.style.opacity='';gh=over=st=null;if(UI.redraw)drawSheet()};
+    el.addEventListener('pointerdown',e=>{if(e.button||UI.drag)return;audioOn();st=[e.clientX,e.clientY];UI.drag=end;el.setPointerCapture(e.pointerId)});
     el.addEventListener('pointermove',e=>{if(!st)return;
       if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<6)return;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';gh.style.height=el.offsetHeight+'px';document.body.append(gh);el.style.opacity=.25;mark(true);sfx('ui')}
       gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
       const o=at(e.clientX,e.clientY);if(o!==over){if(over)over.classList.remove('hit');over=o;if(o)o.classList.add('hit')}});
     el.addEventListener('pointerup',e=>{if(!st)return;const d=!!gh,o=d&&at(e.clientX,e.clientY);end();
       if(!d)tap(k);else if(o){if(o.dataset.slot!==undefined)slot(+o.dataset.slot,from);else drop(from,+o.dataset.c);syncSquad();save();drawSheet();hud(true)}});
-    el.addEventListener('pointercancel',end);
+    for(const t of ['pointercancel','lostpointercapture'])el.addEventListener(t,end);
   }
 }
 function move(bag,a,b){while(bag.length<=b)bag.push(null);bag[b]=bag[a];bag[a]=null}
@@ -2045,14 +2196,15 @@ function dragDishes(){
   for(const e of all){
     let st=null,over=null;const twin=o=>o&&o!==e&&o.dataset.r===e.dataset.r&&+e.dataset.r<DISH.length-1;
     const mark=v=>{for(const o of all)if(o!==e){o.parentNode.classList.toggle('can',v&&twin(o));o.parentNode.classList.toggle('dim',v&&!twin(o))}};
-    e.addEventListener('pointerdown',ev=>{if(ev.button)return;audioOn();st=[ev.clientX,ev.clientY];e.setPointerCapture(ev.pointerId);e.parentNode.classList.add('up1');mark(true)});
+    e.addEventListener('pointerdown',ev=>{if(ev.button||UI.drag)return;audioOn();st=[ev.clientX,ev.clientY];UI.drag=()=>end(false);e.setPointerCapture(ev.pointerId);e.parentNode.classList.add('up1');mark(true)});
     e.addEventListener('pointermove',ev=>{if(!st)return;e.style.transform=`translate(${ev.clientX-st[0]}px,${ev.clientY-st[1]}px) scale(1.15)`;
       const o=all.find(o=>{const b=o.parentNode.getBoundingClientRect();return o!==e&&ev.clientX>b.left&&ev.clientX<b.right&&ev.clientY>b.top&&ev.clientY<b.bottom});
       if(o!==over){if(over)over.parentNode.classList.remove('hit');over=o||null;if(o&&twin(o))o.parentNode.classList.add('hit')}});
-    const end=ok=>{if(!st)return;const moved=e.style.transform;st=null;mark(false);e.style.transform='';e.parentNode.classList.remove('up1');const o=over;over=null;if(o)o.parentNode.classList.remove('hit');
+    const end=ok=>{if(!st)return;const moved=e.style.transform;st=null;UI.drag=null;mark(false);e.style.transform='';e.parentNode.classList.remove('up1');const o=over;over=null;if(o)o.parentNode.classList.remove('hit');
       if(ok&&twin(o)){const n=mergeDish(+e.dataset.i,+o.dataset.i);if(n!==null){sfx('merge');toast(DISH[n]+' !');drawSheet()}}
-      else if(ok&&!moved)toast(`${DISH[e.dataset.r]} : dégâts ${pct(FPOW(+e.dataset.r))}`)};
-    e.addEventListener('pointerup',()=>end(true));e.addEventListener('pointercancel',()=>end(false));
+      else if(ok&&!moved)toast(`${DISH[e.dataset.r]} : dégâts ${pct(FPOW(+e.dataset.r))}`);
+      if(UI.redraw)drawSheet()};
+    e.addEventListener('pointerup',()=>end(true));for(const t of ['pointercancel','lostpointercapture'])e.addEventListener(t,()=>end(false));
   }
 }
 function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${weaponPic(n,100)}</span>${wname(n)} !`)}
@@ -2060,6 +2212,7 @@ function overModal(o){
   const back=[['Continuer','g',()=>{startStage();hud(true)}]];
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
+  else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,back);
   else if(o.kind==='hunt')modal(`<h2>${o.amber?'Belle chasse !':'Ils sont passés…'}</h2><p>Tu as tenu jusqu'à la vague ${o.wave}.</p><div class="big">${icon('ambre')}+${o.amber}</div>${S.amber>=RULES.petAmber?'<p>Tu peux invoquer un compagnon !</p>':''}`,back);
   else if(o.win)modal(`<h2>Dragon vaincu !</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le prochain sera plus coriace : niveau ${S.raid}.</p>`,back);
   else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
@@ -2082,15 +2235,17 @@ function pointer(){
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
-if(e.t==='first'){if(e.jade){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}if(e.k)toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(UI.sheet==='armes')drawSheet()}
+  // Quand un panneau est ouvert, le jade monte dans le compteur sans message par-dessus les armes
+  if(e.t==='first'){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');if(!UI.sheet)toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}
 }
-let last=0,savT=0,autT=0,running=true,shownOver=null;
+let last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
 function frame(t){
   if(!running)return;requestAnimationFrame(frame);
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
+  if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
   render(dt);hud();music();
   if(G.over&&G.over!==shownOver){shownOver=G.over;setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
   if((savT+=dt)>5){savT=0;save()}
@@ -2101,6 +2256,7 @@ function welcome(){
 }
 function visibility(){
   G.steer=null;
+  if(document.hidden&&UI.drag)UI.drag();
   if(document.hidden){if(running){running=false;save();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame)}
 }
@@ -2116,7 +2272,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>

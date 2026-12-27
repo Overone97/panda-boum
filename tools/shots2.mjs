@@ -8,9 +8,9 @@ const c=await b.newContext({...devices['iPhone 13'],locale:'fr-BE',deviceScaleFa
 p.on('pageerror',e=>errs.length<4&&errs.push(e.stack.slice(0,400)));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 const shot=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:85});
 await p.goto(url);await p.waitForSelector('#boot',{state:'detached'});const info={};
-await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:12,max:25,gold:5e5,jade:600,amber:400,tuto:3,taps:99});S.lv={p:40,v:30,r:30};S.fish=[0,0,1,2,3,4,6,9,12,15];S.fish.forEach(r=>S.fishDisc[r]=1);S.pets={5:1,10:1,7:1,0:2,3:1};S.petEq=[5,10,7];['riz_2','patate_3','fusee_4'].forEach(T.giveWeapon);T.syncSquad();T.startStage()});
+await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:12,max:25,gold:5e5,jade:600,amber:400,tuto:3,taps:99});S.lv={p:40,v:30,r:30};S.fish=[0,0,1,2,3,4,6,9,12,15];S.fish.forEach(r=>S.fishDisc[r]=1);S.pets={5:1,10:1,7:1,0:2,3:1};S.petEq=[5,10,7];S.pass.xp=3300;['riz_2','patate_3','fusee_4'].forEach(T.giveWeapon);T.syncSquad();T.startStage()});
 await p.waitForTimeout(2200);await shot('b1-jeu');
-for(const k of ['cuisine','amis','chasse','boost','skins']){await p.evaluate(k=>{T.closeSheet();T.openSheet(k)},k);await p.waitForTimeout(500);await shot('b2-'+k)}
+for(const k of ['cuisine','amis','chasse','boost','skins','passe']){await p.evaluate(k=>{T.closeSheet();T.openSheet(k)},k);await p.waitForTimeout(500);await shot('b2-'+k)}
 const tap=async s=>{const e=p.locator(s).first();await e.scrollIntoViewIfNeeded();await e.tap();await p.waitForTimeout(250)};
 await p.evaluate(()=>{T.closeSheet();T.openSheet('boost')});await p.waitForTimeout(300);for(const k of ['p','v','r'])await tap(`[data-a=boost][data-v=${k}]`);await shot('b3-boosts');info.boosts=await p.evaluate(()=>Object.values(T.S.boost).every(x=>x>Date.now()));
 await p.evaluate(()=>{T.closeSheet();T.openSheet('cuisine')});await p.waitForTimeout(400);
@@ -38,13 +38,29 @@ await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:q.
 const loin=await p.evaluate(()=>T.G.pandas[0].v>30);await p.mouse.move(150,loin?300:480);await p.mouse.down();await p.waitForTimeout(2000);info.esquive=await p.evaluate(()=>T.G.pandas[0].stun===0);await p.mouse.up();
 // Anglais : ouvre tout et relève les textes non traduits
 await p.evaluate(()=>{T.closeSheet();T.openSheet('reglages');document.querySelector('[data-v=en]').click();T.closeSheet();Object.assign(T.S,{max:60,seeds:1e6,seal:900,jade:9000,skins:['classique','glouton','chef']});T.S.dc=[];T.S.farm=true;T.startStage()});
-for(const k of ['armes','skins','synergie','cuisine','amis','raid','arene','chasse','renaissance','missions','boost','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(250);
- if(['armes','skins','cuisine','raid','reglages'].includes(k))await shot('en-'+k);
+for(const k of ['armes','skins','synergie','cuisine','amis','raid','arene','mine','chasse','renaissance','missions','boost','passe','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(250);
+ if(['armes','skins','cuisine','raid','passe','reglages'].includes(k))await shot('en-'+k);
  const acts=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#sheet [data-a]')].map(e=>e.dataset.a))]);
- for(const a of acts){if(['lang','hunt','raid','arena'].includes(a))continue;await p.evaluate(([k,a])=>{const M=document.querySelector('#modal');for(let i=0;i<6&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click();if(T.UI.sheet!==k)T.openSheet(k);const e=document.querySelector(`#sheet [data-a="${a}"]`);if(e)e.click()},[k,a]);await p.waitForTimeout(40)}
+ for(const a of acts){if(['lang','hunt','raid','arena','mine'].includes(a))continue;await p.evaluate(([k,a])=>{const M=document.querySelector('#modal');for(let i=0;i<6&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click();if(T.UI.sheet!==k)T.openSheet(k);const e=document.querySelector(`#sheet [data-a="${a}"]`);if(e)e.click()},[k,a]);await p.waitForTimeout(40)}
  await p.evaluate(()=>{const M=document.querySelector('#modal');for(let i=0;i<8&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click()})}
 await p.evaluate(()=>{T.closeSheet();T.startStage()});await p.waitForTimeout(500);await shot('en-jeu');
 info.manquants=await p.evaluate(()=>[...T.MISS]);
+// Une tuile tenue au doigt n'est jamais abandonnée à l'écran : panneau redessiné, fermé, ou gain pendant le geste
+{const mid=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},q),G=()=>p.evaluate(()=>document.querySelectorAll('.drag').length);const o=[];
+await p.evaluate(()=>{document.querySelector('#modal').classList.remove('on');const S=T.S;S.max=Math.max(20,S.max);S.autoMerge=false;S.eq=['sarbacane_0',null,null,null];S.off=[0,1,1,1];S.inv={sarbacane_0:1,patate_0:1,riz_0:1,riz_1:1,fusee_4:1};S.bag=[];T.closeSheet();T.openSheet('armes')});await p.waitForTimeout(400);
+const grab=async()=>{const a=await mid('.cell .tile');await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(a[0]+40,a[1]+40,{steps:4})};
+await grab();o.push(await G());await p.evaluate(()=>{T.giveWeapon('patate_0');T.drawSheet()});o.push(await G());await p.mouse.up();o.push(await G(),await p.evaluate(()=>document.querySelectorAll('.cell .tile').length));
+await grab();o.push(await G());await p.evaluate(()=>T.closeSheet());o.push(await G());await p.mouse.up();o.push(await G());
+await p.evaluate(()=>T.openSheet('armes'));await p.waitForTimeout(300);await shot('fusion-auto-non');await p.evaluate(()=>document.querySelector('.sw').click());await p.waitForTimeout(3500);o.push(await p.evaluate(()=>[T.S.autoMerge,T.S.eq[0],T.S.bag.filter(Boolean)]));await shot('fusion-auto');await p.evaluate(()=>{T.S.autoMerge=false;T.closeSheet()});info.glisse=o}
+// Missions : à prendre en tête, prises en bas
+info.missions=await p.evaluate(()=>{const S=T.S,l=()=>[...document.querySelectorAll('#sheet [data-m^=day]')].map(e=>e.dataset.m.slice(3)).join('');S.dc=[];S.dn={cut:10,boss:3,merge:1,frenzy:5};T.openSheet('missions');const o=[l()];for(let i=0;i<2;i++){document.querySelector('#sheet [data-a=day]').click();o.push(l())}return o});await p.waitForTimeout(400);await shot('missions-ordre');await p.evaluate(()=>T.closeSheet());
+// Mine : deux entrées par jour, et une bande plus forte descend plus bas et gagne plus
+await p.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.setLang('fr');T.closeSheet();T.S.max=Math.max(T.S.max,20);T.S.mineN=0;T.openSheet('mine')});await p.waitForTimeout(500);await shot('mine-fiche');
+await p.evaluate(()=>document.querySelector('#sheet [data-a="mine"]').click());await p.waitForTimeout(3500);await shot('mine-jeu');await p.evaluate(()=>{T.G.timer=.05});await p.waitForTimeout(900);await shot('mine-fin');
+info.mine=await p.evaluate(()=>{const S=T.S,G=T.G,o=[];document.querySelector('#modal .btn').click();const go=lv=>{S.lv.p=lv;S.boost={p:0,v:0,r:0};const j=S.jade,g=S.gold;T.startMine();const a=G.lvl;for(let i=0;i<1400&&!G.over;i++)T.step(.05);const r=[a,G.over.n,S.jade-j===G.over.jade,G.over.jade,Math.round(G.over.gold)];G.over=null;return r};o.push(S.mineN,go(1),go(60));T.startStage();S.mineN=2;T.openSheet('mine');document.querySelector('#sheet [data-a="mine"]').click();o.push(G.mode);T.closeSheet();return o});
+// Passe : on prend une récompense gratuite une seule fois ; la voie payante reste fermée ; son jade ne va jamais dans le jade des invocations
+info.passe=await p.evaluate(()=>{const S=T.S;S.fish=[];S.inv={sarbacane_0:1};S.pass={k:S.pass.k,xp:4*T.PASS.xp,f:[],p:[],pay:false};const j=S.jade,o=[T.claimPass(0,0)[1],S.jade-j,T.claimPass(0,0),T.claimPass(1,1),T.claimPass(9,0)];S.pass.pay=true;const b=S.jadeBuy,k=S.jade;T.claimPass(1,1);o.push(S.jadeBuy-b,S.jade-k);
+ S.pass.k='2000-1';const w=S.jade;T.newDay();o.push(S.jade-w,S.pass.xp,S.pass.pay,T.PASSP.some(([t])=>t==='sceau'||t==='ambre'));return o});
 // Arène : réussie puis ratée ; seul le jade bouge en cas de réussite
 info.arene=await p.evaluate(()=>{const S=T.S,G=T.G,out=[];T.closeSheet();S.arena=1;S.arenaN=0;S.jade=0;T.RULES.arenaHp=()=>1;T.startArena();for(let i=0;i<900&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena);G.over=null;T.RULES.arenaHp=()=>1e40;T.startArena();for(let i=0;i<1300&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena,G.over.left);G.over=null;
  // Boss de l'aventure : jade et arme à la première victoire, puis seulement du bambou doré

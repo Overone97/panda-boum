@@ -5,6 +5,8 @@ const WORLDS=[
  {n:'Montagne enneigée',boss:'yeti',bam:['#7fc4c9','#c9f3f2','#4f97a3','#8bd0c4'],ex:snow,ground:'#e6f3fb',tuft:'#b9d6e8',far:'#a7cbe4',bank:'#7ba6c9',cliff:'#6d8fb3',low:'#a9c4dd'},
  {n:'Temple oublié',boss:'lion',bam:['#d9a441','#ffe08a','#a8742a','#8fae4a'],ex:seal,ground:'#e8cf9b',tuft:'#c9a868',far:'#7f9a62',bank:'#5c7a4c',cliff:'#8d7a66',low:'#bca88b'},
  {n:'Volcan',boss:'lave',bam:['#5c4450','#8f6f7c','#3b2b35','#e8623a'],ex:ember,ground:'#c96f6a',tuft:'#a34f52',far:'#6b2f3a',bank:'#4a222d',cliff:'#3a2230',low:'#6e3540'}];
+// La mine : une grotte à cristaux, hors des mondes de l'aventure
+const CAVE={n:'Mine de jade',bam:['#45e0a2','#dcfff0','#109a66','#2fc98a'],ground:'#5d5a86',tuft:'#7f7bb0',far:'#2b2748',bank:'#221e3b',cliff:'#3a3560',low:'#191630'};
 // Matières des armes : [nom, fond de carte, couleur de l'arme, reflet]
 const RAR=[['Bambou','#d9e8b0','#8ed04b','#c6f07f'],['Pierre','#cfd3dc','#8d96a8','#c9d0dd'],['Bronze','#efc6a0','#c47a3c','#f0b27c'],['Fer','#bcd3ea','#5f86ad','#a9cbea'],
  ['Argent','#e6ecf7','#c3cfe3','#ffffff'],['Or','#ffe27a','#f5b52e','#fff0a0'],['Jade','#a5ecc6','#2fb87a','#a4ffd3'],['Rubis','#ff9d9d','#d92f4c','#ff96a5'],
@@ -62,12 +64,17 @@ const BOOST={p:'Dégâts',v:'Vitesse',r:'Récolte'};
 // La courbe se durcit un peu plus à chaque étape : début rapide, puis des paliers de plus en plus longs
 const HP=s=>14*Math.pow(1.44,s)*Math.pow(1+s/6.5,3);
 const RULES={
+ // Fusion automatique : ouverte à tous pour l'instant. Passer à false la réserve aux joueurs qui l'ont débloquée (S.autoMergeOwned), sans autre changement
+ autoMergeFree:true,mergeEvery:.6,
  dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,huntDay:3,huntTime:90,boostStep:300,boostMax:1800,
  huntHp:n=>260*Math.pow(1.35,n-1),huntAmber:n=>8+2*n,
- trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:5,raidDay:3,
- arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:600,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
- // Première victoire sur une étape, une seule fois par joueur : une arme à x-2, un peu de jade à x-4, les deux au boss
- firstWeapon:s=>s%5===1||s%5===4,firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
+ trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:3,raidDay:3,
+ arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
+ // Mine : deux descentes par jour. Chaque galerie a 6 cristaux aussi solides que les bambous de l'étape du même rang, et la suivante est plus dure.
+ // Tout compte (améliorations, boosts, fringale) : plus la bande est forte à l'entrée, plus elle descend et plus elle gagne.
+ mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>10+n,mineGold:n=>7*Math.pow(1.27,n-1)*10,
+ // Première victoire sur une étape, une seule fois par joueur : un peu de jade à x-4 et au boss, jamais d'arme
+ firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
  raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>6+2*n,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
