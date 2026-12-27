@@ -74,10 +74,10 @@ function tuto(){
   document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
   if(!UI.sheet&&G.steer)S.tuto4=1;
   if(!UI.sheet&&!$('#modal').classList.contains('on')){
-    if(S.taps<8&&S.tuto<1){m='Tape l\'écran pour tirer plus vite !';b=250}
-    else if(S.tuto<2&&S.gold>=upCost('p')){m='Rends ton panda plus fort';b=200;$('.up[data-k=p]').classList.add('hl')}
-    else if(S.tuto<3&&S.max>=4&&S.skins.length===1&&S.jade>=40){m='Achète ton premier skin !';b=200;$('#b-skins').classList.add('hl')}
-    else if(!S.tuto4&&S.max>=2){m='Garde le doigt appuyé pour diriger ta bande';b=250}
+    if(S.taps<8&&S.tuto<1){m='Tape l\'écran pour tirer plus vite !';b=165}
+    else if(S.tuto<2&&S.gold>=upCost('p')){m='Rends ton panda plus fort';b=165;$('.up[data-k=p]').classList.add('hl')}
+    else if(S.tuto<3&&S.max>=4&&S.skins.length===1&&S.jade>=40){m='Achète ton premier skin !';b=165;$('#b-skins').classList.add('hl')}
+    else if(!S.tuto4&&S.max>=2){m='Garde le doigt appuyé pour diriger ta bande';b=165}
   }
   t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom=`calc(${b+50}*var(--k) + var(--sb))`}
 }

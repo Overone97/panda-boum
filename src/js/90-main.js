@@ -14,7 +14,7 @@ function pointer(){
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
-  if(e.t==='drop'){toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(S.autoMerge&&mergeAll().length)sfx('merge')}
+if(e.t==='first'){if(e.jade){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}if(e.k)toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(S.autoMerge&&mergeAll().length)sfx('merge');if(UI.sheet==='armes')drawSheet()}
 }
 let last=0,savT=0,autT=0,running=true,shownOver=null;
 function frame(t){

@@ -5,6 +5,8 @@ let LANG=(()=>{try{const l=localStorage.getItem(LANGKEY);if(l)return l}catch(e){
 const EN=Object.fromEntries(`Réglages|Settings
 Défier le boss|Fight the boss
 Cuisine|Kitchen
+Première victoire !|First win!
+Première victoire ! |First win! 
 Jouer|Play
 Arène # : #/#|Arena #: #/#
 Arène #|Arena #

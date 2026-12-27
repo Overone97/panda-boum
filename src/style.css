@@ -123,9 +123,17 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .pal{grid-column:1/-1;display:flex;align-items:center;gap:calc(10*var(--k));font-size:calc(25*var(--k));margin-top:calc(8*var(--k))}.pal i{width:calc(26*var(--k));height:calc(26*var(--k));border-radius:50%;background:linear-gradient(var(--r1),var(--r2));border:calc(2.5*var(--k)) solid #fff;box-shadow:0 1px 3px rgba(40,20,30,.5);flex:none}.pal span{margin-left:auto;font-size:calc(21*var(--k));color:#7d6240}
 .bag{background:linear-gradient(#efdcb0,#e2c78f)!important;border-top:calc(3*var(--k)) solid #b8935a;padding-top:calc(12*var(--k))!important}.foot{background:#fff3d6;border-top-color:#b8935a}
 
-/* Format compact */
-.up{height:calc(156*var(--k));padding-top:calc(8*var(--k));border-radius:calc(22*var(--k))}.up>svg{width:calc(60*var(--k));height:calc(60*var(--k));top:calc(-18*var(--k));left:calc(-10*var(--k))}
-.up small{font-size:calc(19*var(--k));padding-left:calc(26*var(--k))}.up b{font-size:calc(33*var(--k))}.up u{height:calc(42*var(--k));font-size:calc(23*var(--k));margin-top:calc(6*var(--k))}
-#auto,#mode{height:calc(48*var(--k));width:calc(98*var(--k));font-size:calc(23*var(--k));border-radius:calc(17*var(--k))}#auto{right:calc(126*var(--k))}#fz{right:calc(238*var(--k));height:calc(36*var(--k))}#fz b{font-size:calc(22*var(--k));line-height:calc(31*var(--k))}
-.dot::after{width:calc(20*var(--k));height:calc(20*var(--k));right:calc(-7*var(--k));top:calc(-7*var(--k))}
-.pill{height:calc(40*var(--k));min-width:calc(134*var(--k));font-size:calc(24*var(--k));margin-bottom:calc(9*var(--k));padding-left:calc(42*var(--k))}.pill svg{width:calc(46*var(--k));height:calc(46*var(--k));margin-top:calc(-23*var(--k))}
+/* Tailles du jeu : boutons en onglets collés aux bords, cartes basses, pour laisser la place au terrain */
+.sq{width:calc(78*var(--k));height:calc(70*var(--k))}.sq svg{width:calc(56*var(--k));height:calc(56*var(--k));margin-left:calc(-28*var(--k));top:calc(-5*var(--k))}.sq .o{font-size:calc(18*var(--k));bottom:0}
+.side{gap:calc(8*var(--k));bottom:calc(206*var(--k) + var(--sb))}.side.l{left:0}.side.r{right:0}
+.side.l .sq,#b-missions{border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}.side.r .sq{border-right:0;border-radius:calc(18*var(--k)) 0 0 calc(18*var(--k))}
+#b-missions{left:0}#b-boost{left:calc(88*var(--k));border-radius:calc(18*var(--k))}
+.dot::after{width:calc(17*var(--k));height:calc(17*var(--k));right:calc(-6*var(--k));top:calc(-6*var(--k))}.side.r .dot::after{right:auto;left:calc(-6*var(--k))}
+#ups{left:calc(36*var(--k));right:calc(36*var(--k));bottom:calc(22*var(--k) + var(--sb));gap:calc(12*var(--k))}
+.up{height:calc(112*var(--k));padding-top:calc(5*var(--k));border-radius:calc(18*var(--k));box-shadow:0 calc(5*var(--k)) 0 var(--ink)}.up>svg{width:calc(46*var(--k));height:calc(46*var(--k));top:calc(-14*var(--k));left:calc(-10*var(--k))}
+.up small{font-size:calc(17.5*var(--k));line-height:1.1;padding-left:calc(24*var(--k))}.up b{font-size:calc(29*var(--k));line-height:1.1}.up u{height:calc(35*var(--k));font-size:calc(21*var(--k));margin:calc(5*var(--k)) calc(12*var(--k)) 0}.up u svg{width:calc(25*var(--k));height:calc(25*var(--k))}
+#auto,#mode{height:calc(42*var(--k));width:calc(84*var(--k));font-size:calc(21*var(--k));border-radius:calc(15*var(--k));bottom:calc(150*var(--k) + var(--sb))}#mode{right:calc(36*var(--k))}#auto{right:calc(128*var(--k))}
+#fz{left:calc(36*var(--k));right:calc(224*var(--k));bottom:calc(155*var(--k) + var(--sb));height:calc(32*var(--k))}#fz b{font-size:calc(20*var(--k));line-height:calc(27*var(--k))}
+.pill{height:calc(36*var(--k));min-width:calc(122*var(--k));font-size:calc(22*var(--k));margin-bottom:calc(8*var(--k));padding-left:calc(38*var(--k))}.pill svg{width:calc(42*var(--k));height:calc(42*var(--k));margin-top:calc(-21*var(--k))}
+#gear{width:calc(58*var(--k));height:calc(58*var(--k))}#stage{font-size:calc(30*var(--k))}
+#tip{max-width:calc(470*var(--k));font-size:calc(25*var(--k));padding:calc(10*var(--k)) calc(18*var(--k))}

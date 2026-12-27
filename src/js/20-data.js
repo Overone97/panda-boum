@@ -66,7 +66,8 @@ const RULES={
  huntHp:n=>260*Math.pow(1.35,n-1),huntAmber:n=>8+2*n,
  trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(30,12+2*n),arenaDay:5,raidDay:3,
  arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:600,cratePrice:25,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
- dropStage:s=>s<15?.4:.14,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
+ // Première victoire sur une étape, une seule fois par joueur : une arme à x-2, un peu de jade à x-4, les deux au boss
+ firstWeapon:s=>s%5===1||s%5===4,firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
  raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>6+2*n,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},

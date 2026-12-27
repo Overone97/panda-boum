@@ -42,6 +42,6 @@ await p.evaluate(()=>{T.closeSheet();T.startStage()});await p.waitForTimeout(500
 info.manquants=await p.evaluate(()=>[...T.MISS]);
 // Arène : réussie puis ratée ; seul le jade bouge en cas de réussite
 info.arene=await p.evaluate(()=>{const S=T.S,G=T.G,out=[];T.closeSheet();S.arena=1;S.arenaN=0;S.jade=0;T.RULES.arenaHp=()=>1;T.startArena();for(let i=0;i<900&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena);G.over=null;T.RULES.arenaHp=()=>1e40;T.startArena();for(let i=0;i<1300&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena,G.over.left);G.over=null;
- // Boss de l'aventure : du bambou doré, ni jade ni arme
- S.farm=false;S.s=4;S.max=4;T.RULES.bossHp=()=>1;const inv=JSON.stringify(S.inv),g=S.gold;T.startStage();for(let i=0;i<200&&S.s===4;i++)T.step(.05);out.push(S.jade,JSON.stringify(S.inv)===inv,S.gold>g);return out});
+ // Boss de l'aventure : jade et arme à la première victoire, puis seulement du bambou doré
+ T.RULES.bossHp=()=>1;const n=()=>Object.values(S.inv).reduce((a,b)=>a+b,0),boss=max=>{S.farm=false;S.s=4;S.max=max;const j=S.jade,w=n(),g=S.gold;T.startStage();for(let i=0;i<200&&S.s===4;i++)T.step(.05);return [S.jade-j,n()-w,S.gold>g]};S.autoMerge=false;out.push(boss(4),boss(20));return out});
 console.log(JSON.stringify(info),'erreurs :',errs);await b.close();

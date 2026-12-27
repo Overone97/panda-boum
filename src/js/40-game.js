@@ -1,7 +1,7 @@
 const VX=.87,VY=.49;                                   // pente du couloir à l'écran
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
 const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null};
-const POS=[[34,6],[-22,-70],[-44,70],[-98,-4]];          // place des pandas dans la formation
+const POS=[[45,6],[-28,-95],[-55,95],[-128,-4]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
 function syncSquad(){
@@ -17,22 +17,22 @@ function startStage(){
   G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
     G.total=1;G.timer=RULES.bossTime;G.throwIn=3;
-    addTree(G.cam+390,-10,RULES.bossHp(S.s),{boss:world().boss,r:95});emit('boss',{});
+    addTree(G.cam+440,20,RULES.bossHp(S.s),{boss:world().boss,r:95});emit('boss',{});
   }else{
     // Étapes déjà écrasées : deux fois moins de bambous, pour revenir vite après une renaissance
     const easy=G.pandas.length&&wMult(wpn(S.eq[G.pandas[0].i]||'sarbacane_0').r)*hitDamage()*speedMult()>RULES.hp(S.s)*4;G.total=easy?6:RULES.trees;
-    for(let i=0;i<G.total;i++)addTree(G.cam+260+Math.floor(i/3)*104+(i%3)*22+rand(-26,26),clamp([-92,28,148][i%3]+(Math.floor(i/3)%2?34:-14)+rand(-24,24),-100,172),RULES.hp(S.s));
+    for(let i=0;i<G.total;i++)addTree(G.cam+290+Math.floor(i/4)*112+(i%4)*20+rand(-28,28),clamp([-165,-28,108,245][i%4]+(Math.floor(i/4)%2?34:-16)+rand(-26,26),-185,295),RULES.hp(S.s));
   }
 }
 function startRaid(){
   G.mode='raid';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.done=0;G.total=1;G.timer=RULES.raidTime;G.clearT=0;G.throwIn=4;G.over=null;
-  addTree(G.cam+390,-10,RULES.raidHp(S.raid),{boss:'dragon',r:100});S.raidN++;S.weekN++;emit('boss',{});
+  addTree(G.cam+440,20,RULES.raidHp(S.raid),{boss:'dragon',r:100});S.raidN++;S.weekN++;emit('boss',{});
 }
 // Mode « Jouer » : une arène, un nombre fixe de bambous, 60 secondes. C'est la source de jade.
 // Les améliorations en bambou comptent : si l'on échoue, on retourne récolter pour devenir plus fort.
 function startArena(n=S.arena){
   G.mode='arena';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.lvl=n;G.done=0;G.total=RULES.arenaTrees(n);G.timer=RULES.arenaTime;G.clearT=0;G.over=null;
-  for(let i=0;i<G.total;i++)addTree(G.cam+250+Math.floor(i/4)*98+(i%4)*14+rand(-22,22),clamp([-98,-14,74,158][i%4]+(Math.floor(i/4)%2?22:-12)+rand(-18,18),-104,172),RULES.arenaHp(n));
+  for(let i=0;i<G.total;i++)addTree(G.cam+290+Math.floor(i/5)*106+(i%5)*14+rand(-24,24),clamp([-172,-62,48,158,265][i%5]+(Math.floor(i/5)%2?26:-14)+rand(-22,22),-185,298),RULES.arenaHp(n));
   emit('arena',{n});
 }
 function winArena(){
@@ -44,18 +44,18 @@ function winArena(){
 function startHunt(){
   G.mode='hunt';G.shots=[];G.throws=[];G.thief=null;G.timer=RULES.huntTime;G.clearT=0;G.over=null;G.amber=0;G.wave=Math.max(1,S.hunt-4);G.trees=[];S.huntN++;huntWave();
 }
-function huntWave(){for(let i=0;i<8;i++)addTree(G.cam+420+i*70+rand(-15,15),[-85,120,10,-40,75][i%5]+rand(-15,15),RULES.huntHp(G.wave),{mob:true,sp:rand(52,70)});emit('wave',{n:G.wave})}
+function huntWave(){for(let i=0;i<8;i++)addTree(G.cam+640+i*70+rand(-15,15),[-140,205,20,-65,120][i%5]+rand(-15,15),RULES.huntHp(G.wave),{mob:true,sp:rand(52,70)});emit('wave',{n:G.wave})}
 
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
 // sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
-const VMIN=-108,VMAX=178,LEASH=185;
+const VMIN=-190,VMAX=300,LEASH=230,SIGHT=600;
 const pandaAt=p=>({u:p.u===undefined?G.cam+POS[p.i][0]:p.u,v:p.v===undefined?POS[p.i][1]:p.v});
 const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150};
 function chooseTarget(p,L){
   const o=G.pandas.filter(x=>x!==p),m=G.mid||{u:G.cam,v:0};let best=null,bd=1e9;
   for(const t of L){
-    if(t.u-G.cam>430)continue;
+    if(t.u-G.cam>SIGHT)continue;
     // Le plus proche d'abord, en évitant le bambou déjà pris par un autre
     const d=Math.hypot(t.u-p.u,(t.v-p.v)*1.1)+Math.max(0,t.u-m.u)*.35+o.filter(x=>x.goal===t).length*(t.boss?0:95);
     if(d<bd){bd=d;best=t}
@@ -90,10 +90,10 @@ function moveSquad(dt){
       // La laisse : personne ne quitte la tribu
       const lu=gu-m.u,lv=gv-m.v,l=Math.hypot(lu,lv);if(t&&l>LEASH&&P.length>1){gu=m.u+lu/l*LEASH;gv=m.v+lv/l*LEASH}
     }
-    gu=clamp(gu,G.cam-150,G.cam+330);gv=clamp(gv,VMIN,VMAX);
+    gu=clamp(gu,G.cam-330,G.cam+520);gv=clamp(gv,VMIN,VMAX);
     // Écart entre pandas et contournement des bambous
     let pu=0,pv=0;
-    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<122){const k=(122-d)/122;pu+=du/d*k*330;pv+=(dv/d||(n%2?1:-1))*k*330}}
+    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<128){const k=(128-d)/128;pu+=du/d*k*330;pv+=(dv/d||(n%2?1:-1))*k*330}}
     for(const t of L)if(!t.mob){const du=p.u-t.u,dv=p.v-t.v,d=Math.hypot(du,dv)||1,min=t.r+30;if(d<min+26){const k=(min+26-d)/26;pu+=du/d*k*230;pv+=dv/d*k*230}}
     const du=gu-p.u,dv=gv-p.v,d=Math.hypot(du,dv),max=fast*sp,s=p.hold>0&&!st||p.stun>0?0:d<14?0:Math.min(max,d*3.2);
     // Accélération progressive : le mouvement est souple, jamais saccadé
@@ -109,7 +109,7 @@ function moveSquad(dt){
   // Caméra : zone morte puis glissement lent, seulement le long du chemin
   if(G.mode!=='hunt'){const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}else G.camTo=G.cam;
 }
-const inRange=t=>t.u-G.cam<430;
+const inRange=t=>t.u-G.cam<SIGHT;
 function target(p){
   let best=null,bd=1e9;
   if(G.aimT<=0&&p.goal&&p.goal.hp>0&&inRange(p.goal)&&G.trees.includes(p.goal))return p.goal;
@@ -155,7 +155,7 @@ function kill(t){
   if(G.mode==='arena'){S.cut++;daily('cut');emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
     if(G.mode==='raid'){const n=RULES.raidSeal(S.raid);S.seal+=n;S.raid++;emit('bossdead',{u:t.u,v:t.v});G.over={kind:'raid',win:true,seal:n};return}
-    // Un boss de l'aventure ne donne que du bambou doré : le jade se gagne dans l'arène
+    // Du bambou doré à chaque victoire ; le jade et l'arme ne viennent qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
     emit('bossdead',{u:t.u,v:t.v});return;
   }
@@ -178,8 +178,8 @@ function land(s){
 let tapWin=[];
 function tap(u,v){
   if(G.over)return;
-  for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<62){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
-  if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<70){
+  for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
+  if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
     if(m.hp<=0){gain(RULES.gold(S.s)*goldMult()*14,m.u,m.v,20);if(Math.random()<.35){S.jade+=3;emit('jade',{u:m.u,v:m.v,n:3})}emit('thief',{u:m.u,v:m.v});G.thief=null}
     return;
@@ -215,8 +215,8 @@ function step(dt){
   for(const c of G.throws){c.q+=dt/1.7;c.u=c.su+(c.tu-c.su)*c.q;c.v=c.sv+(c.tv-c.sv)*c.q-Math.sin(c.q*Math.PI)*90;if(c.q>=1&&!c.gone){c.gone=true;const a=pandaAt(c.p);if(Math.hypot(a.u-c.tu,a.v-40-c.tv)<75){c.p.stun=2.2;emit('stun',{p:c.p.i})}else emit('dodge',{u:c.tu,v:c.tv})}}
   G.throws=G.throws.filter(c=>!c.gone);
   if(G.mode==='stage'&&!isBoss()){
-    if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*85;if(m.off<-250)G.thief=null}
-    else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+420,off:420,v:rand(110,140),hp:3,hurt:0};emit('thiefIn',{})}
+    if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*115;if(m.off<-520)G.thief=null}
+    else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+720,off:720,v:rand(190,250),hp:3,hurt:0};emit('thiefIn',{})}
   }else G.thief=null;
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
@@ -231,7 +231,8 @@ function step(dt){
   if(G.mode==='stage'&&!alive().length){
     if(!G.clearT){
       G.clearT=isBoss()?1.8:.75;emit('clear',{boss:isBoss()});
-      if(!isBoss()&&Math.random()<RULES.dropStage(S.max)){const k=rollWeapon();emit('drop',{k,isNew:giveWeapon(k)})}
+      // S.max ne redescend jamais : après une renaissance, ces étapes ne donnent plus que du bambou
+      if(S.s===S.max){const j=RULES.firstJade(S.s),k=RULES.firstWeapon(S.s)?rollWeapon():null;if(k)giveWeapon(k);S.jade+=j;if(j||k)emit('first',{jade:j,k})}
     }
     else if((G.clearT-=dt)<=0){
       if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}
