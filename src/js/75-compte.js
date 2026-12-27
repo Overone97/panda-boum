@@ -91,7 +91,7 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks()}chatTick()};
+const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks()}chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
@@ -105,10 +105,10 @@ const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autoc
 const okName=n=>n.length>1&&n.length<15&&!/[<>&"@/\\]/.test(n);
 function joinModal(){
   const r=myRow();
-  modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Tes amis verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
+  modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Les autres joueurs verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
     const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
     if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
-    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();openSheet('rang')}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();openSheet('rang')}catch(e){sfx('no');toast(/nom/.test(e&&e.message)?'Ce nom n\'est pas possible':'Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
   // Posé à part : un nom de joueur n'est jamais lu comme du code
   if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
 }
@@ -120,7 +120,7 @@ function boardHtml(){
   const l=NET.board||[],me=myRow(),head='<div class="stat">La meilleure vague au château, du lundi au dimanche.<br>Tout le monde repart de zéro chaque semaine.</div>';
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
   if(!me)return `${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`;
-  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div><b data-n="${r.code}"></b>${titleOf(r.lead)}Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
+  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${titleOf(r.lead)}Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
@@ -131,14 +131,14 @@ function leaderHtml(){
   const list=NET.state==='absent'?'<p>Les amis marchent sur la page web du jeu, pas dans cet aperçu.</p>'
    :!me?`<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`
    :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
-    ${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
-    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div><b data-n="${f.code}"></b>${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button></div></div>`}).join('')}`;
+    ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
+    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
   return `<div class="stat">Chaque ami te prête son panda 15 minutes par jour. Plus tu as d'amis, plus tu as de renfort.</div>${list}
    <p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
-Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Entre amis',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Amis</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''} ${NET.state==='ok'&&unread(null)?'dot':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?boardHtml():leaderHtml()}</div>`]}});
+Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Communauté',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Amis</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''} ${NET.state==='ok'&&unread(null)?'dot':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?ladderHtml():leaderHtml()}</div>`]}});
 // Compte, dans les réglages
 function accountHtml(){
   if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
@@ -148,7 +148,7 @@ function accountHtml(){
   return `<p>${isGoogle()?'Ta partie est sauvée sur ton compte Google.':'Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.'}</p>${isGoogle()?'<b class="mail" id="mail"></b><button class="btn g" data-a="switch">Changer de compte Google</button><button class="btn" data-a="logout">Se déconnecter</button>':g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
 }
 Object.assign(ACT,{
- ftab(v){UI.ftab=+v;sfx('ui');drawSheet()},
+ ftab(v){UI.ftab=+v;sfx('ui');drawSheet();if(+v===1)loadLadder()},
  borrow(c){const f=lenders().find(f=>f.code===c);if(f&&callGuest(f)){sfx('ally');save();drawSheet()}else{sfx('no');toast('Reviens demain : tu as utilisé les 15 minutes de cet ami')}},
  sendback(){dropGuest();sfx('ui');save();drawSheet()},
  setlead(v){S.lead=+v;sfx('buy');save();autoPush();drawSheet()},
@@ -166,9 +166,9 @@ Object.assign(ACT,{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
-function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&NET.user.email||'';if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=NET.board||[];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
+function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&NET.user.email||'';if(UI.sheet!=='rang')return;fillPeople();if(UI.ftab===2){fillGuild();return}const l=NET.board||[];$('#sheet').querySelectorAll('b[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
 Object.assign(EN,{
- 'Entre amis':'With friends','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda',
+ 'Communauté':'Community','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda',
  'Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',
  'À demain !':'See you tomorrow!','Le panda de ton ami rentre chez lui':'Your friend\'s panda is going home','Classement entre amis':'Friends leaderboard','La meilleure vague au château, du lundi au dimanche.':'Best castle wave, Monday to Sunday.','Tout le monde repart de zéro chaque semaine.':'Everyone starts over each week.',
  'Le classement marche sur la page web du jeu, pas dans cet aperçu.':'The leaderboard works on the game\'s web page, not in this preview.','Choisis un nom, partage ton code, et compare-toi à tes amis.':'Pick a name, share your code and see who goes furthest.','Rejoindre':'Join','Connexion…':'Connecting…',
@@ -177,6 +177,6 @@ Object.assign(EN,{
  'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.':'Your game is saved online with a guest account. Link Google so you never lose it.','Se déconnecter':'Sign out','Changer de compte Google':'Switch Google account','Changer de compte Google ?':'Switch Google account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien. Google va te demander quel compte utiliser.':'Your game, name and friends move to the new account and leave the old one. Google will ask which account to use.','Choisir un compte':'Choose an account','Supprimer mes données en ligne':'Delete my online data',
  'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
- 'Ton nom de panda':'Your panda name','Tes amis verront ce nom. N\'écris pas ton vrai nom complet.':'Your friends will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
+ 'Ton nom de panda':'Your panda name','Les autres joueurs verront ce nom. N\'écris pas ton vrai nom complet.':'Other players will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
  'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',
  'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. L\'autre sera remplacée.':'Your account and this device each have a game. The other one will be replaced.','Ton compte':'Your account','Cet appareil':'This device','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});

@@ -116,6 +116,8 @@ const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b
 function fixEquip(){for(let i=0;i<4;i++){if(i>=slots())S.eq[i]=null;else if(!S.eq[i]||freeCount(S.eq[i],i)<=0){S.eq[i]=null;if(!S.off[i]||!i&&!squad())S.eq[i]=bestFree(i)}}}
 // Retire l'arme d'une case ; la case reste vide jusqu'à ce que le joueur la remplisse. Il faut garder au moins un panda.
 function unequip(i){if(!S.eq[i]||squad()<2)return false;S.eq[i]=null;S.off[i]=1;return true}
+// Deux pandas échangent leurs armes ; une case vide laisse la sienne vide
+function swapEq(i,j){[S.eq[i],S.eq[j]]=[S.eq[j],S.eq[i]];S.off[i]=S.eq[i]?0:1;S.off[j]=0;fixEquip()}
 function equip(i,k){
   if(i>=slots()||!(S.inv[k]>0))return false;
   if(freeCount(k,i)<=0){const j=S.eq.findIndex((e,n)=>n!==i&&e===k);S.eq[j]=S.eq[i]}

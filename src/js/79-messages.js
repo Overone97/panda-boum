@@ -3,15 +3,15 @@
 const CHAT={who:null,name:'',list:[],busy:false,at:0,gone:false},TALK={f:{},g:null};
 const seenMsg=()=>box.get('lus')||{};
 const unread=c=>{const last=c===null?TALK.g:TALK.f[c];return !!last&&last>(seenMsg()[c===null?'*':c]||0)};
-const unreadAny=()=>NET.state==='ok'&&(unread(null)||Object.keys(TALK.f).some(unread));
+const unreadAny=()=>NET.state==='ok'&&(ASK.l.length>0||unread(null)||Object.keys(TALK.f).some(unread));
 function markRead(){
   const last=CHAT.list.filter(m=>!m.me).pop(),k=CHAT.who===null?'*':CHAT.who,s=seenMsg();
   if(last&&last.id>(s[k]||0)){s[k]=last.id;box.set('lus',s)}
 }
 async function loadTalks(){
-  if(NET.state!=='ok'||!myRow())return;const was=unreadAny();
-  try{const t=await rpc('talks');TALK.f=t.f||{};TALK.g=t.g}catch(e){return}
-  if(UI.sheet==='chat')return;if(unreadAny()&&!was)toast('Nouveau message !');if(UI.sheet==='rang'&&unreadAny()!==was)drawSheet();hud(true);
+  if(NET.state!=='ok'||!myRow())return;const was=unreadAny(),n=ASK.l.length;
+  try{const t=await rpc('talks');TALK.f=t.f||{};TALK.g=t.g;ASK.l=t.asks||[]}catch(e){return}
+  if(UI.sheet==='chat')return;if(ASK.l.length>n)toast('Nouvelle demande d\'ami !');else if(unreadAny()&&!was)toast('Nouveau message !');if(UI.sheet==='rang'&&unreadAny()!==was)drawSheet();hud(true);
 }
 async function loadChat(){
   if(CHAT.busy||NET.state!=='ok')return;CHAT.busy=true;CHAT.at=Date.now();const who=CHAT.who;
@@ -42,11 +42,11 @@ function fillChat(down){
   if(down)$('#sheet .body').scrollTop=1e6;
 }
 function msgMenu(m){
-  sfx('ui');modal('<h2 id="mwho"></h2><p id="mtxt"></p>',[['Signaler ce message','',()=>sure('Signaler ce message ?','L\'équipe du jeu pourra le lire. Un joueur signalé par plusieurs personnes ne peut plus écrire pendant 7 jours.','Signaler',async()=>{try{await rpc('flag',{p_id:m.id});toast('Merci, c\'est noté')}catch(e){toast('Connexion impossible, réessaie plus tard')}})],['Bloquer ce joueur','r',()=>blockAsk(m.code)],['Fermer','g']]);
+  sfx('ui');modal('<h2 id="mwho"></h2><p id="mtxt"></p>',[['Voir le profil','g',()=>openProfile(m.code)],['Signaler ce message','',()=>sure('Signaler ce message ?','L\'équipe du jeu pourra le lire. Un joueur signalé par plusieurs personnes ne peut plus écrire pendant 7 jours.','Signaler',async()=>{try{await rpc('flag',{p_id:m.id});toast('Merci, c\'est noté')}catch(e){toast('Connexion impossible, réessaie plus tard')}})],['Bloquer ce joueur','r',()=>blockAsk(m.code)],['Fermer','g']]);
   $('#mwho').textContent=m.name;$('#mtxt').textContent=m.t;
 }
 const blockAsk=c=>sure('Bloquer ce joueur ?','Vous ne serez plus amis, tu ne verras plus ses messages et il ne pourra plus t\'ajouter.','Bloquer',async()=>{
-  try{await rpc('block',{p_code:c});NET.board=await rpc('board');if(G.guest&&G.guest.code===c)dropGuest();toast('Joueur bloqué');if(UI.sheet==='chat'){if(CHAT.who===c)openSheet('rang');else openChat(null,CHAT.name)}else redrawNet()}catch(e){toast('Connexion impossible, réessaie plus tard')}});
+  try{await rpc('block',{p_code:c});NET.board=await rpc('board');if(G.guest&&!NET.board.some(r=>r.code===G.guest.code))dropGuest();toast('Joueur bloqué');if(UI.sheet==='chat'){if(CHAT.who!==null)openSheet('rang');else openChat(null,CHAT.name)}else redrawNet()}catch(e){toast('Connexion impossible, réessaie plus tard')}});
 async function sendMsg(){
   const e=$('#say'),t=e.value.trim();if(!t||CHAT.sending)return;CHAT.sending=true;
   try{
@@ -71,7 +71,7 @@ Object.assign(ACT,{
 // Le clavier du téléphone ne doit jamais cacher le champ
 if(window.visualViewport){const f=()=>{const v=visualViewport,s=$('#sheet');if(s)s.style.bottom=UI.sheet==='chat'?Math.max(0,innerHeight-v.height-v.offsetTop)+'px':''};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
 Object.assign(EN,{
- 'Messages':'Messages','Message':'Message','Nouveau message !':'New message!','Cette conversation n\'est plus ouverte.':'This chat is no longer open.','Aucun message pour l\'instant. Dis bonjour !':'No messages yet. Say hello!','Signaler ce message':'Report this message','Signaler ce message ?':'Report this message?',
+ 'Messages':'Messages','Message':'Message','Nouveau message !':'New message!','Nouvelle demande d\'ami !':'New friend request!','Cette conversation n\'est plus ouverte.':'This chat is no longer open.','Aucun message pour l\'instant. Dis bonjour !':'No messages yet. Say hello!','Signaler ce message':'Report this message','Signaler ce message ?':'Report this message?',
  'L\'équipe du jeu pourra le lire. Un joueur signalé par plusieurs personnes ne peut plus écrire pendant # jours.':'The game team will be able to read it. A player reported by several people can\'t write for # days.','Bloquer ce joueur':'Block this player','Bloquer ce joueur ?':'Block this player?',
  'Vous ne serez plus amis, tu ne verras plus ses messages et il ne pourra plus t\'ajouter.':'You will no longer be friends, you won\'t see their messages and they can\'t add you again.','Bloquer':'Block','Joueur bloqué':'Player blocked','Pas de lien, d\'adresse ni de numéro de téléphone ici':'No links, addresses or phone numbers here','Doucement ! Attends un peu':'Easy! Wait a moment',
  'Tu as été signalé plusieurs fois : tu ne peux pas écrire pour le moment':'You were reported several times: you can\'t write for now','Ton message':'Your message','Envoyer':'Send','Retour':'Back','Joueurs bloqués':'Blocked players','Débloquer':'Unblock','Tu n\'as bloqué personne.':'You haven\'t blocked anyone.','Joueur débloqué':'Player unblocked',

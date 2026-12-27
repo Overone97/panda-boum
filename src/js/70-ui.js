@@ -46,7 +46,7 @@ function hud(force){
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'guerre',G.mode==='guerre');
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?'Guerre de territoire':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?(G.duel&&G.duel.r.spar?'Duel amical':'Guerre de territoire'):G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -149,7 +149,7 @@ const SHEETS={
   const n=slots(),l=syncBag(),full=!l.includes(null);
   return ['Armes',`<div class="slots">${[0,1,2,3].map(i=>{const k=S.eq[i];
     return `<div class="sl"><button class="btn star ${i<n?'':'no'}" ${i<n?`data-a="star" data-v="${i}"`:''}>${icon('etoile')}${S.star[i]}</button>${i>=n?`<div class="card slot empty">${icon('cadenas',34)}Étape ${stageName(RULES.squadAt[i])}</div>`:
-     k?`<div class="card slot arm" data-slot="${i}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k)}${wStats(k,i)}${squad()>1?`<button class="off1" data-a="unequip" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`:`<div class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</div>`}</div>`}).join('')}</div>
+     k?`<div class="card slot arm" data-slot="${i}" data-k="${k}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k)}${wStats(k,i)}${squad()>1?`<button class="off1" data-a="unequip" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`:`<div class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</div>`}</div>`}).join('')}</div>
   <div class="hint two"><span>Glisse une arme en haut pour l'équiper.</span><button class="sw ${S.autoMerge?'on':''}" data-a="automerge">Fusion auto<i></i></button></div>
   <div class="body bag fix">${bagGrid(l,k=>`<div class="tile arm ${k===UI.pop?'pop':''}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</div>`)}</div>
   <div class="hint">${full?'Le sac est plein : fusionne des armes.':'Deux armes du même palier = une arme du palier au-dessus.'}</div>
@@ -161,7 +161,7 @@ const SHEETS={
   <div id="kitchen"><div class="cook">${pandaPic('chef',100)}</div><b class="o">${S.fish.length}/${PANS}</b><div class="pans">${Array.from({length:PANS},(_,i)=>{const r=S.fish[i];return `<div class="pan">${STEAMER}${r===undefined?'':`<div class="dish" data-i="${i}" data-r="${r}">${dishPic(r,100)}</div><i class="tier">${r+1}</i>`}</div>`}).join('')}</div></div></div>
   <div class="hint">Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.</div>
   <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<RULES.epicPrice?'no':''}" data-a="dish" data-v="1">Épique ${cur('jade',RULES.epicPrice)}</button><button class="btn" data-a="view" data-v="col">Recettes</button></div>`]},
- amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
+ amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" data-k="r${r}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
   <div class="hint">Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</div>
   <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
   <div class="hint">${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
@@ -293,37 +293,44 @@ function skinModal(id){
   modal(`<h2>${s.n}</h2><div style="background:${TIERBG[s.t-1]};border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))">${pandaPic(id,52)}</div><div class="stat">Dégâts ${pct(s.b)} · Récolte ${pct(s.b*.25)}</div><p>Synergie « ${y.n} » : dégâts ${pct(y.b)}</p>${own?'<p>Qui le porte ?</p>':open?'':'<p>Possède les 6 skins Guerriers pour l\'acheter.</p>'}${!own&&s.seal?`<p>Il faut les deux ensemble. Tu as :</p><span class="both">${cur('jade',skinJade())}${cur('seal',S.seal)}</span>`:''}`,b);
 }
 const firstPlain=()=>{const l=G.pandas.map(p=>p.i).filter(i=>i<4);return l.reduce((a,i)=>SKIN[S.wear[i]].b<SKIN[S.wear[a]].b?i:a,l[0]||0)};
-// Glisser une tuile du sac : vers une case vide pour la ranger, sur une autre pour fusionner, en haut pour équiper
-function dragCards({fit,drop,slot,tap}){
+// Glisser une tuile du sac : vers une case vide pour la ranger, sur une autre pour fusionner, en haut pour équiper.
+// Une tuile équipée se glisse aussi : vers une autre place pour échanger, vers le sac pour la retirer ou l'échanger
+function dragCards({fit,drop,slot,tap,swap,down}){
   const all=[...$('#sheet').querySelectorAll('.tile')];
-  for(const el of all){
-    let st=null,gh=null,over=null;const from=+el.parentNode.dataset.c,k=el.dataset.k;
-    const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.cell,[data-slot]');return c&&c!==el.parentNode?c:null};
-    const mark=v=>{for(const e of all)if(e!==el){e.classList.toggle('dim',v&&!fit(k,e.dataset.k));e.classList.toggle('can',v&&fit(k,e.dataset.k))}};
+  for(const el of [...all,...$('#sheet').querySelectorAll('.slot[data-k]')]){
+    const eq=el.dataset.slot!==undefined;let st=null,gh=null,over=null,moved=false;const from=eq?+el.dataset.slot:+el.parentNode.dataset.c,k=el.dataset.k;
+    if(eq)el.addEventListener('click',e=>{if(moved){moved=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+    const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.cell,[data-slot]');return c&&c!==(eq?el:el.parentNode)?c:null};
+    const mark=v=>{if(eq)return;for(const e of all)if(e!==el){e.classList.toggle('dim',v&&!fit(k,e.dataset.k));e.classList.toggle('can',v&&fit(k,e.dataset.k))}};
     const end=()=>{if(!st)return;UI.drag=null;mark(false);if(gh)gh.remove();if(over)over.classList.remove('hit');el.style.opacity='';gh=over=st=null;if(UI.redraw)drawSheet()};
-    el.addEventListener('pointerdown',e=>{if(e.button||UI.drag)return;audioOn();st=[e.clientX,e.clientY];UI.drag=end;el.setPointerCapture(e.pointerId)});
+    el.addEventListener('pointerdown',e=>{if(e.button||UI.drag||e.target.closest('button'))return;audioOn();moved=false;st=[e.clientX,e.clientY];UI.drag=end;el.setPointerCapture(e.pointerId)});
     el.addEventListener('pointermove',e=>{if(!st)return;
-      if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<6)return;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';gh.style.height=el.offsetHeight+'px';document.body.append(gh);el.style.opacity=.25;mark(true);sfx('ui')}
+      if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<6)return;moved=true;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';gh.style.height=el.offsetHeight+'px';document.body.append(gh);el.style.opacity=.25;mark(true);sfx('ui')}
       gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
       const o=at(e.clientX,e.clientY);if(o!==over){if(over)over.classList.remove('hit');over=o;if(o)o.classList.add('hit')}});
     el.addEventListener('pointerup',e=>{if(!st)return;const d=!!gh,o=d&&at(e.clientX,e.clientY);end();
-      if(!d)tap(k);else if(o){if(o.dataset.slot!==undefined)slot(+o.dataset.slot,from);else drop(from,+o.dataset.c);syncSquad();save();drawSheet();hud(true)}});
+      if(!d){if(!eq)tap(k)}else if(o){const to=o.dataset.slot;if(eq){if(to!==undefined)swap(from,+to);else down(from,+o.dataset.c)}else if(to!==undefined)slot(+o.dataset.slot,from);else drop(from,+o.dataset.c);syncSquad();save();drawSheet();hud(true)}});
     for(const t of ['pointercancel','lostpointercapture'])el.addEventListener(t,end);
   }
 }
 function move(bag,a,b){while(bag.length<=b)bag.push(null);bag[b]=bag[a];bag[a]=null}
-function dragWeapons(){const B=()=>S.bag;dragCards({
+function dragWeapons(){const B=()=>S.bag,H={
   fit:sameTier,tap:k=>weaponModal(k),
   drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}
     if(!sameTier(k,o)){sfx('no');toast(isYY(k)||isYY(o)?'Yin et Yang ne fusionnent pas : ils grandissent avec tes autres armes':wpn(k).r===wpn(o).r?'Palier maximal':'Il faut deux armes du même palier');return}
     const n=merge(k,o);B()[a]=null;B()[b]=n;merged(n)},
+  swap(i,j){swapEq(i,j);sfx('buy')},
+  // Du haut vers le sac : case vide, l'arme est retirée ; sinon même règle que du sac vers le haut
+  down(i,a){if(B()[a]!=null){H.slot(i,a);return}const k=S.eq[i];if(unequip(i)){syncBag();const c=B().lastIndexOf(k);if(c>=0&&c!==a)move(B(),c,a);sfx('ui')}else{sfx('no');toast('Garde au moins une arme équipée')}},
   slot(i,a){const k=B()[a],o=S.eq[i];
     // Même arme que celle équipée : fusion sur place ; sinon les deux échangent leur place
-    if(o===k&&canMerge(k)){const n=merge(k);B()[a]=null;S.eq[i]=n;fixEquip();merged(n)}else{B()[a]=o;equip(i,k);sfx('buy')}}})}
+    if(o===k&&canMerge(k)){const n=merge(k);B()[a]=null;S.eq[i]=n;fixEquip();merged(n)}else{B()[a]=o;equip(i,k);sfx('buy')}}};dragCards(H)}
 function dragPets(){const B=()=>S.petBag,R1=x=>+x.slice(1),up=r=>{const n=mergePet(r);if(n===null){sfx('no');return null}sfx('merge');toast(PETS[n]+' !');return 'r'+n};
-  dragCards({fit:(a,b)=>a===b,tap(x){toast(`${PETS[R1(x)]} : récolte ${pct(PMON[R1(x)])}`)},
+  const H={fit:(a,b)=>a===b,tap(x){toast(`${PETS[R1(x)]} : récolte ${pct(PMON[R1(x)])}`)},
     drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}if(o!==k){sfx('no');return}const n=up(R1(k));if(n){B()[a]=null;B()[b]=n}},
-    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n)B()[a]=null}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}})}
+    swap(i,j){[S.petEq[i],S.petEq[j]]=[S.petEq[j],S.petEq[i]];sfx('buy')},
+    down(i,a){if(B()[a]!=null)H.slot(i,a);else sfx('no')},// un compagnon libre prend toujours la place vide
+    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n)B()[a]=null}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}};dragCards(H)}
 // Cuisine : on glisse un plat d'un panier vapeur à l'autre ; les jumeaux s'éclairent pendant le geste
 function dragDishes(){
   const box=$('#kitchen'),all=[...box.querySelectorAll('.dish')];

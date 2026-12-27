@@ -32,3 +32,9 @@ Police Lilita One (licence OFL). Aucun autre élément externe.
 
 ## Amis et messages (v0.16)
 Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami). `79-messages.js` : conversations entre amis et discussion de guilde, lues toutes les 4 secondes quand elles sont ouvertes. Base : migration 017 (`panda_say`, `panda_chat`, `panda_talks`, `panda_block`, `panda_flag`). Tests : `node tools/compte.mjs` et `node tools/leader.mjs`.
+
+## Sons et musiques (v0.17)
+`tools/sons.py DOSSIER` prépare les enregistrements CC0 listés dans `src/snd/LICENCE.md` : bruitages dans `src/snd` (intégrés à la page), musiques en boucle dans `src/web/mus` (chargées à la première écoute, gardées par `sw.js`). `60-audio.js` les joue. Test : `node tools/audio.mjs`.
+
+## Communauté (v0.17)
+`80-communaute.js` : profil, demandes d'ami, duel amical, classement général et des guildes. Migration 018 : 100 joueurs fictifs dans 8 guildes, toujours marqués « Fictif » (`panda_players.bot`). Ils avancent selon le temps écoulé quand un joueur regarde (`panda_tick`), sans tâche planifiée. Pour les retirer : `select public.panda_bots_remove();`. Le code ami reste secret, `pid` est l'identifiant public. Test : `node tools/communaute.mjs`.

@@ -55,11 +55,11 @@ function mapHtml(w){
    ${ZONES.map((o,z)=>{const p=zoneOf(l,z),d=p.filter(x=>x.down).length,open=zoneOpen(l,z);return `<button class="zone ${d===p.length?'won':open?'live':''}" data-a="wzone" data-v="${z}" style="left:${ZXY[z][0]/6.2}%;top:${(ZXY[z][1]+(z===4?92:66))/5.7}%"><b>${o[0]}</b>${d===p.length?(def?'Perdu':'Conquis ✓'):open?`${p.length-d} / ${p.length}`:icon('cadenas',22)}</button>`}).join('')}</div>`;
 }
 function warHtml(w){
-  const left=w.max-w.used,g=GU&&GU.guild,foe=w.foe?`<b data-n="foe"></b>`:'<b>Vieux Bambou</b>';
+  const left=w.max-w.used,g=GU&&GU.guild,foe=w.foe?`<b data-n="foe"></b>${w.foe.bot?BOT:''}`:'<b>Vieux Bambou</b>';
   return `<div class="versus"><div>${flagPic(w.trial?3:g.flag)}${w.trial?'<b>Ta guilde</b>':'<b data-n="gname"></b>'}<span>${w.pts}</span></div><i>contre</i><div>${flagPic(w.foe?w.foe.flag:7)}${foe}<span>${w.foe_pts}</span></div></div>
    <div class="stat">${w.trial?'Guerre d\'essai, contre des personnages du jeu':`Fin de la guerre dans ${clock(w.left-(Date.now()-w.at0)/1000)}`}${w.npc?`<br>Score à battre : ${w.foe_pts}`:''}</div>
    ${w.trial?'':`<div class="tabs in"><button data-a="wside" data-v="0" class="${UI.wside?'':'on'}">Attaquer</button><button data-a="wside" data-v="1" class="${UI.wside?'on':''}">Défense</button></div>`}
-   ${mapHtml(w)}<div class="stat">${w.late?GMSG.arrive:`Attaques restantes : ${Math.max(0,left)} sur ${w.max}`}</div>${w.foe?'<div style="text-align:center"><button class="btn" data-a="greport">Signaler ce nom</button></div>':''}
+   ${mapHtml(w)}<div class="stat">${w.late?GMSG.arrive:`Attaques restantes : ${Math.max(0,left)} sur ${w.max}`}</div>${w.foe&&!w.foe.bot?'<div style="text-align:center"><button class="btn" data-a="greport">Signaler ce nom</button></div>':''}
    ${(w.log||[]).length?`<h3>Dernières attaques</h3>${w.log.map((x,i)=>`<div class="row log ${x.us?'':'foe'}"><div><b data-l="${i}"></b>${ZONES[x.z][0]}</div><span class="rw">${x.won?`+${x.pts}`:'Repoussé'}</span></div>`).join('')}`:''}`;
 }
 const HOWTO=`<p>Chaque guilde garde 5 zones. Fais tomber une porte pour ouvrir la bambouseraie, puis le temple. Les dégâts restent : si tu perds, le suivant finit le travail.</p><p>Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide : 50\u00a0% de dégâts en plus.</p>`;
@@ -72,14 +72,14 @@ function guildHtml(){
   if(!GU||GU.err)return `${head}<p>${GU?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>${trialBtn()}`;
   const g=GU.guild;
   if(!g)return `${head}<div style="text-align:center"><button class="btn g" data-a="gnew">Créer une guilde</button><button class="btn" data-a="gcode">Entrer un code</button></div>
-   ${(GU.list||[]).length?`<h3>Guildes ouvertes</h3>${GU.list.map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-g="${i}"></b>Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn g" data-a="gjoin" data-v="${x.code}">Rejoindre</button></div>`).join('')}`:''}${trialBtn()}${HOWTO}`;
+   ${(GU.list||[]).length?`<h3>Guildes ouvertes</h3>${GU.list.map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-g="${i}"></b>${x.bot?BOT:''}Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn g" data-a="gjoin" data-v="${x.code}">Rejoindre</button></div>`).join('')}`:''}${trialBtn()}${HOWTO}`;
   const me=g.members.find(m=>m.me);
   return `<div class="row gl big2">${flagPic(g.flag)}<div><b data-n="gname"></b>Force ${g.force} · Trophées : ${g.trophies}<br>Victoires : ${g.wins}</div>${g.chief?'<button class="btn" data-a="gset">Régler</button>':''}</div>
    <div style="text-align:center"><button class="btn g ${unread(null)?'dot':''}" data-a="gchat">Discussion de guilde</button></div>
-   ${GU.war?warHtml(GU.war):g.chief?`<h3>Défier une guilde</h3>${(GU.rivals||[]).map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-r="${i}"></b>Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn r" data-a="gwar" data-v="${x.code}">Défier</button></div>`).join('')||'<p>Aucune guilde de ta force n\'est libre en ce moment.</p>'}
+   ${GU.war?warHtml(GU.war):g.chief?`<h3>Défier une guilde</h3>${(GU.rivals||[]).map((x,i)=>`<div class="row gl">${flagPic(x.flag)}<div><b data-r="${i}"></b>${x.bot?BOT:''}Force ${x.force} · ${x.n} sur ${GMAX}</div><button class="btn r" data-a="gwar" data-v="${x.code}">Défier</button></div>`).join('')||'<p>Aucune guilde de ta force n\'est libre en ce moment.</p>'}
     <div class="row gl">${flagPic(7)}<div><b>Vieux Bambou</b>Personnages du jeu, une fois par jour</div><button class="btn r" data-a="gwar" data-v="">Défier</button></div>`:'<div class="stat">Pas de guerre en cours. Ton chef choisit le prochain adversaire.</div>'}
    <h3>Ton équipe de défense</h3>${GU.def?mini(GU.def):''}<p>Elle garde une zone à ta place pendant les guerres.</p><div style="text-align:center"><button class="btn" data-a="gdef">Mettre mon équipe actuelle</button></div>
-   <h3>Membres : ${g.members.length} sur ${GMAX}</h3>${g.members.map((m,i)=>`<div class="row rk ${m.me?'done':''}"><div><b data-m2="${i}"></b>${m.chief?'Chef · ':''}Force ${m.force}</div>${me.chief&&!m.me?`<button class="off1" data-a="gkick" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`).join('')}
+   <h3>Membres : ${g.members.length} sur ${GMAX}</h3>${g.members.map((m,i)=>`<div class="row rk ${m.me?'done':''}">${m.on?'<i class="onl"></i>':''}<div data-a="prof" data-v="${m.code}"><b data-m2="${i}"></b>${m.bot?BOT:''}${m.chief?'Chef · ':''}Force ${m.force}</div>${me.chief&&!m.me?`<button class="off1" data-a="gkick" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`).join('')}
    <div class="row"><div><b>Code de la guilde</b><span class="code">${g.code}</span></div><button class="btn g" data-a="ginvite">Inviter</button></div>${HOWTO}
    <div style="text-align:center"><button class="btn r" data-a="gleave">Quitter la guilde</button></div>`;
 }
@@ -92,7 +92,7 @@ function fillGuild(){
 }
 function zoneModal(z){
   const w=G_(),def=UI.wside&&!w.trial,l=def?w.mine:w.theirs,p=zoneOf(l,z),open=zoneOpen(l,z),can=!def&&open&&w.used<w.max&&!w.late;sfx('ui');
-  modal(`<h2>${ZONES[z][0]}</h2><p>${ZONES[z][1]} points par poste, ${ZONES[z][1]*2} de plus pour la zone entière.</p>${open?'':`<p>${GMSG.ferme}</p>`}<div class="posts">${p.map((x,i)=>`<div class="post ${x.down?'down':''}"><header><b data-p="${i}"></b>${x.down?'Tombé':can?`<button class="btn r" data-go="${i}">Attaquer</button>`:''}</header>${mini(x.team,x.hp)}</div>`).join('')}</div>`,[['Fermer','']]);
+  modal(`<h2>${ZONES[z][0]}</h2><p>${ZONES[z][1]} points par poste, ${ZONES[z][1]*2} de plus pour la zone entière.</p>${open?'':`<p>${GMSG.ferme}</p>`}<div class="posts">${p.map((x,i)=>`<div class="post ${x.down?'down':''}"><header><b data-p="${i}"></b>${x.bot?BOT:''}${x.down?'Tombé':can?`<button class="btn r" data-go="${i}">Attaquer</button>`:''}</header>${mini(x.team,x.hp)}</div>`).join('')}</div>`,[['Fermer','']]);
   document.querySelectorAll('#modal [data-p]').forEach(e=>{e.textContent=p[e.dataset.p].name||tr('Gardien')});
   document.querySelectorAll('#modal [data-go]').forEach(e=>on(e,()=>{$('#modal').classList.remove('on');attackModal(p[e.dataset.go])}));
 }
@@ -103,15 +103,15 @@ function attackModal(p){
   const draw=()=>{const e=$('#lane');if(!e)return;e.innerHTML=trHTML(lane());e.querySelectorAll('.tm').forEach((c,i)=>{c.classList.toggle('sel',i===sel);on(c,()=>{sfx('ui');if(sel<0)sel=i;else{[ord[sel],ord[i]]=[ord[i],ord[sel]];sel=-1}draw()})})};
   const go=async()=>{
     if(busy)return;busy=true;let r;const free=UI.trial;
-    if(free)r=trialHit(p.z,p.n,ord);
-    else try{if(!await push())await syncSave();r=await rpc('attack',{p_zone:p.z,p_n:p.n,p_order:ord})}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard');return}
-    if(r.no){sfx('no');toast(GMSG[r.no]);loadGuild();return}
+    if(p.spar&&p.local)r={...duel(myTeam(ord),p.team,p.hp),team:myTeam(ord),foe:p.team,from:p.hp,pts:0};else if(free)r=trialHit(p.z,p.n,ord);
+    else try{if(!await push())await syncSave();r=await(p.spar?rpc('spar',{p_id:p.spar.pid,p_order:ord}):rpc('attack',{p_zone:p.z,p_n:p.n,p_order:ord}))}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard');return}
+    if(r.no){sfx('no');toast(GMSG[r.no]);loadGuild();return}if(p.spar)r.spar=p.spar;
     closeSheet();startDuel(r,free);hud(true);
   };
   modal(`<h2>À l'attaque !</h2>${mini(p.team,p.hp)}<div id="lane"></div><p>Touche deux pandas pour les échanger.</p>${RULE3}`,[['Attaquer','r',go],['Annuler','']]);draw();
 }
 function duelOver(o){
-  const r=o.r,left=r.hp.reduce((a,b)=>a+b,0)/duelHp(r.foe).reduce((a,b)=>a+b,0),back=()=>{startStage();UI.ftab=2;openSheet('rang')};
+  const r=o.r,left=r.hp.reduce((a,b)=>a+b,0)/duelHp(r.foe).reduce((a,b)=>a+b,0),back=()=>{startStage();UI.ftab=2;openSheet('rang')};if(r.spar){sparOver(o);return}
   modal(o.win?`<h2>${r.cap?'Zone conquise !':'Poste gagné !'}</h2><div class="big">+${r.pts}</div><p>points pour ta guilde</p>`:`<h2>Repoussé…</h2><p>Il leur reste ${Math.ceil(left*100)} % de vie. Les dégâts restent pour la prochaine attaque.</p>`,[['Retour à la carte','g',back]]);
 }
 function guildForm(){
