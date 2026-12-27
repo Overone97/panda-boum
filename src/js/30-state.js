@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,autoMerge:false,star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
+ day:'',raidN:0,arena:1,arenaN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true},tuto:0,off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -84,22 +84,32 @@ function buySkin(id,cur){
 }
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;fixEquip();return isNew}
-// Les coffres donnent la matière de base du monde atteint : le reste vient des fusions
-const baseTier=()=>Math.min(6,Math.floor(S.max/20));
-function rollWeapon(){const x=Math.random(),r=Math.min(RAR.length-1,baseTier()+(x<.03?2:x<.2?1:0));return pick(fams(r))+'_'+r}
+// Une invocation donne toujours une arme du palier 1 : les paliers supérieurs viennent seulement des fusions
+const rollWeapon=()=>pick(fams(0))+'_0';
 const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
-const weaponPower=(k,i=-1)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+(i<0?0:starBonus(S.star[i])));
+// Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
+const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i]));
 const usedBy=(k,skip)=>S.eq.filter((e,i)=>e===k&&i!==skip).length;
 const freeCount=(k,skip)=>(S.inv[k]||0)-usedBy(k,skip);
 const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b)=>keyRank(b)-keyRank(a))[0]||null;
-// Retire les armes qu'on n'a plus et arme chaque emplacement vide
-function fixEquip(){for(let i=0;i<4;i++){if(i>=slots())S.eq[i]=null;else if(!S.eq[i]||freeCount(S.eq[i],i)<=0){S.eq[i]=null;S.eq[i]=bestFree(i)}}}
-function equipBest(){S.eq=[null,null,null,null];fixEquip()}
+// Retire les armes qu'on n'a plus et arme chaque emplacement vide, sauf ceux que le joueur a vidés
+function fixEquip(){for(let i=0;i<4;i++){if(i>=slots())S.eq[i]=null;else if(!S.eq[i]||freeCount(S.eq[i],i)<=0){S.eq[i]=null;if(!S.off[i]||!i&&!squad())S.eq[i]=bestFree(i)}}}
+// Retire l'arme d'une case ; la case reste vide jusqu'à ce que le joueur la remplisse. Il faut garder au moins un panda.
+function unequip(i){if(!S.eq[i]||squad()<2)return false;S.eq[i]=null;S.off[i]=1;return true}
 function equip(i,k){
   if(i>=slots()||!(S.inv[k]>0))return false;
   if(freeCount(k,i)<=0){const j=S.eq.findIndex((e,n)=>n!==i&&e===k);S.eq[j]=S.eq[i]}
-  S.eq[i]=k;fixEquip();return true;
+  S.eq[i]=k;S.off[i]=0;fixEquip();return true;
 }
+// Sac : des cases fixes où le joueur range ses objets comme il veut. need = combien d'exemplaires libres de chaque objet
+function tidy(bag,need){
+  const l=bag.map(k=>k!==null&&need[k]>0?(need[k]--,k):null);
+  for(const k in need)for(;need[k]>0;need[k]--){const i=l.indexOf(null);if(i<0)l.push(k);else l[i]=k}
+  while(l.length>RULES.bag&&l[l.length-1]===null)l.pop();while(l.length<RULES.bag)l.push(null);return l;
+}
+const syncBag=()=>S.bag=tidy(S.bag,Object.fromEntries(Object.keys(S.inv).sort((a,b)=>keyRank(b)-keyRank(a)).map(k=>[k,freeCount(k,-1)])));
+const syncPetBag=()=>S.petBag=tidy(S.petBag,Object.fromEntries(PETS.map((_,i)=>PETS.length-1-i).map(r=>['r'+r,petFree(r)])));
+const bagFull=()=>!syncBag().includes(null);
 // Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard
 const sameTier=(a,b)=>wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
@@ -107,46 +117,35 @@ function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
   const w=wpn(k),n=b===k?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
 }
-// D'abord les paires identiques, puis les armes libres restantes deux par deux. Les armes équipées ne servent qu'à leur jumelle.
-function mergeAll(){
-  const out=[];
-  for(let r=0;r<RAR.length-1;r++){
-    for(const t in WTYPES)while(canMerge(t+'_'+r))out.push(merge(t+'_'+r));
-    for(;;){const l=Object.keys(WTYPES).map(t=>t+'_'+r).filter(k=>freeCount(k,-1)>0);if(l.length<2)break;out.push(merge(l[0],l[1]))}
-  }
-  return out;
-}
 const crateReady=()=>Date.now()>=S.crateAt;
-function openCrate(free,n=1){
-  if(free){if(!crateReady())return null;S.crateAt=Date.now()+RULES.crateEvery*1000}
-  else{const c=RULES.cratePrice*n;if(S.jade<c)return null;S.jade-=c}
-  return Array.from({length:n},()=>{const k=rollWeapon();return {k,isNew:giveWeapon(k)}});
+function openCrate(free){
+  if(free?!crateReady():S.jade<RULES.cratePrice)return null;
+  if(bagFull())return 'plein';
+  if(free)S.crateAt=Date.now()+RULES.crateEvery*1000;else S.jade-=RULES.cratePrice;
+  const k=rollWeapon();return {k,isNew:giveWeapon(k)};
 }
 // Tire une rareté : base, base + 1 ou base + 2
 const draw3=(odds,base,max)=>{const x=Math.random();return Math.min(max,base+(x<odds[2]?2:x<odds[2]+odds[1]?1:0))};
-const dishBase=()=>Math.min(6,Math.floor(S.max/30));
 const freeDish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.dishEvery),0,RULES.dishMax);
 function drawDish(epic){
   if(S.fish.length>=PANS)return 'plein';
   if(epic){if(S.jade<RULES.epicPrice)return 'jade';S.jade-=RULES.epicPrice}
   else{const n=freeDish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.dishMax*RULES.dishEvery*1000)+RULES.dishEvery*1000}
-  const r=draw3(ODDS,dishBase()+(epic?1:0),DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
+  const r=draw3(ODDS,epic?1:0,DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
 }
 function mergeDish(i,j){
   if(i===j||S.fish[i]===undefined||S.fish[i]!==S.fish[j]||S.fish[i]>=DISH.length-1)return null;
   const r=S.fish[i]+1;S.fish[j]=r;S.fish.splice(i,1);S.fishDisc[r]=1;return r;
 }
-function mergeAllDishes(){let n=0,again=true;while(again){again=false;for(let i=0;i<S.fish.length&&!again;i++)for(let j=i+1;j<S.fish.length;j++)if(mergeDish(i,j)!==null){n++;again=true;break}}return n}
+
 
 const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
 function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
 function drawPet(cur){
   const c=cur==='amber'?RULES.petAmber:RULES.petPrice;if(S[cur]<c)return null;S[cur]-=c;
-  const r=draw3(PODDS,Math.min(4,Math.floor(S.max/45)),PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
+  const r=draw3(PODDS,0,PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
 }
 function mergePet(r){if((S.pets[r]||0)<2||r>=PETS.length-1)return null;S.pets[r]-=2;S.pets[r+1]=(S.pets[r+1]||0)+1;S.petDisc[r+1]=1;fixPets();return r+1}
-function mergeAllPets(){let n=0;for(let r=0;r<PETS.length-1;r++)while(mergePet(r)!==null)n++;return n}
-function bestPets(){S.petEq=[null,null,null];fixPets()}
 function equipPet(i,r){if(!(S.pets[r]>0))return false;if(petFree(r,i)<=0){const j=S.petEq.findIndex((e,n)=>n!==i&&e===r);S.petEq[j]=S.petEq[i]}S.petEq[i]=r;fixPets();return true}
 // Amélioration automatique : achète toujours la moins chère
 function autoUpgrade(){let n=0;while(n<25){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break;n++}return n}

@@ -14,7 +14,7 @@ function pointer(){
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
-if(e.t==='first'){if(e.jade){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}if(e.k)toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(S.autoMerge&&mergeAll().length)sfx('merge');if(UI.sheet==='armes')drawSheet()}
+if(e.t==='first'){if(e.jade){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}if(e.k)toast(`<span style="width:calc(80*var(--k))">${weaponPic(e.k,100)}</span>${wname(e.k)}`);if(UI.sheet==='armes')drawSheet()}
 }
 let last=0,savT=0,autT=0,running=true,shownOver=null;
 function frame(t){
@@ -48,5 +48,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,mergeAll,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,equipBest,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

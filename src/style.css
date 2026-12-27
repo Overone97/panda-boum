@@ -50,7 +50,7 @@ button:focus-visible{outline:calc(5*var(--k)) solid #fff;outline-offset:2px}
 .card{position:relative;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(24*var(--k));text-align:center;padding:calc(10*var(--k)) calc(4*var(--k)) calc(12*var(--k));font-size:calc(24*var(--k));box-shadow:0 calc(4*var(--k)) 0 rgba(90,58,44,.38);display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:var(--ink);min-width:0}
 .card svg{display:block;max-width:100%}.card.own{box-shadow:0 calc(4*var(--k)) 0 rgba(90,58,44,.38),inset 0 0 0 calc(5*var(--k)) #7be08a}
 .price{display:flex;align-items:center;gap:calc(4*var(--k));font-size:calc(25*var(--k))}.price svg{width:calc(32*var(--k));height:calc(32*var(--k))}
-.wc{padding:calc(6*var(--k)) 0;font-size:calc(19*var(--k));touch-action:none}.wc.sel{outline:calc(6*var(--k)) solid #fff;outline-offset:calc(-11*var(--k))}.wc.off{filter:brightness(.42) saturate(.5)}.wc.drag{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.15)}.wc.hit{animation:hl .25s infinite alternate}
+.wc{padding:calc(6*var(--k)) 0;font-size:calc(19*var(--k))}.wc.off{filter:brightness(.42) saturate(.5)}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(12*var(--k));padding:0 calc(22*var(--k)) calc(12*var(--k))}
 .slot{min-height:calc(172*var(--k));justify-content:center;font-size:calc(19*var(--k));line-height:1.25}.slot em{font-style:normal;display:block;background:var(--ink);color:#fff;border-radius:calc(12*var(--k));padding:0 calc(8*var(--k));margin-top:calc(3*var(--k));font-size:calc(20*var(--k))}
 .empty{background:#e2d2ab;box-shadow:none;border-style:dashed;color:#7c6d58}
@@ -119,8 +119,6 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .arm svg{filter:drop-shadow(0 calc(3*var(--k)) calc(2*var(--k)) rgba(40,20,30,.35))}
 .arm>span{font-size:calc(20*var(--k));line-height:1.1}.arm>em{font-style:normal;background:rgba(36,20,44,.86);color:#fff;border-radius:calc(11*var(--k));padding:calc(1*var(--k)) calc(9*var(--k));margin:calc(4*var(--k)) 0 calc(3*var(--k));font-size:calc(20*var(--k))}
 .tier{position:absolute;left:calc(-5*var(--k));top:calc(-7*var(--k));min-width:calc(36*var(--k));height:calc(36*var(--k));padding:0 calc(6*var(--k));border-radius:calc(18*var(--k));display:grid;place-items:center;font-style:normal;font-size:calc(22*var(--k));color:#fff;background:linear-gradient(var(--r2),color-mix(in srgb,var(--r2) 60%,#1c0e24));border:calc(2.5*var(--k)) solid #fff;text-shadow:0 1px 2px #1c0e24;box-shadow:0 calc(2*var(--k)) calc(4*var(--k)) rgba(20,8,28,.45);z-index:1}
-.wc.dim{opacity:.35;filter:grayscale(.6)}.wc.can{animation:hl .4s infinite alternate}.wc.sel{outline:calc(5*var(--k)) solid #3fb13c;outline-offset:calc(1*var(--k))}
-.pal{grid-column:1/-1;display:flex;align-items:center;gap:calc(10*var(--k));font-size:calc(25*var(--k));margin-top:calc(8*var(--k))}.pal i{width:calc(26*var(--k));height:calc(26*var(--k));border-radius:50%;background:linear-gradient(var(--r1),var(--r2));border:calc(2.5*var(--k)) solid #fff;box-shadow:0 1px 3px rgba(40,20,30,.5);flex:none}.pal span{margin-left:auto;font-size:calc(21*var(--k));color:#7d6240}
 .bag{background:linear-gradient(#efdcb0,#e2c78f)!important;border-top:calc(3*var(--k)) solid #b8935a;padding-top:calc(12*var(--k))!important}.foot{background:#fff3d6;border-top-color:#b8935a}
 
 /* Tailles du jeu : boutons en onglets collés aux bords, cartes basses, pour laisser la place au terrain */
@@ -137,3 +135,27 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .pill{height:calc(36*var(--k));min-width:calc(122*var(--k));font-size:calc(22*var(--k));margin-bottom:calc(8*var(--k));padding-left:calc(38*var(--k))}.pill svg{width:calc(42*var(--k));height:calc(42*var(--k));margin-top:calc(-21*var(--k))}
 #gear{width:calc(58*var(--k));height:calc(58*var(--k))}#stage{font-size:calc(30*var(--k))}
 #tip{max-width:calc(470*var(--k));font-size:calc(25*var(--k));padding:calc(10*var(--k)) calc(18*var(--k))}
+
+/* Sac : cases fixes, tuiles qu'on déplace au doigt. Tout tient à l'écran, sans défilement */
+.hint{text-align:center;font-size:calc(22*var(--k));padding:calc(5*var(--k)) calc(16*var(--k));color:#6b4a2c;line-height:1.15}
+.fix{overflow:hidden;display:flex;flex-direction:column;min-height:0;padding-bottom:calc(12*var(--k))}
+.bag{background:linear-gradient(#d9bd84,#c5a366)!important;border-bottom:calc(3*var(--k)) solid #b8935a}
+.cells{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-auto-rows:minmax(0,1fr);gap:calc(10*var(--k))}
+.cell{position:relative;min-width:0;min-height:0;border-radius:calc(18*var(--k));background:rgba(92,58,24,.24);box-shadow:inset 0 calc(4*var(--k)) calc(7*var(--k)) rgba(70,40,12,.35),0 calc(2*var(--k)) 0 rgba(255,255,255,.25)}
+.cell.hit,.slot.hit{outline:calc(5*var(--k)) solid #fff;outline-offset:calc(-1*var(--k))}
+.tile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:calc(2.5*var(--k)) solid var(--ed);border-radius:calc(18*var(--k));padding:calc(3*var(--k));touch-action:none;cursor:grab;color:var(--ink);text-align:center}
+.tile svg{position:absolute;left:4%;top:3%;width:92%!important;height:76%!important}.tile>span{font-size:calc(19*var(--k));line-height:1.1;padding-bottom:calc(3*var(--k))}
+.tile.dim{opacity:.4;filter:grayscale(.6)}.tile.can{animation:hl .4s infinite alternate}.pop{animation:rev .4s backwards cubic-bezier(.2,1.7,.4,1)}
+.tile.drag{position:fixed;inset:auto;z-index:50;pointer-events:none;transform:translate(-50%,-62%) scale(1.14);box-shadow:0 calc(14*var(--k)) calc(18*var(--k)) rgba(40,20,10,.4)}
+#sheet .slots .slot{width:100%;min-height:calc(196*var(--k));touch-action:none}.slot>.tier{left:calc(4*var(--k));top:calc(4*var(--k))}
+.slot em{display:flex;align-items:center;justify-content:center;gap:calc(3*var(--k));width:92%;padding:0 calc(4*var(--k))}.slot em svg{width:calc(24*var(--k));height:calc(24*var(--k));filter:none}
+.off1{position:absolute;right:calc(-7*var(--k));top:calc(-7*var(--k));width:calc(38*var(--k));height:calc(38*var(--k));border-radius:calc(12*var(--k));border:calc(3*var(--k)) solid var(--ed);background:linear-gradient(45deg,transparent 43%,#fff 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#fff 43% 57%,transparent 57%),#e2434b;z-index:2}.off1::after{content:'';position:absolute;inset:calc(-10*var(--k))}
+.gacha{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:stretch}.gacha>div{display:flex;flex-direction:column;gap:calc(6*var(--k))}.gacha .price{justify-content:center;background:rgba(36,20,44,.86);color:#fff;border-radius:calc(14*var(--k));height:calc(40*var(--k))}.gacha>div .btn{min-height:0;height:calc(58*var(--k));padding:0 calc(6*var(--k))}
+.gacha .btn{min-width:0}.big1{flex-direction:column;gap:0}.big1 small{font-size:calc(23*var(--k));line-height:1}.big1 .price{background:none;color:inherit;font-size:calc(38*var(--k))}.big1 .price svg{width:calc(42*var(--k));height:calc(42*var(--k))}
+.fix #kitchen{flex:none;margin:0}
+/* Arène : seulement l'essentiel à l'écran */
+#chrono,#exit{display:none}.duel #chrono{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:calc(100*var(--k) + var(--st));width:calc(340*var(--k));height:calc(40*var(--k))}
+#chrono>svg{position:absolute;left:calc(-22*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));z-index:1}#chrono>div{flex:1;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(16*var(--k));background:#241a33;overflow:hidden}#chrono i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#8ff0c4,#2fb87a)}#chrono.vite i{background:linear-gradient(#ff9a86,#e8434b)}#chrono b{position:absolute;left:0;right:0;text-align:center;font-weight:400;font-size:calc(26*var(--k))}
+.duel #exit{display:block;position:absolute;left:0;bottom:calc(206*var(--k) + var(--sb));border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0;font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
+.duel .side,.duel #b-missions,.duel #b-boost,.duel #dots{display:none}
+#sheet:has(.fix){height:84%}

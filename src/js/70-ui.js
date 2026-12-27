@@ -1,7 +1,7 @@
 // Interface : barre du haut, améliorations, panneaux et fenêtres
 const $=s=>document.querySelector(s);
 const on=(el,f)=>el.addEventListener('click',e=>{audioOn();f(e)});
-const UI={mode:1,sheet:null,tier:1,slot:0,sel:null,wearFor:-1,view:'inv'};
+const UI={mode:1,sheet:null,tier:1,slot:0,view:'inv'};
 const UPN={p:['Puissance','puissance'],v:['Vitesse','vitesse'],r:['Récolte','recolte']};
 const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre'}[k])}${fmt(n)}</span>`;
 const pandaPic=(k,w=90)=>pandaIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
@@ -16,8 +16,9 @@ function buildHud(){
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
   <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
   <div class="side r">${sq('arene','Jouer')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
-  <div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
+  <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
+  on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
@@ -41,9 +42,10 @@ function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='hunt'?RULES.huntTime:RULES.bossTime;
-  const f=timed?G.timer/max:clamp(G.done/G.total,0,1);
-  cls($('#prog'),'t',timed);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),timed?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+S.raid:G.mode==='arena'?`Arène ${G.lvl} : ${G.done}/${G.total}`:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
+  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
+  if(round){$('#chrono i').style.transform=`scaleX(${clamp(G.timer/max,0,1)})`;set($('#chrono b'),Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',G.timer<10)}
+  cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+S.raid:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -51,13 +53,13 @@ function hud(force){
   document.querySelectorAll('.up').forEach(b=>{const k=b.dataset.k,n=upCount(k,UI.mode),c=upCost(k,n);set(b.querySelector('small'),UPN[k][0]+' '+S.lv[k]);set(b.querySelector('b'),vals[k]);set(b.querySelector('u span'),fmt(c));cls(b,'ok',S.gold>=c)});
   set($('#mode'),UI.mode==='max'?'Max':'×'+UI.mode);
   const z=G.frenzy>0;cls($('#fz'),'on',z);$('#fz i').style.transform=`scaleX(${z?G.frenzy/RULES.frenzyTime:G.gauge})`;set($('#fz b'),z?'FRINGALE ! ×3':'Tape l\'écran : fringale');
-  cls($('#b-armes'),'dot',crateReady()||S.jade>=RULES.cratePrice*4);
+  cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',SKINS.some(canBuy));
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&S.huntN<RULES.huntDay&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
-  if(UI.sheet==='cuisine'){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
+  if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   cls($('#b-renaissance'),'lock',S.max<RULES.rebirthAt);
   cls($('#b-raid'),'dot',S.max>=9&&(S.raidN<RULES.raidDay||WEEKLY.some((_,i)=>weekReady(i)))&&!flat);cls($('#b-arene'),'dot',arenaReady()&&!flat);
   cls($('#b-renaissance'),'dot',Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.farm&&S.s>=RULES.rebirthAt);
@@ -81,12 +83,14 @@ function tuto(){
   }
   t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom=`calc(${b+50}*var(--k) + var(--sb))`}
 }
-function toast(html){const d=document.createElement('div');d.innerHTML=trHTML(html);$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
+function toast(html){
+  const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
+  const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
 const LOCKS={cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
   if((k==='raid'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.sel=null;UI.view='inv';newDay();drawSheet();$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();$('#sheet').classList.add('on');hud(true);
 }
 function closeSheet(){UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
 function drawSheet(){
@@ -94,15 +98,16 @@ function drawSheet(){
   const [t,h]=SHEETS[UI.sheet]();
   el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${h}`);
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
-  el.querySelectorAll('[data-a]').forEach(e=>on(e,()=>ACT[e.dataset.a](e.dataset.v,e)));
+  el.querySelectorAll('[data-a]').forEach(e=>on(e,ev=>{ev.stopPropagation();ACT[e.dataset.a](e.dataset.v,e)}));
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
-  if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine')dragDishes();
+  if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
-const spare=()=>{const l=[];for(const k of Object.keys(S.inv).sort((a,b)=>keyRank(b)-keyRank(a)))for(let i=0;i<freeCount(k,-1);i++)l.push(k);return l};
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
-// Le contenu d'une carte d'arme est partout le même : palier, dessin, famille, puissance
-const wIn=(k,i=-1)=>{const w=wpn(k);return `<i class="tier">${w.r+1}</i>${weaponPic(k)}<span>${WTYPES[w.t].f}</span><em>${fmt(weaponPower(k,i))}</em>`};
-const wCard=(k,x='',c='')=>`<${c==='div'?'div':'button'} class="card wc arm ${x}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</${c==='div'?'div':'button'}>`;
+// Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
+const wIn=k=>{const w=wpn(k);return `<i class="tier">${w.r+1}</i>${weaponPic(k)}<span>${WTYPES[w.t].f}</span>`};
+const wStats=(k,i)=>{const s=weaponStats(k,i);return `<em>${icon('puissance')}${fmt(s.dmg)}</em><em>${icon('vitesse')}${s.every.toFixed(2).replace('.',',')} s</em>`};
+// Le sac : cases fixes, toujours visibles en entier. Un ancien sac trop rempli resserre ses cases au lieu de défiler
+const bagGrid=(l,f)=>{const c=Math.max(4,Math.ceil(Math.sqrt(l.length))),n=c*Math.max(4,Math.ceil(l.length/c));return `<div class="cells" style="--c:${c}">${Array.from({length:n},(_,i)=>`<div class="cell" data-c="${i}">${l[i]==null?'':f(l[i],i)}</div>`).join('')}</div>`};
 const SHEETS={
  skins(){
   const l=SKINS.filter(s=>s.t===UI.tier),open=tierOpen(UI.tier);
@@ -113,27 +118,26 @@ const SHEETS={
  armes(){
   if(UI.view==='col')return ['Collection',`<div class="body"><div class="stat">Découvre les 5 armes d'un palier : bonus de dégâts permanent</div>
    ${RAR.map((R,r)=>`<div class="row ${wSynDone(r)?'done':''}" style="display:block"><b>Palier ${r+1} · ${R[0]} : dégâts ${pct(wSyn(r))} ${wSynDone(r)?'✓':''}</b><div class="grid f">${fams(r).map(t=>`<div class="card wc arm ${S.disc[t+'_'+r]?'':'off'}" style="${rc(r)}">${weaponPic(t+'_'+r)}<span>${WTYPES[t].f}</span></div>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
-  const l=spare(),n=slots();
+  const n=slots(),l=syncBag(),full=!l.includes(null);
   return ['Armes',`<div class="slots">${[0,1,2,3].map(i=>{const k=S.eq[i];
-    if(i>=n)return `<div class="card slot empty">${icon('cadenas',34)}Étape ${stageName(RULES.squadAt[i])}</div>`;
-    if(!k)return `<button class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</button>`;
-    return `<div class="sl"><button class="btn star" data-a="star" data-v="${i}">${icon('etoile')}${S.star[i]}</button><button class="card slot arm" data-slot="${i}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k,i)}</button></div>`}).join('')}</div>
-  <div class="body bag"><p style="text-align:center">Glisse une arme sur une autre du même palier : tu obtiens le palier au-dessus. Deux identiques gardent leur famille, sinon elle est au hasard.</p>
-  <div class="grid w">${l.slice(0,60).map((k,i)=>{const r=wpn(k).r;return (i&&wpn(l[i-1]).r===r?'':`<div class="pal" style="${rc(r)}"><i></i>Palier ${r+1} · ${RAR[r][0]}${r<RAR.length-1?`<span>2 armes = 1 ${RAR[r+1][0]}</span>`:''}</div>`)+wCard(k,UI.sel===k?'sel':'')}).join('')}${l.length<8?'<div class="card wc empty" style="min-height:calc(104*var(--k))"></div>'.repeat(8-l.length):''}</div></div>
-  <div class="foot"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn ${S.jade<25?'no':''}" data-a="crate" data-v="1">${icon('coffre')}×1 ${cur('jade',25)}</button><button class="btn ${S.jade<250?'no':''}" data-a="crate" data-v="10">×10 ${cur('jade',250)}</button>
-  <button class="btn v" data-a="mergeall">Tout fusionner</button><button class="btn ${S.autoMerge?'g':'no'}" data-a="auto">Auto : ${S.autoMerge?'oui':'non'}</button><button class="btn" data-a="best">Meilleures</button><button class="btn" data-a="view" data-v="col">Collection</button></div>`]},
- cuisine(){return ['Cuisine',`<div class="body"><div class="tri"><div class="stat">Dégâts<br>${pct(dishPow())}</div><div class="stat">Chance critique<br>${Math.round(critRate()*100)}\u00a0%</div><div class="stat">Dégâts critiques<br>×${fmtX(critMult())}</div></div>
-  <div id="kitchen"><div class="cook">${pandaPic('chef',100)}</div><b class="o">${S.fish.length}/${PANS}</b><div class="pans">${Array.from({length:PANS},(_,i)=>{const r=S.fish[i];return `<div class="pan">${STEAMER}${r===undefined?'':`<div class="dish" data-i="${i}" data-r="${r}">${dishPic(r,100)}</div><i class="tier">${r+1}</i>`}</div>`}).join('')}</div></div>
-  <p style="text-align:center">Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.</p>
-  <h3>Chances de tirage</h3><div class="stat">${ODDS.map((o,i)=>`Gratuit : ${DISH[dishBase()+i]} ${o*100}\u00a0% · Épique : ${DISH[dishBase()+1+i]} ${o*100}\u00a0%`).join('<br>')}</div>
-  <h3>Livre de recettes</h3><div class="grid w">${DISH.map((n,r)=>`<div class="card wc ${S.fishDisc[r]?'':'off'}" style="background:#ffe3bd">${dishPic(r)}<span>${S.fishDisc[r]?n:'?'}</span></div>`).join('')}</div></div>
-  <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<RULES.epicPrice?'no':''}" data-a="dish" data-v="1">Épique ${cur('jade',RULES.epicPrice)}</button><button class="btn" data-a="dishall">Tout fusionner</button></div>`]},
- amis(){const l=[];for(let r=PETS.length-1;r>=0;r--)for(let i=0;i<petFree(r);i++)l.push(r);
-  const T=r=>RAR[r][1];return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" style="background:${T(r)}">${petPic(r,74)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
-  <div class="body bag"><p style="text-align:center">Trois compagnons te suivent. Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</p>
-  <div class="grid w">${l.slice(0,60).map(r=>`<button class="card wc" data-k="${r}" style="background:${T(r)}">${petPic(r,84)}<span>${PETS[r]}</span></button>`).join('')}${l.length<8?'<div class="card wc empty" style="min-height:calc(104*var(--k))"></div>'.repeat(8-l.length):''}</div>
-  <h3>Chances d'invocation</h3><div class="stat">${PODDS.map((o,i)=>`${PETS[Math.min(4,Math.floor(S.max/45))+i]} ${o*100}\u00a0%`).join(' · ')}</div></div>
-  <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<RULES.petPrice?'no':'g'}" data-a="pet" data-v="jade">Invoquer ${cur('jade',RULES.petPrice)}</button><button class="btn v" data-a="petall">Tout fusionner</button><button class="btn" data-a="petbest">Meilleurs</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
+    return `<div class="sl"><button class="btn star ${i<n?'':'no'}" ${i<n?`data-a="star" data-v="${i}"`:''}>${icon('etoile')}${S.star[i]}</button>${i>=n?`<div class="card slot empty">${icon('cadenas',34)}Étape ${stageName(RULES.squadAt[i])}</div>`:
+     k?`<div class="card slot arm" data-slot="${i}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k)}${wStats(k,i)}${squad()>1?`<button class="off1" data-a="unequip" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`:`<div class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</div>`}</div>`}).join('')}</div>
+  <div class="hint">Glisse une arme en haut pour l'équiper.</div>
+  <div class="body bag fix">${bagGrid(l,k=>`<div class="tile arm ${k===UI.pop?'pop':''}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</div>`)}</div>
+  <div class="hint">${full?'Le sac est plein : fusionne des armes.':'Deux armes du même palier = une arme du palier au-dessus.'}</div>
+  <div class="foot gacha"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn big1 ${S.jade<RULES.cratePrice||full?'no':''}" data-a="crate"><small>Invocation</small>${cur('jade',RULES.cratePrice)}</button><div><span class="price">${icon('jade')}${fmt(S.jade)}</span><button class="btn" data-a="view" data-v="col">Collection</button></div></div>`]},
+ cuisine(){
+  if(UI.view==='col')return ['Livre de recettes',`<div class="body"><h3 style="margin-top:0">Chances de tirage</h3><div class="stat">${ODDS.map((o,i)=>`Gratuit : ${DISH[i]} ${o*100}\u00a0% · Épique : ${DISH[i+1]} ${o*100}\u00a0%`).join('<br>')}</div>
+   <div class="grid w">${DISH.map((n,r)=>`<div class="card wc ${S.fishDisc[r]?'':'off'}" style="background:#ffe3bd">${dishPic(r)}<span>${S.fishDisc[r]?n:'?'}</span></div>`).join('')}</div></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la cuisine</button></div>`];
+  return ['Cuisine',`<div class="body fix"><div class="tri"><div class="stat">Dégâts<br>${pct(dishPow())}</div><div class="stat">Chance critique<br>${Math.round(critRate()*100)}\u00a0%</div><div class="stat">Dégâts critiques<br>×${fmtX(critMult())}</div></div>
+  <div id="kitchen"><div class="cook">${pandaPic('chef',100)}</div><b class="o">${S.fish.length}/${PANS}</b><div class="pans">${Array.from({length:PANS},(_,i)=>{const r=S.fish[i];return `<div class="pan">${STEAMER}${r===undefined?'':`<div class="dish" data-i="${i}" data-r="${r}">${dishPic(r,100)}</div><i class="tier">${r+1}</i>`}</div>`}).join('')}</div></div></div>
+  <div class="hint">Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.</div>
+  <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<RULES.epicPrice?'no':''}" data-a="dish" data-v="1">Épique ${cur('jade',RULES.epicPrice)}</button><button class="btn" data-a="view" data-v="col">Recettes</button></div>`]},
+ amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
+  <div class="hint">Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</div>
+  <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
+  <div class="hint">${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
+  <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<RULES.petPrice?'no':'g'}" data-a="pet" data-v="jade">Invoquer ${cur('jade',RULES.petPrice)}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
  chasse(){const left=RULES.huntDay-S.huntN,w=Math.max(1,S.hunt-4);return ['Chasse aux voleurs',`<div class="body"><div class="hero" style="background:#584a8f"><svg viewBox="-60 -104 120 112" style="width:36%">${rich(THIEF)}</svg><b class="o">Record : vague ${S.hunt}</b>Tu commences à la vague ${w}</div>
   <div class="row">${icon('ambre')}<div><b>${RULES.huntAmber(w)} ambres et plus par vague</b>pour invoquer des compagnons</div></div>
   <p>Arrête tous les voleurs pendant 90 secondes. Si un seul atteint tes pandas, la chasse s'arrête. Comme en raid, les améliorations en bambou ne comptent pas.</p>
@@ -165,16 +169,19 @@ const SHEETS={
 };
 const mission=(n,a,b,c,v,ready,done,act,i)=>`<div class="row ${done?'done':''}"><div><b>${n}</b>${cur(c,v)}<span class="pb"><i style="width:${a/b*100}%"></i><em>${a}/${b}</em></span></div>${done?'<span>Reçu ✓</span>':`<button class="btn ${ready?'g':'no'}" data-a="${act}" data-v="${i}">Prendre</button>`}</div>`;
 const fmtX=x=>x<100?x.toFixed(2).replace('.',','):fmt(x);
+// L'arme invoquée tombe directement dans une case du sac
+function pull(free){
+  const x=openCrate(free);
+  if(!x||x==='plein'){sfx('no');toast(x?'Le sac est plein : fusionne des armes':free?'Prochain coffre gratuit dans '+clock((S.crateAt-Date.now())/1000):'Pas assez de jade');return}
+  sfx('chest');syncSquad();UI.pop=x.k;drawSheet();UI.pop=null;if(x.isNew)toast(`<span style="width:calc(80*var(--k))">${weaponPic(x.k,100)}</span>Neuf : ${wname(x.k)}`);save();
+}
 const ACT={
  syn(){UI.sheet='synergie';sfx('ui');drawSheet()},
  boost(k){if(addBoost(k))sfx('buy');else{sfx('no');toast('Déjà au maximum')}drawSheet();hud(true)},
  dish(v){const x=drawDish(v==='1');if(typeof x==='string'){sfx('no');toast({plein:'La cuisine est pleine : fusionne des plats',jade:'Pas assez de jade gagné',attente:'Prochain plat gratuit bientôt'}[x]);return}
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouvelle recette !':'C\'est prêt !'}</h2>${dishPic(x.r,56)}<div class="big" style="font-size:calc(40*var(--k))">${DISH[x.r]}</div><p>Dégâts ${pct(FPOW(x.r))}</p>`,[['À table !','g']])},
- dishall(){const n=mergeAllDishes();if(n){sfx('merge');toast(n+' fusion'+(n>1?'s':''));drawSheet()}else{sfx('no');toast('Aucune paire à fusionner')}},
  pet(c){const x=drawPet(c);if(!x){sfx('no');toast(c==='amber'?'Gagne de l\'ambre à la chasse':'Pas assez de jade gagné');return}
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouveau compagnon !':'Encore lui !'}</h2>${petPic(x.r,52)}<div class="big" style="font-size:calc(40*var(--k))">${PETS[x.r]}</div><p>Récolte ${pct(PMON[x.r])}, marche ${pct(PMOVE(x.r))}</p>`,[['Bienvenue !','g']])},
- petall(){const n=mergeAllPets();if(n){sfx('merge');toast(n+' fusion'+(n>1?'s':''));drawSheet()}else{sfx('no');toast('Aucune paire à fusionner')}},
- petbest(){bestPets();sfx('buy');drawSheet()},
  hunt(){if(S.huntN>=RULES.huntDay){sfx('no');toast('Reviens demain pour chasser encore');return}closeSheet();startHunt()},
  day(i){const n=claimDay(+i);if(n){sfx('jade');toast(`${icon('jade',26)}+${n}`);drawSheet()}else sfx('no')},
  week(i){const n=claimWeek(+i);if(n){sfx('jade');toast(`${icon('sceau',26)}+${n}`);drawSheet()}else sfx('no')},
@@ -184,15 +191,9 @@ const ACT={
  view(v){sfx('ui');UI.view=v;drawSheet()},
  tocol(){UI.sheet='armes';UI.view='col';drawSheet()},
  skin(v){sfx('ui');skinModal(v)},
- slot(v){
-  const i=+v;if(UI.sel){equip(i,UI.sel);UI.sel=null;sfx('buy');syncSquad();drawSheet();return}
-  const k=S.eq[i];if(k)weaponModal(k,i);else toast('Choisis d\'abord une arme en dessous');
- },
- free(){const r=openCrate(true);if(r)chestModal(r);else{sfx('no');toast('Prochain coffre gratuit dans '+clock((S.crateAt-Date.now())/1000))}},
- crate(v){const r=openCrate(false,+v);if(r)chestModal(r);else{sfx('no');toast('Pas assez de jade')}},
- mergeall(){const m=mergeAll();if(!m.length){sfx('no');toast('Aucune paire à fusionner');return}syncSquad();sfx('merge');const b=m.sort((a,b)=>keyRank(b)-keyRank(a))[0];drawSheet();modal(`<h2>${m.length} fusion${m.length>1?'s':''} !</h2><p>Meilleure arme obtenue :</p><div class="rev one">${wCard(b,'','div')}</div><p>${wname(b)}</p>`,[['Super !','g']])},
- auto(){S.autoMerge=!S.autoMerge;sfx('ui');if(S.autoMerge&&mergeAll().length){syncSquad();sfx('merge')}drawSheet()},
- best(){equipBest();syncSquad();sfx('buy');drawSheet()},
+ slot(v){const i=+v,k=S.eq[i];if(k)weaponModal(k,i);else toast('Glisse une arme du sac ici')},
+ unequip(v){if(unequip(+v)){sfx('ui');syncSquad();drawSheet()}else sfx('no')},
+ free(){pull(true)},crate(){pull(false)},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();startRaid()},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
@@ -209,10 +210,8 @@ function modal(html,btns){
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').classList.add('on');
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
-function chestModal(r){sfx('chest');if(S.autoMerge)mergeAll();syncSquad();drawSheet();
-  modal(`<h2>${r.length>1?'10 armes !':'Nouvelle arme !'}</h2><div class="rev ${r.length>1?'':'one'}">${r.map((x,i)=>`<div class="card wc arm" style="${rc(wpn(x.k).r)};animation-delay:${i*.07}s">${x.isNew?'<i class="new" style="font-style:normal">Neuf</i>':''}${wIn(x.k)}</div>`).join('')}</div>${r.length===1?`<b style="font-weight:400">${wname(r[0].k)}</b><p>${WTYPES[wpn(r[0].k).t].d}</p>`:''}`,[['Prendre','g']])}
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),nx=w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
-  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k,i)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
+  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
 function starModal(i,msg=''){
   const n=S.star[i],max=n>=STARS.length,box=(k,t)=>`<div class="card" style="background:#ffe27a;flex:1"><span>${t}</span><span class="price">${icon('etoile')}${k}</span><span>${pct(starBonus(k))}</span></div>`;
   modal(`<h2>Emplacement ${i+1}</h2>${msg}<p>L'étoile renforce la case, quelle que soit l'arme posée dessus.</p><div style="display:flex;gap:calc(14*var(--k));margin-bottom:calc(16*var(--k))">${box(n,'Actuel')}${max?'':box(n+1,'Après')}</div>${max?'<p>Étoile maximale !</p>':`<div class="stat">Chance de réussite : ${Math.round(starOdds(i)*100)}\u00a0%<br>Un échec garde ton étoile et ajoute 10\u00a0% au prochain essai.</div>`}`,
@@ -228,34 +227,37 @@ function skinModal(id){
   modal(`<h2>${s.n}</h2><div style="background:${TIERBG[s.t-1]};border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))">${pandaPic(id,52)}</div><div class="stat">Dégâts ${pct(s.b)} · Récolte ${pct(s.b*.25)}</div><p>Synergie « ${y.n} » : dégâts ${pct(y.b)}</p>${own?'<p>Qui le porte ?</p>':open?'':'<p>Possède les 6 skins Guerriers pour l\'acheter.</p>'}`,b);
 }
 const firstPlain=()=>{const l=G.pandas.map(p=>p.i);return l.reduce((a,i)=>SKIN[S.wear[i]].b<SKIN[S.wear[a]].b?i:a,l[0]||0)};
-// Glisser une carte : sur sa jumelle pour fusionner, sur une case pour équiper. Toucher : autre action.
-function dragCards({same,slot,tap,fit=(a,b)=>a===b}){
-  $('#sheet').querySelectorAll('.grid.w .wc[data-k]').forEach(el=>{
-    let st=null,gh=null,over=null;const k=el.dataset.k;
-    const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.wc[data-k],[data-slot]');return c&&c!==el&&(c.dataset.slot!==undefined||fit(k,c.dataset.k))?c:null};
-    const mark=v=>$('#sheet').querySelectorAll('.grid.w .wc[data-k]').forEach(e=>{if(e!==el){e.classList.toggle('dim',v&&!fit(k,e.dataset.k));e.classList.toggle('can',v&&fit(k,e.dataset.k))}});
+// Glisser une tuile du sac : vers une case vide pour la ranger, sur une autre pour fusionner, en haut pour équiper
+function dragCards({fit,drop,slot,tap}){
+  const all=[...$('#sheet').querySelectorAll('.tile')];
+  for(const el of all){
+    let st=null,gh=null,over=null;const from=+el.parentNode.dataset.c,k=el.dataset.k;
+    const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.cell,[data-slot]');return c&&c!==el.parentNode?c:null};
+    const mark=v=>{for(const e of all)if(e!==el){e.classList.toggle('dim',v&&!fit(k,e.dataset.k));e.classList.toggle('can',v&&fit(k,e.dataset.k))}};
     const end=()=>{mark(false);if(gh)gh.remove();if(over)over.classList.remove('hit');el.style.opacity='';gh=over=st=null};
     el.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();st=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
     el.addEventListener('pointermove',e=>{if(!st)return;
-      if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<9)return;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';document.body.append(gh);el.style.opacity=.3;mark(true);UI.sel=null;sfx('ui')}
+      if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<6)return;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';gh.style.height=el.offsetHeight+'px';document.body.append(gh);el.style.opacity=.25;mark(true);sfx('ui')}
       gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
-      const b=$('#sheet .body'),r=b.getBoundingClientRect();if(e.clientY>r.bottom-30)b.scrollTop+=8;else if(e.clientY<r.top+30&&e.clientY>r.top-6)b.scrollTop-=8;
       const o=at(e.clientX,e.clientY);if(o!==over){if(over)over.classList.remove('hit');over=o;if(o)o.classList.add('hit')}});
     el.addEventListener('pointerup',e=>{if(!st)return;const d=!!gh,o=d&&at(e.clientX,e.clientY);end();
-      if(!d)tap(k);else if(o&&o.dataset.slot!==undefined)slot(+o.dataset.slot,k);else if(o)same(k,o.dataset.k);
-      drawSheet()});
+      if(!d)tap(k);else if(o){if(o.dataset.slot!==undefined)slot(+o.dataset.slot,from);else drop(from,+o.dataset.c);syncSquad();save();drawSheet();hud(true)}});
     el.addEventListener('pointercancel',end);
-  });
+  }
 }
-function dragWeapons(){dragCards({
-  fit:(a,b)=>sameTier(a,b),
-  same(k,b){const n=merge(k,b);if(n)merged(n);else{sfx('no');toast('Palier maximal')}syncSquad()},
-  slot(i,k){if(S.eq[i]===k){const n=merge(k);if(n){S.eq[i]=n;fixEquip();merged(n)}else sfx('no')}else{equip(i,k);sfx('buy')}syncSquad()},
-  tap(k){const a=UI.sel;UI.sel=null;
-    if(a&&(a!==k||freeCount(k,-1)>1)&&sameTier(a,k)){this.same(a,k);return}
-    sfx('ui');if(a!==k){UI.sel=k;toast('Touche une case du haut pour l\'équiper, ou une arme du même palier pour fusionner')}}})}
-function dragPets(){const up=r=>{const n=mergePet(r);if(n!==null){sfx('merge');toast(PETS[n]+' !')}else sfx('no')};
-  dragCards({same:k=>up(+k),slot(i,k){if(S.petEq[i]===+k)up(+k);else{equipPet(i,+k);sfx('buy')}},tap(k){toast(`${PETS[k]} : récolte ${pct(PMON[k])}`)}})}
+function move(bag,a,b){while(bag.length<=b)bag.push(null);bag[b]=bag[a];bag[a]=null}
+function dragWeapons(){const B=()=>S.bag;dragCards({
+  fit:sameTier,tap:k=>weaponModal(k),
+  drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}
+    if(!sameTier(k,o)){sfx('no');toast(wpn(k).r===wpn(o).r?'Palier maximal':'Il faut deux armes du même palier');return}
+    const n=merge(k,o);B()[a]=null;B()[b]=n;merged(n)},
+  slot(i,a){const k=B()[a],o=S.eq[i];
+    // Même arme que celle équipée : fusion sur place ; sinon les deux échangent leur place
+    if(o===k&&canMerge(k)){const n=merge(k);B()[a]=null;S.eq[i]=n;fixEquip();merged(n)}else{B()[a]=o;equip(i,k);sfx('buy')}}})}
+function dragPets(){const B=()=>S.petBag,R1=x=>+x.slice(1),up=r=>{const n=mergePet(r);if(n===null){sfx('no');return null}sfx('merge');toast(PETS[n]+' !');return 'r'+n};
+  dragCards({fit:(a,b)=>a===b,tap(x){toast(`${PETS[R1(x)]} : récolte ${pct(PMON[R1(x)])}`)},
+    drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}if(o!==k){sfx('no');return}const n=up(R1(k));if(n){B()[a]=null;B()[b]=n}},
+    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n)B()[a]=null}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}})}
 // Cuisine : on glisse un plat d'un panier vapeur à l'autre ; les jumeaux s'éclairent pendant le geste
 function dragDishes(){
   const box=$('#kitchen'),all=[...box.querySelectorAll('.dish')];

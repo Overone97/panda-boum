@@ -60,12 +60,12 @@ const PMON=[.2,.5,1,2,3.5,5.5,9,16,30,50,90,160],PMOVE=r=>.04+.05*r;
 const PODDS=[.75,.2,.05];
 const BOOST={p:'Dégâts',v:'Vitesse',r:'Récolte'};
 // La courbe se durcit un peu plus à chaque étape : début rapide, puis des paliers de plus en plus longs
-const HP=s=>14*Math.pow(1.52,s)*Math.pow(1.001,s*s);
+const HP=s=>14*Math.pow(1.44,s)*Math.pow(1+s/6.5,3);
 const RULES={
  dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,huntDay:3,huntTime:90,boostStep:300,boostMax:1800,
  huntHp:n=>260*Math.pow(1.35,n-1),huntAmber:n=>8+2*n,
- trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(30,12+2*n),arenaDay:5,raidDay:3,
- arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:600,cratePrice:25,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
+ trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:5,raidDay:3,
+ arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:600,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
  // Première victoire sur une étape, une seule fois par joueur : une arme à x-2, un peu de jade à x-4, les deux au boss
  firstWeapon:s=>s%5===1||s%5===4,firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,

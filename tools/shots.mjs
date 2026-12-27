@@ -23,15 +23,19 @@ await p.evaluate(()=>{T.RULES.hp=T.RULES.hp0;T.S.s=7;T.startStage()});await p.wa
 await p.evaluate(()=>{T.G.gauge=.99});await p.touchscreen.tap(280,300);await p.waitForTimeout(700);await shot('4-fringale');
 await p.evaluate(()=>{T.S.s=19;T.S.lv.p=36;T.startStage()});await p.waitForTimeout(1200);await shot('5a-boss');await p.waitForTimeout(3200);await shot('5-boss');
 for(const k of ['armes','skins','synergie','raid','arene','renaissance','missions','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(400);await shot('6-'+k)}
-// Fusion par glisser-déposer
-await p.evaluate(()=>{T.closeSheet();T.openSheet('armes')});await p.evaluate(()=>{T.giveWeapon('sarbacane_1');T.giveWeapon('sarbacane_1');T.drawSheet()});await p.waitForTimeout(350);
-const drag=await p.evaluate(()=>{const l=[...document.querySelectorAll('.grid.w .wc[data-k=sarbacane_1]')].slice(0,2);l[1].scrollIntoView({block:'center'});return l.map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})});info.avant=await p.evaluate(()=>T.S.inv.sarbacane_1);
-info.drag=await p.evaluate(d=>d.map(([x,y])=>{const e=document.elementFromPoint(x,y),c=e&&e.closest('.wc,.foot,#toast');return c?c.dataset.k||c.className:e&&e.tagName}),drag);if(drag.length>1){await p.mouse.move(...drag[0]);await p.mouse.down();await p.mouse.move(drag[0][0]+20,drag[0][1]+5,{steps:3});await p.mouse.move(...drag[1],{steps:5});await p.mouse.up();await p.waitForTimeout(250)}
-info.fusion=await p.evaluate(()=>[T.S.inv.sarbacane_1,T.S.inv.sarbacane_2]);await shot('7-fusion');
+// Sac d'armes : glisser vers une case vide, puis fusionner sur une autre tuile, équiper, retirer
+await p.evaluate(()=>{T.closeSheet();T.S.inv={sarbacane_1:2,riz_0:2,riz_2:1};T.S.eq=['riz_2',null,null,null];T.S.off=[0,1,1,1];T.S.bag=[];T.syncSquad();T.startStage();T.openSheet('armes')});await p.waitForTimeout(400);
+const mid=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]},q);
+const drag=async(a,b)=>{const A=await mid(a),B=await mid(b);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(A[0]+15,A[1]+5,{steps:3});await p.mouse.move(...B,{steps:5});await p.mouse.up();await p.waitForTimeout(200)};
+await drag('.cell[data-c="0"] .tile','.cell[data-c="10"]');info.range=await p.evaluate(()=>[T.S.bag[0],T.S.bag[10]]);
+await drag('.cell[data-c="10"] .tile','.cell[data-c="1"]');info.fusion=await p.evaluate(()=>[T.S.bag[1],T.S.bag[10],T.S.inv.sarbacane_1]);await shot('7-fusion');
+await drag('.cell[data-c="1"] .tile','[data-slot="1"]');info.equipe=await p.evaluate(()=>[T.S.eq[1],T.S.bag[1],T.G.pandas.length]);
+await p.evaluate(()=>document.querySelector('[data-a=unequip][data-v="1"]').click());info.retire=await p.evaluate(()=>[T.S.eq[1],T.S.bag.includes('sarbacane_2'),T.G.pandas.length]);
+// Invocation : 100 jades, toujours le palier 1 ; refusée quand le sac est plein
+info.invocation=await p.evaluate(()=>{const S=T.S,j=S.jade,n=()=>Object.entries(S.inv).filter(([k])=>k.endsWith('_0')).reduce((a,[,v])=>a+v,0),a=n();document.querySelector('[data-a=crate]').click();const r=[j-S.jade,n()-a];for(let i=0;i<40;i++)document.querySelector('[data-a=crate]').click();return [...r,S.bag.length,S.bag.includes(null)]});await shot('8-sac-plein');
 // Règles de fusion : familles différentes acceptées au même palier, paliers différents refusés, famille gardée si identiques
 info.regles=await p.evaluate(()=>{const inv=T.S.inv,o={...inv},e=[...T.S.eq];Object.assign(inv,{sarbacane_0:5,riz_0:5,riz_1:5});const a=T.merge('sarbacane_0','riz_0'),b=T.merge('riz_0','riz_1'),c=T.merge('riz_0');for(const k in inv)delete inv[k];Object.assign(inv,o);T.S.eq=e;return [/_1$/.test(a),b,c]});
-await p.evaluate(()=>{document.querySelector('[data-a=crate][data-v="10"]').click()});await p.waitForTimeout(1300);await shot('8-coffre');
-await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.UI.tier=2;T.openSheet('skins');document.querySelector('[data-a=skin][data-v=dj]').click()});await p.waitForTimeout(400);await shot('9-skin');
+await p.evaluate(()=>{T.UI.tier=2;T.openSheet('skins');document.querySelector('[data-a=skin][data-v=dj]').click()});await p.waitForTimeout(400);await shot('9-skin');
 await p.evaluate(()=>document.querySelector('#modal .btn').click());await p.waitForTimeout(400);await shot('9b-achat');info.skins=await p.evaluate(()=>T.S.skins.length);
 await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.closeSheet();T.startRaid()});await p.waitForTimeout(3500);await shot('10-raid');
 await p.evaluate(()=>{T.G.timer=.05});await p.waitForTimeout(900);await shot('11-raid-fin');await p.evaluate(()=>{document.querySelector('#modal .btn').click();T.startArena(2)});await p.waitForTimeout(2500);await shot('12-arene');

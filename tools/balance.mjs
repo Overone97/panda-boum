@@ -8,9 +8,12 @@ for(const m of (process.env.SET||'').split(';').filter(Boolean)){const [a,b]=m.s
 const run=`
 loadState();syncSquad();startStage();const out=[];let t=0,clock0=Date.now(),tapAcc=0,fails=0,lastStage=-1;const seen={};
 Date.now=()=>clock0+t*1000;const dt=1/20;
+// Le robot fusionne tout ce qu'il peut, comme un joueur appliqué
+function mergeAll(){for(let r=0;r<RAR.length-1;r++){for(const t in WTYPES)while(canMerge(t+'_'+r))merge(t+'_'+r);for(;;){const l=Object.keys(WTYPES).map(t=>t+'_'+r).filter(k=>freeCount(k,-1)>0);if(l.length<2)break;merge(l[0],l[1])}}S.eq=[null,null,null,null];fixEquip()}
+function mergeFood(){for(let i=0;i<S.fish.length;i++)for(let j=i+1;j<S.fish.length;j++)if(mergeDish(i,j)!==null){i=-1;break}}
 function manage(){
   for(let i=0;i<40;i++){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break}
-  if(crateReady())openCrate(true);mergeAll();equipBest();while(S.fish.length<PANS&&typeof drawDish(false)!=='string');mergeAllDishes();while(S.jade>=(slots()>squad()?25:200))openCrate(false,1);while(S.amber>=100)drawPet('amber');mergeAllPets();bestPets();WEEKLY.forEach((_,i)=>claimWeek(i));DAILY.forEach((_,i)=>claimDay(i));claimGift();for(let i=0;i<squad();i++)if(S.star[i]<STARS.length&&S.seal>=STARS[S.star[i]][0])upStar(i);
+  if(crateReady())openCrate(true);mergeAll();while(S.fish.length<PANS&&typeof drawDish(false)!=='string');mergeFood();for(let i=0;i<20&&S.jade>=(slots()>squad()?100:200);i++){if(openCrate(false)==='plein')break;mergeAll()}while(S.amber>=100)drawPet('amber');for(let r=0;r<PETS.length-1;r++)while(mergePet(r)!==null);S.petEq=[null,null,null];fixPets();WEEKLY.forEach((_,i)=>claimWeek(i));DAILY.forEach((_,i)=>claimDay(i));claimGift();for(let i=0;i<squad();i++)if(S.star[i]<STARS.length&&S.seal>=STARS[S.star[i]][0])upStar(i);
   for(const s of SKINS)if(!S.skins.includes(s.id)){if(!buySkin(s.id,'jade'))buySkin(s.id,'seal');break}
   if(G.mode==='stage'&&S.max>=2&&t-(S._ar??-99)>180)startArena();else if(G.mode==='stage'&&S.arena>1&&S.arenaN<RULES.arenaDay)startArena(S.arena-1);else if(G.mode==='stage'&&S.max>=7&&S.huntN<RULES.huntDay)startHunt();else if(G.mode==='stage'&&S.max>=9&&S.raidN<RULES.raidDay)startRaid();
   if(S.farm&&t-(S._f||0)>45){S._f=t;challengeBoss()}

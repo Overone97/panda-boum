@@ -5,6 +5,20 @@ let LANG=(()=>{try{const l=localStorage.getItem(LANGKEY);if(l)return l}catch(e){
 const EN=Object.fromEntries(`Réglages|Settings
 Défier le boss|Fight the boss
 Cuisine|Kitchen
+Sortir|Exit
+# s|# s
+Glisse une arme en haut pour l'équiper.|Drag a weapon to the top to equip it.
+Deux armes du même palier = une arme du palier au-dessus.|Two weapons of the same tier = one weapon of the next tier.
+Le sac est plein : fusionne des armes.|The bag is full: merge some weapons.
+Le sac est plein : fusionne des armes|The bag is full: merge some weapons
+Invocation|Summon
+Il faut deux armes du même palier|You need two weapons of the same tier
+Glisse une arme du sac ici|Drag a weapon from the bag here
+Neuf : |New: 
+Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.|Drag a companion onto its twin to merge them, or to the top to equip it.
+Recettes|Recipes
+Retirer|Remove
+Retour à la cuisine|Back to the kitchen
 Première victoire !|First win!
 Première victoire ! |First win! 
 Jouer|Play
@@ -117,7 +131,6 @@ Palier #|Tier #
 # armes = # Dragon|# weapons = # Dragon
 # armes = # Céleste|# weapons = # Celestial
 # armes = # Divin|# weapons = # Divine
-Tout fusionner|Merge all
 oui|on
 non|off
 Oui|On
@@ -134,7 +147,6 @@ Chances de tirage|Draw odds
 Compagnons|Companions
 Place libre|Free spot
 Marche #|Walk #
-Trois compagnons te suivent. Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.|Three companions follow you. Drag a companion onto its twin to merge them, or to the top to equip it.
 Chances d'invocation|Summon odds
 Invoquer|Summon
 Chasse aux voleurs|Thief hunt
@@ -191,11 +203,6 @@ Reçu|Claimed
 Prendre|Take
 Déjà au maximum|Already at the maximum
 Pas assez de jade gagné|Not enough earned jade
-# fusion|# merge
-# fusions|# merges
-# fusion !|# merge!
-# fusions !|# merges!
-Aucune paire à fusionner|No pair to merge
 Gagne de l'ambre à la chasse|Earn amber in the hunt
 Nouveau compagnon !|New companion!
 Encore lui !|You again!
@@ -245,7 +252,6 @@ Synergie|Synergy
 Génial !|Awesome!
 Panda #|Panda #
 Qui le porte ?|Who wears it?
-Touche une case du haut pour l'équiper, ou une arme du même palier pour fusionner|Tap a slot above to equip it, or a same-tier weapon to merge
 Continuer|Continue
 dégâts|damage
 : dégâts|: damage

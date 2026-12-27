@@ -17,8 +17,13 @@ await p.evaluate(()=>{T.closeSheet();T.openSheet('cuisine')});await p.waitForTim
 info.avant=await p.evaluate(()=>T.S.fish.length);
 const pos=await p.evaluate(()=>{const f=[...document.querySelectorAll('.dish')].slice(0,2);return f.map(e=>{e.style.zIndex=5;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})});
 await p.mouse.move(...pos[0]);await p.mouse.down();await p.mouse.move(...pos[1],{steps:4});await p.mouse.up();await p.waitForTimeout(200);info.apresFusion=await p.evaluate(()=>T.S.fish.length);
+// Livre de recettes : la page défile dans les deux sens, même le doigt posé sur une carte
+await tap('[data-a=view]');info.defile=await p.evaluate(()=>[...document.querySelectorAll('#sheet .body *')].every(e=>getComputedStyle(e).touchAction!=='none')&&document.querySelector('#sheet .body').scrollHeight>document.querySelector('#sheet .body').clientHeight);
+{const cdp=await c.newCDPSession(p),y=()=>p.evaluate(()=>Math.round(document.querySelector('#sheet .body').scrollTop)),t=(type,Y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:120,y:Y}]});
+ const glisse=async(y0,d)=>{await t('touchStart',y0);for(let i=1;i<=12;i++){await t('touchMove',y0+d*i/12);await p.waitForTimeout(16)}await t('touchEnd');await p.waitForTimeout(500);return y()};
+ info.defile=[info.defile,await glisse(450,-200)>50,await glisse(320,260)===0]}await tap('[data-a=view]');
 await tap('#ff');await shot('b4-plat');await tap('#modal .btn');info.apresTirage=await p.evaluate(()=>T.S.fish.length);
-await p.evaluate(()=>{T.closeSheet();T.openSheet('amis')});await p.waitForTimeout(400);await tap('[data-a=petall]');await tap('[data-a=pet][data-v=amber]');await shot('b5-compagnon');await tap('#modal .btn');info.pets=await p.evaluate(()=>[T.S.pets,T.S.amber]);
+await p.evaluate(()=>{T.closeSheet();T.openSheet('amis')});await p.waitForTimeout(400);await tap('[data-a=pet][data-v=amber]');await shot('b5-compagnon');await tap('#modal .btn');info.pets=await p.evaluate(()=>[T.S.pets,T.S.amber]);
 await p.evaluate(()=>{T.closeSheet();T.S.gold=1e5;window.lv=T.S.lv.p});await tap('#auto');await p.waitForTimeout(900);info.auto=await p.evaluate(()=>T.S.lv.p>lv);
 await p.evaluate(()=>{T.S.hunt=1;T.startHunt()});await p.waitForTimeout(3500);await shot('b6-chasse');info.chasse=await p.evaluate(()=>[T.G.mode,T.G.wave,T.G.amber]);
 await p.evaluate(()=>{T.G.trees.push({...T.G.trees[0],hp:1e30,max:1e30,u:T.G.cam+60})});await p.waitForTimeout(900);await shot('b7-fin');info.fin=await p.evaluate(()=>T.G.over&&T.G.over.kind);await tap('#modal .btn');info.retour=await p.evaluate(()=>T.G.mode);
@@ -43,5 +48,5 @@ info.manquants=await p.evaluate(()=>[...T.MISS]);
 // Arène : réussie puis ratée ; seul le jade bouge en cas de réussite
 info.arene=await p.evaluate(()=>{const S=T.S,G=T.G,out=[];T.closeSheet();S.arena=1;S.arenaN=0;S.jade=0;T.RULES.arenaHp=()=>1;T.startArena();for(let i=0;i<900&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena);G.over=null;T.RULES.arenaHp=()=>1e40;T.startArena();for(let i=0;i<1300&&!G.over;i++)T.step(.05);out.push(G.over.win,S.jade,S.arena,G.over.left);G.over=null;
  // Boss de l'aventure : jade et arme à la première victoire, puis seulement du bambou doré
- T.RULES.bossHp=()=>1;const n=()=>Object.values(S.inv).reduce((a,b)=>a+b,0),boss=max=>{S.farm=false;S.s=4;S.max=max;const j=S.jade,w=n(),g=S.gold;T.startStage();for(let i=0;i<200&&S.s===4;i++)T.step(.05);return [S.jade-j,n()-w,S.gold>g]};S.autoMerge=false;out.push(boss(4),boss(20));return out});
+ T.RULES.bossHp=()=>1;const n=()=>Object.values(S.inv).reduce((a,b)=>a+b,0),boss=max=>{S.farm=false;S.s=4;S.max=max;const j=S.jade,w=n(),g=S.gold;T.startStage();for(let i=0;i<200&&S.s===4;i++)T.step(.05);return [S.jade-j,n()-w,S.gold>g]};out.push(boss(4),boss(20));return out});
 console.log(JSON.stringify(info),'erreurs :',errs);await b.close();
