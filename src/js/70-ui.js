@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const on=(el,f)=>el.addEventListener('click',e=>{audioOn();f(e)});
 const UI={mode:1,sheet:null,tier:1,slot:0,view:'inv'};
 const UPN={p:['Puissance','puissance'],v:['Vitesse','vitesse'],r:['Récolte','recolte']};
-const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre'}[k])}${fmt(n)}</span>`;
+const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre',perle:'perle'}[k])}${fmt(n)}</span>`;
 const pandaPic=(k,w=90)=>pandaIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
 const weaponPic=(k,w=88)=>weaponIcon(k,100).replace(/style="[^"]*" width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto;overflow:visible"`);
 const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
@@ -15,7 +15,7 @@ function buildHud(){
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
   <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Rang')}</div>
-  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
+  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
@@ -42,11 +42,11 @@ let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
-  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:RULES.bossTime;
+  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -59,7 +59,7 @@ function hud(force){
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-rang'),'dot',S.max>=7&&NET.state==='off'&&!NET.board&&!!NET.cfg);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-pagode'),'lock',S.max<PAG.from);cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&NET.state==='off'&&!NET.board&&!!NET.cfg);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
@@ -75,7 +75,7 @@ const skinCost=s=>`<span class="both">${s.jade?cur('jade',s.jade):'<span>Offert<
 const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&skinJade()>=s.jade&&S.seal>=s.seal;
 // Premiers pas : un seul conseil à la fois, au moment où il sert. [nom, quand, déjà compris, phrase, bouton à éclairer]
 // Sauf les deux premiers, un conseil ignoré disparaît au bout de 14 secondes et ne revient pas
-const pairs=()=>{const n={};return S.bag.some(k=>k&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
+const pairs=()=>{const n={};return S.bag.some(k=>k&&!isYY(k)&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
 const STEPS=[
  ['tir',()=>1,()=>S.taps>=8||S.tuto>0,'Tape l\'écran pour tirer plus vite !'],
  ['force',()=>S.gold>=upCost('p'),()=>S.tuto>1,'Rends ton panda plus fort','.up[data-k=p]'],
@@ -87,6 +87,7 @@ const STEPS=[
  ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
  ['skin',()=>S.max>=4&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
  ['chateau',()=>S.max>=7,()=>S.hunt>1,'Viens défendre le château','#b-chasse'],
+ ['pagode',()=>S.max>=PAG.from,()=>S.pagMax[0]>0,'La Pagode est ouverte : grimpe le plus haut possible','#b-pagode'],
  ['mine',()=>S.max>=8,()=>S.mine>0||S.mineN>0,'La mine ouvre 2 fois par jour : choisis ton moment','#b-mine'],
  ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];
 let tipT=0,tipK='';
@@ -105,10 +106,10 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={rang:[7,'Atteins l\'étape 2-3 pour ouvrir le classement'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
+const LOCKS={pagode:[PAG.from,'Atteins l\'étape 3-3 pour ouvrir la Pagode'],rang:[7,'Atteins l\'étape 2-3 pour ouvrir le classement'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
-  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
+  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang')refreshBoard();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
@@ -175,6 +176,16 @@ const SHEETS={
   <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux par nouveau dragon</b>pour les étoiles d'armes, et avec du jade pour les skins Guerriers et Légendes</div></div>
   <p>Chaque dragon vaincu revient plus fort, sans relancer le raid. Tu as une minute pour chacun, et tu repars du niveau ${raidStart()}. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p>
   <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button></div><h3>Missions de la semaine</h3>${byTurn(WEEKLY,weekReady,S.weekC).map(i=>{const m=WEEKLY[i];return mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)}).join('')}</div>`]},
+ pagode(){
+  const h=UI.hard&&pagHardOpen()?1:0,n=pagDone(h)+1,end=n>PAG.top,next=[];for(let i=n;i<=PAG.top&&next.length<4;i++)if(i%5===0||!h&&(i===PAG.yin||i===PAG.yang))next.push(i);
+  return ['Pagode des 100 étages',`<div class="tabs"><button data-a="pmode" data-v="0" class="${h?'':'on'}">Normal</button><button data-a="pmode" data-v="1" class="${h?'on':''}">Difficile</button></div>
+  <div class="body"><div class="hero tower ${h?'hard':''}">${icon('pagode',150)}<div><b class="o">${end?'Sommet atteint !':`Étage ${n}`}</b>${end?'':`<span class="o">Faiblesse : ${WTYPES[pagWeak(n)].f} ×2</span>${h?`<span class="o">Résiste : ${WTYPES[pagTough(n)].f}</span>`:''}`}<span class="o">Record : ${S.pagMax[h]}</span></div></div>
+  <div style="text-align:center;margin-bottom:calc(12*var(--k))"><button class="btn ${end?'no':'r'} play" data-a="climb" data-v="${h}">Grimper</button></div>
+  <p>Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas. Dans ${seasonLeft()} j, tout le monde repart de l'étage 1 et les gains reviennent.</p>
+  ${next.map(i=>{const g=pagGift(i,h);return `<div class="row"><div><b>Étage ${i}</b></div><span class="both">${g.arme?`<span>${WTYPES[g.arme].n}</span>`:''}${['jade','seal','amber','perle'].filter(k=>g[k]).map(k=>cur(k,g[k])).join('')}</span></div>`}).join('')}
+  <h3>Armes Yin et Yang</h3><div class="stat">Leur palier suit toujours ta meilleure arme.<br>Les deux ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</div>
+  <div class="duo">${YYS.map(t=>{const l=S.yy[t],c=PAG.cost(l);return `<div class="card arm ${l?'':'off'}" style="${rc(bestTier())}">${weaponPic(t+'_'+bestTier(),92)}<span>${WTYPES[t].n}</span>${!l?`<em>Étage ${PAG[t]}</em>`:l>=PAG.max?'<em>Au maximum</em>':`<em>Niveau ${l}</em><button class="btn ${S.perle>=c?'g':'no'}" data-a="yy" data-v="${t}">${cur('perle',c)}</button>`}</div>`}).join('')}</div>
+  <div class="stat">Tes perles : ${S.perle}<br>Chaque niveau : dégâts +10\u00a0%</div></div>`]},
  passe(){
   const lv=passLv(),n=PASSF.length,x=S.pass.xp-lv*PASS.xp,
    art=([t,v])=>t==='arme'?`<i class="tier" style="${rc(wpn(v).r)}">${wpn(v).r+1}</i>${weaponPic(v,96)}<span>${WTYPES[wpn(v).t].f}</span>`:t==='pet'?`<i class="tier" style="${rc(v)}">${v+1}</i>${petPic(v,62)}<span>${PETS[v]}</span>`:t==='plat'?`${dishPic(v,72)}<span>${DISH[v]}</span>`:`${icon({jade:'jade',ambre:'ambre',sceau:'sceau'}[t],58)}<span>+${v}</span>`,
@@ -244,6 +255,9 @@ const ACT={
  free(){pull(true)},crate(){pull(false)},
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();startRaid()},
+ pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
+ climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();startPagode(+v)},
+ yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
  reborn(){const g=RULES.seeds(S.s);if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
@@ -259,8 +273,8 @@ function modal(html,btns){
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').classList.add('on');
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
-function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),nx=w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
-  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
+function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
+  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${yy?`<p>Niveau ${S.yy[w.t]} sur ${PAG.max}. Son palier suit toujours ta meilleure arme.</p><p>Yin et Yang ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`:nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
 function starModal(i,msg=''){
   const n=S.star[i],max=n>=STARS.length,box=(k,t)=>`<div class="card" style="background:#ffe27a;flex:1"><span>${t}</span><span class="price">${icon('etoile')}${k}</span><span>${pct(starBonus(k))}</span></div>`;
   modal(`<h2>Emplacement ${i+1}</h2>${msg}<p>L'étoile renforce la case, quelle que soit l'arme posée dessus.</p><div style="display:flex;gap:calc(14*var(--k));margin-bottom:calc(16*var(--k))">${box(n,'Actuel')}${max?'':box(n+1,'Après')}</div>${max?'<p>Étoile maximale !</p>':`<div class="stat">Chance de réussite : ${Math.round(starOdds(i)*100)}\u00a0%<br>Un échec garde ton étoile et ajoute 10\u00a0% au prochain essai.</div>`}`,
@@ -298,7 +312,7 @@ function move(bag,a,b){while(bag.length<=b)bag.push(null);bag[b]=bag[a];bag[a]=n
 function dragWeapons(){const B=()=>S.bag;dragCards({
   fit:sameTier,tap:k=>weaponModal(k),
   drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}
-    if(!sameTier(k,o)){sfx('no');toast(wpn(k).r===wpn(o).r?'Palier maximal':'Il faut deux armes du même palier');return}
+    if(!sameTier(k,o)){sfx('no');toast(isYY(k)||isYY(o)?'Yin et Yang ne fusionnent pas : ils grandissent avec tes autres armes':wpn(k).r===wpn(o).r?'Palier maximal':'Il faut deux armes du même palier');return}
     const n=merge(k,o);B()[a]=null;B()[b]=n;merged(n)},
   slot(i,a){const k=B()[a],o=S.eq[i];
     // Même arme que celle équipée : fusion sur place ; sinon les deux échangent leur place
@@ -330,6 +344,8 @@ function overModal(o){
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
   else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,back);
+  else if(o.kind==='pagode'){const g=o.gain,q=['jade','seal','amber','perle'].filter(k=>g[k]);modal(`<h2>${o.win?'Tu es au sommet !':o.won?`Étages montés : ${o.won}`:'L\'étage résiste…'}</h2>${q.length?`<div class="both huge">${q.map(k=>cur(k,g[k])).join('')}</div>`:''}<p>${o.win?(o.hard?'La Pagode n\'a plus aucun secret pour toi.':'Le mode difficile t\'attend.'):`Tu reprendras à l'étage ${o.lvl}. Faiblesse : ${WTYPES[pagWeak(o.lvl)].f}.`}</p>`,[...(o.win?[]:[['Réessayer','r',()=>{startPagode(o.hard);hud(true)}]]),['Retour à l\'aventure','',back[0][2]]]);
+    if(g.arme)modal(`<h2>${WTYPES[g.arme].n} !</h2><div class="rev one"><div class="card wc arm" style="${rc(bestTier())}">${wIn(g.arme+'_'+bestTier())}</div></div><p>${WTYPES[g.arme].d}. Son palier suit toujours ta meilleure arme.</p>`,[['Magnifique !','g']])}
   else if(o.kind==='hunt')modal(`<h2>Le château est touché !</h2><p>${o.won?`Vagues repoussées : ${o.won}.`:'Aucune vague repoussée cette fois.'} Tu reprendras à la vague ${o.wave}.</p>${o.amber?`<div class="big">${icon('ambre')}+${o.amber}</div>`:''}${o.jade?`<div class="big">${icon('jade')}+${o.jade}</div>`:''}<p>${S.amber>=RULES.petAmber?'Tu peux invoquer un compagnon !':'Fusionne tes armes et achète des skins pour aller plus loin.'}</p>`,[['Réessayer','r',()=>{startHunt();hud(true)}],["Retour à l'aventure",'',back[0][2]]]);
   else if(o.win)modal(`<h2>${o.won>1?`${o.won} dragons vaincus !`:'Dragon vaincu !'}</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le dragon de niveau ${o.lvl} t'a résisté : il lui restait ${Math.ceil(o.left*100)} % de vie.</p><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
   else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);

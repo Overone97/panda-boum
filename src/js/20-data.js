@@ -7,6 +7,7 @@ const WORLDS=[
  {n:'Volcan',boss:'lave',bam:['#5c4450','#8f6f7c','#3b2b35','#e8623a'],ex:ember,ground:'#c96f6a',tuft:'#a34f52',far:'#6b2f3a',bank:'#4a222d',cliff:'#3a2230',low:'#6e3540'}];
 // La mine : une grotte à cristaux, hors des mondes de l'aventure
 const CAVE={n:'Mine de jade',bam:['#45e0a2','#dcfff0','#109a66','#2fc98a'],ground:'#5d5a86',tuft:'#7f7bb0',far:'#2b2748',bank:'#221e3b',cliff:'#3a3560',low:'#191630'};
+const PAGODA={n:'Pagode des 100 étages',ex:'',bam:['#b3152b','#ff7a6b','#7a0f1f','#f2b632'],ground:'#c98d56',tuft:'#a86d3c',far:'#2d2140',bank:'#1c1430',cliff:'#7a1f2b',low:'#140d22'};
 // Matières des armes : [nom, fond de carte, couleur de l'arme, reflet]
 const RAR=[['Bambou','#d9e8b0','#8ed04b','#c6f07f'],['Pierre','#cfd3dc','#8d96a8','#c9d0dd'],['Bronze','#efc6a0','#c47a3c','#f0b27c'],['Fer','#bcd3ea','#5f86ad','#a9cbea'],
  ['Argent','#e6ecf7','#c3cfe3','#ffffff'],['Or','#ffe27a','#f5b52e','#fff0a0'],['Jade','#a5ecc6','#2fb87a','#a4ffd3'],['Rubis','#ff9d9d','#d92f4c','#ff96a5'],
@@ -19,7 +20,10 @@ const WTYPES={
  patate:{n:'Lance-patate',f:'Explosif',d:'Une patate qui explose en zone',pw:1.85,k:1.1,rate:.6},
  jaderay:{n:'Rayon de jade',f:'Laser',d:'Rayon continu qui brûle tout sur sa ligne',pw:1.86,k:.62,rate:1,boss:1.6},
  fusee:{n:'Fusées d\'artifice',f:'Missile',d:'Vise le groupe et fait une énorme explosion',pw:2.46,k:1.3,rate:.7},
- dragon:{n:'Tête de dragon',f:'Explosif perçant',d:'Explose, puis continue sa route',pw:3,k:1.25,rate:.8}};
+ dragon:{n:'Tête de dragon',f:'Explosif perçant',d:'Explose, puis continue sa route',pw:3,k:1.25,rate:.8},
+ // Hors des tirages et des fusions : elles viennent de la Pagode
+ yin:{n:'Croissant Yin',f:'Yin',d:'Rebondit d\'un ennemi à l\'autre',pw:3.2,k:.95,rate:1.1},
+ yang:{n:'Soleil Yang',f:'Yang',d:'Éclate en grande lumière',pw:3.2,k:1.45,rate:.8}};
 // Cinq familles par matière : les plus simples laissent la place aux plus fortes
 const WFAM=[['sarbacane','riz','baguettes','patate','jaderay'],['riz','baguettes','patate','jaderay','fusee'],['baguettes','patate','jaderay','fusee','dragon']];
 const fams=r=>WFAM[Math.floor(r/4)];

@@ -21,9 +21,9 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
   cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(sx*s.scale,sy*s.scale);cx.globalAlpha=alpha;
   cx.drawImage(s.c,s.vb[0],s.vb[1],s.vb[2],s.vb[3]);cx.restore();
 }
-const LANDS=[...WORLDS,CAVE];
+const LANDS=[...WORLDS,CAVE,PAGODA];
 const CRYSTAL=`<g transform="translate(0,-52) scale(2.1)">${ICONS.mine}</g>`;
-const wi=()=>G.mode==='mine'?5:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
+const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].bam,LANDS[i].ex),1);
 const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
@@ -96,8 +96,20 @@ function clearing(i){
     if(hash(n)<.72){cx.beginPath();cx.moveTo(X-5,Y);cx.quadraticCurveTo(X-6,Y-12,X-11,Y-17);cx.moveTo(X,Y);cx.lineTo(X+1,Y-22);cx.moveTo(X+5,Y);cx.quadraticCurveTo(X+7,Y-10,X+13,Y-14);cx.stroke()}
     else{cx.beginPath();cx.ellipse(X,Y,17,8,0,0,7);cx.fill()}}
 }
+// Étage de la Pagode : plancher laqué, bord rouge et grand symbole yin et yang
+function pagodaFloor(){
+  const x=toX(G.cu),y=toY(G.cu,0),r=G.rad+45,disc=(dy,q,f,l)=>{cx.beginPath();cx.arc(x,y+dy,q,0,7);cx.fillStyle=f;cx.fill();if(l){cx.lineWidth=l;cx.strokeStyle=INK;cx.stroke()}},h=G.hard;
+  cx.fillStyle=h?'#1d0a18':'#1a1230';cx.fillRect(0,0,WW,R.WH);
+  disc(84,r,h?'#3a0d18':'#5c1622',6);disc(38,r,h?'#5c1622':'#8f2331',6);disc(0,r,'#c8323f',6);disc(0,r-22,'#f0b93c');disc(0,r-30,h?'#8a5a48':'#d9a066',4);
+  cx.save();cx.beginPath();cx.arc(x,y,r-32,0,7);cx.clip();cx.strokeStyle='rgba(70,30,20,.2)';cx.lineWidth=4;for(let i=-9;i<10;i++){cx.beginPath();cx.moveTo(x+i*56,y-r);cx.lineTo(x+i*56,y+r);cx.stroke()}cx.restore();
+  // Lanternes sur le bord
+  for(let i=0;i<8;i++){const a=i*.785+.39,X=x+Math.cos(a)*(r-10),Y=y+Math.sin(a)*(r-10);draw(glow('lt','#ffb347'),X,Y-8,.9+Math.sin(G.time*2+i)*.06,undefined,0,.8);cx.fillStyle='#ffe08a';cx.strokeStyle=INK;cx.lineWidth=4;cx.beginPath();cx.ellipse(X,Y-8,13,16,0,0,7);cx.fill();cx.stroke()}
+  const q=r*.5;cx.save();cx.translate(x,y);cx.rotate(G.time*.05);cx.globalAlpha=.34;cx.fillStyle='#fff6e4';cx.beginPath();cx.arc(0,0,q,0,7);cx.fill();
+  cx.fillStyle='#2a1a3a';cx.beginPath();cx.arc(0,0,q,-1.571,1.571);cx.arc(0,q/2,q/2,1.571,-1.571);cx.arc(0,-q/2,q/2,1.571,-1.571,true);cx.fill();
+  cx.beginPath();cx.arc(0,-q/2,q*.14,0,7);cx.fill();cx.fillStyle='#fff6e4';cx.beginPath();cx.arc(0,q/2,q*.14,0,7);cx.fill();cx.restore();
+}
 // Feuilles, lucioles, neige, pollen ou braises selon le monde
-const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10],['#8dffd0',-.18,9]];
+const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10],['#8dffd0',-.18,9],['#ffb3c7',.3,12]];
 function ambient(i,dt){
   const [c,vy,sz]=AMB[i];
   while(R.amb.length<16)R.amb.push({x:Math.random()*700,y:Math.random()*R.H,p:Math.random()*6,s:rand(.5,1)});
@@ -118,9 +130,9 @@ const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pa
 const CONF=['#ff6b5a','#ffe066','#5cc8ff','#7be08a','#d99bff'];
 const puff=(x,y,s,c,l=.5,vx=0)=>part({k:'puff',x:x+rand(-12,12),y:y+rand(-12,12),vx:vx+rand(-50,50),vy:rand(-90,-20),s:s*rand(.7,1.2),c,life:l*rand(.8,1.2)});
 // ── Tirs ── chaque famille a sa couleur et sa signature ; chaque palier ajoute de la lumière, puis des éclairs
-const FAMC={sarbacane:['#ffe9a0','#fffbe0'],riz:['#fff0c9','#ffffff'],baguettes:['#ff8a5a','#ffe2c4'],patate:['#ffa63d','#fff0b0'],jaderay:['#3fe0a0','#d6ffec'],fusee:['#ff5fa8','#ffe066'],dragon:['#ff6a1f','#ffe066']};
-const tint=(w,r)=>r<4?FAMC[w]:[RAR[r][2],RAR[r][3]];
-const BOOM={patate:1,fusee:1.15,dragon:1};
+const FAMC={sarbacane:['#ffe9a0','#fffbe0'],riz:['#fff0c9','#ffffff'],baguettes:['#ff8a5a','#ffe2c4'],patate:['#ffa63d','#fff0b0'],jaderay:['#3fe0a0','#d6ffec'],fusee:['#ff5fa8','#ffe066'],dragon:['#ff6a1f','#ffe066'],yin:['#9a5cff','#e6d0ff'],yang:['#ffc93a','#fffbe6']};
+const tint=(w,r)=>r<4||isYY(w)?FAMC[w]:[RAR[r][2],RAR[r][3]];
+const BOOM={yang:1,patate:1,fusee:1.15,dragon:1};
 const sparks=(x,y,n,c,sp,a0=0,sw=6.3,o={})=>{for(let i=0;i<n;i++){const a=a0+(Math.random()-.5)*sw,v=sp*rand(.45,1);part({k:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:520,c:pick(c),s:rand(2.5,4.5),life:rand(.18,.38),...o})}};
 // Marques au sol laissées par les explosions
 const scorch=(e,s,c)=>{R.marks=R.marks||[];if(R.marks.length>12)R.marks.shift();R.marks.push({u:e.u,v:e.v,s,c,t:0})};
@@ -172,6 +184,8 @@ function onEvent(e){
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
     case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
+    case 'floor':banner(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
+    case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
     case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
@@ -204,7 +218,7 @@ function render(dt){
   R.flash=Math.max(0,R.flash-dt*1.8);
   cx.setTransform(1,0,0,1,0,0);if(!G.round)cx.drawImage(background(i),0,0);
   cx.setTransform(q*Z,0,0,q*Z,0,0);
-  if(G.round)clearing(i);else scenery(i);
+  if(i===6)pagodaFloor();else if(G.round)clearing(i);else scenery(i);
   drawMarks(dt);
   const L=[];
   for(const t of G.trees)L.push([toY(t.u,t.v),()=>drawTree(t,i)]);
@@ -231,7 +245,7 @@ function render(dt){
 }
 // Projectile : l'objet se reconnaît aux premiers paliers, s'enflamme ensuite, puis devient pure énergie.
 // La traînée suit les vraies positions passées du tir.
-const TRAIL={sarbacane:[7,5],riz:[5,5],baguettes:[8,7],patate:[9,13],fusee:[11,12],dragon:[13,15]};
+const TRAIL={sarbacane:[7,5],riz:[5,5],baguettes:[8,7],patate:[9,13],fusee:[11,12],dragon:[13,15],yin:[10,8],yang:[9,10]};
 function drawShot(s,x,y,a){
   const r=s.r,w=s.w,[c,c2]=tint(w,r),z=(s.crit?1.25:1)*(w==='riz'?.72:1),[n,wd0]=TRAIL[w]||[7,8],wd=wd0*z*(1+r*.13);
   const T=s.tr=s.tr||[];T.push(x,y);if(T.length>(n+r)*2)T.splice(0,2);
@@ -242,8 +256,8 @@ function drawShot(s,x,y,a){
     if(r<3&&!BOOM[w])ribbon(.7,c2,.6);else{ribbon(1.05,c,.6);ribbon(.5,c2,.95)}cx.globalAlpha=1;
   }
   if(r>1||BOOM[w]){cx.globalCompositeOperation=add?'lighter':'source-over';draw(glow('g'+c,c),x,y,(.3+r*.055)*z*(BOOM[w]?1.25:1),undefined,0,.8);cx.globalCompositeOperation='source-over'}
-  if(r<6)draw(shotSprite(w),x,y,z*(1+r*.05),undefined,w==='patate'?G.time*14:a,r<4?1:.8);
-  if(r>=4){
+  if(r<6||isYY(w))draw(shotSprite(w),x,y,z*(1+r*.05),undefined,w==='patate'||isYY(w)?G.time*14:a,r<4?1:.8);
+  if(r>=4&&!isYY(w)){
     cx.save();cx.translate(x,y);cx.rotate(a);const h=wd*(BOOM[w]?.95:1.1),blade=(L,H,o)=>{cx.beginPath();cx.moveTo(L,o);cx.quadraticCurveTo(0,o-H,-L*.8,o);cx.quadraticCurveTo(0,o+H,L,o);cx.fill()};
     for(const [q,col] of [[1,c],[.55,'#fff']]){cx.fillStyle=col;
       if(w==='sarbacane')blade(30*q+r*2,h*1.5*q,0);else if(w==='baguettes'){blade(38*q+r*2,h*.9*q,-h*.7);blade(38*q+r*2,h*.9*q,h*.7)}

@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -15,7 +15,7 @@ function loadState(){
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
-  newSeason();
+  newSeason();newPagoda();
   if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0}
 }
@@ -60,7 +60,7 @@ const boostAll=()=>boostOn('p')&&boostOn('v')&&boostOn('r');
 const boostMult=k=>boostOn(k)?(boostAll()?4:2):1;
 function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.max(n,S.boost[k])+RULES.boostStep*1000);const ok=t-S.boost[k]>1000;S.boost[k]=t;return ok}
 // Puissance permanente : la seule qui compte dans les raids
-const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p');
+const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p')*harmony();
 const upMult=k=>Math.pow(RULES.up[k][2],S.lv[k]-1);
 const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r');
 const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v');
@@ -68,7 +68,7 @@ const hitDamage=(raid)=>5*perma()*(raid?1:upMult('p')*boostMult('p'));
 
 // Cadence brute, puis fiche d'une arme : au-delà de la cadence maximale, le surplus passe en dégâts
 const weaponRate=(k,flat)=>{const w=wpn(k);return RULES.baseRate*(flat?1:speedMult())*WTYPES[w.t].rate*wRate(w.r)};
-function weaponStats(k,i=-1){const w=wpn(k),r=weaponRate(k),shown=Math.min(RULES.maxRate,r);return {dmg:hitDamage()*(1+(i<0?0:starBonus(S.star[i])))*wMult(w.r)*WTYPES[w.t].k*Math.max(1,r/RULES.maxRate),every:1/shown}}
+function weaponStats(k,i=-1){const w=wpn(k),r=weaponRate(k),shown=Math.min(RULES.maxRate,r);return {dmg:hitDamage()*(1+(i<0?0:starBonus(S.star[i])))*wMult(w.r)*yyMult(w.t)*WTYPES[w.t].k*Math.max(1,r/RULES.maxRate),every:1/shown}}
 
 function upCost(k,n=1){const [b,g]=RULES.up[k];return b*Math.pow(g,S.lv[k]-1)*(Math.pow(g,n)-1)/(g-1)}
 function upCount(k,mode){
@@ -92,10 +92,10 @@ function buySkin(id){
   const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;S.skins.push(id);return true;
 }
 
-function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;fixEquip();return isNew}
+function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
 // Une invocation donne toujours une arme du palier 1 : les paliers supérieurs viennent seulement des fusions
 const rollWeapon=()=>pick(fams(0))+'_0';
-const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
+const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw*yyMult(w.t)};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i]));
 const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
@@ -130,7 +130,7 @@ const syncBag=()=>S.bag=tidy(S.bag,Object.fromEntries(Object.keys(S.inv).sort((a
 const syncPetBag=()=>S.petBag=tidy(S.petBag,Object.fromEntries(PETS.map((_,i)=>PETS.length-1-i).map(r=>['r'+r,petFree(r)])));
 const bagFull=()=>!syncBag().includes(null);
 // Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard
-const sameTier=(a,b)=>wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
+const sameTier=(a,b)=>!isYY(a)&&!isYY(b)&&wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
@@ -141,7 +141,7 @@ const autoMergeOpen=()=>RULES.autoMergeFree||S.autoMergeOwned;
 function autoMergeStep(){
   const B=syncBag();
   for(let r=0;r<RAR.length-1;r++){
-    const l=B.flatMap((k,i)=>k&&wpn(k).r===r?[i]:[]);if(l.length<2)continue;
+    const l=B.flatMap((k,i)=>k&&!isYY(k)&&wpn(k).r===r?[i]:[]);if(l.length<2)continue;
     let a=l[0],b=l[1];for(const i of l){const j=l.find(j=>j>i&&B[j]===B[i]);if(j!==undefined){a=i;b=j;break}}
     const n=merge(B[a],B[b]);S.bag[a]=n;S.bag[b]=null;syncBag();return n;
   }

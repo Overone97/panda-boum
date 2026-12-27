@@ -1,6 +1,6 @@
 // Le jeu marche sans réseau après la première visite. Page : réseau d'abord, pour recevoir les mises à jour.
 // Les autres jeux du studio partagent ce domaine : on ne touche qu'aux caches « panda-boum- ».
-const CACHE = 'panda-boum-377cfb93ff';
+const CACHE = 'panda-boum-48ceedae7f';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './vendor/supabase.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('panda-boum-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

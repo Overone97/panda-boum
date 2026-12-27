@@ -193,6 +193,9 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .podium svg{width:calc(150*var(--k));height:calc(150*var(--k))}.lien{display:block;color:#1d7a4c;margin:calc(14*var(--k)) 0}
 #sheet .body>.btn,#sheet .body>div>.btn+.btn{margin:calc(6*var(--k)) calc(8*var(--k)) calc(6*var(--k)) 0}
 .box .both{margin:calc(4*var(--k)) 0}.both{display:inline-flex;gap:calc(10*var(--k));align-items:center;justify-content:center;flex-wrap:wrap}
+.tower{display:flex;align-items:center;justify-content:center;gap:calc(26*var(--k));background:linear-gradient(#3a2a5e,#7a2b3c)!important}.tower.hard{background:linear-gradient(#1a0d1f,#5c1622)!important}.tower svg{width:calc(170*var(--k))!important;height:calc(170*var(--k))!important;flex:none}.tower>div{display:grid;gap:calc(6*var(--k));text-align:left}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--k));margin:calc(12*var(--k)) 0}.duo .card{display:grid;justify-items:center;gap:calc(6*var(--k));padding:calc(12*var(--k))}.duo .card.off>svg{filter:brightness(0) opacity(.35)}.duo em{font-style:normal;font-size:calc(24*var(--k))}
+.huge{font-size:calc(40*var(--k))}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Panda Boum"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -386,6 +389,56 @@ Auto|Auto
 Max|Max
 Améliorations automatiques|Automatic upgrades
 Améliorations à la main|Manual upgrades
+Pagode|Pagoda
+Pagode des # étages|Pagoda of # floors
+Étage #|Floor #
+Étage # · Difficile|Floor # · Hard
+Normal|Normal
+Difficile|Hard
+Sommet atteint !|Top reached!
+Faiblesse|Weakness
+Faiblesse : Simple|Weakness: Simple
+Faiblesse : Pompe|Weakness: Pump
+Faiblesse : Perçant|Weakness: Piercing
+Faiblesse : Explosif|Weakness: Explosive
+Faiblesse : Laser|Weakness: Laser
+Faiblesse : Missile|Weakness: Missile
+Faiblesse : Explosif perçant|Weakness: Piercing blast
+Résiste|Resists
+Record : #|Record: #
+Grimper|Climb
+Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas. Dans # j, tout le monde repart de l'étage # et les gains reviennent.|Climb in one go until a floor stops you, as often as you like. As in raids, bamboo upgrades do not count. In # d, everyone restarts from floor # and rewards come back.
+Armes Yin et Yang|Yin and Yang weapons
+Leur palier suit toujours ta meilleure arme.|Their tier always follows your best weapon.
+Les deux ensemble : dégâts # pour toute la bande.|Both together: damage # for the whole squad.
+Croissant Yin|Yin Crescent
+Soleil Yang|Yang Sun
+Croissant Yin !|Yin Crescent!
+Soleil Yang !|Yang Sun!
+Yin|Yin
+Yang|Yang
+Rebondit d'un ennemi à l'autre|Bounces from foe to foe
+Éclate en grande lumière|Bursts into bright light
+Rebondit d'un ennemi à l'autre. Son palier suit toujours ta meilleure arme.|Bounces from foe to foe. Its tier always follows your best weapon.
+Éclate en grande lumière. Son palier suit toujours ta meilleure arme.|Bursts into bright light. Its tier always follows your best weapon.
+Tes perles : #|Your pearls: #
+Chaque niveau : dégâts #|Each level: damage #
+Atteins l'étape #-# pour ouvrir la Pagode|Reach stage #-# to open the Pagoda
+Atteins l'étage # pour ouvrir le mode difficile|Reach floor # to open hard mode
+Sommet atteint ! Reviens le mois prochain|Top reached! Come back next month
+Pas assez de perles : bats les gardiens de la Pagode|Not enough pearls: beat the Pagoda guardians
+La Pagode est ouverte : grimpe le plus haut possible|The Pagoda is open: climb as high as you can
+Yin et Yang ne fusionnent pas : ils grandissent avec tes autres armes|Yin and Yang do not merge: they grow with your other weapons
+Niveau # sur #. Son palier suit toujours ta meilleure arme.|Level # of #. Its tier always follows your best weapon.
+Yin et Yang ensemble : dégâts # pour toute la bande.|Yin and Yang together: damage # for the whole squad.
+Tu es au sommet !|You reached the top!
+Étages montés : #|Floors climbed: #
+L'étage résiste…|This floor holds…
+La Pagode n'a plus aucun secret pour toi.|The Pagoda has no secrets left for you.
+Le mode difficile t'attend.|Hard mode awaits.
+Magnifique !|Beautiful!
+Gardien Yin|Yin Guardian
+Gardien Yang|Yang Guardian
 Raid niveau #|Raid level #
 Vague #|Wave #
 Étape #|Stage #
@@ -1048,6 +1101,28 @@ const allyArt=()=>{
 };
 const W1=(d,o)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="${o}"/>`;
 
+// ── 16-yinyang.js
+// Pagode : armes Yin et Yang, perles, gardiens et icône. Noir et blanc, comme les pandas.
+const YYC=(x,y,r,o='#1d1026')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0" stroke="${o}" stroke-width="${Math.max(1.4,r*.12)}"/><path d="M${x} ${y-r}A${r} ${r} 0 0 1 ${x} ${y+r}A${r/2} ${r/2} 0 0 1 ${x} ${y}A${r/2} ${r/2} 0 0 0 ${x} ${y-r}Z" fill="#2a2140"/><circle cx="${x}" cy="${y-r/2}" r="${r*.16}" fill="#2a2140"/><circle cx="${x}" cy="${y+r/2}" r="${r*.16}" fill="#fffaf0"/>`;
+const isYY=k=>k==='yin'||k==='yang'||/^(yin|yang)_/.test(k);
+Object.assign(ICONS,{
+ perle:O(0,0,27,gr('#ffffff','#b9a7ff'),'#33205c')+YYC(0,0,21,'#33205c')+W('M-20 -9Q-15 -19 -5 -22',.9,3),
+ pagode:V('M-19 27V12H19V27Z',gv('#ffe9c4','#d9a765'),'#5a2b0c')+V('M-5 27V18Q0 13 5 18V27Z','#4a1d10','#2e0f06',1.6)+V('M-31 14Q-22 11 -18 4H18Q22 11 31 14L27 17H-27Z',gv('#ff7a6b','#b3152b'),'#4c0614')+V('M-14 4V-4H14V4Z',gv('#ffe9c4','#d9a765'),'#5a2b0c')+V('M-25 -3Q-17 -5 -13 -12H13Q17 -5 25 -3L22 0H-22Z',gv('#ff7a6b','#b3152b'),'#4c0614')+V('M-9 -12V-18H9V-12Z',gv('#ffe9c4','#d9a765'),'#5a2b0c')+V('M-19 -16Q-8 -19 0 -30Q8 -19 19 -16L16 -13H-16Z',gv('#ff7a6b','#b3152b'),'#4c0614')+O(0,-29,3,GOLDR,GO,1.6)+W('M-22 11.500H20M-16 -5.500H14',.4,1.8)});
+Object.assign(WEAPONS,{
+ // Croissant Yin : laque noire, grande lame en lune
+ yin:r=>{const k=gunKit(r),B=met('#4a3f78'),L='#160d28';return k.stock()+k.grip()+halo(88,0,36,'#9a5cff',.8)+RR(24,-7,44,14,4,B,L)+k.band(26,10)
+  +V('M56 -38Q106 -30 106 0Q106 30 56 38Q82 20 82 0Q82 -20 56 -38Z',gv('#c9a8ff','#6a3fd0','#2b1660'),L)+W('M70 -28Q95 -20 97 -2',.8,2.6)+RR(-38,-13,66,26,7,B,L)+V('M-34 -13H14L22 -3H-28Z',k.m,k.o,1.8)+W('M-30 -10H10',.6,2)+k.band(46,9,5)+k.vent(8,6)+YYC(-10,3,9.5,k.to)+k.fin(-24,-13,.8)+k.glow(100,0,18,'#e6d0ff')},
+ // Soleil Yang : laque blanche, disque d'or à rayons
+ yang:r=>{const k=gunKit(r),B=met('#f3ead6'),L='#6b4a1e',S8=Array.from({length:10},(_,i)=>`<path d="M84 -27L89 -17H79Z" fill="#ffb81f" stroke="${L}" stroke-width="1.6" stroke-linejoin="round" transform="rotate(${i*36} 84 0)"/>`).join('');return k.stock()+k.grip()+halo(84,0,40,'#ffd75e',.85)+RR(24,-9,46,18,5,B,L)+k.band(26,12)
+  +S8+O(84,0,18.5,GOLD,GO)+O(84,0,12.5,gr('#ffffff','#ffe27a'),GO,1.6)+W('M74 -8Q78 -14 86 -14',.9,2.4)+RR(-38,-13,66,26,7,B,L)+V('M-34 -13H14L22 -3H-28Z',k.m,k.o,1.8)+W('M-30 -10H10',.6,2)+k.band(52,11,5)+k.vent(8,6)+YYC(-10,3,9.5,k.to)+k.fin(-24,-13,.8)}});
+Object.assign(SHOTS,{
+ yin:V('M-14 -20Q22 -16 22 0Q22 16 -14 20Q4 9 4 0Q4 -9 -14 -20Z',gv('#e6d0ff','#6a3fd0'),'#1d0f3a',3),
+ yang:Array.from({length:8},(_,i)=>`<path d="M0 -23L5 -13H-5Z" fill="#ffb81f" stroke="#8a4a08" stroke-width="2" transform="rotate(${i*45})"/>`).join('')+O(0,0,14,gr('#ffffff','#ffe27a'),'#8a4a08',2.6)});
+// Les gardiens de la Pagode : deux lions de pierre, l'un noir, l'autre blanc
+const recolor=(s,m)=>Object.keys(m).reduce((a,c)=>a.replaceAll(c,m[c]),s);
+BOSS.gyin=['Gardien Yin',recolor(BOSS.lion[1],{'#5f9e7e':'#7d52e0','#a9b3c4':'#3d3560','#c3ccd9':'#51477d','#7d8799':'#2b2447','#d63b4a':'#f4efff','#f7c948':'#2b2447'})];
+BOSS.gyang=['Gardien Yang',recolor(BOSS.lion[1],{'#5f9e7e':'#ffc94a','#a9b3c4':'#f6ecd6','#c3ccd9':'#fffaf0','#7d8799':'#d9a94e','#d63b4a':'#2b2447','#f7c948':'#fffaf0'})];
+
 // ── 20-data.js
 // Règles et chiffres du jeu
 const WORLDS=[
@@ -1058,6 +1133,7 @@ const WORLDS=[
  {n:'Volcan',boss:'lave',bam:['#5c4450','#8f6f7c','#3b2b35','#e8623a'],ex:ember,ground:'#c96f6a',tuft:'#a34f52',far:'#6b2f3a',bank:'#4a222d',cliff:'#3a2230',low:'#6e3540'}];
 // La mine : une grotte à cristaux, hors des mondes de l'aventure
 const CAVE={n:'Mine de jade',bam:['#45e0a2','#dcfff0','#109a66','#2fc98a'],ground:'#5d5a86',tuft:'#7f7bb0',far:'#2b2748',bank:'#221e3b',cliff:'#3a3560',low:'#191630'};
+const PAGODA={n:'Pagode des 100 étages',ex:'',bam:['#b3152b','#ff7a6b','#7a0f1f','#f2b632'],ground:'#c98d56',tuft:'#a86d3c',far:'#2d2140',bank:'#1c1430',cliff:'#7a1f2b',low:'#140d22'};
 // Matières des armes : [nom, fond de carte, couleur de l'arme, reflet]
 const RAR=[['Bambou','#d9e8b0','#8ed04b','#c6f07f'],['Pierre','#cfd3dc','#8d96a8','#c9d0dd'],['Bronze','#efc6a0','#c47a3c','#f0b27c'],['Fer','#bcd3ea','#5f86ad','#a9cbea'],
  ['Argent','#e6ecf7','#c3cfe3','#ffffff'],['Or','#ffe27a','#f5b52e','#fff0a0'],['Jade','#a5ecc6','#2fb87a','#a4ffd3'],['Rubis','#ff9d9d','#d92f4c','#ff96a5'],
@@ -1070,7 +1146,10 @@ const WTYPES={
  patate:{n:'Lance-patate',f:'Explosif',d:'Une patate qui explose en zone',pw:1.85,k:1.1,rate:.6},
  jaderay:{n:'Rayon de jade',f:'Laser',d:'Rayon continu qui brûle tout sur sa ligne',pw:1.86,k:.62,rate:1,boss:1.6},
  fusee:{n:'Fusées d\'artifice',f:'Missile',d:'Vise le groupe et fait une énorme explosion',pw:2.46,k:1.3,rate:.7},
- dragon:{n:'Tête de dragon',f:'Explosif perçant',d:'Explose, puis continue sa route',pw:3,k:1.25,rate:.8}};
+ dragon:{n:'Tête de dragon',f:'Explosif perçant',d:'Explose, puis continue sa route',pw:3,k:1.25,rate:.8},
+ // Hors des tirages et des fusions : elles viennent de la Pagode
+ yin:{n:'Croissant Yin',f:'Yin',d:'Rebondit d\'un ennemi à l\'autre',pw:3.2,k:.95,rate:1.1},
+ yang:{n:'Soleil Yang',f:'Yang',d:'Éclate en grande lumière',pw:3.2,k:1.45,rate:.8}};
 // Cinq familles par matière : les plus simples laissent la place aux plus fortes
 const WFAM=[['sarbacane','riz','baguettes','patate','jaderay'],['riz','baguettes','patate','jaderay','fusee'],['baguettes','patate','jaderay','fusee','dragon']];
 const fams=r=>WFAM[Math.floor(r/4)];
@@ -1183,7 +1262,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1195,7 +1274,7 @@ function loadState(){
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
-  newSeason();
+  newSeason();newPagoda();
   if(S.day!==today()){S.day=today();S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0}
 }
@@ -1240,7 +1319,7 @@ const boostAll=()=>boostOn('p')&&boostOn('v')&&boostOn('r');
 const boostMult=k=>boostOn(k)?(boostAll()?4:2):1;
 function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.max(n,S.boost[k])+RULES.boostStep*1000);const ok=t-S.boost[k]>1000;S.boost[k]=t;return ok}
 // Puissance permanente : la seule qui compte dans les raids
-const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p');
+const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p')*harmony();
 const upMult=k=>Math.pow(RULES.up[k][2],S.lv[k]-1);
 const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r');
 const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v');
@@ -1248,7 +1327,7 @@ const hitDamage=(raid)=>5*perma()*(raid?1:upMult('p')*boostMult('p'));
 
 // Cadence brute, puis fiche d'une arme : au-delà de la cadence maximale, le surplus passe en dégâts
 const weaponRate=(k,flat)=>{const w=wpn(k);return RULES.baseRate*(flat?1:speedMult())*WTYPES[w.t].rate*wRate(w.r)};
-function weaponStats(k,i=-1){const w=wpn(k),r=weaponRate(k),shown=Math.min(RULES.maxRate,r);return {dmg:hitDamage()*(1+(i<0?0:starBonus(S.star[i])))*wMult(w.r)*WTYPES[w.t].k*Math.max(1,r/RULES.maxRate),every:1/shown}}
+function weaponStats(k,i=-1){const w=wpn(k),r=weaponRate(k),shown=Math.min(RULES.maxRate,r);return {dmg:hitDamage()*(1+(i<0?0:starBonus(S.star[i])))*wMult(w.r)*yyMult(w.t)*WTYPES[w.t].k*Math.max(1,r/RULES.maxRate),every:1/shown}}
 
 function upCost(k,n=1){const [b,g]=RULES.up[k];return b*Math.pow(g,S.lv[k]-1)*(Math.pow(g,n)-1)/(g-1)}
 function upCount(k,mode){
@@ -1272,10 +1351,10 @@ function buySkin(id){
   const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;S.skins.push(id);return true;
 }
 
-function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;fixEquip();return isNew}
+function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
 // Une invocation donne toujours une arme du palier 1 : les paliers supérieurs viennent seulement des fusions
 const rollWeapon=()=>pick(fams(0))+'_0';
-const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
+const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw*yyMult(w.t)};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+starBonus(S.star[i]));
 const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
@@ -1310,7 +1389,7 @@ const syncBag=()=>S.bag=tidy(S.bag,Object.fromEntries(Object.keys(S.inv).sort((a
 const syncPetBag=()=>S.petBag=tidy(S.petBag,Object.fromEntries(PETS.map((_,i)=>PETS.length-1-i).map(r=>['r'+r,petFree(r)])));
 const bagFull=()=>!syncBag().includes(null);
 // Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard
-const sameTier=(a,b)=>wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
+const sameTier=(a,b)=>!isYY(a)&&!isYY(b)&&wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
@@ -1321,7 +1400,7 @@ const autoMergeOpen=()=>RULES.autoMergeFree||S.autoMergeOwned;
 function autoMergeStep(){
   const B=syncBag();
   for(let r=0;r<RAR.length-1;r++){
-    const l=B.flatMap((k,i)=>k&&wpn(k).r===r?[i]:[]);if(l.length<2)continue;
+    const l=B.flatMap((k,i)=>k&&!isYY(k)&&wpn(k).r===r?[i]:[]);if(l.length<2)continue;
     let a=l[0],b=l[1];for(const i of l){const j=l.find(j=>j>i&&B[j]===B[i]);if(j!==undefined){a=i;b=j;break}}
     const n=merge(B[a],B[b]);S.bag[a]=n;S.bag[b]=null;syncBag();return n;
   }
@@ -1485,7 +1564,7 @@ const alive=()=>G.trees.filter(t=>t.hp>0);
 // sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
 const VMIN=-190,VMAX=300,LEASH=230,SIGHT=600;
 const pandaAt=p=>({u:p.u===undefined?G.cam+POS[p.i][0]:p.u,v:p.v===undefined?POS[p.i][1]:p.v});
-const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150};
+const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150,yin:215,yang:190};
 function chooseTarget(p,L){
   const o=G.pandas.filter(x=>x!==p),m=G.mid||{u:G.cam,v:0};let best=null,bd=1e9;
   for(const t of L){
@@ -1566,7 +1645,7 @@ function target(p){
   return best;
 }
 // Raid et chasse : seule la puissance permanente compte
-const flatMode=()=>G.mode==='raid'||G.mode==='hunt';
+const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode';
 function fire(p,extra){
   let t=S.eq[p.i]&&target(p);if(!t||p.stun>0)return false;
   const w=wpn(S.eq[p.i]);
@@ -1574,7 +1653,7 @@ function fire(p,extra){
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
   let d=hitDamage(flatMode())*wMult(w.r)*T.k*over;
   const crit=Math.random()<critRate();if(crit)d*=critMult();
-  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=1+starBonus(S.star[p.i]);
+  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(1+starBonus(S.star[p.i]))*yyMult(w.t)*pagHit(w.t);
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
@@ -1596,7 +1675,7 @@ function hit(t,d,crit){
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
-  if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)waveWon();return}
+  if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
     if(!alive().length){const j=G.dug?1:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
@@ -1617,6 +1696,12 @@ function land(s){
   if(s.w==='patate')area(135,s.d);
   else if(s.w==='fusee')area(170,s.d*.9);
   else if(s.w==='dragon'){area(120,s.d);if(t.hp<=0){const n=alive().filter(x=>(G.round||x.u>=t.u-40)).sort((a,b)=>Math.hypot(a.u-t.u,a.v-t.v)-Math.hypot(b.u-t.u,b.v-t.v)).slice(0,2);for(const x of n)hit(x,s.d*1.2,s.crit)}}
+  else if(s.w==='yang'){area(150,s.d*.9);if(t.boss||t.king)hit(t,s.d*.4,false)}
+  else if(s.w==='yin'){
+    // Le croissant saute d'ennemi en ennemi ; seul face à un boss, il le coupe deux fois
+    hit(t,s.d,s.crit);const seen=[...(s.seen||[]),t],n=seen.length<4&&alive().filter(x=>!seen.includes(x)&&inRange(x)&&Math.hypot(x.u-t.u,x.v-t.v)<330).sort((a,b)=>Math.hypot(a.u-t.u,a.v-t.v)-Math.hypot(b.u-t.u,b.v-t.v))[0];
+    if(n)G.shots.push({p:s.p,w:'yin',r:s.r,a:{u:t.u,v:t.v},m:[0,-60],t:n,q:0,d:s.d*.85,crit:s.crit,bend:40,seen});else if(seen.length<2)hit(t,s.d*.8,false);
+  }
   else if(s.w==='baguettes'){
     hit(t,s.d,s.crit);
     const l=alive().filter(x=>x!==t&&(G.round?Math.hypot(x.u-t.u,x.v-t.v)<170:x.u>=t.u-20&&x.u<t.u+300&&Math.abs(x.v-t.v)<75)).sort((a,b)=>a.u-b.u).slice(0,2);
@@ -1648,6 +1733,7 @@ function step(dt){
   if(G.mode==='stage')G.earnT+=dt;else G.earn=G.earnT=0;if(G.earnT>=20){S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
   if(G.mode==='hunt'){moveFoes(dt);if(G.over)return}
+  if(G.mode==='pagode')moveGuards(dt);
   moveSquad(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
@@ -1669,11 +1755,12 @@ function step(dt){
     if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*115;if(m.off<-520)G.thief=null}
     else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+720,off:720,v:rand(190,250),hp:3,hurt:0};emit('thiefIn',{})}
   }else G.thief=null;
-  if(G.mode==='raid'&&G.nextIn>0&&(G.nextIn-=dt)<=0){raidBoss();return}
+  if(G.nextIn>0&&(G.mode==='raid'||G.mode==='pagode')&&(G.nextIn-=dt)<=0){G.mode==='raid'?raidBoss():pagFloor();return}
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
       if(G.mode==='mine'){endMine();return}
+      if(G.mode==='pagode'){G.over={kind:'pagode',win:false,lvl:G.lvl,hard:G.hard,won:G.won,gain:G.gain};return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b.hp/b.max};return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
@@ -1693,6 +1780,69 @@ function step(dt){
   }
 }
 function challengeBoss(){if(S.farm&&G.mode==='stage'){S.farm=false;S.s=S.s-S.s%5+4;startStage()}}
+
+// ── 45-pagode.js
+// Pagode des 100 étages : normal, puis difficile. On y grimpe d'une traite jusqu'à l'étage qui résiste, sans limite d'entrées.
+// Seule la force permanente compte, comme en raid. Chaque étage paie une fois par saison (un mois). Aucun hasard dans les gains.
+const PAG={top:100,from:12,hardAt:50,time:45,next:.9,yin:20,yang:40,max:10,harmony:1.25,
+ // Force de bande demandée. Le difficile commence là où le normal devient sérieux
+ need:(n,h)=>170*Math.pow(1.5,n-1+(h?45:0)),
+ count:n=>5+Math.floor(n%10*.7),cost:l=>l};
+const YYS=['yin','yang'],pagDone=h=>S.pag[h?'h':'n'],pagHardOpen=()=>S.pagMax[0]>=PAG.hardAt;
+const yyMult=t=>S.yy[t]?1+.1*(S.yy[t]-1):1;
+const harmony=()=>S.eq.some(k=>k&&k.startsWith('yin'))&&S.eq.some(k=>k&&k.startsWith('yang'))?PAG.harmony:1;
+const bestTier=()=>Object.keys(S.disc).reduce((a,k)=>isYY(k)?a:Math.max(a,wpn(k).r),0);
+// Une arme Yin ou Yang ne fusionne pas : son palier suit toujours la meilleure arme trouvée par le joueur
+function syncYY(){
+  const r=bestTier();
+  for(const t of YYS)if(S.yy[t]){
+    const n=t+'_'+r,old=Object.keys(S.inv).find(k=>k.startsWith(t+'_')&&S.inv[k]>0);if(old===n)continue;
+    if(old){delete S.inv[old];S.eq=S.eq.map(k=>k===old?n:k);S.bag=S.bag.map(k=>k===old?n:k)}
+    S.inv[n]=1;
+  }
+}
+function upYY(t){const l=S.yy[t];if(!l||l>=PAG.max||S.perle<PAG.cost(l))return false;S.perle-=PAG.cost(l);S.yy[t]++;return true}
+// Faiblesse : une famille d'armes par tranche de 10 étages fait le double. En difficile, une autre fait la moitié
+const pagWeak=n=>fams(bestTier())[Math.floor((n-1)/10)*2%5],pagTough=n=>fams(bestTier())[(Math.floor((n-1)/10)*2+3)%5];
+const pagHit=t=>G.mode!=='pagode'?1:t===pagWeak(G.lvl)?2:G.hard&&t===pagTough(G.lvl)?.5:1;
+function pagGift(n,h){
+  const g={};
+  if(n%10===0){g.jade=30+n/2;g.perle=h?2:1}else if(n%5===0)g.seal=6+Math.floor(n/10);else if(n%2)g.amber=10+Math.floor(n/2);else g.jade=5;
+  if(!h)for(const t of YYS)if(n===PAG[t]&&!S.yy[t])g.arme=t;
+  return g;
+}
+function newPagoda(){if(S.pag.k!==seasonKey())S.pag={k:seasonKey(),n:0,h:0}}
+function startPagode(h){
+  if(pagDone(h)>=PAG.top||h&&!pagHardOpen())return false;
+  view(true);G.mode='pagode';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.clearT=0;G.over=null;G.hard=!!h;G.lvl=pagDone(h)+1;G.won=0;G.gain={};G.nextIn=0;
+  G.cu=G.cam+MIDU;G.rad=430;pagFloor();return true;
+}
+function pagFloor(){
+  const n=G.lvl,king=n%10===0,c=king?5:PAG.count(n),hp=PAG.need(n,G.hard)*22,open=FOES.filter(f=>n>=f[4]*2-1),a0=Math.random()*6.283;G.timer=PAG.time;
+  const foe=(k,a,d,hp,o)=>addTree(G.cu+Math.cos(a)*d,Math.sin(a)*d,hp,{mob:true,foe:k,cd:rand(.5,2),...o});
+  for(let i=0;i<c-(king?1:0);i++){const f=open[(i+n)%open.length];foe(f[0],a0+i*2.4,rand(270,390),hp*(king?.08:1/c),{sp:f[2],z:f[3]})}
+  if(king)foe(n%20?'gyin':'gyang',-1.57,250,hp*.68,{king:true,sp:34,r:80,z:1});
+  G.done=0;G.total=c;if(!G.won||king||n%10===1)emit('floor',{n,king:king&&(n%20?'gyin':'gyang')});
+}
+function pagWon(){
+  const n=G.lvl,h=G.hard,g=pagGift(n,h);S.pag[h?'h':'n']=n;S.pagMax[h?1:0]=Math.max(S.pagMax[h?1:0],n);G.won++;
+  for(const k in g)if(k!=='arme'){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}
+  if(g.arme){S.yy[g.arme]=1;G.gain.arme=g.arme;syncYY();fixEquip()}
+  if(n%10===0)passXp(PASS.raid);
+  emit('floorWon',{n});
+  if(n>=PAG.top){G.over={kind:'pagode',win:true,lvl:n,hard:h,won:G.won,gain:G.gain};return}
+  G.lvl++;G.nextIn=PAG.next;
+}
+// Les gardiens foncent sur le panda le plus proche et l'étourdissent un instant
+function moveGuards(dt){
+  for(const t of alive()){
+    let p=null,d=1e9;for(const x of G.pandas){const l=Math.hypot(x.u-t.u,x.v-t.v);if(l<d){d=l;p=x}}if(!p||p.u===undefined)continue;
+    t.cd-=dt;const near=t.king?130:78,back=t.cd>2.2?-1.6:1,v=t.sp*back*dt;
+    if(d>near||back<0){t.u+=(p.u-t.u)/d*v;t.v+=(p.v-t.v)/d*v}
+    else if(t.cd<=0){t.cd=3;p.stun=t.king?1.3:.8;emit('stun',{p:p.i})}
+    const a=t.u-G.cu,l=Math.hypot(a,t.v),m=G.rad-20;if(l>m){t.u=G.cu+a/l*m;t.v*=m/l}
+  }
+}
 
 // ── 50-render.js
 // Affichage : tout ce qui bouge est dessiné sur un canvas, à partir d'images préparées
@@ -1718,9 +1868,9 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
   cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(sx*s.scale,sy*s.scale);cx.globalAlpha=alpha;
   cx.drawImage(s.c,s.vb[0],s.vb[1],s.vb[2],s.vb[3]);cx.restore();
 }
-const LANDS=[...WORLDS,CAVE];
+const LANDS=[...WORLDS,CAVE,PAGODA];
 const CRYSTAL=`<g transform="translate(0,-52) scale(2.1)">${ICONS.mine}</g>`;
-const wi=()=>G.mode==='mine'?5:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
+const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:WORLDS.indexOf(G.mode==='stage'?world():G.mode==='arena'?WORLDS[(G.lvl-1)%5]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].bam,LANDS[i].ex),1);
 const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
@@ -1793,8 +1943,20 @@ function clearing(i){
     if(hash(n)<.72){cx.beginPath();cx.moveTo(X-5,Y);cx.quadraticCurveTo(X-6,Y-12,X-11,Y-17);cx.moveTo(X,Y);cx.lineTo(X+1,Y-22);cx.moveTo(X+5,Y);cx.quadraticCurveTo(X+7,Y-10,X+13,Y-14);cx.stroke()}
     else{cx.beginPath();cx.ellipse(X,Y,17,8,0,0,7);cx.fill()}}
 }
+// Étage de la Pagode : plancher laqué, bord rouge et grand symbole yin et yang
+function pagodaFloor(){
+  const x=toX(G.cu),y=toY(G.cu,0),r=G.rad+45,disc=(dy,q,f,l)=>{cx.beginPath();cx.arc(x,y+dy,q,0,7);cx.fillStyle=f;cx.fill();if(l){cx.lineWidth=l;cx.strokeStyle=INK;cx.stroke()}},h=G.hard;
+  cx.fillStyle=h?'#1d0a18':'#1a1230';cx.fillRect(0,0,WW,R.WH);
+  disc(84,r,h?'#3a0d18':'#5c1622',6);disc(38,r,h?'#5c1622':'#8f2331',6);disc(0,r,'#c8323f',6);disc(0,r-22,'#f0b93c');disc(0,r-30,h?'#8a5a48':'#d9a066',4);
+  cx.save();cx.beginPath();cx.arc(x,y,r-32,0,7);cx.clip();cx.strokeStyle='rgba(70,30,20,.2)';cx.lineWidth=4;for(let i=-9;i<10;i++){cx.beginPath();cx.moveTo(x+i*56,y-r);cx.lineTo(x+i*56,y+r);cx.stroke()}cx.restore();
+  // Lanternes sur le bord
+  for(let i=0;i<8;i++){const a=i*.785+.39,X=x+Math.cos(a)*(r-10),Y=y+Math.sin(a)*(r-10);draw(glow('lt','#ffb347'),X,Y-8,.9+Math.sin(G.time*2+i)*.06,undefined,0,.8);cx.fillStyle='#ffe08a';cx.strokeStyle=INK;cx.lineWidth=4;cx.beginPath();cx.ellipse(X,Y-8,13,16,0,0,7);cx.fill();cx.stroke()}
+  const q=r*.5;cx.save();cx.translate(x,y);cx.rotate(G.time*.05);cx.globalAlpha=.34;cx.fillStyle='#fff6e4';cx.beginPath();cx.arc(0,0,q,0,7);cx.fill();
+  cx.fillStyle='#2a1a3a';cx.beginPath();cx.arc(0,0,q,-1.571,1.571);cx.arc(0,q/2,q/2,1.571,-1.571);cx.arc(0,-q/2,q/2,1.571,-1.571,true);cx.fill();
+  cx.beginPath();cx.arc(0,-q/2,q*.14,0,7);cx.fill();cx.fillStyle='#fff6e4';cx.beginPath();cx.arc(0,q/2,q*.14,0,7);cx.fill();cx.restore();
+}
 // Feuilles, lucioles, neige, pollen ou braises selon le monde
-const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10],['#8dffd0',-.18,9]];
+const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10],['#8dffd0',-.18,9],['#ffb3c7',.3,12]];
 function ambient(i,dt){
   const [c,vy,sz]=AMB[i];
   while(R.amb.length<16)R.amb.push({x:Math.random()*700,y:Math.random()*R.H,p:Math.random()*6,s:rand(.5,1)});
@@ -1815,9 +1977,9 @@ const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pa
 const CONF=['#ff6b5a','#ffe066','#5cc8ff','#7be08a','#d99bff'];
 const puff=(x,y,s,c,l=.5,vx=0)=>part({k:'puff',x:x+rand(-12,12),y:y+rand(-12,12),vx:vx+rand(-50,50),vy:rand(-90,-20),s:s*rand(.7,1.2),c,life:l*rand(.8,1.2)});
 // ── Tirs ── chaque famille a sa couleur et sa signature ; chaque palier ajoute de la lumière, puis des éclairs
-const FAMC={sarbacane:['#ffe9a0','#fffbe0'],riz:['#fff0c9','#ffffff'],baguettes:['#ff8a5a','#ffe2c4'],patate:['#ffa63d','#fff0b0'],jaderay:['#3fe0a0','#d6ffec'],fusee:['#ff5fa8','#ffe066'],dragon:['#ff6a1f','#ffe066']};
-const tint=(w,r)=>r<4?FAMC[w]:[RAR[r][2],RAR[r][3]];
-const BOOM={patate:1,fusee:1.15,dragon:1};
+const FAMC={sarbacane:['#ffe9a0','#fffbe0'],riz:['#fff0c9','#ffffff'],baguettes:['#ff8a5a','#ffe2c4'],patate:['#ffa63d','#fff0b0'],jaderay:['#3fe0a0','#d6ffec'],fusee:['#ff5fa8','#ffe066'],dragon:['#ff6a1f','#ffe066'],yin:['#9a5cff','#e6d0ff'],yang:['#ffc93a','#fffbe6']};
+const tint=(w,r)=>r<4||isYY(w)?FAMC[w]:[RAR[r][2],RAR[r][3]];
+const BOOM={yang:1,patate:1,fusee:1.15,dragon:1};
 const sparks=(x,y,n,c,sp,a0=0,sw=6.3,o={})=>{for(let i=0;i<n;i++){const a=a0+(Math.random()-.5)*sw,v=sp*rand(.45,1);part({k:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:520,c:pick(c),s:rand(2.5,4.5),life:rand(.18,.38),...o})}};
 // Marques au sol laissées par les explosions
 const scorch=(e,s,c)=>{R.marks=R.marks||[];if(R.marks.length>12)R.marks.shift();R.marks.push({u:e.u,v:e.v,s,c,t:0})};
@@ -1869,6 +2031,8 @@ function onEvent(e){
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<5;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-120,220),vy:rand(-420,-120),g:1100,vr:rand(-9,9),r:Math.random()*3,s:rand(16,26),c:c[i%2?0:2],life:.8});part({k:'ring',x,y,s:70,c:'#fff',life:.22});sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
     case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'glow',x:X+70*f,y:Y+20,s:52,c:'#ff9a3a',life:.1});sfx('shot','sarbacane');break}
+    case 'floor':banner(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
+    case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
     case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
@@ -1901,7 +2065,7 @@ function render(dt){
   R.flash=Math.max(0,R.flash-dt*1.8);
   cx.setTransform(1,0,0,1,0,0);if(!G.round)cx.drawImage(background(i),0,0);
   cx.setTransform(q*Z,0,0,q*Z,0,0);
-  if(G.round)clearing(i);else scenery(i);
+  if(i===6)pagodaFloor();else if(G.round)clearing(i);else scenery(i);
   drawMarks(dt);
   const L=[];
   for(const t of G.trees)L.push([toY(t.u,t.v),()=>drawTree(t,i)]);
@@ -1928,7 +2092,7 @@ function render(dt){
 }
 // Projectile : l'objet se reconnaît aux premiers paliers, s'enflamme ensuite, puis devient pure énergie.
 // La traînée suit les vraies positions passées du tir.
-const TRAIL={sarbacane:[7,5],riz:[5,5],baguettes:[8,7],patate:[9,13],fusee:[11,12],dragon:[13,15]};
+const TRAIL={sarbacane:[7,5],riz:[5,5],baguettes:[8,7],patate:[9,13],fusee:[11,12],dragon:[13,15],yin:[10,8],yang:[9,10]};
 function drawShot(s,x,y,a){
   const r=s.r,w=s.w,[c,c2]=tint(w,r),z=(s.crit?1.25:1)*(w==='riz'?.72:1),[n,wd0]=TRAIL[w]||[7,8],wd=wd0*z*(1+r*.13);
   const T=s.tr=s.tr||[];T.push(x,y);if(T.length>(n+r)*2)T.splice(0,2);
@@ -1939,8 +2103,8 @@ function drawShot(s,x,y,a){
     if(r<3&&!BOOM[w])ribbon(.7,c2,.6);else{ribbon(1.05,c,.6);ribbon(.5,c2,.95)}cx.globalAlpha=1;
   }
   if(r>1||BOOM[w]){cx.globalCompositeOperation=add?'lighter':'source-over';draw(glow('g'+c,c),x,y,(.3+r*.055)*z*(BOOM[w]?1.25:1),undefined,0,.8);cx.globalCompositeOperation='source-over'}
-  if(r<6)draw(shotSprite(w),x,y,z*(1+r*.05),undefined,w==='patate'?G.time*14:a,r<4?1:.8);
-  if(r>=4){
+  if(r<6||isYY(w))draw(shotSprite(w),x,y,z*(1+r*.05),undefined,w==='patate'||isYY(w)?G.time*14:a,r<4?1:.8);
+  if(r>=4&&!isYY(w)){
     cx.save();cx.translate(x,y);cx.rotate(a);const h=wd*(BOOM[w]?.95:1.1),blade=(L,H,o)=>{cx.beginPath();cx.moveTo(L,o);cx.quadraticCurveTo(0,o-H,-L*.8,o);cx.quadraticCurveTo(0,o+H,L,o);cx.fill()};
     for(const [q,col] of [[1,c],[.55,'#fff']]){cx.fillStyle=col;
       if(w==='sarbacane')blade(30*q+r*2,h*1.5*q,0);else if(w==='baguettes'){blade(38*q+r*2,h*.9*q,-h*.7);blade(38*q+r*2,h*.9*q,h*.7)}
@@ -2117,9 +2281,9 @@ function sfx(k,o){
 }
 // Musique : une cithare qui pince la mélodie, une flûte pour le refrain, une nappe, une basse ronde et des bois.
 // Forme en 8 mesures (thème, thème, refrain, thème allégé), un ton et un motif par monde. Combats : tambours et tempo plus vif
-const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5],[0,-9,3,-9,7,5,-9,3,0,-9,3,5,10,-9,7,-9]];
-const LEAD=[[9,10,12,10],[8,10,9,7],[12,10,9,10],[7,9,10,9],[10,8,10,12],[7,10,8,5]];
-const BASE=[261.6,220,293.7,246.9,196,220];
+const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5],[0,-9,3,-9,7,5,-9,3,0,-9,3,5,10,-9,7,-9],[5,-9,5,7,8,-9,7,5,3,-9,5,7,5,3,2,-9]];
+const LEAD=[[9,10,12,10],[8,10,9,7],[12,10,9,10],[7,9,10,9],[10,8,10,12],[7,10,8,5],[8,7,10,12]];
+const BASE=[261.6,220,293.7,246.9,196,220,207.7];
 const ROOT=[0,0,3,2,0,3,1,2];
 // Corde pincée : attaque nette, deux harmoniques qui s'éteignent plus vite, un soupçon d'écho
 function pluck(f,t,d,v){tone(f,t,d,{v,bus:A.musE,type:'triangle',a:.003});tone(f*2,t,d*.45,{v:v*.35,bus:A.mus,type:'sine',a:.002});tone(f*3,t,d*.18,{v:v*.16,bus:A.mus,type:'sine',a:.001})}
@@ -2160,7 +2324,7 @@ const $=s=>document.querySelector(s);
 const on=(el,f)=>el.addEventListener('click',e=>{audioOn();f(e)});
 const UI={mode:1,sheet:null,tier:1,slot:0,view:'inv'};
 const UPN={p:['Puissance','puissance'],v:['Vitesse','vitesse'],r:['Récolte','recolte']};
-const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre'}[k])}${fmt(n)}</span>`;
+const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre',perle:'perle'}[k])}${fmt(n)}</span>`;
 const pandaPic=(k,w=90)=>pandaIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
 const weaponPic=(k,w=88)=>weaponIcon(k,100).replace(/style="[^"]*" width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto;overflow:visible"`);
 const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
@@ -2172,7 +2336,7 @@ function buildHud(){
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
   <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Rang')}</div>
-  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
+  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
@@ -2199,11 +2363,11 @@ let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
-  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:RULES.bossTime;
+  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -2216,7 +2380,7 @@ function hud(force){
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-rang'),'dot',S.max>=7&&NET.state==='off'&&!NET.board&&!!NET.cfg);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-pagode'),'lock',S.max<PAG.from);cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&NET.state==='off'&&!NET.board&&!!NET.cfg);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
@@ -2232,7 +2396,7 @@ const skinCost=s=>`<span class="both">${s.jade?cur('jade',s.jade):'<span>Offert<
 const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&skinJade()>=s.jade&&S.seal>=s.seal;
 // Premiers pas : un seul conseil à la fois, au moment où il sert. [nom, quand, déjà compris, phrase, bouton à éclairer]
 // Sauf les deux premiers, un conseil ignoré disparaît au bout de 14 secondes et ne revient pas
-const pairs=()=>{const n={};return S.bag.some(k=>k&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
+const pairs=()=>{const n={};return S.bag.some(k=>k&&!isYY(k)&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
 const STEPS=[
  ['tir',()=>1,()=>S.taps>=8||S.tuto>0,'Tape l\'écran pour tirer plus vite !'],
  ['force',()=>S.gold>=upCost('p'),()=>S.tuto>1,'Rends ton panda plus fort','.up[data-k=p]'],
@@ -2244,6 +2408,7 @@ const STEPS=[
  ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
  ['skin',()=>S.max>=4&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
  ['chateau',()=>S.max>=7,()=>S.hunt>1,'Viens défendre le château','#b-chasse'],
+ ['pagode',()=>S.max>=PAG.from,()=>S.pagMax[0]>0,'La Pagode est ouverte : grimpe le plus haut possible','#b-pagode'],
  ['mine',()=>S.max>=8,()=>S.mine>0||S.mineN>0,'La mine ouvre 2 fois par jour : choisis ton moment','#b-mine'],
  ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];
 let tipT=0,tipK='';
@@ -2262,10 +2427,10 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={rang:[7,'Atteins l\'étape 2-3 pour ouvrir le classement'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
+const LOCKS={pagode:[PAG.from,'Atteins l\'étape 3-3 pour ouvrir la Pagode'],rang:[7,'Atteins l\'étape 2-3 pour ouvrir le classement'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
-  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
+  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang')refreshBoard();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
@@ -2332,6 +2497,16 @@ const SHEETS={
   <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux par nouveau dragon</b>pour les étoiles d'armes, et avec du jade pour les skins Guerriers et Légendes</div></div>
   <p>Chaque dragon vaincu revient plus fort, sans relancer le raid. Tu as une minute pour chacun, et tu repars du niveau ${raidStart()}. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p>
   <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button></div><h3>Missions de la semaine</h3>${byTurn(WEEKLY,weekReady,S.weekC).map(i=>{const m=WEEKLY[i];return mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)}).join('')}</div>`]},
+ pagode(){
+  const h=UI.hard&&pagHardOpen()?1:0,n=pagDone(h)+1,end=n>PAG.top,next=[];for(let i=n;i<=PAG.top&&next.length<4;i++)if(i%5===0||!h&&(i===PAG.yin||i===PAG.yang))next.push(i);
+  return ['Pagode des 100 étages',`<div class="tabs"><button data-a="pmode" data-v="0" class="${h?'':'on'}">Normal</button><button data-a="pmode" data-v="1" class="${h?'on':''}">Difficile</button></div>
+  <div class="body"><div class="hero tower ${h?'hard':''}">${icon('pagode',150)}<div><b class="o">${end?'Sommet atteint !':`Étage ${n}`}</b>${end?'':`<span class="o">Faiblesse : ${WTYPES[pagWeak(n)].f} ×2</span>${h?`<span class="o">Résiste : ${WTYPES[pagTough(n)].f}</span>`:''}`}<span class="o">Record : ${S.pagMax[h]}</span></div></div>
+  <div style="text-align:center;margin-bottom:calc(12*var(--k))"><button class="btn ${end?'no':'r'} play" data-a="climb" data-v="${h}">Grimper</button></div>
+  <p>Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas. Dans ${seasonLeft()} j, tout le monde repart de l'étage 1 et les gains reviennent.</p>
+  ${next.map(i=>{const g=pagGift(i,h);return `<div class="row"><div><b>Étage ${i}</b></div><span class="both">${g.arme?`<span>${WTYPES[g.arme].n}</span>`:''}${['jade','seal','amber','perle'].filter(k=>g[k]).map(k=>cur(k,g[k])).join('')}</span></div>`}).join('')}
+  <h3>Armes Yin et Yang</h3><div class="stat">Leur palier suit toujours ta meilleure arme.<br>Les deux ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</div>
+  <div class="duo">${YYS.map(t=>{const l=S.yy[t],c=PAG.cost(l);return `<div class="card arm ${l?'':'off'}" style="${rc(bestTier())}">${weaponPic(t+'_'+bestTier(),92)}<span>${WTYPES[t].n}</span>${!l?`<em>Étage ${PAG[t]}</em>`:l>=PAG.max?'<em>Au maximum</em>':`<em>Niveau ${l}</em><button class="btn ${S.perle>=c?'g':'no'}" data-a="yy" data-v="${t}">${cur('perle',c)}</button>`}</div>`}).join('')}</div>
+  <div class="stat">Tes perles : ${S.perle}<br>Chaque niveau : dégâts +10\u00a0%</div></div>`]},
  passe(){
   const lv=passLv(),n=PASSF.length,x=S.pass.xp-lv*PASS.xp,
    art=([t,v])=>t==='arme'?`<i class="tier" style="${rc(wpn(v).r)}">${wpn(v).r+1}</i>${weaponPic(v,96)}<span>${WTYPES[wpn(v).t].f}</span>`:t==='pet'?`<i class="tier" style="${rc(v)}">${v+1}</i>${petPic(v,62)}<span>${PETS[v]}</span>`:t==='plat'?`${dishPic(v,72)}<span>${DISH[v]}</span>`:`${icon({jade:'jade',ambre:'ambre',sceau:'sceau'}[t],58)}<span>+${v}</span>`,
@@ -2401,6 +2576,9 @@ const ACT={
  free(){pull(true)},crate(){pull(false)},
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();startRaid()},
+ pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
+ climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();startPagode(+v)},
+ yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
  reborn(){const g=RULES.seeds(S.s);if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
@@ -2416,8 +2594,8 @@ function modal(html,btns){
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').classList.add('on');
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
-function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),nx=w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
-  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
+function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
+  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${yy?`<p>Niveau ${S.yy[w.t]} sur ${PAG.max}. Son palier suit toujours ta meilleure arme.</p><p>Yin et Yang ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`:nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
 function starModal(i,msg=''){
   const n=S.star[i],max=n>=STARS.length,box=(k,t)=>`<div class="card" style="background:#ffe27a;flex:1"><span>${t}</span><span class="price">${icon('etoile')}${k}</span><span>${pct(starBonus(k))}</span></div>`;
   modal(`<h2>Emplacement ${i+1}</h2>${msg}<p>L'étoile renforce la case, quelle que soit l'arme posée dessus.</p><div style="display:flex;gap:calc(14*var(--k));margin-bottom:calc(16*var(--k))">${box(n,'Actuel')}${max?'':box(n+1,'Après')}</div>${max?'<p>Étoile maximale !</p>':`<div class="stat">Chance de réussite : ${Math.round(starOdds(i)*100)}\u00a0%<br>Un échec garde ton étoile et ajoute 10\u00a0% au prochain essai.</div>`}`,
@@ -2455,7 +2633,7 @@ function move(bag,a,b){while(bag.length<=b)bag.push(null);bag[b]=bag[a];bag[a]=n
 function dragWeapons(){const B=()=>S.bag;dragCards({
   fit:sameTier,tap:k=>weaponModal(k),
   drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}
-    if(!sameTier(k,o)){sfx('no');toast(wpn(k).r===wpn(o).r?'Palier maximal':'Il faut deux armes du même palier');return}
+    if(!sameTier(k,o)){sfx('no');toast(isYY(k)||isYY(o)?'Yin et Yang ne fusionnent pas : ils grandissent avec tes autres armes':wpn(k).r===wpn(o).r?'Palier maximal':'Il faut deux armes du même palier');return}
     const n=merge(k,o);B()[a]=null;B()[b]=n;merged(n)},
   slot(i,a){const k=B()[a],o=S.eq[i];
     // Même arme que celle équipée : fusion sur place ; sinon les deux échangent leur place
@@ -2487,6 +2665,8 @@ function overModal(o){
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
   else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,back);
+  else if(o.kind==='pagode'){const g=o.gain,q=['jade','seal','amber','perle'].filter(k=>g[k]);modal(`<h2>${o.win?'Tu es au sommet !':o.won?`Étages montés : ${o.won}`:'L\'étage résiste…'}</h2>${q.length?`<div class="both huge">${q.map(k=>cur(k,g[k])).join('')}</div>`:''}<p>${o.win?(o.hard?'La Pagode n\'a plus aucun secret pour toi.':'Le mode difficile t\'attend.'):`Tu reprendras à l'étage ${o.lvl}. Faiblesse : ${WTYPES[pagWeak(o.lvl)].f}.`}</p>`,[...(o.win?[]:[['Réessayer','r',()=>{startPagode(o.hard);hud(true)}]]),['Retour à l\'aventure','',back[0][2]]]);
+    if(g.arme)modal(`<h2>${WTYPES[g.arme].n} !</h2><div class="rev one"><div class="card wc arm" style="${rc(bestTier())}">${wIn(g.arme+'_'+bestTier())}</div></div><p>${WTYPES[g.arme].d}. Son palier suit toujours ta meilleure arme.</p>`,[['Magnifique !','g']])}
   else if(o.kind==='hunt')modal(`<h2>Le château est touché !</h2><p>${o.won?`Vagues repoussées : ${o.won}.`:'Aucune vague repoussée cette fois.'} Tu reprendras à la vague ${o.wave}.</p>${o.amber?`<div class="big">${icon('ambre')}+${o.amber}</div>`:''}${o.jade?`<div class="big">${icon('jade')}+${o.jade}</div>`:''}<p>${S.amber>=RULES.petAmber?'Tu peux invoquer un compagnon !':'Fusionne tes armes et achète des skins pour aller plus loin.'}</p>`,[['Réessayer','r',()=>{startHunt();hud(true)}],["Retour à l'aventure",'',back[0][2]]]);
   else if(o.win)modal(`<h2>${o.won>1?`${o.won} dragons vaincus !`:'Dragon vaincu !'}</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le dragon de niveau ${o.lvl} t'a résisté : il lui restait ${Math.ceil(o.left*100)} % de vie.</p><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
   else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
@@ -2707,7 +2887,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

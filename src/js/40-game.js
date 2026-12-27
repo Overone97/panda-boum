@@ -117,7 +117,7 @@ const alive=()=>G.trees.filter(t=>t.hp>0);
 // sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
 const VMIN=-190,VMAX=300,LEASH=230,SIGHT=600;
 const pandaAt=p=>({u:p.u===undefined?G.cam+POS[p.i][0]:p.u,v:p.v===undefined?POS[p.i][1]:p.v});
-const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150};
+const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150,yin:215,yang:190};
 function chooseTarget(p,L){
   const o=G.pandas.filter(x=>x!==p),m=G.mid||{u:G.cam,v:0};let best=null,bd=1e9;
   for(const t of L){
@@ -198,7 +198,7 @@ function target(p){
   return best;
 }
 // Raid et chasse : seule la puissance permanente compte
-const flatMode=()=>G.mode==='raid'||G.mode==='hunt';
+const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode';
 function fire(p,extra){
   let t=S.eq[p.i]&&target(p);if(!t||p.stun>0)return false;
   const w=wpn(S.eq[p.i]);
@@ -206,7 +206,7 @@ function fire(p,extra){
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
   let d=hitDamage(flatMode())*wMult(w.r)*T.k*over;
   const crit=Math.random()<critRate();if(crit)d*=critMult();
-  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=1+starBonus(S.star[p.i]);
+  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(1+starBonus(S.star[p.i]))*yyMult(w.t)*pagHit(w.t);
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
@@ -228,7 +228,7 @@ function hit(t,d,crit){
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
-  if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)waveWon();return}
+  if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
     if(!alive().length){const j=G.dug?1:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
@@ -249,6 +249,12 @@ function land(s){
   if(s.w==='patate')area(135,s.d);
   else if(s.w==='fusee')area(170,s.d*.9);
   else if(s.w==='dragon'){area(120,s.d);if(t.hp<=0){const n=alive().filter(x=>(G.round||x.u>=t.u-40)).sort((a,b)=>Math.hypot(a.u-t.u,a.v-t.v)-Math.hypot(b.u-t.u,b.v-t.v)).slice(0,2);for(const x of n)hit(x,s.d*1.2,s.crit)}}
+  else if(s.w==='yang'){area(150,s.d*.9);if(t.boss||t.king)hit(t,s.d*.4,false)}
+  else if(s.w==='yin'){
+    // Le croissant saute d'ennemi en ennemi ; seul face à un boss, il le coupe deux fois
+    hit(t,s.d,s.crit);const seen=[...(s.seen||[]),t],n=seen.length<4&&alive().filter(x=>!seen.includes(x)&&inRange(x)&&Math.hypot(x.u-t.u,x.v-t.v)<330).sort((a,b)=>Math.hypot(a.u-t.u,a.v-t.v)-Math.hypot(b.u-t.u,b.v-t.v))[0];
+    if(n)G.shots.push({p:s.p,w:'yin',r:s.r,a:{u:t.u,v:t.v},m:[0,-60],t:n,q:0,d:s.d*.85,crit:s.crit,bend:40,seen});else if(seen.length<2)hit(t,s.d*.8,false);
+  }
   else if(s.w==='baguettes'){
     hit(t,s.d,s.crit);
     const l=alive().filter(x=>x!==t&&(G.round?Math.hypot(x.u-t.u,x.v-t.v)<170:x.u>=t.u-20&&x.u<t.u+300&&Math.abs(x.v-t.v)<75)).sort((a,b)=>a.u-b.u).slice(0,2);
@@ -280,6 +286,7 @@ function step(dt){
   if(G.mode==='stage')G.earnT+=dt;else G.earn=G.earnT=0;if(G.earnT>=20){S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
   if(G.mode==='hunt'){moveFoes(dt);if(G.over)return}
+  if(G.mode==='pagode')moveGuards(dt);
   moveSquad(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
@@ -301,11 +308,12 @@ function step(dt){
     if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*115;if(m.off<-520)G.thief=null}
     else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+720,off:720,v:rand(190,250),hp:3,hurt:0};emit('thiefIn',{})}
   }else G.thief=null;
-  if(G.mode==='raid'&&G.nextIn>0&&(G.nextIn-=dt)<=0){raidBoss();return}
+  if(G.nextIn>0&&(G.mode==='raid'||G.mode==='pagode')&&(G.nextIn-=dt)<=0){G.mode==='raid'?raidBoss():pagFloor();return}
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
       if(G.mode==='mine'){endMine();return}
+      if(G.mode==='pagode'){G.over={kind:'pagode',win:false,lvl:G.lvl,hard:G.hard,won:G.won,gain:G.gain};return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b.hp/b.max};return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;

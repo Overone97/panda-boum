@@ -48,9 +48,9 @@ function sfx(k,o){
 }
 // Musique : une cithare qui pince la mélodie, une flûte pour le refrain, une nappe, une basse ronde et des bois.
 // Forme en 8 mesures (thème, thème, refrain, thème allégé), un ton et un motif par monde. Combats : tambours et tempo plus vif
-const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5],[0,-9,3,-9,7,5,-9,3,0,-9,3,5,10,-9,7,-9]];
-const LEAD=[[9,10,12,10],[8,10,9,7],[12,10,9,10],[7,9,10,9],[10,8,10,12],[7,10,8,5]];
-const BASE=[261.6,220,293.7,246.9,196,220];
+const MEL=[[7,9,10,9,7,5,4,5,7,7,9,7,5,4,2,4],[5,-9,8,7,5,-9,4,5,7,-9,8,10,8,7,5,4],[10,9,-9,7,9,-9,5,7,4,-9,5,7,-9,9,7,5],[2,4,5,-9,7,5,4,-9,5,7,9,-9,7,5,4,2],[5,5,7,5,8,7,5,4,5,5,7,8,10,8,7,5],[0,-9,3,-9,7,5,-9,3,0,-9,3,5,10,-9,7,-9],[5,-9,5,7,8,-9,7,5,3,-9,5,7,5,3,2,-9]];
+const LEAD=[[9,10,12,10],[8,10,9,7],[12,10,9,10],[7,9,10,9],[10,8,10,12],[7,10,8,5],[8,7,10,12]];
+const BASE=[261.6,220,293.7,246.9,196,220,207.7];
 const ROOT=[0,0,3,2,0,3,1,2];
 // Corde pincée : attaque nette, deux harmoniques qui s'éteignent plus vite, un soupçon d'écho
 function pluck(f,t,d,v){tone(f,t,d,{v,bus:A.musE,type:'triangle',a:.003});tone(f*2,t,d*.45,{v:v*.35,bus:A.mus,type:'sine',a:.002});tone(f*3,t,d*.18,{v:v*.16,bus:A.mus,type:'sine',a:.001})}

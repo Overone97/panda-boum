@@ -157,6 +157,56 @@ Auto|Auto
 Max|Max
 Améliorations automatiques|Automatic upgrades
 Améliorations à la main|Manual upgrades
+Pagode|Pagoda
+Pagode des # étages|Pagoda of # floors
+Étage #|Floor #
+Étage # · Difficile|Floor # · Hard
+Normal|Normal
+Difficile|Hard
+Sommet atteint !|Top reached!
+Faiblesse|Weakness
+Faiblesse : Simple|Weakness: Simple
+Faiblesse : Pompe|Weakness: Pump
+Faiblesse : Perçant|Weakness: Piercing
+Faiblesse : Explosif|Weakness: Explosive
+Faiblesse : Laser|Weakness: Laser
+Faiblesse : Missile|Weakness: Missile
+Faiblesse : Explosif perçant|Weakness: Piercing blast
+Résiste|Resists
+Record : #|Record: #
+Grimper|Climb
+Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas. Dans # j, tout le monde repart de l'étage # et les gains reviennent.|Climb in one go until a floor stops you, as often as you like. As in raids, bamboo upgrades do not count. In # d, everyone restarts from floor # and rewards come back.
+Armes Yin et Yang|Yin and Yang weapons
+Leur palier suit toujours ta meilleure arme.|Their tier always follows your best weapon.
+Les deux ensemble : dégâts # pour toute la bande.|Both together: damage # for the whole squad.
+Croissant Yin|Yin Crescent
+Soleil Yang|Yang Sun
+Croissant Yin !|Yin Crescent!
+Soleil Yang !|Yang Sun!
+Yin|Yin
+Yang|Yang
+Rebondit d'un ennemi à l'autre|Bounces from foe to foe
+Éclate en grande lumière|Bursts into bright light
+Rebondit d'un ennemi à l'autre. Son palier suit toujours ta meilleure arme.|Bounces from foe to foe. Its tier always follows your best weapon.
+Éclate en grande lumière. Son palier suit toujours ta meilleure arme.|Bursts into bright light. Its tier always follows your best weapon.
+Tes perles : #|Your pearls: #
+Chaque niveau : dégâts #|Each level: damage #
+Atteins l'étape #-# pour ouvrir la Pagode|Reach stage #-# to open the Pagoda
+Atteins l'étage # pour ouvrir le mode difficile|Reach floor # to open hard mode
+Sommet atteint ! Reviens le mois prochain|Top reached! Come back next month
+Pas assez de perles : bats les gardiens de la Pagode|Not enough pearls: beat the Pagoda guardians
+La Pagode est ouverte : grimpe le plus haut possible|The Pagoda is open: climb as high as you can
+Yin et Yang ne fusionnent pas : ils grandissent avec tes autres armes|Yin and Yang do not merge: they grow with your other weapons
+Niveau # sur #. Son palier suit toujours ta meilleure arme.|Level # of #. Its tier always follows your best weapon.
+Yin et Yang ensemble : dégâts # pour toute la bande.|Yin and Yang together: damage # for the whole squad.
+Tu es au sommet !|You reached the top!
+Étages montés : #|Floors climbed: #
+L'étage résiste…|This floor holds…
+La Pagode n'a plus aucun secret pour toi.|The Pagoda has no secrets left for you.
+Le mode difficile t'attend.|Hard mode awaits.
+Magnifique !|Beautiful!
+Gardien Yin|Yin Guardian
+Gardien Yang|Yang Guardian
 Raid niveau #|Raid level #
 Vague #|Wave #
 Étape #|Stage #
