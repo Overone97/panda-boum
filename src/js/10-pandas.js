@@ -6,12 +6,7 @@ const C=(x,y,r,f,w=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${w?STK
 const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const BODY='M100 118C140 118 152 150 150 176C148 204 126 212 100 212C74 212 52 204 50 176C48 150 60 118 100 118Z';
 const HEAD='M100 21C124 21 144 29 156 43C168 57 173 74 171 88Q172 95 178 99Q173 103 168 103Q168 109 171 114Q163 116 157 115C146 129 124 135 100 135C76 135 54 129 43 115Q37 116 29 114Q32 109 32 103Q27 103 22 99Q28 95 29 88C27 74 32 57 44 43C56 29 76 21 100 21Z';
-const WEAPONS={
- sarbacane:()=>`<g transform="translate(100 168) rotate(-14)">${P('M-52 -9H88V9H-52Z','#8ed04b')}${L('M-48 -4H84','#c6f07f',4)}${[-22,14,50].map(x=>P(`M${x} -12h7v24h-7z`,'#5fa532',4)).join('')}${P('M88 -13h9v26h-9z','#e8534f',4)}${P('M18 -12q8 -22 24 -20q-2 18 -24 20z','#4c9a3a',4)}</g>`,
- riz:()=>`<g transform="translate(104 168) rotate(-10)">${P('M-46 -8H34V16H-46Z','#e8534f')}${P('M-20 14h14l-4 22h-14z','#8a4b32')}${P('M30 -28Q34 -50 54 -50Q74 -50 78 -28Z','#fff',4)}${L('M44 -38l5 -3M56 -42l5 3M50 -32l5 1M64 -34l4 -3','#c9c2d6',3.5)}${P('M26 -28H80Q82 24 53 26Q24 24 26 -28Z','#3f8fe0')}${L('M30 -10Q53 0 77 -10','#fff',5)}${L('M-40 -2H20','#ff8d7d',4)}</g>`,
- baguettes:()=>`<g transform="translate(100 166) rotate(-10)">${L('M34 -44Q74 -24 74 2Q74 30 34 48',INK,15)}${L('M34 -44Q74 -24 74 2Q74 30 34 48','#5b6b8c',7)}${L('M34 -44L-8 2L34 48','#fff3d6',3)}${P('M-56 -9H52V13H-56Z','#5b6b8c')}${P('M-20 11h14l-4 22h-14z','#8a4b32')}${P('M-12 -13L96 -9L96 -3L-12 -3Z','#e8534f',4)}${L('M-50 -3H-18','#aebbd6',4)}</g>`,
- patate:()=>`<g transform="translate(100 166) rotate(-12)">${P('M-54 -13H22V17H-54Z','#4f9a55')}${P('M-16 15h14l-4 22h-14z','#8a4b32')}${P('M18 -24H64Q72 -2 64 28H18Z','#4f9a55')}${P('M60 -17Q88 -20 90 2Q88 24 62 22Z','#d9a45b',4)}${C(76,-4,2.5,'#8a5836',0)}${C(80,8,2.5,'#8a5836',0)}${P('M-34 -13V-26H4V-13Z','#f7c948',4)}${L('M-46 -5H10M28 -14V16','#a9e6a4',5)}</g>`,
- fusee:()=>`<g transform="translate(100 166) rotate(-12)">${P('M-52 -18H66V20H-52Z','#d63b4a')}${P('M58 -25h16v52h-16z','#f7c948')}${P('M-54 -22h12v46h-12z','#f7c948')}${L('M-34 -10H50','#ff8088',5)}${P('M4 -8l5 8 10 1 -7 7 2 10 -10 -5 -9 5 2 -10 -8 -7 10 -1z','#ffe066',3)}</g>`};
+const WEAPONS={};
 // Dégradés posés sur toute la silhouette : lumière en haut à gauche, ombre en bas à droite
 const VOL='<linearGradient id="vol" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#2b1150" stop-opacity="0"/><stop offset="1" stop-color="#2b1150" stop-opacity=".42"/></linearGradient>';
 gset('vol',VOL);

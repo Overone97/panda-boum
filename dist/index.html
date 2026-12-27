@@ -559,12 +559,7 @@ const C=(x,y,r,f,w=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${w?STK
 const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const BODY='M100 118C140 118 152 150 150 176C148 204 126 212 100 212C74 212 52 204 50 176C48 150 60 118 100 118Z';
 const HEAD='M100 21C124 21 144 29 156 43C168 57 173 74 171 88Q172 95 178 99Q173 103 168 103Q168 109 171 114Q163 116 157 115C146 129 124 135 100 135C76 135 54 129 43 115Q37 116 29 114Q32 109 32 103Q27 103 22 99Q28 95 29 88C27 74 32 57 44 43C56 29 76 21 100 21Z';
-const WEAPONS={
- sarbacane:()=>`<g transform="translate(100 168) rotate(-14)">${P('M-52 -9H88V9H-52Z','#8ed04b')}${L('M-48 -4H84','#c6f07f',4)}${[-22,14,50].map(x=>P(`M${x} -12h7v24h-7z`,'#5fa532',4)).join('')}${P('M88 -13h9v26h-9z','#e8534f',4)}${P('M18 -12q8 -22 24 -20q-2 18 -24 20z','#4c9a3a',4)}</g>`,
- riz:()=>`<g transform="translate(104 168) rotate(-10)">${P('M-46 -8H34V16H-46Z','#e8534f')}${P('M-20 14h14l-4 22h-14z','#8a4b32')}${P('M30 -28Q34 -50 54 -50Q74 -50 78 -28Z','#fff',4)}${L('M44 -38l5 -3M56 -42l5 3M50 -32l5 1M64 -34l4 -3','#c9c2d6',3.5)}${P('M26 -28H80Q82 24 53 26Q24 24 26 -28Z','#3f8fe0')}${L('M30 -10Q53 0 77 -10','#fff',5)}${L('M-40 -2H20','#ff8d7d',4)}</g>`,
- baguettes:()=>`<g transform="translate(100 166) rotate(-10)">${L('M34 -44Q74 -24 74 2Q74 30 34 48',INK,15)}${L('M34 -44Q74 -24 74 2Q74 30 34 48','#5b6b8c',7)}${L('M34 -44L-8 2L34 48','#fff3d6',3)}${P('M-56 -9H52V13H-56Z','#5b6b8c')}${P('M-20 11h14l-4 22h-14z','#8a4b32')}${P('M-12 -13L96 -9L96 -3L-12 -3Z','#e8534f',4)}${L('M-50 -3H-18','#aebbd6',4)}</g>`,
- patate:()=>`<g transform="translate(100 166) rotate(-12)">${P('M-54 -13H22V17H-54Z','#4f9a55')}${P('M-16 15h14l-4 22h-14z','#8a4b32')}${P('M18 -24H64Q72 -2 64 28H18Z','#4f9a55')}${P('M60 -17Q88 -20 90 2Q88 24 62 22Z','#d9a45b',4)}${C(76,-4,2.5,'#8a5836',0)}${C(80,8,2.5,'#8a5836',0)}${P('M-34 -13V-26H4V-13Z','#f7c948',4)}${L('M-46 -5H10M28 -14V16','#a9e6a4',5)}</g>`,
- fusee:()=>`<g transform="translate(100 166) rotate(-12)">${P('M-52 -18H66V20H-52Z','#d63b4a')}${P('M58 -25h16v52h-16z','#f7c948')}${P('M-54 -22h12v46h-12z','#f7c948')}${L('M-34 -10H50','#ff8088',5)}${P('M4 -8l5 8 10 1 -7 7 2 10 -10 -5 -9 5 2 -10 -8 -7 10 -1z','#ffe066',3)}</g>`};
+const WEAPONS={};
 // Dégradés posés sur toute la silhouette : lumière en haut à gauche, ombre en bas à droite
 const VOL='<linearGradient id="vol" x1=".15" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#2b1150" stop-opacity="0"/><stop offset="1" stop-color="#2b1150" stop-opacity=".42"/></linearGradient>';
 gset('vol',VOL);
@@ -627,13 +622,10 @@ SK.celeste=['Céleste',{eye:'fier',iris:'#7af0ff',fur:'#5a4fc4',shade:'#4336a3',
 
 // ── 11-objets.js
 // Décors, armes, boss et icônes, dessinés en SVG
-WEAPONS.jaderay=()=>`<g transform="translate(98 166) rotate(-10)">${P('M-54 -12H26V16H-54Z','#4fb3c9')}${P('M-18 14h14l-4 22h-14z','#3d4763')}${P('M-30 -12Q-28 -32 -8 -32Q12 -32 14 -12Z','#b9ffdc',4)}${P('M22 -20L48 -13V17L22 24Z','#4fb3c9')}${P('M46 -14L66 -26L98 2L66 30L46 18Z','#3fd68f')}${L('M66 -26V30M46 2H98','#b9ffdc',3)}${L('M-46 -4H14','#a8e6f0',5)}</g>`;
-WEAPONS.dragon=()=>`<g transform="translate(98 164) rotate(-12)">${P('M-54 -12H40V16H-54Z','#7a4fd0')}${P('M-12 14h14l-4 24h-14z','#3a2a5a',4)}${P('M34 -26Q58 -40 84 -24L104 -10L82 -4L104 10L78 26Q50 32 34 18Z','#7a4fd0')}${P('M44 -28L34 -50L62 -34Z','#f7c948',4)}${C(64,-14,6,'#ffe066',3.5)}${P('M82 -4L72 -8L74 4Z','#fff',3)}${L('M-46 -4H26','#c4a6ff',5)}${[-34,-8].map(x=>P(`M${x} -14l9 -16l9 16z`,'#f7c948',4)).join('')}</g>`;
-const WMAIN={sarbacane:['#8ed04b','#c6f07f'],riz:['#e8534f','#ff8d7d'],baguettes:['#5b6b8c','#aebbd6'],patate:['#4f9a55','#a9e6a4'],jaderay:['#4fb3c9','#a8e6f0'],fusee:['#d63b4a','#ff8088'],dragon:['#7a4fd0','#c4a6ff']};
-const weaponArt=k=>{const [t,r]=k.split('_'),m=WMAIN[t],R=RAR[+r||0];return WEAPONS[t]().replaceAll(m[0],R[2]).replaceAll(m[1],R[3])};
+const weaponArt=k=>{const [t,r]=k.split('_');return `<g transform="translate(100 168) rotate(-12.6)">${WEAPONS[t](+r||0)}</g>`};
 const wrap=(vb,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${s}</svg>`;
 const icon=(k,size=40)=>`<svg viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true">${ICONS[k]}</svg>`;
-const weaponIcon=(k,size=76)=>`<svg viewBox="24 106 180 112" width="${size}" height="${size*.63}" aria-hidden="true">${rich(weaponArt(k))}</svg>`;
+const weaponIcon=(k,size=76)=>`<svg viewBox="22 100 188 122" style="overflow:visible" width="${size}" height="${size*.63}" aria-hidden="true">${rich(weaponArt(k))}</svg>`;
 const pandaIcon=(k,size=80,w)=>`<svg viewBox="-34 -48 268 284" width="${size}" height="${size*1.06}" aria-hidden="true">${rich(panda({...SK[k][1],...(w?{weapon:w,front:''}:{})}))}</svg>`;
 
 // Bambou géant d'un monde : [tige, reflet, nœud, feuille]
@@ -768,6 +760,64 @@ Object.assign(ICONS,{
  coffre:V('M-27 0Q-28 -23 0 -23Q28 -23 27 0Z',gv('#ffb865','#c06a28'),'#4a2108')+V('M-27 -2H27V22Q27 25 24 25H-24Q-27 25 -27 22Z',gv('#c97a3a','#7a3d14'),'#4a2108')+V('M-19 -21H-12V25H-19ZM12 -21H19V25H12Z',GOLD,GO,2)+V('M-28 -4H28V2H-28Z',GOLD,GO,2)+V('M-7 -7H7V8Q0 13 -7 8Z',GOLD,GO)+O(0,-1,2.6,'#4a2108')+W('M-10 -18Q0 -20 9 -18',.6,2.4),
  cadenas:`<path d="M-11 -3V-12Q0 -32 11 -12V-3" fill="none" stroke="#272c47" stroke-width="9.5"/><path d="M-11 -3V-12Q0 -32 11 -12V-3" fill="none" stroke="#c9d2e8" stroke-width="5"/>`+V('M-19 -5H19V19Q19 24 14 24H-14Q-19 24 -19 19Z',GOLD,GO)+O(0,7,4,'#5a2b0c')+V('M-1.5 8H1.500L3 16H-3Z','#5a2b0c','#5a2b0c',1),
  boss:V('M-17 -11Q-30 -16 -26 -31Q-17 -25 -6 -21ZM17 -11Q30 -16 26 -31Q17 -25 6 -21Z',gv('#fff6dc','#d9b98a'),'#5a2b0c')+V('M0 -22Q26 -20 25 3Q23 26 0 27Q-23 26 -25 3Q-26 -20 0 -22Z',gv('#ff9a7a','#e0313a','#970f28'),'#4c0614')+V('M-19 -8L-4 -1Q-8 7 -14 5Q-19 2 -19 -8ZM19 -8L4 -1Q8 7 14 5Q19 2 19 -8Z',GOLD,'#4c0614',2)+O(-11,1,2,'#24080c')+O(11,1,2,'#24080c')+`<path d="M-12 13Q0 9 12 13Q9 21 0 21Q-9 21 -12 13Z" fill="#3a0510"/><path d="M-10 13L-7 20L-4 12ZM10 13L7 20L4 12Z" fill="#fff"/>`+W('M-14 -15Q-8 -19 0 -19',.55,2.6),
+});
+
+// ── 14-armes.js
+// Armes : dessinées couchées vers la droite, canon sur l'axe y = 0, crosse à gauche.
+// La matière du palier colore les plaques ; les ornements changent tous les quatre paliers.
+const met=c=>{const id='m'+c.slice(1);return gset(id,`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lite(c,.35)}"/><stop offset=".16" stop-color="${lite(c,.72)}"/><stop offset=".3" stop-color="${lite(c,.12)}"/><stop offset=".58" stop-color="${c}"/><stop offset=".84" stop-color="${deep(c,.52)}"/><stop offset="1" stop-color="${deep(c,.28)}"/></linearGradient>`)};
+const halo=(x,y,r,c,a=.9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${gr(c,c,1)}" opacity="${a}"/>`;
+const RR=(x,y,w,h,q,f,o,s=2.2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" stroke="${o}" stroke-width="${s}"/>`;
+const ST='#4b5170',STO='#161324',WD='#7d4a26',WDO='#2e160a';
+function gunKit(r){
+  const c=RAR[r][2],e=Math.floor(r/4),k={c,e,r,m:met(c),o:line(c),st:met(ST),wood:gv('#b57a45',WD,'#4a2711'),
+    tr:met(['#a8683a','#f2b632','#ffd34d'][e]),to:['#3d1d0b','#6b3a05','#7a3d05'][e]};
+  // Pièces communes : crosse, poignée, bague, vis, gemme, rainures
+  k.stock=(y=0)=>V(`M-34 ${y-9}L-62 ${y-7}Q-70 ${y-5} -69 ${y+3}L-67 ${y+17}Q-65 ${y+22} -59 ${y+20}L-34 ${y+9}Z`,k.e?k.m:k.wood,k.e?k.o:WDO)+V(`M-62 ${y-7}Q-70 ${y-5} -69 ${y+3}L-67 ${y+17}Q-65 ${y+22} -59 ${y+20}L-60 ${y-7}Z`,k.st,STO)+W(`M-55 ${y-4}L-38 ${y-6}`,.55,2.2);
+  k.grip=(x=-20)=>V(`M${x} 7H${x+15}L${x+10} 30Q${x+8} 35 ${x+2} 34L${x-6} 32Q${x-9} 30 ${x-7} 26Z`,k.e===2?k.st:k.wood,k.e===2?STO:WDO)+`<path d="M${x-1} 15H${x+11}M${x-3} 21H${x+9}M${x-5} 27H${x+7}" stroke="${k.e===2?STO:WDO}" stroke-width="1.8" opacity=".6"/><path d="M${x+15} 9Q${x+30} 9 ${x+27} 19Q${x+22} 24 ${x+12} 21" fill="none" stroke="${STO}" stroke-width="3"/><path d="M${x+19} 10Q${x+18} 15 ${x+21} 18" fill="none" stroke="#c9d2e8" stroke-width="2.2" stroke-linecap="round"/>`;
+  k.band=(x,h,w=6)=>RR(x,-h,w,h*2,2,k.tr,k.to,1.9);
+  k.bolt=(x,y)=>O(x,y,2.1,'#dfe5f5',STO,1.2);
+  k.gem=(x,y,q=5,col='#ff4b5c')=>e?O(x,y,q+2.4,k.tr,k.to,1.6)+O(x,y,q,gr(lite(col,.7),deep(col,.35)),k.to,1.2)+O(x-q*.3,y-q*.35,q*.28,'#fff'):k.bolt(x,y);
+  k.vent=(x,y,n=3)=>Array.from({length:n},(_,i)=>`<path d="M${x+i*6} ${y-3.5}l-2.5 7" stroke="${STO}" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>`).join('');
+  k.scope=(x,y,col='#59d8ff')=>RR(x+5,y+7,4,6,1,k.st,STO,1.6)+RR(x+19,y+7,4,6,1,k.st,STO,1.6)+RR(x,y-1,28,9.5,4,k.st,STO,2)+V(`M${x+26} ${y-3}H${x+33}V${y+10.5}H${x+26}Z`,k.tr,k.to,1.8)+EL(x+33,y+3.7,2,5.4,gv(lite(col,.6),col),STO);
+  k.fin=(x,y,q=1)=>e===2?V(`M${x} ${y}L${x-13*q} ${y-15*q}L${x+15*q} ${y}Z`,k.tr,k.to,1.8):'';
+  k.glow=(x,y,q,col)=>e===2?halo(x,y,q,col,.85):'';
+  return k;
+}
+Object.assign(WEAPONS,{
+ // Fusil à fléchettes : long canon fin, chargeur de fléchettes
+ sarbacane:r=>{const k=gunKit(r);return k.stock()+k.grip()+V('M10 9H34L31 27H7Z',k.st,STO)+[13,20,27].map(x=>V(`M${x} 9V-3L${x+2} -7L${x+4} -3V9Z`,'#ff5a5f','#5c0a1c',1.2)).join('')
+  +RR(22,-6.5,66,13,3,k.m,k.o)+[40,60].map(x=>RR(x,-8.2,5,16.4,2,k.m,k.o,1.8)).join('')+RR(-38,-11,62,21,5,k.st,STO)+V('M-34 -11H14L20 -2H-28Z',k.m,k.o,1.8)+k.vent(-6,4)+k.band(24,9)+k.fin(70,-6,.8)
+  +V('M84 -10H97Q101 0 97 10H84Q81 0 84 -10Z',k.tr,k.to)+EL(98,0,2.6,6.6,'#1a0c14',k.to)+k.scope(-20,-23)+k.gem(-26,3)+k.glow(98,0,22,'#ffe27a')+W('M28 -3.500H80',.6,1.8)},
+ // Fusil à pompe : deux gros canons, réservoir de riz vitré
+ riz:r=>{const k=gunKit(r);return k.stock()+k.grip(-22)+RR(16,-13,66,13.5,4,k.m,k.o)+RR(16,1,66,13.5,4,k.m,k.o)+RR(34,-1,26,19,6,k.e?k.st:k.wood,k.e?STO:WDO)+`<path d="M40 5V14M46 5V14M52 5V14" stroke="${STO}" stroke-width="2.2" opacity=".6"/>`
+  +V('M80 -16H94L98 -13V15L94 18H80Z',k.tr,k.to)+EL(97,-6.5,2.8,5.6,'#1a0c14',k.to)+EL(97,8,2.8,5.6,'#1a0c14',k.to)
+  +RR(-38,-13,58,26,6,k.st,STO)+V('M-34 -13H12L18 -3H-26Z',k.m,k.o,1.8)+RR(-22,-39,38,25,9,gv('#eaf4ff','#a9c8ee'),STO)+V('M-19 -29Q-10 -35 -2 -30Q7 -35 13 -29V-22Q13 -17 8 -17H-14Q-19 -17 -19 -22Z',gv('#ffffff','#e6dfcf'),'#a99d86',1.2)+`<path d="M-14 -26l4 -2M-6 -22l4 1M2 -27l4 1M-10 -20l3 0M6 -21l4 -2" stroke="#b9ab8e" stroke-width="1.8" stroke-linecap="round"/>`+W('M-18 -34Q-17 -37 -12 -37',.95,2.6)+RR(-24,-19,42,6,2,k.tr,k.to,1.8)
+  +k.gem(-26,4,5,'#3f9bff')+k.vent(0,5)+k.fin(66,-13,.9)+k.glow(98,1,26,'#ffd84a')+W('M22 -9.500H76',.6,1.8)},
+ // Arbalète : branches recourbées, deux baguettes laquées à pointe d'or
+ baguettes:r=>{const k=gunKit(r);return k.stock()+k.grip()+`<path d="M44 -40L0 -5L44 42" fill="none" stroke="#fff3d6" stroke-width="2.4"/><path d="M44 -40L0 -5L44 42" fill="none" stroke="#8c7a5c" stroke-width=".8"/>`
+  +V('M40 -4Q66 -14 60 -30Q56 -40 42 -44Q38 -42 42 -37Q50 -33 49 -25Q47 -15 32 -9Z',k.m,k.o)+V('M40 6Q66 16 60 32Q56 42 42 46Q38 44 42 39Q50 35 49 27Q47 17 32 11Z',k.m,k.o)+W('M54 -28Q53 -36 46 -40M55 24Q56 18 48 12',.6,2.2)+O(43,-41,3.6,k.tr,k.to,1.6)+O(43,43,3.6,k.tr,k.to,1.6)
+  +RR(-38,-9,86,19,5,k.st,STO)+V('M-34 -9H28L36 0H-28Z',k.m,k.o,1.8)+[-13.5,-8].map((y,i)=>V(`M-14 ${y-2.2}L86 ${y-1.2}L96 ${y+.4}L86 ${y+1.8}L-14 ${y+2.4}Z`,gv('#ff7a6b','#b3152b'),'#4c0614',1.5)+V(`M78 ${y-1.4}L98 ${y+.4}L78 ${y+2}Z`,k.tr,k.to,1.3)).join('')
+  +RR(34,-14,14,30,5,k.tr,k.to)+k.gem(41,2,4.5,'#38d98a')+k.scope(-26,-29)+k.bolt(-28,5)+k.vent(-4,5)+k.glow(96,-10,20,'#ff8a5a')},
+ // Lance-patate : barillet apparent, canon très large
+ patate:r=>{const k=gunKit(r);const sp=(x,y,a,b)=>EL(x,y,a,b,gr('#ffdf9a','#b87a35'),'#5a300c')+O(x-2,y-1,1,'#7a4a1c')+O(x+2.5,y+2,1,'#7a4a1c');
+  return k.stock()+k.grip(-24)+RR(34,-16,48,32,6,k.m,k.o)+W('M38 -10H76',.6,2.4)+RR(-38,-12,40,24,6,k.st,STO)+V('M-34 -12H-4L0 -3H-26Z',k.m,k.o,1.8)
+  +RR(-2,-23,40,46,11,k.st,STO)+RR(2,-20,32,11,5,'#1c1730',STO,1.4)+RR(2,-5.5,32,12,5,'#1c1730',STO,1.4)+RR(2,10,32,10.5,5,'#1c1730',STO,1.4)+sp(18,-14.5,12,4.5)+sp(18,.5,12.5,5)+sp(18,15,12,4.4)+k.band(-5,17,6)+k.band(35,21,6)
+  +V('M78 -20H92L97 -16V16L92 20H78Z',k.tr,k.to)+EL(95.5,0,5,14.5,'#1a0c14',k.to)+sp(95,1,4,9)+k.gem(-24,3,4.6)+V('M46 -16V-25H50L54 -16Z',k.st,STO,1.8)+k.fin(66,-16,1)+k.vent(52,7)+k.glow(98,0,28,'#ff9a3a')},
+ // Rayon de jade : deux mâchoires magnétiques autour d'un cristal
+ jaderay:r=>{const k=gunKit(r),J='#38f0a4';return k.stock()+k.grip()+halo(74,0,34,J,.55+k.e*.2)+V('M58 0L68 -11L98 0L68 11Z',gv('#dcfff0','#3be8a0','#0d8a5a'),'#04492f')+W('M66 -7L90 -1L68 0Z',.75)
+  +V('M26 -10L48 -21H82L92 -13L78 -12H56L42 -4H26Z',k.m,k.o)+V('M26 10L48 21H82L92 13L78 12H56L42 4H26Z',k.m,k.o)+W('M48 -18H80',.7,2)+RR(-38,-12,66,24,6,k.st,STO)+V('M-34 -12H16L24 -3H-26Z',k.m,k.o,1.8)
+  +RR(-14,-1.5,34,9,4.5,'#0c2a24',STO,1.6)+RR(-11,.8,28,4.4,2.2,gv('#dcfff0',J),J,.5)+`<path d="M-4 0V6.500M4 0V6.500M12 0V6.5" stroke="#0c2a24" stroke-width="1.8"/>`+k.band(24,14)+k.band(58,0,0)+V('M52 -22L60 -29L68 -22Z',k.tr,k.to,1.8)+V('M52 22L60 29L68 22Z',k.tr,k.to,1.8)+k.gem(-26,3,4.6,J)+k.scope(-22,-25,J)+k.fin(38,-16,.8)},
+ // Lance-fusées : tube d'épaule, fusée prête à partir, tuyère à l'arrière
+ fusee:r=>{const k=gunKit(r);return k.grip(-6)+k.grip(26)+V('M-52 -14L-70 -21V23L-52 16Z',k.tr,k.to)+EL(-69.5,1,3.4,17,'#1a0c14',k.to)+V('M76 -11H86Q102 -8 107 1Q102 10 86 13H76Z',gv('#ff8a78','#c8202f'),'#4c0614')+V('M90 -9.500Q102 -7 107 1Q102 9 90 11.500Z',gv('#fff6dc','#e2b978'),'#5a2b0c',1.8)
+  +RR(-54,-16,132,33,7,k.m,k.o)+W('M-46 -10.500H70',.65,2.8)+RR(-30,-16,26,33,2,k.st,STO)+RR(38,-16,12,33,2,k.st,STO)+k.band(-56,19,7)+k.band(72,19,8)
+  +V('M16 -9L19 -2.500L26 -2L20.5 2.500L22.5 9.500L16 5.500L9.5 9.500L11.5 2.500L6 -2L13 -2.500Z',GOLD,GO,1.6)+k.vent(-24,1)+RR(-26,-32,30,15,4,k.st,STO)+RR(-1,-30,7,11,2,gv('#c9f6ff','#2a8fd6'),STO,1.6)+k.gem(44,1,4)+k.fin(60,-16,1)+k.fin(-42,-16,1)+k.glow(-72,1,26,'#ff8a2a')+k.glow(104,1,20,'#ffe27a')},
+ // Gueule de dragon : canon écaillé, mâchoires ouvertes sur le feu
+ dragon:r=>{const k=gunKit(r);return k.stock()+k.grip()+halo(86,2,30,'#ff7a1a',.95)+V('M44 6L58 12L90 11L98 17L80 25Q58 29 42 18Z',k.m,k.o)+V('M62 13L65 5L69 12ZM75 12L78 4.500L82 11.500Z','#fff8e6','#5a2b0c',1.2)
+  +V('M52 -4L88 0L84 9L54 11Z',gv('#fff3a0','#ff7a1a'),'#a8300a',1)+RR(-38,-13,84,26,6,k.st,STO)+[-30,-16,-2,12,26].map(x=>V(`M${x} -13H${x+16}V-4Q${x+8} 6 ${x} -4Z`,k.m,k.o,1.7)).join('')
+  +V('M38 -16Q50 -28 68 -25L84 -19Q100 -17 103 -7L100 -1L88 -4L62 0L40 14Q34 0 38 -16Z',k.m,k.o)+W('M50 -20Q60 -23 72 -19',.7,2.4)+V('M70 -2L73 7L77 -3ZM84 -4L87 5L91 -3.500Z','#fff8e6','#5a2b0c',1.2)
+  +V('M52 -23Q40 -28 34 -46Q50 -42 64 -25Z',k.tr,k.to)+V('M42 -18Q28 -20 18 -32Q34 -32 48 -23Z',k.tr,k.to)+V('M60 -15L78 -11Q73 -4 66 -6Q60 -9 60 -15Z',gv('#fff6b0','#ffb020'),STO,1.6)+EL(69,-10,1.7,3.6,'#1a0c14')+O(97,-10,1.8,'#1a0c14')
+  +k.band(34,15,6)+k.band(-41,14,6)+[-22,-4].map(x=>V(`M${x} -13L${x-5} -25L${x+13} -13Z`,k.tr,k.to,1.7)).join('')+k.gem(-29,7,3.8)+k.glow(100,4,24,'#ffe27a')}
 });
 
 // ── 20-data.js
@@ -1220,7 +1270,7 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 const wi=()=>WORLDS.indexOf(G.mode==='stage'?world():G.mode==='mine'?WORLDS[2]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(WORLDS[i].bam,WORLDS[i].ex),1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
-const gunSprite=k=>sprite('w_'+k,[10,90,200,140],()=>weaponArt(k),.86);
+const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const rockSprite=()=>sprite('rock',[-70,-100,140,122],()=>ROCK,1);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
@@ -1405,10 +1455,10 @@ function drawPanda(p,a){
   // Arme : vise en douceur, recule dans son axe
   const g=S.eq[p.i]&&gunSprite(S.eq[p.i]),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0],hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,X-hx),-1.15,.7))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
-  if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11,hy-Math.sin(p.ang)*k*11);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-94,-78,200,140);cx.restore()}
+  if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11,hy-Math.sin(p.ang)*k*11);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-110,-98,250,176);cx.restore()}
   if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
-function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.min(4,r*.2);cx.stroke()}
+function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill()}
 function drawParts(dt){
   for(const p of R.parts){
     p.t+=dt;const a=p.t/p.life;if(a>=1)continue;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
@@ -1516,7 +1566,7 @@ const UI={mode:1,sheet:null,tier:1,slot:0,sel:null,wearFor:-1,view:'inv'};
 const UPN={p:['Puissance','puissance'],v:['Vitesse','vitesse'],r:['Récolte','recolte']};
 const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre'}[k])}${fmt(n)}</span>`;
 const pandaPic=(k,w=90)=>pandaIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
-const weaponPic=(k,w=88)=>weaponIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
+const weaponPic=(k,w=88)=>weaponIcon(k,100).replace(/style="[^"]*" width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto;overflow:visible"`);
 const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 
 function buildHud(){

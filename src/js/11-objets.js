@@ -1,11 +1,8 @@
 // Décors, armes, boss et icônes, dessinés en SVG
-WEAPONS.jaderay=()=>`<g transform="translate(98 166) rotate(-10)">${P('M-54 -12H26V16H-54Z','#4fb3c9')}${P('M-18 14h14l-4 22h-14z','#3d4763')}${P('M-30 -12Q-28 -32 -8 -32Q12 -32 14 -12Z','#b9ffdc',4)}${P('M22 -20L48 -13V17L22 24Z','#4fb3c9')}${P('M46 -14L66 -26L98 2L66 30L46 18Z','#3fd68f')}${L('M66 -26V30M46 2H98','#b9ffdc',3)}${L('M-46 -4H14','#a8e6f0',5)}</g>`;
-WEAPONS.dragon=()=>`<g transform="translate(98 164) rotate(-12)">${P('M-54 -12H40V16H-54Z','#7a4fd0')}${P('M-12 14h14l-4 24h-14z','#3a2a5a',4)}${P('M34 -26Q58 -40 84 -24L104 -10L82 -4L104 10L78 26Q50 32 34 18Z','#7a4fd0')}${P('M44 -28L34 -50L62 -34Z','#f7c948',4)}${C(64,-14,6,'#ffe066',3.5)}${P('M82 -4L72 -8L74 4Z','#fff',3)}${L('M-46 -4H26','#c4a6ff',5)}${[-34,-8].map(x=>P(`M${x} -14l9 -16l9 16z`,'#f7c948',4)).join('')}</g>`;
-const WMAIN={sarbacane:['#8ed04b','#c6f07f'],riz:['#e8534f','#ff8d7d'],baguettes:['#5b6b8c','#aebbd6'],patate:['#4f9a55','#a9e6a4'],jaderay:['#4fb3c9','#a8e6f0'],fusee:['#d63b4a','#ff8088'],dragon:['#7a4fd0','#c4a6ff']};
-const weaponArt=k=>{const [t,r]=k.split('_'),m=WMAIN[t],R=RAR[+r||0];return WEAPONS[t]().replaceAll(m[0],R[2]).replaceAll(m[1],R[3])};
+const weaponArt=k=>{const [t,r]=k.split('_');return `<g transform="translate(100 168) rotate(-12.6)">${WEAPONS[t](+r||0)}</g>`};
 const wrap=(vb,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${s}</svg>`;
 const icon=(k,size=40)=>`<svg viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true">${ICONS[k]}</svg>`;
-const weaponIcon=(k,size=76)=>`<svg viewBox="24 106 180 112" width="${size}" height="${size*.63}" aria-hidden="true">${rich(weaponArt(k))}</svg>`;
+const weaponIcon=(k,size=76)=>`<svg viewBox="22 100 188 122" style="overflow:visible" width="${size}" height="${size*.63}" aria-hidden="true">${rich(weaponArt(k))}</svg>`;
 const pandaIcon=(k,size=80,w)=>`<svg viewBox="-34 -48 268 284" width="${size}" height="${size*1.06}" aria-hidden="true">${rich(panda({...SK[k][1],...(w?{weapon:w,front:''}:{})}))}</svg>`;
 
 // Bambou géant d'un monde : [tige, reflet, nœud, feuille]

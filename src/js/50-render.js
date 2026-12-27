@@ -22,7 +22,7 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 const wi=()=>WORLDS.indexOf(G.mode==='stage'?world():G.mode==='mine'?WORLDS[2]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(WORLDS[i].bam,WORLDS[i].ex),1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
-const gunSprite=k=>sprite('w_'+k,[10,90,200,140],()=>weaponArt(k),.86);
+const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const rockSprite=()=>sprite('rock',[-70,-100,140,122],()=>ROCK,1);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
@@ -207,10 +207,10 @@ function drawPanda(p,a){
   // Arme : vise en douceur, recule dans son axe
   const g=S.eq[p.i]&&gunSprite(S.eq[p.i]),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0],hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,X-hx),-1.15,.7))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
-  if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11,hy-Math.sin(p.ang)*k*11);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-94,-78,200,140);cx.restore()}
+  if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11,hy-Math.sin(p.ang)*k*11);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-110,-98,250,176);cx.restore()}
   if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
-function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.min(4,r*.2);cx.stroke()}
+function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill()}
 function drawParts(dt){
   for(const p of R.parts){
     p.t+=dt;const a=p.t/p.life;if(a>=1)continue;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;

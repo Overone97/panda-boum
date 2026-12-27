@@ -10,7 +10,7 @@ await p.waitForTimeout(6500);
 const r=await p.evaluate(async()=>{
   const D=CanvasRenderingContext2D.prototype,sT=D.setTransform,log={mats:new Set(),pos:{},ang:new Set()},cv=document.querySelector('#c');
   D.setTransform=function(...a){if(this.canvas===cv)log.mats.add(a.map(x=>Math.round(x*100)/100).join());return sT.apply(this,a)};
-  const dI=D.drawImage;D.drawImage=function(...a){if(this.canvas===cv&&a.length===5&&(a[1]===-144||a[1]===-94)){const m=this.getTransform();if(a[1]===-144){const k=[...T.G.pandas].map(x=>x.i).length;(log.pos[a[0].id||(a[0].id='p'+Math.random())]??=[]).push([m.e,m.f,m.b])}else log.ang.add(Math.round(m.b*1000))}return dI.apply(this,a)};
+  const dI=D.drawImage;D.drawImage=function(...a){if(this.canvas===cv&&a.length===5&&(a[1]===-144||a[1]===-110)){const m=this.getTransform();if(a[1]===-144){const k=[...T.G.pandas].map(x=>x.i).length;(log.pos[a[0].id||(a[0].id='p'+Math.random())]??=[]).push([m.e,m.f,m.b])}else log.ang.add(Math.round(m.b*1000))}return dI.apply(this,a)};
   await new Promise(r=>setTimeout(r,2500));D.setTransform=sT;D.drawImage=dI;
   const span=l=>Math.max(...l)-Math.min(...l);
   return {matricesEcran:log.mats.size,pandas:Object.values(log.pos).map(l=>[0,1,2].map(i=>+span(l.map(x=>x[i])).toFixed(2))),anglesArmes:log.ang.size,images:Object.values(log.pos)[0].length};
