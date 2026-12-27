@@ -15,7 +15,7 @@ function fishArt(r){
   +(d==='drag'?P(`M12 ${-H}L4 ${-H-24}L28 ${-H+2}Z`,'#f7c948',4)+L(`M${W-6} 4Q${W+20} -2 ${W+18} -20`,'#f7c948',5):'')+(d==='roi'?P(`M4 ${-H+4}L0 ${-H-24}L12 ${-H-12}L20 ${-H-28}L28 ${-H-10}L40 ${-H-18}L34 ${-H+10}Z`,'#ffe066',4):'')
   +P(`M-4 4Q-18 14 -22 8Q-18 -4 -4 -2Z`,f,3.5)+C(W*.52,-H*.2,7.5,'#fff',3.5)+C(W*.56,-H*.18,3.8,'#1c1426',0)+L(`M${W-6} ${H*.22}Q${W-13} ${H*.36} ${W-18} ${H*.22}`,INK,3);
 }
-const fishPic=(r,w=90)=>`<svg viewBox="-92 -68 164 124" style="width:${w}%;height:auto" aria-hidden="true">${fishArt(r)}</svg>`;
+const fishPic=(r,w=90)=>`<svg viewBox="-92 -68 164 124" style="width:${w}%;height:auto" aria-hidden="true">${rich(fishArt(r))}</svg>`;
 
 // Compagnons : une silhouette ronde, des oreilles et des détails propres à chacun
 const PETS=['Pousse','Gyoza','Grenouille','Canard','Lapin de lune','Panda roux','Grue','Renard','Bébé tigre','Phénix','Bébé dragon','Lion gardien'];
@@ -38,10 +38,4 @@ const PETART=[
  ()=>P('M-30 -30Q-66 -48 -58 -70Q-40 -66 -24 -48Z','#d9484f',4)+P('M30 -30Q66 -48 58 -70Q40 -66 24 -48Z','#d9484f',4)+P('M-18 -56L-26 -84L-4 -62ZM18 -56L26 -84L4 -62Z','#f7c948',4)+pB('#2ea58c')+belly('#ffe9a8')+pE(14,-40)+C(-5,-28,2,INK,0)+C(5,-28,2,INK,0)+pM(-23)+pC(-28),
  ()=>[0,1,2,3,4,5,6,7].map(i=>C(Math.cos(i*.785)*32,-36+Math.sin(i*.785)*30,15,'#f5b52e')).join('')+pB('#fff1b8',58,32)+pE(12,-38)+P('M-7 -33H7L0 -25Z','#e8334f',3)+pM(-23)+P('M-10 -62L0 -82L10 -62Z','#e8334f',4)+pC(-26)];
 const petSVG=r=>`<ellipse cx="0" cy="3" rx="36" ry="7" fill="${INK}" opacity=".18"/>`+PETART[r]();
-const petPic=(r,w=80)=>`<svg viewBox="-82 -108 164 120" style="width:${w}%;height:auto" aria-hidden="true">${petSVG(r)}</svg>`;
-Object.assign(ICONS,{
- etang:`<g transform="translate(3 2) scale(.56)">${fishArt(1)}</g>`,
- amis:`<g transform="translate(-3 24) scale(.62)">${PETART[5]()}</g>`,
- chasse:`<g transform="translate(-4 28) scale(.6)">${THIEF}</g>`,
- ambre:P('M-14 -22H14L24 -4L10 22H-10L-24 -4Z','#ff9a2a',4)+P('M-8 -12H8L13 -3L5 11H-5L-13 -3Z','#ffd08a',2),
- boost:P('M0 -28L22 -4H10V24H-10V-4H-22Z','#7be08a',4)});
+const petPic=(r,w=80)=>`<svg viewBox="-82 -108 164 120" style="width:${w}%;height:auto" aria-hidden="true">${rich(petSVG(r))}</svg>`;

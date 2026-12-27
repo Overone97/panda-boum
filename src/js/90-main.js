@@ -37,7 +37,7 @@ function visibility(){
   if(document.hidden){if(running){running=false;save();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame)}
 }
-async function boot(){document.documentElement.lang=LANG;
+async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
   loadState();resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
   syncSquad();G.events.length=0;startStage();buildHud();pointer();
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
@@ -49,5 +49,5 @@ async function boot(){document.documentElement.lang=LANG;
   last=performance.now();requestAnimationFrame(frame);
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startMine,startHunt,MISS,tr,setLang,EN,drawFish,drawPet,autoUpgrade,syncSquad,giveWeapon,equipBest,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startMine,startHunt,merge,mergeAll,MISS,tr,setLang,EN,drawFish,drawPet,autoUpgrade,syncSquad,giveWeapon,equipBest,drawSheet,fire,RULES,claimGift};
 boot();

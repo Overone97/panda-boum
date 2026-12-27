@@ -29,7 +29,7 @@ info.avantDoigt=await off();await p.mouse.move(240,470);await p.mouse.down();awa
 await p.mouse.move(110,330,{steps:4});await p.waitForTimeout(900);info.doigtGlisse=await off();await p.mouse.up();await p.waitForTimeout(1200);info.relache=await off();
 // Noix de coco esquivée
 await p.evaluate(()=>{T.S.s=9;T.RULES.bossHp=()=>1e30;T.startStage();T.G.throwIn=.1});await p.waitForTimeout(2500);
-await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:T.G.cam+24+q.ox,v:q.oy};T.G.throwIn=9;T.G.throws.push({p:q,q:0,su:a.u+300,sv:-60,tu:a.u,tv:a.v-40,u:0,v:0})});
+await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:T.G.cam+34+q.ox,v:6+q.oy};T.G.throwIn=9;T.G.throws.push({p:q,q:0,su:a.u+300,sv:-60,tu:a.u,tv:a.v-40,u:0,v:0})});
 await p.mouse.move(150,480);await p.mouse.down();await p.waitForTimeout(2000);info.esquive=await p.evaluate(()=>T.G.pandas[0].stun===0);await p.mouse.up();
 // Anglais : ouvre tout et relève les textes non traduits
 await p.evaluate(()=>{T.closeSheet();T.openSheet('reglages');document.querySelector('[data-v=en]').click();T.closeSheet();Object.assign(T.S,{max:60,seeds:1e6,seal:900,jade:9000,skins:['classique','glouton','chef']});T.S.dc=[];T.S.farm=true;T.startStage()});

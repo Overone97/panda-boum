@@ -5,8 +5,8 @@ const WMAIN={sarbacane:['#8ed04b','#c6f07f'],riz:['#e8534f','#ff8d7d'],baguettes
 const weaponArt=k=>{const [t,r]=k.split('_'),m=WMAIN[t],R=RAR[+r||0];return WEAPONS[t]().replaceAll(m[0],R[2]).replaceAll(m[1],R[3])};
 const wrap=(vb,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${s}</svg>`;
 const icon=(k,size=40)=>`<svg viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true">${ICONS[k]}</svg>`;
-const weaponIcon=(k,size=76)=>`<svg viewBox="26 110 166 104" width="${size}" height="${size*.63}" aria-hidden="true">${weaponArt(k)}</svg>`;
-const pandaIcon=(k,size=80,w)=>`<svg viewBox="-34 -48 268 284" width="${size}" height="${size*1.06}" aria-hidden="true">${panda({...SK[k][1],...(w?{weapon:w,front:''}:{})})}</svg>`;
+const weaponIcon=(k,size=76)=>`<svg viewBox="24 106 180 112" width="${size}" height="${size*.63}" aria-hidden="true">${rich(weaponArt(k))}</svg>`;
+const pandaIcon=(k,size=80,w)=>`<svg viewBox="-34 -48 268 284" width="${size}" height="${size*1.06}" aria-hidden="true">${rich(panda({...SK[k][1],...(w?{weapon:w,front:''}:{})}))}</svg>`;
 
 // Bambou géant d'un monde : [tige, reflet, nœud, feuille]
 function bambooSVG(c,extra){

@@ -56,12 +56,24 @@ Possède les # skins Guerriers pour ouvrir ce palier.|Own all # Warrior skins to
 Possède les # skins Guerriers pour l'acheter.|Own all # Warrior skins to buy it.
 Possédé|Owned
 Collection|Collection
-Découvre les # armes d'une matière : bonus de dégâts permanent|Discover all # weapons of a material: permanent damage bonus
+Découvre les # armes d'un palier : bonus de dégâts permanent|Discover all # weapons of a tier: permanent damage bonus
 dégâts #|damage #
 Dégâts #|Damage #
 Retour aux armes|Back to weapons
 Pose une arme ici|Place a weapon here
-Une arme équipée = un panda. Glisse une arme sur sa jumelle pour la fusionner, ou sur une case du haut pour l'équiper.|One equipped weapon = one panda. Drag a weapon onto its twin to merge them, or onto a slot above to equip it.
+Glisse une arme sur une autre du même palier : tu obtiens le palier au-dessus. Deux identiques gardent leur famille, sinon elle est au hasard.|Drag a weapon onto another of the same tier to get the next tier. Two identical ones keep their family, otherwise it is random.
+Palier #|Tier #
+# armes = # Pierre|# weapons = # Stone
+# armes = # Bronze|# weapons = # Bronze
+# armes = # Fer|# weapons = # Iron
+# armes = # Argent|# weapons = # Silver
+# armes = # Or|# weapons = # Gold
+# armes = # Jade|# weapons = # Jade
+# armes = # Rubis|# weapons = # Ruby
+# armes = # Saphir|# weapons = # Sapphire
+# armes = # Dragon|# weapons = # Dragon
+# armes = # Céleste|# weapons = # Celestial
+# armes = # Divin|# weapons = # Divine
 Tout fusionner|Merge all
 oui|on
 non|off
@@ -181,8 +193,9 @@ Nouvelle arme !|New weapon!
 Neuf|New
 Dégâts # · un tir toutes les # s|Damage # · one shot every # s
 Deux identiques donnent|Two identical ones give
-Matière maximale !|Top material!
-Matière maximale|Top material
+Le palier au-dessus fait environ # de dégâts.|The next tier deals about # damage.
+Palier maximal !|Top tier!
+Palier maximal|Top tier
 Emplacement #|Slot #
 L'étoile renforce la case, quelle que soit l'arme posée dessus.|The star boosts the slot, whatever weapon is on it.
 Actuel|Now
@@ -199,7 +212,7 @@ Synergie|Synergy
 Génial !|Awesome!
 Panda #|Panda #
 Qui le porte ?|Who wears it?
-Touche une case du haut pour l'équiper|Tap a slot above to equip it
+Touche une case du haut pour l'équiper, ou une arme du même palier pour fusionner|Tap a slot above to equip it, or a same-tier weapon to merge
 Continuer|Continue
 dégâts|damage
 : dégâts|: damage

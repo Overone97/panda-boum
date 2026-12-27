@@ -1,5 +1,5 @@
 // Affichage : tout ce qui bouge est dessiné sur un canvas, à partir d'images préparées
-const R={W:660,H:1430,k:1,dpr:1,sp:{},parts:[],texts:[],loot:[],shake:0,flash:0,zoom:1,amb:[],banner:null,goldPos:[560,130],bossIn:0};
+const R={W:660,H:1430,k:1,dpr:1,sp:{},parts:[],texts:[],loot:[],flash:0,amb:[],banner:null,goldPos:[560,130],bossIn:0};
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
 const toX=u=>(u-G.cam)*VX+250;
 const toY=(u,v)=>R.cy-(u-G.cam)*VY+v;
@@ -11,7 +11,7 @@ function sprite(key,vb,svgFn,scale){
   s=R.sp[key]={vb,scale,c:null};
   const img=new Image(),q=scale*R.k*R.dpr,w=Math.ceil(vb[2]*q),h=Math.ceil(vb[3]*q);
   img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);s.c=c};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wrap(vb,svgFn()).replace(/width="\d+" height="\d+">/,`width="${w}" height="${h}">`));
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wrap(vb,(a=>defsOf(a)+a)(rich(svgFn()))).replace(/width="\d+" height="\d+">/,`width="${w}" height="${h}">`));
   return null;
 }
 function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
@@ -21,15 +21,16 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 }
 const wi=()=>WORLDS.indexOf(G.mode==='stage'?world():G.mode==='mine'?WORLDS[2]:G.mode==='hunt'?WORLDS[1]:WORLDS[4]);
 const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(WORLDS[i].bam,WORLDS[i].ex),1);
-const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk+'_'+w,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',weapon:w}),.66)};
+const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
+const gunSprite=k=>sprite('w_'+k,[10,90,200,140],()=>weaponArt(k),.86);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const rockSprite=()=>sprite('rock',[-70,-100,140,122],()=>ROCK,1);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
 const shotSprite=k=>sprite('s_'+k,[-40,-26,80,52],()=>SHOTS[k],.95);
 const lootSprite=()=>sprite('loot',[-16,-32,32,54],()=>SHOOT,.8);
-const jadeSprite=()=>sprite('jade',[-28,-28,56,58],()=>ICONS.jade,.8);
+const jadeSprite=()=>sprite('jade',[-30,-30,60,60],()=>ICONS.jade,.8);
 const glow=(k,c)=>{if(R.sp[k])return R.sp[k];const s=document.createElement('canvas');s.width=s.height=128;const g=s.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c);r.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=r;g.fillRect(0,0,128,128);return R.sp[k]={vb:[-64,-64,128,128],scale:1,c:s}};
-function preload(){for(const i of [0,wi()])treeSprite(i);S.eq.forEach((e,i)=>e&&pandaSprite(i));lootSprite();thiefSprite();for(const k in SHOTS)shotSprite(k);bossSprite(world().boss)}
+function preload(){for(const i of [0,wi()])treeSprite(i);S.eq.forEach((e,i)=>{if(e){pandaSprite(i);gunSprite(e)}});lootSprite();thiefSprite();for(const k in SHOTS)shotSprite(k);bossSprite(world().boss)}
 
 function resize(){
   const a=document.getElementById('app').getBoundingClientRect();if(!a.width)return;
@@ -81,7 +82,10 @@ function ambient(i,dt){
 const part=o=>{if(R.parts.length<(S.opt.fx?210:70))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
 const text=(x,y,s,c,z=30)=>{if(R.texts.length>22)R.texts.shift();R.texts.push({x:x+rand(-20,20),y:y+rand(-10,10),s:tr(s),c,z,t:0})};
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
-const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pandaAt(p);return [toX(a.u)+58,toY(a.u,a.v)-46]};
+// L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
+const HOLD=[6,-38],aimOf=p=>p.ang===undefined?-.2:p.ang;
+const targetXY=t=>[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.rock||t.mob?42:75)];
+const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pandaAt(p),r=aimOf(p);return [toX(a.u)+HOLD[0]+Math.cos(r)*82,toY(a.u,a.v)+HOLD[1]+Math.sin(r)*82]};
 const CONF=['#ff6b5a','#ffe066','#5cc8ff','#7be08a','#d99bff'];
 const puff=(x,y,s,c,l=.5,vx=0)=>part({k:'puff',x:x+rand(-12,12),y:y+rand(-12,12),vx:vx+rand(-50,50),vy:rand(-90,-20),s:s*rand(.7,1.2),c,life:l*rand(.8,1.2)});
 // Impact d'un tir. Plus la matière est haute, plus ça explose : étincelle, puis souffle, fumée, éclair et onde de choc
@@ -93,7 +97,7 @@ function blast(x,y,r,w){
   if(r>=4){for(let i=0;i<2+(r>7);i++)puff(x+rand(-30,30)*p,y+rand(-24,24)*p,26*p+10,i%2?R0[2]:'#ffffff',.55);burst(x,y,5,[R0[2],R0[3],'#fff'],300+r*30)}
   if(r>=6)part({k:'nova',x,y,s:70*p,c:R0[2],life:.2});
   if(r>=9)part({k:'rays',x,y,s:150*p,c:R0[3],life:.22,r:Math.random()*3});
-  if(big||r>5){R.shake=Math.max(R.shake,Math.min(9,3+r*.5));sfx('boom',r)}
+  if(big||r>5)sfx('boom',r)
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
@@ -112,7 +116,7 @@ function onEvent(e){
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
     case 'boss':R.bossIn=1;banner(G.mode==='raid'?'Raid : dragon ancien':BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
-    case 'bossdead':R.shake=22;R.flash=.7;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
+    case 'bossdead':R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,600),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
     case 'fail':banner('Trop costaud !','Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
     case 'world':banner(world().n,'Nouveau monde !','#ffe066');break;
@@ -128,18 +132,19 @@ function loot(x,y,k){if(R.loot.length<90)R.loot.push({k,x,y,vx:rand(-190,190),vy
 
 function render(dt){
   const q=R.k*R.dpr,i=wi();
-  R.shake*=S.opt.fx?Math.pow(.002,dt):0;R.flash=Math.max(0,R.flash-dt*1.8);R.zoom+=((G.frenzy>0?1.045:1)-R.zoom)*Math.min(1,dt*6);
+  // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
+  R.flash=Math.max(0,R.flash-dt*1.8);G.wk=(G.wk||0)+((G.walk?1:0)-(G.wk||0))*Math.min(1,dt*7);
   cx.setTransform(1,0,0,1,0,0);cx.drawImage(background(i),0,0);
-  cx.setTransform(q*R.zoom,0,0,q*R.zoom,(1-R.zoom)*cv.width*.4+rand(-1,1)*R.shake*q,(1-R.zoom)*cv.height*.5+rand(-1,1)*R.shake*q);
+  cx.setTransform(q,0,0,q,0,0);
   scenery(i);
   const L=[];
   for(const t of G.trees)L.push([toY(t.u,t.v),()=>drawTree(t,i)]);
   for(const p of G.pandas){const a=pandaAt(p);L.push([toY(a.u,a.v),()=>drawPanda(p,a)])}
-  S.petEq.forEach((r,i)=>{if(r===null)return;const [du,dv]=[[-118,58],[-66,128],[18,122]][i],ld=G.pandas[Math.min(i,G.pandas.length-1)]||{},u=G.cam+du+(ld.ox||0)*.9,v=dv+(ld.oy||0)*.8,s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62),b=Math.abs(Math.sin(G.time*(G.walk?10:3)+i*2))*(G.walk?12:4);L.push([toY(u,v),()=>draw(s,toX(u),toY(u,v)-b,1,1,G.walk?Math.sin(G.time*10+i)*.06:0)])});
+  S.petEq.forEach((r,i)=>{if(r===null)return;const [du,dv]=[[-118,58],[-66,128],[18,122]][i],ld=G.pandas[Math.min(i,G.pandas.length-1)]||{},u=G.cam+du+(ld.ox||0)*.9,v=dv+(ld.oy||0)*.8,s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62),b=Math.abs(Math.sin(G.time*8+i*2))*G.wk*9;L.push([toY(u,v),()=>draw(s,toX(u),toY(u,v)-b,1,1,0)])});
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const b=Math.abs(Math.sin(G.time*13));draw(thiefSprite(),toX(m.u),toY(m.u,m.v)-b*13,-1-m.hurt*.15,1-m.hurt*.15,Math.sin(G.time*13)*.09)}])}
   L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
   drawBeams();
-  for(const s of G.shots){const x0=toX(s.a.u)+58,y0=toY(s.a.u,s.a.v)-46,x1=toX(s.t.u),y1=toY(s.t.u,s.t.v)-(s.t.boss?120:s.t.rock||s.t.mob?42:75),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
+  for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,40*z,0,7);cx.stroke();draw(shotSprite('coco'),x,y,1.5,1.5,G.time*8)}
   drawParts(dt);drawLoot(dt);
   const au=G.steer?G.cam+G.steer.u:G.aim&&G.aim.u,av=G.steer?G.steer.v:G.aim&&G.aim.v;
@@ -177,7 +182,7 @@ function drawBeams(){
 }
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>800||x<-120)return;
-  const age=G.time-t.born,sh=Math.sin(G.time*70)*t.shake*7,dead=t.hp<=0?(G.time-t.dead)/.5:0;
+  const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
   if(t.boss){
     const s=bossSprite(t.boss),b=Math.sin(G.time*3.2),inn=Math.min(1,age*2.2),z=1-dead;
     if(s){cx.save();cx.translate(x+sh,y);cx.rotate(Math.sin(G.time*1.7)*.03+dead*.9);cx.scale(1.3*z*(1-b*.02+t.shake*.03),1.3*z*(1+b*.025-t.shake*.05)*inn);cx.drawImage(s.c,-150,-291,300,305);cx.restore()}
@@ -187,7 +192,7 @@ function drawTree(t,i){
   if(dead)return;
   if(t.mob){const b=Math.abs(Math.sin(G.time*12+t.sp));draw(thiefSprite(),x+sh,y-b*12,-1.25,1.25,Math.sin(G.time*12+t.sp)*.08);if(t.hp<t.max)bar(x-36,y-142,72,12,t.hp/t.max,'#ff5d5d');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=t.rock?rockSprite():treeSprite(i),z=t.rock?1:.98;
-  draw(s,x,y,z*(pop+t.shake*.06),z*(pop-t.shake*.07),sh*.006+(t.rock?0:Math.sin(G.time*1.5+t.u)*.014));
+  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),sh*.006+(t.rock?0:Math.sin(G.time*1.5+t.u)*.014));
   if(t.hp<t.max)bar(x-42,y-(t.rock?112:244),84,14,t.hp/t.max,t.rock?'#5ff0a8':'#ff5d5d');
 }
 function bar(x,y,w,h,f,c){cx.fillStyle=INK;rr(x-4,y-4,w+8,h+8,8);cx.fillStyle='#5a4d6b';rr(x,y,w,h,5);cx.fillStyle=c;if(f>0)rr(x,y,Math.max(5,w*f),h,5);cx.fillStyle='rgba(255,255,255,.35)';if(f>.04)rr(x+2,y+2,w*f-4,h*.3,2)}
@@ -195,10 +200,14 @@ function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.re
 function label(x,y,s,z,c='#fff'){cx.textAlign='center';cx.font=z+'px Lilita';cx.lineWidth=z*.26;cx.lineJoin='round';cx.strokeStyle=INK;cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
 function drawPanda(p,a){
   const s=pandaSprite(p.i);let x=toX(a.u),y=toY(a.u,a.v);if(!s)return;
-  const walk=G.walk||p.run,ph=G.time*11+p.i*1.7,hop=walk?Math.abs(Math.sin(ph))*13:0,br=walk?0:Math.sin(G.time*3+p.i)*.018,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
+  p.wk=(p.wk||0)+((G.walk||p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
   if(SKIN[S.wear[p.i]].t===4)draw(glow('gl','#ffd84a'),x,y-60,1.7+Math.sin(G.time*4)*.12,undefined,0,.75);
-  cx.save();cx.translate(x-k*9,y-hop+k*4);cx.rotate((walk?Math.sin(ph)*.05:0)-k*.06+(p.stun>0?Math.sin(G.time*9)*.12:0));
-  const f=G.frenzy>0?1.12:1;cx.scale(.66*f*born*(1+k*.04-br),.66*f*born*(1-k*.06+br));cx.drawImage(s.c,-144,-276,290,294);cx.restore();
+  cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);
+  const f=G.frenzy>0?1.12:1;cx.scale(.66*f*born,.66*f*born);cx.drawImage(s.c,-144,-276,290,294);cx.restore();
+  // Arme : vise en douceur, recule dans son axe
+  const g=S.eq[p.i]&&gunSprite(S.eq[p.i]),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0],hy=y-hop+HOLD[1];
+  const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,X-hx),-1.15,.7))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
+  if(g){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11,hy-Math.sin(p.ang)*k*11);cx.rotate(p.ang+.22-k*.07);cx.scale(.86*f*born,.86*f*born);cx.drawImage(g.c,-94,-78,200,140);cx.restore()}
   if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
 function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.min(4,r*.2);cx.stroke()}

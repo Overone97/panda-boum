@@ -86,7 +86,8 @@ function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]
 // Les coffres donnent la matière de base du monde atteint : le reste vient des fusions
 const baseTier=()=>Math.min(6,Math.floor(S.max/20));
 function rollWeapon(){const x=Math.random(),r=Math.min(RAR.length-1,baseTier()+(x<.03?2:x<.2?1:0));return pick(fams(r))+'_'+r}
-const keyRank=k=>{const w=wpn(k);return w.r*10+WTYPES[w.t].k};
+const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw};
+const weaponPower=(k,i=-1)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+(i<0?0:starBonus(S.star[i])));
 const usedBy=(k,skip)=>S.eq.filter((e,i)=>e===k&&i!==skip).length;
 const freeCount=(k,skip)=>(S.inv[k]||0)-usedBy(k,skip);
 const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b)=>keyRank(b)-keyRank(a))[0]||null;
@@ -98,10 +99,22 @@ function equip(i,k){
   if(freeCount(k,i)<=0){const j=S.eq.findIndex((e,n)=>n!==i&&e===k);S.eq[j]=S.eq[i]}
   S.eq[i]=k;fixEquip();return true;
 }
-// Deux armes identiques en donnent une de la matière au-dessus
+// Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard
+const sameTier=(a,b)=>wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
-function merge(k){if(!canMerge(k))return null;const w=wpn(k),n=upgraded(w.t,w.r);S.inv[k]-=2;daily('merge');giveWeapon(n);return n}
-function mergeAll(){const out=[];for(let r=0;r<RAR.length-1;r++)for(const t of fams(r))while(canMerge(t+'_'+r))out.push(merge(t+'_'+r));return out}
+function merge(k,b=k){
+  if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
+  const w=wpn(k),n=b===k?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
+}
+// D'abord les paires identiques, puis les armes libres restantes deux par deux. Les armes équipées ne servent qu'à leur jumelle.
+function mergeAll(){
+  const out=[];
+  for(let r=0;r<RAR.length-1;r++){
+    for(const t in WTYPES)while(canMerge(t+'_'+r))out.push(merge(t+'_'+r));
+    for(;;){const l=Object.keys(WTYPES).map(t=>t+'_'+r).filter(k=>freeCount(k,-1)>0);if(l.length<2)break;out.push(merge(l[0],l[1]))}
+  }
+  return out;
+}
 const crateReady=()=>Date.now()>=S.crateAt;
 function openCrate(free,n=1){
   if(free){if(!crateReady())return null;S.crateAt=Date.now()+RULES.crateEvery*1000}

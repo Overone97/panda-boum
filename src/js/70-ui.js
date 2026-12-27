@@ -6,7 +6,7 @@ const UPN={p:['Puissance','puissance'],v:['Vitesse','vitesse'],r:['Récolte','re
 const cur=(k,n)=>`<span class="price">${icon({jade:'jade',seal:'sceau',gold:'bambou',seeds:'graine',amber:'ambre'}[k])}${fmt(n)}</span>`;
 const pandaPic=(k,w=90)=>pandaIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
 const weaponPic=(k,w=88)=>weaponIcon(k,100).replace(/width="\d+" height="[\d.]+"/,`style="width:${w}%;height:auto"`);
-const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' '+(w.r===0&&w.t==='sarbacane'?'en bambou':'· '+RAR[w.r][0])};
+const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 
 function buildHud(){
   const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon(k)}<span class="o">${n}</span></button>`;
@@ -96,7 +96,10 @@ function drawSheet(){
   if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='etang')fillPond();
 }
 const spare=()=>{const l=[];for(const k of Object.keys(S.inv).sort((a,b)=>keyRank(b)-keyRank(a)))for(let i=0;i<freeCount(k,-1);i++)l.push(k);return l};
-const wCard=(k,x='',c='')=>`<${c==='div'?'div':'button'} class="card wc ${x}" data-k="${k}" style="background:${RAR[wpn(k).r][1]}">${weaponPic(k)}<span>${RAR[wpn(k).r][0]}</span></${c==='div'?'div':'button'}>`;
+const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
+// Le contenu d'une carte d'arme est partout le même : palier, dessin, famille, puissance
+const wIn=(k,i=-1)=>{const w=wpn(k);return `<i class="tier">${w.r+1}</i>${weaponPic(k)}<span>${WTYPES[w.t].f}</span><em>${fmt(weaponPower(k,i))}</em>`};
+const wCard=(k,x='',c='')=>`<${c==='div'?'div':'button'} class="card wc arm ${x}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</${c==='div'?'div':'button'}>`;
 const SHEETS={
  skins(){
   const l=SKINS.filter(s=>s.t===UI.tier),open=tierOpen(UI.tier);
@@ -105,15 +108,15 @@ const SHEETS={
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
   <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''} ${canBuy(s)?'dot':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':s.jade?cur('jade',s.jade):cur('seal',s.seal)}</button>`}).join('')}</div></div>`]},
  armes(){
-  if(UI.view==='col')return ['Collection',`<div class="body"><div class="stat">Découvre les 5 armes d'une matière : bonus de dégâts permanent</div>
-   ${RAR.map((R,r)=>`<div class="row ${wSynDone(r)?'done':''}" style="display:block"><b>${R[0]} : dégâts ${pct(wSyn(r))} ${wSynDone(r)?'✓':''}</b><div class="grid f">${fams(r).map(t=>`<div class="card wc ${S.disc[t+'_'+r]?'':'off'}" style="background:${R[1]}">${weaponPic(t+'_'+r)}<span>${WTYPES[t].f}</span></div>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
+  if(UI.view==='col')return ['Collection',`<div class="body"><div class="stat">Découvre les 5 armes d'un palier : bonus de dégâts permanent</div>
+   ${RAR.map((R,r)=>`<div class="row ${wSynDone(r)?'done':''}" style="display:block"><b>Palier ${r+1} · ${R[0]} : dégâts ${pct(wSyn(r))} ${wSynDone(r)?'✓':''}</b><div class="grid f">${fams(r).map(t=>`<div class="card wc arm ${S.disc[t+'_'+r]?'':'off'}" style="${rc(r)}">${weaponPic(t+'_'+r)}<span>${WTYPES[t].f}</span></div>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
   const l=spare(),n=slots();
   return ['Armes',`<div class="slots">${[0,1,2,3].map(i=>{const k=S.eq[i];
     if(i>=n)return `<div class="card slot empty">${icon('cadenas',34)}Étape ${stageName(RULES.squadAt[i])}</div>`;
     if(!k)return `<button class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</button>`;
-    const s=weaponStats(k,i);return `<div class="sl"><button class="btn star" data-a="star" data-v="${i}">${icon('etoile')}${S.star[i]}</button><button class="card slot" data-slot="${i}" data-a="slot" data-v="${i}" style="background:${RAR[wpn(k).r][1]}">${weaponPic(k,92)}<span>${WTYPES[wpn(k).t].f}</span><em>${fmt(s.dmg)}</em><em>${s.every.toFixed(2).replace('.',',')} s</em></button></div>`}).join('')}</div>
-  <div class="body" style="background:#cfc08a;border-top:calc(5*var(--k)) solid var(--ink);padding-top:calc(16*var(--k))"><p style="text-align:center">Une arme équipée = un panda. Glisse une arme sur sa jumelle pour la fusionner, ou sur une case du haut pour l'équiper.</p>
-  <div class="grid w">${l.slice(0,60).map(k=>wCard(k,UI.sel===k?'sel':'')).join('')}${l.length<8?'<div class="card wc empty" style="min-height:calc(104*var(--k))"></div>'.repeat(8-l.length):''}</div></div>
+    return `<div class="sl"><button class="btn star" data-a="star" data-v="${i}">${icon('etoile')}${S.star[i]}</button><button class="card slot arm" data-slot="${i}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k,i)}</button></div>`}).join('')}</div>
+  <div class="body bag"><p style="text-align:center">Glisse une arme sur une autre du même palier : tu obtiens le palier au-dessus. Deux identiques gardent leur famille, sinon elle est au hasard.</p>
+  <div class="grid w">${l.slice(0,60).map((k,i)=>{const r=wpn(k).r;return (i&&wpn(l[i-1]).r===r?'':`<div class="pal" style="${rc(r)}"><i></i>Palier ${r+1} · ${RAR[r][0]}${r<RAR.length-1?`<span>2 armes = 1 ${RAR[r+1][0]}</span>`:''}</div>`)+wCard(k,UI.sel===k?'sel':'')}).join('')}${l.length<8?'<div class="card wc empty" style="min-height:calc(104*var(--k))"></div>'.repeat(8-l.length):''}</div></div>
   <div class="foot"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn ${S.jade<25?'no':''}" data-a="crate" data-v="1">${icon('coffre')}×1 ${cur('jade',25)}</button><button class="btn ${S.jade<250?'no':''}" data-a="crate" data-v="10">×10 ${cur('jade',250)}</button>
   <button class="btn v" data-a="mergeall">Tout fusionner</button><button class="btn ${S.autoMerge?'g':'no'}" data-a="auto">Auto : ${S.autoMerge?'oui':'non'}</button><button class="btn" data-a="best">Meilleures</button><button class="btn" data-a="view" data-v="col">Collection</button></div>`]},
  etang(){return ['Étang',`<div class="body"><div class="tri"><div class="stat">Dégâts<br>${pct(fishPow())}</div><div class="stat">Chance critique<br>${Math.round(critRate()*100)}\u00a0%</div><div class="stat">Dégâts critiques<br>×${fmtX(critMult())}</div></div>
@@ -123,25 +126,25 @@ const SHEETS={
   <div class="foot"><button class="btn g" id="ff" data-a="fish" data-v="0">${icon('etang')}<span></span></button><button class="btn v ${S.jade<RULES.epicPrice?'no':''}" data-a="fish" data-v="1">Épique ${cur('jade',RULES.epicPrice)}</button><button class="btn" data-a="fishall">Tout fusionner</button></div>`]},
  amis(){const l=[];for(let r=PETS.length-1;r>=0;r--)for(let i=0;i<petFree(r);i++)l.push(r);
   const T=r=>RAR[r][1];return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" style="background:${T(r)}">${petPic(r,74)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
-  <div class="body" style="background:#cfc08a;border-top:calc(5*var(--k)) solid var(--ink);padding-top:calc(16*var(--k))"><p style="text-align:center">Trois compagnons te suivent. Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</p>
+  <div class="body bag"><p style="text-align:center">Trois compagnons te suivent. Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</p>
   <div class="grid w">${l.slice(0,60).map(r=>`<button class="card wc" data-k="${r}" style="background:${T(r)}">${petPic(r,84)}<span>${PETS[r]}</span></button>`).join('')}${l.length<8?'<div class="card wc empty" style="min-height:calc(104*var(--k))"></div>'.repeat(8-l.length):''}</div>
   <h3>Chances d'invocation</h3><div class="stat">${PODDS.map((o,i)=>`${PETS[Math.min(4,Math.floor(S.max/45))+i]} ${o*100}\u00a0%`).join(' · ')}</div></div>
   <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<RULES.petPrice?'no':'g'}" data-a="pet" data-v="jade">Invoquer ${cur('jade',RULES.petPrice)}</button><button class="btn v" data-a="petall">Tout fusionner</button><button class="btn" data-a="petbest">Meilleurs</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
- chasse(){const left=RULES.huntDay-S.huntN,w=Math.max(1,S.hunt-4);return ['Chasse aux voleurs',`<div class="body"><div class="hero" style="background:#584a8f"><svg viewBox="-60 -104 120 112" style="width:36%">${THIEF}</svg><b class="o">Record : vague ${S.hunt}</b>Tu commences à la vague ${w}</div>
+ chasse(){const left=RULES.huntDay-S.huntN,w=Math.max(1,S.hunt-4);return ['Chasse aux voleurs',`<div class="body"><div class="hero" style="background:#584a8f"><svg viewBox="-60 -104 120 112" style="width:36%">${rich(THIEF)}</svg><b class="o">Record : vague ${S.hunt}</b>Tu commences à la vague ${w}</div>
   <div class="row">${icon('ambre')}<div><b>${RULES.huntAmber(w)} ambres et plus par vague</b>pour invoquer des compagnons</div></div>
   <p>Arrête tous les voleurs pendant 90 secondes. Si un seul atteint tes pandas, la chasse s'arrête. Comme en raid, les améliorations en bambou ne comptent pas.</p>
   <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="hunt">Chasser · ${left}/${RULES.huntDay} aujourd'hui</button></div></div>`]},
  boost(){return ['Boosts',`<div class="body"><div class="hero" style="background:#3f8f5a"><b class="o">${boostAll()?'Les 3 sont actifs : ×4 !':'Un boost : ×2. Les trois ensemble : ×4 !'}</b></div>
   ${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×${boostAll()?4:2}</b><span id="bt-${k}"></span></div><button class="btn g" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Gratuits, jusqu'à 30 minutes d'avance. Ils ne comptent pas dans les raids et la chasse.</p></div>`]},
  synergie(){return ['Synergies',`<div class="body"><div class="stat">Réunis une série complète : tous tes dégâts sont multipliés.<br>Total actuel : ${pct(synBonus())}</div>${SYN.map(y=>`<div class="row ${synDone(y)?'done':''}"><div><b>${y.n} ${synDone(y)?'✓':''}</b>Dégâts ${pct(y.b)}</div><div class="mini" style="flex:none">${y.l.map(k=>`<span class="${S.skins.includes(k)?'':'off'}" style="background:${TIERBG[SKIN[k].t-1]};width:calc(92*var(--k));height:calc(98*var(--k));display:grid;place-items:center">${pandaPic(k,88)}</span>`).join('')}</div></div>`).join('')}<button class="btn" data-a="tocol">Collection d'armes</button></div>`]},
- raid(){const left=RULES.raidDay-S.raidN;return ['Raid du dragon',`<div class="body"><div class="hero" style="background:#3d3168"><svg viewBox="-30 -30 300 280" style="width:40%">${BOSS.dragon[1]}</svg><b class="o">Niveau ${S.raid}</b>Points de vie : ${fmt(RULES.raidHp(S.raid))}</div>
+ raid(){const left=RULES.raidDay-S.raidN;return ['Raid du dragon',`<div class="body"><div class="hero" style="background:#3d3168"><svg viewBox="-30 -30 300 280" style="width:40%">${rich(BOSS.dragon[1])}</svg><b class="o">Niveau ${S.raid}</b>Points de vie : ${fmt(RULES.raidHp(S.raid))}</div>
   <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux du dragon</b>pour les skins Guerriers et Légendes, et les étoiles d'armes</div></div>
   <p>Bats-le en 1 minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, tes poissons, tes synergies et tes renaissances font la différence.</p>
   <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button></div><h3>Missions de la semaine</h3>${WEEKLY.map((m,i)=>mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)).join('')}</div>`]},
  missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3><div class="gifts">${GIFTS.map((x,i)=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
   ${DAILY.map((m,i)=>mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
- mine(){const left=RULES.mineDay-S.mineN;return ['Mine de jade',`<div class="body"><div class="hero" style="background:#6d8fb3"><svg viewBox="-90 -110 180 135" style="width:56%">${ROCK}</svg><b class="o">1 minute chrono</b></div>
+ mine(){const left=RULES.mineDay-S.mineN;return ['Mine de jade',`<div class="body"><div class="hero" style="background:#6d8fb3"><svg viewBox="-90 -110 180 135" style="width:56%">${rich(ROCK)}</svg><b class="o">1 minute chrono</b></div>
   <div class="row">${icon('jade')}<div><b>3 jades par rocher cassé</b>pour les skins et les coffres d'armes</div></div>
   <p>Chaque tir retire 1 point, quelle que soit ta puissance. Le secret : tape l'écran le plus vite possible !</p>
   <div style="text-align:center"><button class="btn ${left>0?'g':'no'}" data-a="mine">Creuser · ${left}/${RULES.mineDay} aujourd'hui</button></div></div>`]},
@@ -202,9 +205,9 @@ function modal(html,btns){
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
 function chestModal(r){sfx('chest');if(S.autoMerge)mergeAll();syncSquad();drawSheet();
-  modal(`<h2>${r.length>1?'10 armes !':'Nouvelle arme !'}</h2><div class="rev ${r.length>1?'':'one'}">${r.map((x,i)=>`<div class="card wc" style="background:${RAR[wpn(x.k).r][1]};animation-delay:${i*.07}s">${x.isNew?'<i class="new" style="font-style:normal">Neuf</i>':''}${weaponPic(x.k)}<span>${RAR[wpn(x.k).r][0]}</span></div>`).join('')}</div>${r.length===1?`<b style="font-weight:400">${wname(r[0].k)}</b><p>${WTYPES[wpn(r[0].k).t].d}</p>`:''}`,[['Prendre','g']])}
+  modal(`<h2>${r.length>1?'10 armes !':'Nouvelle arme !'}</h2><div class="rev ${r.length>1?'':'one'}">${r.map((x,i)=>`<div class="card wc arm" style="${rc(wpn(x.k).r)};animation-delay:${i*.07}s">${x.isNew?'<i class="new" style="font-style:normal">Neuf</i>':''}${wIn(x.k)}</div>`).join('')}</div>${r.length===1?`<b style="font-weight:400">${wname(r[0].k)}</b><p>${WTYPES[wpn(r[0].k).t].d}</p>`:''}`,[['Prendre','g']])}
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),nx=w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
-  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc" style="background:${RAR[w.r][1]}">${weaponPic(k)}<span>${RAR[w.r][0]}</span></div></div><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${nx?`<p>Deux identiques donnent : ${wname(nx)}, environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts</p>`:'<p>Matière maximale !</p>'}`,[['Fermer','']])}
+  modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k,i)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${s.every.toFixed(2).replace('.',',')} s</div>${nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
 function starModal(i,msg=''){
   const n=S.star[i],max=n>=STARS.length,box=(k,t)=>`<div class="card" style="background:#ffe27a;flex:1"><span>${t}</span><span class="price">${icon('etoile')}${k}</span><span>${pct(starBonus(k))}</span></div>`;
   modal(`<h2>Emplacement ${i+1}</h2>${msg}<p>L'étoile renforce la case, quelle que soit l'arme posée dessus.</p><div style="display:flex;gap:calc(14*var(--k));margin-bottom:calc(16*var(--k))">${box(n,'Actuel')}${max?'':box(n+1,'Après')}</div>${max?'<p>Étoile maximale !</p>':`<div class="stat">Chance de réussite : ${Math.round(starOdds(i)*100)}\u00a0%<br>Un échec garde ton étoile et ajoute 10\u00a0% au prochain essai.</div>`}`,
@@ -221,27 +224,31 @@ function skinModal(id){
 }
 const firstPlain=()=>{const l=G.pandas.map(p=>p.i);return l.reduce((a,i)=>SKIN[S.wear[i]].b<SKIN[S.wear[a]].b?i:a,l[0]||0)};
 // Glisser une carte : sur sa jumelle pour fusionner, sur une case pour équiper. Toucher : autre action.
-function dragCards({same,slot,tap}){
+function dragCards({same,slot,tap,fit=(a,b)=>a===b}){
   $('#sheet').querySelectorAll('.grid.w .wc[data-k]').forEach(el=>{
     let st=null,gh=null,over=null;const k=el.dataset.k;
-    const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.wc[data-k],[data-slot]');return c&&c!==el&&(c.dataset.slot!==undefined||c.dataset.k===k)?c:null};
-    const end=()=>{if(gh)gh.remove();if(over)over.classList.remove('hit');el.style.opacity='';gh=over=st=null};
+    const at=(x,y)=>{const t=document.elementFromPoint(x,y),c=t&&t.closest('.wc[data-k],[data-slot]');return c&&c!==el&&(c.dataset.slot!==undefined||fit(k,c.dataset.k))?c:null};
+    const mark=v=>$('#sheet').querySelectorAll('.grid.w .wc[data-k]').forEach(e=>{if(e!==el){e.classList.toggle('dim',v&&!fit(k,e.dataset.k));e.classList.toggle('can',v&&fit(k,e.dataset.k))}});
+    const end=()=>{mark(false);if(gh)gh.remove();if(over)over.classList.remove('hit');el.style.opacity='';gh=over=st=null};
     el.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();st=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
     el.addEventListener('pointermove',e=>{if(!st)return;
-      if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<9)return;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';document.body.append(gh);el.style.opacity=.3;UI.sel=null;sfx('ui')}
+      if(!gh){if(Math.hypot(e.clientX-st[0],e.clientY-st[1])<9)return;gh=el.cloneNode(true);gh.classList.add('drag');gh.style.width=el.offsetWidth+'px';document.body.append(gh);el.style.opacity=.3;mark(true);UI.sel=null;sfx('ui')}
       gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
       const b=$('#sheet .body'),r=b.getBoundingClientRect();if(e.clientY>r.bottom-30)b.scrollTop+=8;else if(e.clientY<r.top+30&&e.clientY>r.top-6)b.scrollTop-=8;
       const o=at(e.clientX,e.clientY);if(o!==over){if(over)over.classList.remove('hit');over=o;if(o)o.classList.add('hit')}});
     el.addEventListener('pointerup',e=>{if(!st)return;const d=!!gh,o=d&&at(e.clientX,e.clientY);end();
-      if(!d)tap(k);else if(o&&o.dataset.slot!==undefined)slot(+o.dataset.slot,k);else if(o)same(k);
+      if(!d)tap(k);else if(o&&o.dataset.slot!==undefined)slot(+o.dataset.slot,k);else if(o)same(k,o.dataset.k);
       drawSheet()});
     el.addEventListener('pointercancel',end);
   });
 }
 function dragWeapons(){dragCards({
-  same(k){const n=merge(k);if(n)merged(n);else{sfx('no');toast('Matière maximale')}syncSquad()},
+  fit:(a,b)=>sameTier(a,b),
+  same(k,b){const n=merge(k,b);if(n)merged(n);else{sfx('no');toast('Palier maximal')}syncSquad()},
   slot(i,k){if(S.eq[i]===k){const n=merge(k);if(n){S.eq[i]=n;fixEquip();merged(n)}else sfx('no')}else{equip(i,k);sfx('buy')}syncSquad()},
-  tap(k){UI.sel=UI.sel===k?null:k;sfx('ui');if(UI.sel)toast('Touche une case du haut pour l\'équiper')}})}
+  tap(k){const a=UI.sel;UI.sel=null;
+    if(a&&(a!==k||freeCount(k,-1)>1)&&sameTier(a,k)){this.same(a,k);return}
+    sfx('ui');if(a!==k){UI.sel=k;toast('Touche une case du haut pour l\'équiper, ou une arme du même palier pour fusionner')}}})}
 function dragPets(){const up=r=>{const n=mergePet(r);if(n!==null){sfx('merge');toast(PETS[n]+' !')}else sfx('no')};
   dragCards({same:k=>up(+k),slot(i,k){if(S.petEq[i]===+k)up(+k);else{equipPet(i,+k);sfx('buy')}},tap(k){toast(`${PETS[k]} : récolte ${pct(PMON[k])}`)}})}
 // Les poissons nagent dans l'étang ; on les attrape au doigt

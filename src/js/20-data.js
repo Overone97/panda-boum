@@ -9,14 +9,15 @@ const WORLDS=[
 const RAR=[['Bambou','#d9e8b0','#8ed04b','#c6f07f'],['Pierre','#cfd3dc','#8d96a8','#c9d0dd'],['Bronze','#efc6a0','#c47a3c','#f0b27c'],['Fer','#bcd3ea','#5f86ad','#a9cbea'],
  ['Argent','#e6ecf7','#c3cfe3','#ffffff'],['Or','#ffe27a','#f5b52e','#fff0a0'],['Jade','#a5ecc6','#2fb87a','#a4ffd3'],['Rubis','#ff9d9d','#d92f4c','#ff96a5'],
  ['Saphir','#8fb6ff','#2f5fe0','#9cc0ff'],['Dragon','#ffb077','#ff6a1f','#ffe066'],['Céleste','#c7a9ff','#7b4df0','#e2ccff'],['Divin','#fff6c9','#ffc93a','#fff3b0']];
+// pw : force moyenne en jeu, plusieurs cibles comprises. Elle classe les armes et s'affiche sur les cartes
 const WTYPES={
- sarbacane:{n:'Sarbacane',f:'Simple',d:'Une fléchette à la fois, très vite',k:1.15,rate:1.15},
- riz:{n:'Lance-riz',f:'Pompe',d:'Plusieurs grains d\'un coup, sur plusieurs cibles',k:.42,rate:.95},
- baguettes:{n:'Arbalète à baguettes',f:'Perçant',d:'Traverse les cibles alignées',k:.75,rate:1.05},
- patate:{n:'Lance-patate',f:'Explosif',d:'Une patate qui explose en zone',k:1.1,rate:.6},
- jaderay:{n:'Rayon de jade',f:'Laser',d:'Rayon continu qui brûle tout sur sa ligne',k:.62,rate:1,boss:1.6},
- fusee:{n:'Fusées d\'artifice',f:'Missile',d:'Vise le groupe et fait une énorme explosion',k:1.3,rate:.7},
- dragon:{n:'Tête de dragon',f:'Explosif perçant',d:'Explose, puis continue sa route',k:1.25,rate:.8}};
+ sarbacane:{n:'Sarbacane',f:'Simple',d:'Une fléchette à la fois, très vite',pw:1.32,k:1.15,rate:1.15},
+ riz:{n:'Lance-riz',f:'Pompe',d:'Plusieurs grains d\'un coup, sur plusieurs cibles',pw:2,k:.42,rate:.95},
+ baguettes:{n:'Arbalète à baguettes',f:'Perçant',d:'Traverse les cibles alignées',pw:1.73,k:.75,rate:1.05},
+ patate:{n:'Lance-patate',f:'Explosif',d:'Une patate qui explose en zone',pw:1.85,k:1.1,rate:.6},
+ jaderay:{n:'Rayon de jade',f:'Laser',d:'Rayon continu qui brûle tout sur sa ligne',pw:1.86,k:.62,rate:1,boss:1.6},
+ fusee:{n:'Fusées d\'artifice',f:'Missile',d:'Vise le groupe et fait une énorme explosion',pw:2.46,k:1.3,rate:.7},
+ dragon:{n:'Tête de dragon',f:'Explosif perçant',d:'Explose, puis continue sa route',pw:3,k:1.25,rate:.8}};
 // Cinq familles par matière : les plus simples laissent la place aux plus fortes
 const WFAM=[['sarbacane','riz','baguettes','patate','jaderay'],['riz','baguettes','patate','jaderay','fusee'],['baguettes','patate','jaderay','fusee','dragon']];
 const fams=r=>WFAM[Math.floor(r/4)];
