@@ -1,0 +1,143 @@
+// Partie sauvegardée et économie (aucun affichage ici)
+let S;
+const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
+ inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
+ day:'',raidN:0,mineN:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,paid:{},opt:{snd:true,mus:true,fx:true},tuto:0,autoMerge:false,star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false});
+function loadState(){
+  const f=fresh(),d=store.load();
+  S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
+  newDay();
+}
+const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function newDay(){
+  if(S.day!==today()){S.day=today();S.raidN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
+  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[]}
+}
+const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
+const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length)S.seal+=10;return DAILY[i][2]}
+const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
+const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
+function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
+const giftReady=()=>S.giftDay!==today();
+function claimGift(){if(!giftReady())return null;const g=GIFTS[S.giftN%7];S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
+// Étoiles : un échec garde l'étoile et ajoute 10 % de chance au prochain essai
+const starOdds=i=>Math.min(1,STARS[S.star[i]][2]+S.luck[i]*.1);
+function upStar(i){
+  const n=S.star[i];if(n>=STARS.length||S.seal<STARS[n][0])return null;
+  const ok=Math.random()<starOdds(i);S.seal-=STARS[n][0];if(ok){S.star[i]++;S.luck[i]=0}else S.luck[i]++;return ok;
+}
+const world=(s=S.s)=>WORLDS[Math.floor(s/5)%WORLDS.length];
+const stageName=(s=S.s)=>`${Math.floor(s/5)+1}-${s%5+1}`;
+const isBoss=(s=S.s)=>s%5===4;
+// Une arme équipée = un panda. Les emplacements s'ouvrent avec les boss vaincus.
+const slots=()=>RULES.squadAt.filter(x=>S.max>=x).length;
+const squad=()=>S.eq.filter(Boolean).length;
+const wpn=k=>{const [t,r]=k.split('_');return {t,r:+r,k}};
+
+const skinBonus=()=>S.skins.reduce((a,k)=>a+SKIN[k].b,0);
+const synDone=y=>y.l.every(k=>S.skins.includes(k));
+const synBonus=()=>SYN.reduce((a,y)=>a+(synDone(y)?y.b:0),0);
+const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);
+const wSynBonus=()=>RAR.reduce((a,_,r)=>a+(wSynDone(r)?wSyn(r):0),0);
+const rbMult=k=>Math.pow(RULES.rb[k][2],S.rb[k]);
+const fishPow=()=>S.fish.reduce((a,r)=>a+FPOW(r),0);
+const critRate=()=>Math.min(.85,.08+S.fish.reduce((a,r)=>a+FCRIT(r),0));
+const critMult=()=>4*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
+const petSum=f=>S.petEq.reduce((a,r)=>a+(r===null?0:f(r)),0);
+const boostOn=k=>S.boost[k]>Date.now();
+const boostAll=()=>boostOn('p')&&boostOn('v')&&boostOn('r');
+const boostMult=k=>boostOn(k)?(boostAll()?4:2):1;
+function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.max(n,S.boost[k])+RULES.boostStep*1000);const ok=t-S.boost[k]>1000;S.boost[k]=t;return ok}
+// Puissance permanente : la seule qui compte dans les raids
+const perma=()=>(1+fishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p');
+const upMult=k=>Math.pow(RULES.up[k][2],S.lv[k]-1);
+const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r');
+const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v');
+const hitDamage=(raid)=>5*perma()*(raid?1:upMult('p')*boostMult('p'));
+
+// Cadence brute, puis fiche d'une arme : au-delà de la cadence maximale, le surplus passe en dégâts
+const weaponRate=(k,flat)=>{const w=wpn(k);return RULES.baseRate*(flat?1:speedMult())*WTYPES[w.t].rate*wRate(w.r)};
+function weaponStats(k,i=-1){const w=wpn(k),r=weaponRate(k),shown=Math.min(RULES.maxRate,r);return {dmg:hitDamage()*(1+(i<0?0:starBonus(S.star[i])))*wMult(w.r)*WTYPES[w.t].k*Math.max(1,r/RULES.maxRate),every:1/shown}}
+
+function upCost(k,n=1){const [b,g]=RULES.up[k];return b*Math.pow(g,S.lv[k]-1)*(Math.pow(g,n)-1)/(g-1)}
+function upCount(k,mode){
+  if(mode!=='max')return mode;
+  const [b,g]=RULES.up[k],c=b*Math.pow(g,S.lv[k]-1);
+  return Math.max(1,Math.floor(Math.log(S.gold*(g-1)/c+1)/Math.log(g)+1e-9));
+}
+function buyUp(k,mode){const n=upCount(k,mode),c=upCost(k,n);if(S.gold<c)return 0;S.gold=Math.max(0,S.gold-c);S.lv[k]+=n;return n}
+const rbCost=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],S.rb[k]));
+function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]++;return true}
+function rebirth(){
+  const g=RULES.seeds(S.s);if(!g)return 0;
+  S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
+}
+
+const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>S.skins.includes(s.id));
+const skinJade=()=>S.jade+S.jadeBuy;
+function buySkin(id,cur){
+  const s=SKIN[id];if(S.skins.includes(id)||!tierOpen(s.t)||!s[cur]||(cur==='jade'?skinJade():S[cur])<s[cur])return false;
+  // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
+  if(cur==='jade'){const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b}else S[cur]-=s[cur];S.skins.push(id);return true;
+}
+
+function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;fixEquip();return isNew}
+// Les coffres donnent la matière de base du monde atteint : le reste vient des fusions
+const baseTier=()=>Math.min(6,Math.floor(S.max/20));
+function rollWeapon(){const x=Math.random(),r=Math.min(RAR.length-1,baseTier()+(x<.03?2:x<.2?1:0));return pick(fams(r))+'_'+r}
+const keyRank=k=>{const w=wpn(k);return w.r*10+WTYPES[w.t].k};
+const usedBy=(k,skip)=>S.eq.filter((e,i)=>e===k&&i!==skip).length;
+const freeCount=(k,skip)=>(S.inv[k]||0)-usedBy(k,skip);
+const bestFree=skip=>Object.keys(S.inv).filter(k=>freeCount(k,skip)>0).sort((a,b)=>keyRank(b)-keyRank(a))[0]||null;
+// Retire les armes qu'on n'a plus et arme chaque emplacement vide
+function fixEquip(){for(let i=0;i<4;i++){if(i>=slots())S.eq[i]=null;else if(!S.eq[i]||freeCount(S.eq[i],i)<=0){S.eq[i]=null;S.eq[i]=bestFree(i)}}}
+function equipBest(){S.eq=[null,null,null,null];fixEquip()}
+function equip(i,k){
+  if(i>=slots()||!(S.inv[k]>0))return false;
+  if(freeCount(k,i)<=0){const j=S.eq.findIndex((e,n)=>n!==i&&e===k);S.eq[j]=S.eq[i]}
+  S.eq[i]=k;fixEquip();return true;
+}
+// Deux armes identiques en donnent une de la matière au-dessus
+const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
+function merge(k){if(!canMerge(k))return null;const w=wpn(k),n=upgraded(w.t,w.r);S.inv[k]-=2;daily('merge');giveWeapon(n);return n}
+function mergeAll(){const out=[];for(let r=0;r<RAR.length-1;r++)for(const t of fams(r))while(canMerge(t+'_'+r))out.push(merge(t+'_'+r));return out}
+const crateReady=()=>Date.now()>=S.crateAt;
+function openCrate(free,n=1){
+  if(free){if(!crateReady())return null;S.crateAt=Date.now()+RULES.crateEvery*1000}
+  else{const c=RULES.cratePrice*n;if(S.jade<c)return null;S.jade-=c}
+  return Array.from({length:n},()=>{const k=rollWeapon();return {k,isNew:giveWeapon(k)}});
+}
+// Tire une rareté : base, base + 1 ou base + 2
+const draw3=(odds,base,max)=>{const x=Math.random();return Math.min(max,base+(x<odds[2]?2:x<odds[2]+odds[1]?1:0))};
+const fishBase=()=>Math.min(6,Math.floor(S.max/30));
+const freeFish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.fishEvery),0,RULES.fishMax);
+function drawFish(epic){
+  if(S.fish.length>=POND)return 'plein';
+  if(epic){if(S.jade<RULES.epicPrice)return 'jade';S.jade-=RULES.epicPrice}
+  else{const n=freeFish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.fishMax*RULES.fishEvery*1000)+RULES.fishEvery*1000}
+  const r=draw3(ODDS,fishBase()+(epic?1:0),FISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
+}
+function mergeFish(i,j){
+  if(i===j||S.fish[i]===undefined||S.fish[i]!==S.fish[j]||S.fish[i]>=FISH.length-1)return null;
+  const r=S.fish[i]+1;S.fish[j]=r;S.fish.splice(i,1);S.fishDisc[r]=1;return r;
+}
+function mergeAllFish(){let n=0,again=true;while(again){again=false;for(let i=0;i<S.fish.length&&!again;i++)for(let j=i+1;j<S.fish.length;j++)if(mergeFish(i,j)!==null){n++;again=true;break}}return n}
+
+const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
+function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
+function drawPet(cur){
+  const c=cur==='amber'?RULES.petAmber:RULES.petPrice;if(S[cur]<c)return null;S[cur]-=c;
+  const r=draw3(PODDS,Math.min(4,Math.floor(S.max/45)),PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
+}
+function mergePet(r){if((S.pets[r]||0)<2||r>=PETS.length-1)return null;S.pets[r]-=2;S.pets[r+1]=(S.pets[r+1]||0)+1;S.petDisc[r+1]=1;fixPets();return r+1}
+function mergeAllPets(){let n=0;for(let r=0;r<PETS.length-1;r++)while(mergePet(r)!==null)n++;return n}
+function bestPets(){S.petEq=[null,null,null];fixPets()}
+function equipPet(i,r){if(!(S.pets[r]>0))return false;if(petFree(r,i)<=0){const j=S.petEq.findIndex((e,n)=>n!==i&&e===r);S.petEq[j]=S.petEq[i]}S.petEq[i]=r;fixPets();return true}
+// Amélioration automatique : achète toujours la moins chère
+function autoUpgrade(){let n=0;while(n<25){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break;n++}return n}
+
+function offlineGain(){
+  const dt=clamp((Date.now()-S.last)/1000,0,RULES.offlineMax);
+  return dt<120||!S.gps?null:{dt,gold:S.gps*dt*RULES.offlineRate};
+}

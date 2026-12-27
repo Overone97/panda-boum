@@ -1,0 +1,366 @@
+// Français et anglais : les textes sont écrits en français, puis traduits juste avant l'affichage.
+// Dans les clés, # remplace un nombre. Les phrases composées sont découpées sur leurs séparateurs.
+const LANGKEY='panda-boum.lang';
+let LANG=(()=>{try{const l=localStorage.getItem(LANGKEY);if(l)return l}catch(e){}return typeof navigator!=='undefined'&&!/^fr/i.test(navigator.language||'fr')?'en':'fr'})();
+const EN=Object.fromEntries(`Réglages|Settings
+Défier le boss|Fight the boss
+Missions|Missions
+Boosts|Boosts
+Armes|Weapons
+Skins|Skins
+Étang|Pond
+Copains|Pals
+Raid|Raid
+Mine|Mine
+Chasse|Hunt
+Renaître|Rebirth
+Auto|Auto
+Max|Max
+Améliorations automatiques|Automatic upgrades
+Améliorations à la main|Manual upgrades
+Raid niveau #|Raid level #
+Mine : # jade|Mine: # jade
+Vague #|Wave #
+Étape #|Stage #
+Puissance #|Power #
+Vitesse #|Speed #
+Récolte #|Harvest #
+FRINGALE ! #|MUNCHIES! #
+FRINGALE !|MUNCHIES!
+Tape l'écran : fringale|Tap to fill: munchies
+Tir # pendant # secondes|# fire rate for # seconds
+Inactif|Inactive
+Gratuit #|Free #
+Gratuit !|Free!
+Gratuit|Free
+Tape l'écran pour tirer plus vite !|Tap the screen to shoot faster!
+Garde le doigt appuyé pour diriger ta bande|Hold your finger down to steer your crew
+Rends ton panda plus fort|Make your panda stronger
+Achète ton premier skin !|Buy your first skin!
+Atteins l'étape # pour ouvrir l'étang|Reach stage # to open the pond
+Atteins l'étape # pour adopter des compagnons|Reach stage # to adopt pals
+Atteins l'étape # pour ouvrir la chasse|Reach stage # to open the hunt
+Bats le boss # pour ouvrir les raids|Beat boss # to open raids
+Atteins l'étape # pour ouvrir la mine|Reach stage # to open the mine
+Atteins l'étape # pour renaître|Reach stage # to be reborn
+Termine d'abord ton défi|Finish your challenge first
+Fermer|Close
+Gourmands|Foodies
+Aventuriers|Adventurers
+Guerriers|Warriors
+Légendes|Legends
+Bonus de tous tes skins : dégâts #, récolte #|All skin bonuses: damage #, harvest #
+Il compte même sans porter le skin.|It counts even when the skin is not worn.
+Voir les synergies|See synergies
+Possède les # skins Guerriers pour ouvrir ce palier.|Own all # Warrior skins to open this tier.
+Possède les # skins Guerriers pour l'acheter.|Own all # Warrior skins to buy it.
+Possédé|Owned
+Collection|Collection
+Découvre les # armes d'une matière : bonus de dégâts permanent|Discover all # weapons of a material: permanent damage bonus
+dégâts #|damage #
+Dégâts #|Damage #
+Retour aux armes|Back to weapons
+Pose une arme ici|Place a weapon here
+Une arme équipée = un panda. Glisse une arme sur sa jumelle pour la fusionner, ou sur une case du haut pour l'équiper.|One equipped weapon = one panda. Drag a weapon onto its twin to merge them, or onto a slot above to equip it.
+Tout fusionner|Merge all
+oui|on
+non|off
+Oui|On
+Non|Off
+Meilleures|Best
+Meilleurs|Best
+Dégâts|Damage
+Vitesse|Speed
+Récolte|Harvest
+Chance critique|Crit chance
+Dégâts critiques|Crit damage
+Glisse un poisson sur son jumeau pour les fusionner.|Drag a fish onto its twin to merge them.
+Chances de tirage|Draw odds
+Épique|Epic
+Compagnons|Companions
+Place libre|Free spot
+Marche #|Walk #
+Trois compagnons te suivent. Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.|Three companions follow you. Drag a companion onto its twin to merge them, or to the top to equip it.
+Chances d'invocation|Summon odds
+Invoquer|Summon
+Chasse aux voleurs|Thief hunt
+Record : vague #|Best: wave #
+Tu commences à la vague #|You start at wave #
+# ambres et plus par vague|# amber or more per wave
+pour invoquer des compagnons|to summon companions
+Arrête tous les voleurs pendant # secondes. Si un seul atteint tes pandas, la chasse s'arrête. Comme en raid, les améliorations en bambou ne comptent pas.|Stop every thief for # seconds. If a single one reaches your pandas, the hunt ends. As in raids, bamboo upgrades do not count.
+Chasser|Hunt
+# aujourd'hui|# today
+Les # sont actifs : # !|All # active: #!
+Un boost : #. Les trois ensemble : # !|One boost: #. All three together: #!
+# min|# min
+Gratuits, jusqu'à # minutes d'avance. Ils ne comptent pas dans les raids et la chasse.|Free, up to # minutes stored. They do not count in raids or the hunt.
+Synergies|Synergies
+Réunis une série complète : tous tes dégâts sont multipliés.|Complete a set: all your damage is multiplied.
+Total actuel : #|Current total: #
+Collection d'armes|Weapon collection
+Raid du dragon|Dragon raid
+Niveau #|Level #
+Points de vie : #|Health: #
+# sceaux du dragon|# dragon seals
+pour les skins Guerriers et Légendes, et les étoiles d'armes|for Warrior and Legend skins, and weapon stars
+Bats-le en # minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, tes poissons, tes synergies et tes renaissances font la différence.|Beat it in # minute. Your bamboo upgrades do not count here: only weapons, skins, fish, synergies and rebirths make the difference.
+Défier|Fight
+Missions de la semaine|Weekly missions
+Missions du jour|Daily missions
+Cadeau de connexion|Login gift
+Jour #|Day #
+Touche le cadeau du jour pour le prendre.|Tap today's gift to take it.
+Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.|Come back tomorrow for the next one. Missing a day loses nothing.
+Les # missions finies : # sceaux du dragon en plus|All # missions done: # extra dragon seals
+Mine de jade|Jade mine
+# minute chrono|# minute on the clock
+# jades par rocher cassé|# jade per broken rock
+pour les skins et les coffres d'armes|for skins and weapon chests
+Chaque tir retire # point, quelle que soit ta puissance. Le secret : tape l'écran le plus vite possible !|Each shot removes # point, whatever your power. The secret: tap as fast as you can!
+Creuser|Dig
+Renaissance|Rebirth
+# graines|# seeds
+Renaître maintenant en donne #|Being reborn now gives #
+Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :|You restart from stage # with no bamboo or upgrades. You keep your weapons, skins, fish, companions, jade, seals and these permanent bonuses:
+Niveau #, puis #|Level #, then #
+Bruitages|Sound effects
+Musique|Music
+Grands effets|Big effects
+Coupe-les si le jeu rame ou si ça clignote trop|Turn them off if the game lags or flashes too much
+Langue|Language
+Ta partie|Your game
+Bambous coupés : #|Bamboo cut: #
+Étape la plus loin : #|Furthest stage: #
+Renaissances : #|Rebirths: #
+Skins : # sur #|Skins: # of #
+Ta partie est gardée sur cet appareil.|Your game is saved on this device.
+Tout effacer|Erase everything
+Reçu|Claimed
+Prendre|Take
+Déjà au maximum|Already at the maximum
+L'étang est plein : fusionne des poissons|The pond is full: merge some fish
+Pas assez de jade gagné|Not enough earned jade
+Prochain poisson gratuit bientôt|Next free fish soon
+Nouveau poisson !|New fish!
+Ça mord !|A bite!
+À l'eau !|Splash!
+# fusion|# merge
+# fusions|# merges
+# fusion !|# merge!
+# fusions !|# merges!
+Aucune paire à fusionner|No pair to merge
+Gagne de l'ambre à la chasse|Earn amber in the hunt
+Nouveau compagnon !|New companion!
+Encore lui !|You again!
+Récolte #, marche #|Harvest #, walk #
+récolte #|harvest #
+Bienvenue !|Welcome!
+Reviens demain pour chasser encore|Come back tomorrow to hunt again
+Cadeau du jour !|Today's gift!
+Merci !|Thanks!
+Choisis d'abord une arme en dessous|First pick a weapon below
+Prochain coffre gratuit dans #|Next free chest in #
+Pas assez de jade|Not enough jade
+Pas assez de sceaux|Not enough seals
+Meilleure arme obtenue :|Best weapon obtained:
+Super !|Great!
+Reviens demain pour # nouveaux raids|Come back tomorrow for # new raids
+Reviens demain pour creuser encore|Come back tomorrow to dig again
+Tape le plus vite possible !|Tap as fast as you can!
+Reviens à l'étape # pour gagner des graines|Get back to stage # to earn seeds
+Renaître ?|Be reborn?
+Tu repars de l'étape #. Tes armes, skins, jade et sceaux restent.|You restart from stage #. Weapons, skins, jade and seals stay.
+Pas encore|Not yet
+Tout effacer ?|Erase everything?
+Tu perdras tes skins, tes armes et ta progression. C'est définitif.|You will lose your skins, weapons and progress. This is final.
+Garder ma partie|Keep my game
+Effacer|Erase
+# armes !|# weapons!
+Nouvelle arme !|New weapon!
+Neuf|New
+Dégâts # · un tir toutes les # s|Damage # · one shot every # s
+Deux identiques donnent|Two identical ones give
+Matière maximale !|Top material!
+Matière maximale|Top material
+Emplacement #|Slot #
+L'étoile renforce la case, quelle que soit l'arme posée dessus.|The star boosts the slot, whatever weapon is on it.
+Actuel|Now
+Après|Next
+Étoile maximale !|Top star!
+Chance de réussite : #|Success chance: #
+Un échec garde ton étoile et ajoute # au prochain essai.|A failure keeps your star and adds # to the next try.
+Améliorer|Upgrade
+Pas assez de sceaux : gagne-les dans les raids|Not enough seals: earn them in raids
+Réussi !|Success!
+Raté… la chance augmente|Missed… your odds go up
+complète|complete
+Synergie|Synergy
+Génial !|Awesome!
+Panda #|Panda #
+Qui le porte ?|Who wears it?
+Touche une case du haut pour l'équiper|Tap a slot above to equip it
+Continuer|Continue
+dégâts|damage
+: dégâts|: damage
+: dégâts #|: damage #
+# s|# s
+Français|Français
+English|English
+Mine terminée !|Mine cleared!
+Belle chasse !|Great hunt!
+Ils sont passés…|They got through…
+Tu as tenu jusqu'à la vague #.|You held until wave #.
+Tu peux invoquer un compagnon !|You can summon a companion!
+Dragon vaincu !|Dragon defeated!
+Le prochain sera plus coriace : niveau #.|The next one will be tougher: level #.
+Le dragon s'envole…|The dragon flies away…
+Il lui restait # de vie.|It had # health left.
+Fusionne tes armes et achète des skins pour le battre.|Merge weapons and buy skins to beat it.
+Pendant ton absence|While you were away
+Tes pandas ont récolté pendant #|Your pandas harvested for #
+Miam !|Yum!
+CRIT #|CRIT #
+PAF !|POW!
+Aïe !|Ouch!
+Esquivé !|Dodged!
+Raid : dragon ancien|Raid: ancient dragon
+Éclate ses noix de coco !|Smash its coconuts!
+Trop costaud !|Too tough!
+Renforce tes pandas, puis retente le boss|Power up, then try the boss again
+Nouveau monde !|New world!
+Nouveau panda !|New panda!
+Une arme de plus = un panda de plus|One more weapon = one more panda
+Ne laisse passer aucun voleur !|Let no thief through!
+Butin repris !|Loot recovered!
+Défie le raid # fois|Fight the raid # time
+Raid : bats le niveau #|Raid: beat level #
+Coupe # bambous|Cut # bamboo
+Bats # boss|Beat # bosses
+Fusionne # armes|Merge # weapons
+Déclenche # fringales|Trigger # munchies
+Creuse une fois la mine|Dig the mine once
+Forêt de bambous|Bamboo forest
+Marché de nuit|Night market
+Montagne enneigée|Snowy mountain
+Temple oublié|Forgotten temple
+Volcan|Volcano
+Bambou|Bamboo
+Pierre|Stone
+Bronze|Bronze
+Fer|Iron
+Argent|Silver
+Or|Gold
+Jade|Jade
+Rubis|Ruby
+Saphir|Sapphire
+Dragon|Dragon
+Céleste|Celestial
+Divin|Divine
+Sarbacane|Blowpipe
+Sarbacane en bambou|Bamboo blowpipe
+Simple|Simple
+Une fléchette à la fois, très vite|One dart at a time, very fast
+Lance-riz|Rice blaster
+Pompe|Shotgun
+Plusieurs grains d'un coup, sur plusieurs cibles|Many grains at once, on several targets
+Arbalète à baguettes|Chopstick crossbow
+Perçant|Piercing
+Traverse les cibles alignées|Goes through lined-up targets
+Lance-patate|Potato launcher
+Explosif|Explosive
+Une patate qui explose en zone|A potato that blows up an area
+Rayon de jade|Jade ray
+Laser|Laser
+Rayon continu qui brûle tout sur sa ligne|Continuous ray that burns everything in line
+Fusées d'artifice|Firework rockets
+Missile|Missile
+Vise le groupe et fait une énorme explosion|Aims at the pack for a huge explosion
+Tête de dragon|Dragon head
+Explosif perçant|Piercing blast
+Explose, puis continue sa route|Explodes, then keeps going
+Menu du jour|Today's special
+Pause fraîcheur|Cool break
+Nuit de fête|Party night
+Grands voyageurs|Great travellers
+Lames d'Orient|Eastern blades
+Armures d'acier|Steel armours
+Trio légendaire|Legendary trio
+Classique|Classic
+Glouton|Glutton
+Chef riz|Rice chef
+Sushi saumon|Salmon sushi
+Bubble tea|Bubble tea
+Pastèque|Watermelon
+Kung-fu|Kung fu
+Lanterne|Lantern
+DJ de nuit|Night DJ
+Pirate|Pirate
+Sorcier|Wizard
+Astronaute|Astronaut
+Ninja|Ninja
+Samouraï|Samurai
+Viking|Viking
+Chevalier|Knight
+Cyborg|Cyborg
+Gardien du dragon|Dragon guardian
+Roi doré|Golden king
+Sanglier blindé|Armoured boar
+Roi des voleurs|King of thieves
+Yéti grognon|Grumpy yeti
+Gardien de pierre|Stone guardian
+Démon de lave|Lava demon
+Dragon ancien|Ancient dragon
+Gardon|Roach
+Poisson rouge|Goldfish
+Guppy|Guppy
+Carpe koï|Koi carp
+Combattant|Betta
+Poisson-coffre|Boxfish
+Poisson-chat|Catfish
+Brochet|Pike
+Esturgeon|Sturgeon
+Poisson-lanterne|Lanternfish
+Poisson de jade|Jade fish
+Poisson de feu|Fire fish
+Poisson-dragon|Dragonfish
+Poisson céleste|Celestial fish
+Poisson royal|Royal fish
+Roi de l'étang|King of the pond
+Pousse|Sprout
+Gyoza|Gyoza
+Grenouille|Frog
+Canard|Duck
+Lapin de lune|Moon rabbit
+Panda roux|Red panda
+Grue|Crane
+Renard|Fox
+Bébé tigre|Tiger cub
+Phénix|Phoenix
+Bébé dragon|Baby dragon
+Lion gardien|Guardian lion
+, environ # de dégâts|, about # damage
+ rejoint la bande !| joins the crew!
+ !|!
+ : |: 
+ « | “
+ » |” 
+ ✓| ✓
+ · | · `.split('\n').map(l=>{const i=l.indexOf('|');return [l.slice(0,i),l.slice(i+1)]}));
+const NUM=/\d+-\d+|[+×-]?\d(?:[\d.,:/]*\d)?(?: h \d\d)?(?:(?:[KMBT]|[a-z]{2})(?![A-Za-zÀ-ÿ]))?(?:[\u00a0 ]%)?/g;
+const SEP=/(, environ # de dégâts| rejoint la bande !| « | » | : | · | ✓| !$| #$)/;
+const MISS=new Set();
+function trKey(k){
+  if(EN[k]!==undefined)return EN[k];if(!/[A-Za-zÀ-ÿ]/.test(k))return k;
+  const p=k.split(SEP);
+  if(p.length>1&&p.some(x=>x&&x!==k))return p.map(x=>!x||x===' #'?x:x.trim()===''?x:trKey(x)).join('');
+  MISS.add(k);return k;
+}
+function tr(s){
+  if(LANG==='fr'||typeof s!=='string'||!/[A-Za-zÀ-ÿ%,]/.test(s))return s;
+  const [,a,m,z]=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),n=[];
+  const k=m.replace(/’/g,"'").replace(NUM,x=>{n.push(x.replace(/[\u00a0 ]%/,'%').replace(',','.'));return '#'});
+  return a+trKey(k).replace(/#/g,()=>n.shift()??'')+z;
+}
+const trHTML=h=>LANG==='fr'?h:h.replace(/(^|>)([^<>]+)/g,(m,a,b)=>a+tr(b)).replace(/aria-label="([^"]+)"/g,(m,a)=>`aria-label="${tr(a)}"`);
+function setLang(l){LANG=l;try{localStorage.setItem(LANGKEY,l)}catch(e){}document.documentElement.lang=l}
