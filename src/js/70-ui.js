@@ -14,7 +14,7 @@ function buildHud(){
   <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
+  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Rang')}</div>
   <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
@@ -59,7 +59,7 @@ function hud(force){
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-rang'),'dot',S.max>=7&&NET.state==='off'&&!NET.board&&!!NET.cfg);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
@@ -104,11 +104,11 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
+const LOCKS={rang:[7,'Atteins l\'étape 2-3 pour ouvrir le classement'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang')refreshBoard();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -123,7 +123,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
@@ -205,7 +205,7 @@ const SHEETS={
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <p>Ta partie est gardée sur cet appareil.</p><button class="btn r" data-a="wipe">Tout effacer</button></div>`]}
+  <h3>Compte et sauvegarde</h3>${accountHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button></div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};

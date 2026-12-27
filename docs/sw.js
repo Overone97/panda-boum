@@ -1,0 +1,17 @@
+// Le jeu marche sans réseau après la première visite. Page : réseau d'abord, pour recevoir les mises à jour.
+// Les autres jeux du studio partagent ce domaine : on ne touche qu'aux caches « panda-boum- ».
+const CACHE = 'panda-boum-be4a43d501';
+const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './vendor/supabase.js'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('panda-boum-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('online-config.json')) return;
+  if (e.request.mode === 'navigate') {
+    // Une seule copie de la page, sans les paramètres de connexion ou d'invitation
+    const home = url.pathname.replace(/index\.html$/, '') === new URL('./', location).pathname;
+    e.respondWith(fetch(e.request).then((r) => { if (r.ok && home) { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./', c)); } return r; }).catch(() => caches.match(home ? './' : e.request).then((r) => r || Response.error())));
+    return;
+  }
+  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+});

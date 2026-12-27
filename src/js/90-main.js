@@ -29,7 +29,7 @@ function frame(t){
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
   render(dt);hud();music();
   if(G.over&&G.over!==shownOver){shownOver=G.over;setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
-  if((savT+=dt)>5){savT=0;save()}
+  if((savT+=dt)>5){savT=0;save();netTick()}
 }
 function welcome(){
   const g=offlineGain();if(!g)return;S.gold+=g.gold;
@@ -38,7 +38,7 @@ function welcome(){
 function visibility(){
   G.steer=null;
   if(document.hidden&&UI.drag)UI.drag();
-  if(document.hidden){if(running){running=false;save();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
+  if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame)}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
@@ -50,8 +50,8 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   while(all()<1&&performance.now()-t0<4000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
   $('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),360);
   place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
-  last=performance.now();requestAnimationFrame(frame);
+  last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

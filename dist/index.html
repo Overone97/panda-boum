@@ -185,6 +185,13 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 #chrono.foes>svg{display:none}#chrono.foes i{background:linear-gradient(#ff8f80,#d63b4a)}
 /* Renfort */
 #b-renfort{--a:#ffb35a;--b:#a33a0c;position:absolute;left:calc(88*var(--k));top:calc(216*var(--k) + var(--st))}#b-renfort.rest>svg{filter:grayscale(1);opacity:.55}#b-renfort.live{box-shadow:0 0 0 calc(3*var(--k)) #ffe066,0 0 calc(22*var(--k)) calc(4*var(--k)) #ffb35a}
+
+.side.l #b-rang{--a:#ffcf5a;--b:#a8500c}
+.rk>i{font-style:normal;flex:none;width:calc(54*var(--k));height:calc(54*var(--k));border-radius:50%;display:grid;place-items:center;font-size:calc(28*var(--k));background:#efe2c8;border:calc(3*var(--k)) solid var(--ed)}.rk.p0>i{background:linear-gradient(#ffe98a,#f0a020)}.rk.p1>i{background:linear-gradient(#fff,#b4bdd6)}.rk.p2>i{background:linear-gradient(#ffc592,#c0702f)}
+.rk{position:relative}.rk .rw{flex:none;font-size:calc(28*var(--k))}.rk .off1{position:static;flex:none}.code{font-size:calc(40*var(--k));letter-spacing:.12em;color:#1d7a4c}
+.field{-webkit-user-select:text;user-select:text;width:100%;font:inherit;font-size:max(16px,calc(38*var(--k)));text-align:center;text-transform:uppercase;padding:calc(14*var(--k));border:calc(4*var(--k)) solid var(--ed);border-radius:calc(22*var(--k));background:#fff;color:inherit;margin:calc(10*var(--k)) 0}.field:focus{outline:calc(4*var(--k)) solid #57c785}.field::placeholder{text-transform:none;opacity:.45}
+.podium svg{width:calc(150*var(--k));height:calc(150*var(--k))}.lien{display:block;color:#1d7a4c;margin:calc(14*var(--k)) 0}
+#sheet .body>.btn,#sheet .body>div>.btn+.btn{margin:calc(6*var(--k)) calc(8*var(--k)) calc(6*var(--k)) 0}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
@@ -922,6 +929,7 @@ Object.assign(ICONS,{
  renaissance:V('M0 18Q-32 20 -30 -1Q-15 -2 0 18ZM0 18Q32 20 30 -1Q15 -2 0 18Z',gv('#f3c4ff','#b04fe6'),'#4a1173')+V('M0 19Q-25 9 -20 -16Q-4 -8 0 19ZM0 19Q25 9 20 -16Q4 -8 0 19Z',gv('#ffdcff','#c667f2','#8d2fce'),'#4a1173')+V('M0 21Q-15 2 0 -28Q15 2 0 21Z',gv('#fff2ff','#e08cff','#9a3bdc'),'#4a1173')+W('M-3 -13Q-7 0 -3 10',.8,2.6)+EL(0,23,17,3.8,gv('#8ff0b8','#249a68'),'#0b4d33')+O(-22,-22,2.4,'#fff')+O(23,-24,1.8,'#fff'),
  mine:V('M-29 25L-23 6L-12 1L2 6L18 2L29 25Z',gv('#8d94b3','#4a4f6d'),'#22253a')+V('M-13 20L-19 -6L-11 -17L-3 -7L-2 20Z',gv('#b8ffdf','#2fc98a','#0f8a5c'),'#054a31')+V('M-6 22L-5 -18L4 -30L13 -17L12 22Z',gv('#dcfff0','#45e0a2','#109a66'),'#054a31')+V('M11 23L14 2L21 -6L26 4L22 23Z',gv('#b8ffdf','#2fc98a','#0f8a5c'),'#054a31')+W('M-1 -16L4 -24L5 16L0 18Z',.55)+W('M-15 -5L-11 -11L-10 14L-12 14Z',.45)+W('M17 3L20.5 -1L20 18H18Z',.45),
  renfort:V('M-25 -13H25V-7H-25Z',gv('#a8b0d0','#4b5278'),'#1d1a33')+V('M-13 -17Q0 -24 13 -17V-3Q0 4 -13 -3Z',gv('#8cf0c4','#1f8f66'),'#04382a')+C(0,-10,4.5,'#ff5a4a',2)+[-22,22].map(x=>`<ellipse cx="${x}" cy="-18" rx="10" ry="3.2" fill="#e8f4ff" stroke="#1d1a33" stroke-width="2"/>`).join('')+`<path d="M-8 0L-10 9M8 0L10 9" stroke="#ffcf5a" stroke-width="3"/>`+V('M-17 5Q-19 -1 -12 1L-7 5H7L12 1Q19 -1 17 5Q20 27 0 28Q-20 27 -17 5Z',gv('#f59a58','#c04e1c'),'#5c1d05')+V('M-14 9H14Q14 17 7 17Q2 17 0 13Q-2 17 -7 17Q-14 17 -14 9Z',gv('#bff4ff','#3aa6d8'),'#33201a')+`<ellipse cx="0" cy="22" rx="3.5" ry="2.4" fill="#24180f"/>`,
+ rang:V('M-29 6H-11V27H-29Z',gv('#eef2ff','#a3aecb'),'#2b3158')+V('M11 11H29V27H11Z',gv('#f3b27a','#b5652a'),'#5a2808')+V('M-11 -6H11V27H-11Z',GOLD,GO)+W('M-26 9H-14M-8 -2.500H8M14 14H26',.6,2)+V('M0 -31L4 -22.500L13 -21.500L6.500 -15L8 -6L0 -10.500L-8 -6L-6.500 -15L-13 -21.500L-4 -22.500Z',gv('#ff9a86','#d62a38'),'#64091a',2)+W('M0 -27L-2.500 -20.500L-9 -20',.6,1.8)+`<path d="M-1.500 6L2 3.500V17" fill="none" stroke="#8a4a08" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`,
  passe:V('M-17 4L-23 29L-12 24L-6 30L-1 8Z',gv('#ff8a78','#c8202f'),'#64091a')+V('M17 4L23 29L12 24L6 30L1 8Z',gv('#ff8a78','#c8202f'),'#64091a')+V('M0 -31L7 -26L16 -27L19 -18L26 -13L23 -4L26 5L17 9L12 16L3 13L-6 16L-12 9L-21 7L-22 -3L-27 -11L-19 -17L-17 -26L-8 -26Z',GOLD,GO)+O(0,-7,14,gv('#8ff0a0','#2f9a52'),'#14512a')+V('M-1.8 3V-8Q-10 -8 -10 -16Q-2 -16 0 -10Q2 -17 10 -17Q10 -8 2 -7V3Z',gv('#ffffff','#e8ffd0'),'#14512a',1.6),
  missions:V('M-19 -22H17V20Q17 26 11 26H-13Q-19 26 -19 20Z',gv('#fffaf0','#f0d9a8'),'#6b431a')+V('M-24 -28H22Q27 -28 27 -23Q27 -18 22 -18H-24Q-29 -18 -29 -23Q-29 -28 -24 -28Z',gv('#ff8a78','#c8202f'),'#64091a')+W('M-23 -25H20',.55,2)+[-8,5,18].map((y,i)=>`<path d="M-13 ${y}l3 3.4 6 -7" fill="none" stroke="${i<2?'#28a55a':'#c9b48a'}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 ${y}H11" stroke="#b08d5a" stroke-width="3.4" stroke-linecap="round"/>`).join('')+O(18,20,8,GOLDR,GO)+W('M14 18Q15 14.5 18.5 14.5',.8,1.8),
  boost:V('M0 -30Q15 -18 13 5L21 15V24L10 18H-10L-21 24V15L-13 5Q-15 -18 0 -30Z',gv('#ffffff','#e2e7f5','#aab4d3'),'#2b3158')+V('M0 -30Q9 -23 11.5 -13H-11.500Q-9 -23 0 -30Z',gv('#ff8a78','#d62a38'),'#64091a',2.2)+V('M13 5L21 15V24L10 18ZM-13 5L-21 15V24L-10 18Z',gv('#ff8a78','#d62a38'),'#64091a',2.2)+O(0,-3,6,gr('#c9f6ff','#2a8fd6'),'#2b3158')+V('M-7 19H7Q8 26 0 32Q-8 26 -7 19Z',gv('#fff3a0','#ff8a1f'),'#8a2f06',2)+W('M-8 -8V9',.8,2.6),
@@ -2133,7 +2141,7 @@ function buildHud(){
   <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}</div>
+  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Rang')}</div>
   <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
@@ -2178,7 +2186,7 @@ function hud(force){
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-rang'),'dot',S.max>=7&&NET.state==='off'&&!NET.board&&!!NET.cfg);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
@@ -2223,11 +2231,11 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
+const LOCKS={rang:[7,'Atteins l\'étape 2-3 pour ouvrir le classement'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
   if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang')refreshBoard();if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -2242,7 +2250,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
@@ -2324,7 +2332,7 @@ const SHEETS={
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <p>Ta partie est gardée sur cet appareil.</p><button class="btn r" data-a="wipe">Tout effacer</button></div>`]}
+  <h3>Compte et sauvegarde</h3>${accountHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button></div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -2453,6 +2461,164 @@ function overModal(o){
   else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
 }
 
+// ── 75-compte.js
+// Compte et classement entre amis. Sans compte, la partie reste sur l'appareil ; le joueur choisit lui-même d'en créer un.
+// La bibliothèque Supabase n'est chargée qu'à ce moment-là. Hors de la page web du jeu, tout ceci reste éteint.
+const NET={state:'off',cfg:null,sb:null,user:null,board:null,cut0:0,busy:false,pushAt:0};// off | absent | attente | ok | erreur
+const box={get(k){try{return JSON.parse(localStorage.getItem('panda-boum.'+k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('panda-boum.'+k):localStorage.setItem('panda-boum.'+k,JSON.stringify(v))}catch(e){}}};
+const isGoogle=()=>!!NET.user&&(NET.user.identities||[]).some(i=>i.provider==='google');
+const myRow=()=>NET.board&&NET.board.find(r=>r.me);
+const pageUrl=()=>location.origin+location.pathname;
+const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages')drawSheet();hud(true)};
+
+async function netConfig(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('api')&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return {url:q.get('api'),key:'test',google:true};
+  if(!/^http/.test(location.protocol))return null;
+  try{const r=await fetch('online-config.json',{cache:'no-store'}),c=r.ok?await r.json():null;return c&&/^https:\/\/[^/]+$/.test(c.url)&&c.key?c:null}catch(e){return null}
+}
+const loadLib=()=>window.supabase?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/supabase.js';s.onload=ok;s.onerror=()=>ko(new Error('bibliothèque'));document.head.append(s)});
+async function rpc(f,a){const {data,error}=await NET.sb.rpc('panda_'+f,a);if(error)throw error;return data}
+
+async function startNet(){
+  NET.cut0=S.cut;
+  // Lien d'invitation : le code attend que le joueur ait choisi un nom
+  const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
+  if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
+  const back=/[#&?](access_token|error_code|error)=/.test(location.href),err=/error_code=(\w+)/.exec(location.href);
+  NET.cfg=await netConfig();
+  if(!NET.cfg){NET.state='absent';return}
+  if(err)history.replaceState(null,'',location.pathname);
+  if(box.get('compte')||back)await connect(false);
+  // Ce compte Google existe déjà (autre appareil, autre jeu du studio) : on s'y connecte en emportant la fiche d'invité
+  if(err&&err[1]==='identity_already_exists'&&NET.state==='ok')return signGoogle(false);
+  if(err)toast('La connexion Google n\'a pas abouti');
+  if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
+}
+async function openClient(){
+  await loadLib();
+  if(!NET.sb){
+    NET.sb=window.supabase.createClient(NET.cfg.url,NET.cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'panda-boum.auth'}});
+  }
+}
+// guest : crée un compte invité s'il n'y en a pas encore
+async function connect(guest){
+  if(NET.state==='attente'||!NET.cfg)return false;
+  NET.state='attente';redrawNet();
+  try{
+    await openClient();
+    let {data:{session}}=await NET.sb.auth.getSession();
+    if(!session&&guest){const r=await NET.sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+    if(/access_token=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(!session){NET.user=null;NET.state='off';box.set('compte',null);redrawNet();return false}
+    NET.user=session.user;box.set('compte',1);
+    const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
+    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();
+  }catch(e){console.warn('Panda Boum en ligne :',e&&e.message);NET.state='erreur'}
+  redrawNet();return NET.state==='ok';
+}
+async function signGoogle(link){
+  try{
+    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:pageUrl()};save();
+    if(session&&link){const r=await NET.sb.auth.linkIdentity({provider:'google',options});if(!r.error)return}
+    if(session)box.set('move',await rpc('move_out').catch(()=>null));
+    box.set('compte',1);const r=await NET.sb.auth.signInWithOAuth({provider:'google',options});if(r.error)throw r.error;
+  }catch(e){sfx('no');toast('Connexion Google impossible pour le moment')}
+}
+
+// ── Sauvegarde ──
+const seen=()=>{const m=box.get('sync');return m&&NET.user&&m.uid===NET.user.id?m:null};
+async function push(force){
+  const cut=S.cut,rev=await rpc('push',{p_data:S,p_rev:(seen()||{rev:0}).rev,p_force:!!force});
+  if(rev===null)return false;
+  box.set('sync',{uid:NET.user.id,rev,cut});NET.pushAt=Date.now();return true;
+}
+// Rien n'est jamais écrasé en silence : si les deux parties ont avancé chacune de leur côté, le joueur choisit
+async function syncSave(){
+  const {data,error}=await NET.sb.from('panda_saves').select('data,rev,updated_at').eq('user_id',NET.user.id).maybeSingle();if(error)throw error;
+  const m=seen();
+  if(!data||m&&m.rev===data.rev){await push();return}
+  const idle=m?NET.cut0===m.cut:S.max<3&&!S.rebirths;
+  if(idle||await choose(data)==='net')takeSave(data);else await push(true);
+}
+const saveCard=(t,d,at)=>`<div class="row"><div><b>${t}</b>Étape ${stageName(d.max||0)}<br>Renaissances : ${+d.rebirths||0}<br>Skins : ${(d.skins||[]).length}<br>Château : vague ${+d.hunt||1}<br>${new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div></div>`;
+const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. L'autre sera remplacée.</p>${saveCard('Ton compte',r.data,r.updated_at)}${saveCard('Cet appareil',S,Date.now())}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
+function takeSave(r){
+  store.save(r.data);loadState();NET.cut0=S.cut;box.set('sync',{uid:NET.user.id,rev:r.rev,cut:S.cut});
+  G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true);welcome();toast('Partie récupérée !');
+}
+async function autoPush(){
+  if(NET.state!=='ok'||NET.busy)return;NET.busy=true;
+  try{if(!await push())await syncSave()}catch(e){}
+  NET.busy=false;
+}
+// Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
+const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush()}};
+
+// ── Classement ──
+async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
+async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
+async function addFriend(c){
+  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
+  catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
+}
+const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" value="${v}">`;
+const okName=n=>n.length>1&&n.length<15&&!/[<>&"@/\\]/.test(n);
+function joinModal(){
+  const r=myRow();
+  modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Tes amis verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
+    const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
+    if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
+    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();openSheet('rang')}catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+  // Posé à part : un nom de joueur n'est jamais lu comme du code
+  if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
+}
+const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
+Object.assign(SHEETS,{
+ rang(){
+  const l=NET.board||[],me=myRow(),head='<div class="stat">La meilleure vague au château, du lundi au dimanche.<br>Tout le monde repart de zéro chaque semaine.</div>';
+  if(NET.state==='absent')return ['Entre amis',`<div class="body">${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];
+  if(!me)return ['Entre amis',`<div class="body">${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div></div>`];
+  return ['Entre amis',`<div class="body">${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i><div><b data-n="${i}"></b>Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
+   ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
+   <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
+   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de nom</button></div></div>`]},
+});
+// Compte, dans les réglages
+function accountHtml(){
+  if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
+  if(NET.state==='erreur')return '<p>Connexion impossible. Ta partie reste gardée sur cet appareil.</p><button class="btn" data-a="retry">Réessayer</button>';
+  const g=NET.cfg&&NET.cfg.google?'<button class="btn g" data-a="google">Continuer avec Google</button>':'';
+  if(NET.state!=='ok')return `<p>Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.</p>${wait()}${g}`;
+  return `<p>${isGoogle()?'Ta partie est sauvée sur ton compte Google.':'Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.'}</p>${isGoogle()?'<button class="btn" data-a="logout">Se déconnecter</button>':g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
+}
+Object.assign(ACT,{
+ join(){sfx('ui');joinModal()},
+ google(){sfx('ui');signGoogle(true)},
+ async retry(){sfx('ui');await connect(false)},
+ addcode(){sfx('ui');modal(`<h2>Code de ton ami</h2>${field('cod','','6 caractères',6)}`,[['Ajouter','g',()=>addFriend($('#cod').value.trim())],['Fermer','']])},
+ async invite(){
+  const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Panda Boum !');
+  try{if(navigator.share)await navigator.share({title:'Panda Boum',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
+ unfriend(i){const r=NET.board[+i];sfx('ui');modal('<h2>Retirer cet ami ?</h2><p>Vous ne verrez plus vos scores.</p>',[['Garder','g'],['Retirer','r',async()=>{try{await rpc('remove',{p_code:r.code});NET.board=await rpc('board')}catch(e){}redrawNet()}]])},
+ async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);redrawNet()},
+ forget(){modal('<h2>Supprimer mes données en ligne ?</h2><p>Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.</p>',[['Garder','g'],['Supprimer','r',async()=>{
+  try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
+});
+// Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
+function fillNames(){if(UI.sheet!=='rang'||!myRow())return;$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=NET.board[+e.dataset.n].name});const c=$('#code');if(c)c.textContent=myRow().code}
+Object.assign(EN,{
+ 'Entre amis':'With friends','Rang':'Rank','Atteins l\'étape #-# pour ouvrir le classement':'Reach stage #-# to open the leaderboard','Classement entre amis':'Friends leaderboard','La meilleure vague au château, du lundi au dimanche.':'Best castle wave, Monday to Sunday.','Tout le monde repart de zéro chaque semaine.':'Everyone starts over each week.',
+ 'Le classement marche sur la page web du jeu, pas dans cet aperçu.':'The leaderboard works on the game\'s web page, not in this preview.','Choisis un nom, partage ton code, et compare-toi à tes amis.':'Pick a name, share your code and see who goes furthest.','Rejoindre':'Join','Connexion…':'Connecting…',
+ 'Pas encore joué':'Not played yet','Invite tes amis : ils apparaîtront ici.':'Invite your friends: they will show up here.','Ton code':'Your code','Inviter':'Invite','Entrer un code':'Enter a code','Changer de nom':'Change name',
+ 'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
+ 'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.':'Your game is saved online with a guest account. Link Google so you never lose it.','Se déconnecter':'Sign out','Supprimer mes données en ligne':'Delete my online data',
+ 'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Panda Boum !':'Come and beat me at Panda Boum!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
+ 'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
+ 'Ton nom de panda':'Your panda name','Tes amis verront ce nom. N\'écris pas ton vrai nom complet.':'Your friends will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
+ 'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',
+ 'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. L\'autre sera remplacée.':'Your account and this device each have a game. The other one will be replaced.','Ton compte':'Your account','Cet appareil':'This device','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});
+
 // ── 90-main.js
 // Démarrage et boucle principale
 const save=()=>{S.last=Date.now();store.save(S)};
@@ -2485,7 +2651,7 @@ function frame(t){
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
   render(dt);hud();music();
   if(G.over&&G.over!==shownOver){shownOver=G.over;setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
-  if((savT+=dt)>5){savT=0;save()}
+  if((savT+=dt)>5){savT=0;save();netTick()}
 }
 function welcome(){
   const g=offlineGain();if(!g)return;S.gold+=g.gold;
@@ -2494,7 +2660,7 @@ function welcome(){
 function visibility(){
   G.steer=null;
   if(document.hidden&&UI.drag)UI.drag();
-  if(document.hidden){if(running){running=false;save();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
+  if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame)}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
@@ -2506,10 +2672,10 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   while(all()<1&&performance.now()-t0<4000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
   $('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),360);
   place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
-  last=performance.now();requestAnimationFrame(frame);
+  last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>
