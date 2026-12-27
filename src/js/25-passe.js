@@ -11,7 +11,7 @@ const PASSP=[['arme','patate_0'],['jade',30],['plat',1],['jade',30],['pet',1],['
 const seasonKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 const seasonLeft=()=>{const d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,1);return Math.ceil((e-d)/864e5)};
 const passLv=()=>Math.min(PASSF.length,Math.floor(S.pass.xp/PASS.xp));
-const passXp=n=>{S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)};
+const passXp=n=>{feteXp(n);S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)};
 const passCan=(i,pay)=>i<passLv()&&!S.pass[pay?'p':'f'].includes(i)&&(!pay||S.pass.pay);
 const passReady=()=>PASSF.some((_,i)=>passCan(i,0)||passCan(i,1));
 function givePass([t,v],pay){

@@ -24,3 +24,6 @@ Police Lilita One (licence OFL). Aucun autre élément externe.
 ## Décorations et coffres (v0.13)
 
 `src/js/26-deco.js` (liste, chances, coffres), `52-deco.js` (dessin en jeu), `77-deco.js` (écran). 41 pièces en 7 familles, sans aucun bonus. Un coffre ne s'achète jamais, avec aucune monnaie : il se gagne en jouant. Un doublon donne des éclats, qui permettent de choisir n'importe quelle pièce. Environ 18 coffres en une semaine pour un joueur simulé. Le cadre et le titre sont montrés aux amis (migration orbiluce `016_panda_deco.sql`).
+
+## Fêtes de saison (v0.14)
+`27-fete.js` (dates, paliers, récompenses) et `78-fete.js` (écran). Quatre fêtes par an ; les points viennent des mêmes actions que le passe. Récompenses fixes, sans hasard ni achat, et la décoration de chaque fête sort aussi des coffres toute l'année. Test : `node tools/fete.mjs`.

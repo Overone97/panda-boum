@@ -157,7 +157,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 #chrono,#exit{display:none}.duel #chrono{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:calc(100*var(--k) + var(--st));width:calc(340*var(--k));height:calc(40*var(--k))}
 #chrono>svg{position:absolute;left:calc(-22*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));z-index:1}#chrono>div{flex:1;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(16*var(--k));background:#241a33;overflow:hidden}#chrono i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#8ff0c4,#2fb87a)}#chrono.vite i{background:linear-gradient(#ff9a86,#e8434b)}#chrono b{position:absolute;left:0;right:0;text-align:center;font-weight:400;font-size:calc(26*var(--k))}
 .duel #exit{display:block;position:absolute;left:0;bottom:calc(206*var(--k) + var(--sb));border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0;font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
-.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #b-renfort,.duel #dots{display:none}
+.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #b-renfort,.duel #b-fete,.duel #dots{display:none}
 #sheet:has(.fix){height:84%}
 /* Passe de combat */
 #b-passe{--a:#ffcf5a;--b:#a8500c;left:0;top:calc(216*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
@@ -219,3 +219,6 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 @media(prefers-reduced-motion:reduce){.dn svg{animation:none}}
 /* Un champ de texte ou un bouton caché au bord ne doit jamais décaler l'écran */
 #app,body{overflow:clip}
+/* Fête de saison */
+#b-fete{--a:#8fd8ff;--b:#2c5fae;position:absolute;left:0;top:calc(298*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
+.fetb{position:relative;overflow:hidden}.fetb .dv{height:calc(150*var(--k));display:block;margin:0 auto}.fetb>svg:not(.dv){position:absolute;width:calc(38*var(--k));opacity:.75}.fl0{left:6%;top:12%}.fl1{left:20%;top:58%}.fl2{left:14%;top:32%}.fl3{right:7%;top:16%}.fl4{right:19%;top:60%}.fl5{right:15%;top:34%}.row>svg{flex:none;width:calc(56*var(--k));height:calc(56*var(--k))}
