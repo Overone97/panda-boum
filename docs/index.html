@@ -163,7 +163,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 #chrono,#exit{display:none}.duel #chrono{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:calc(100*var(--k) + var(--st));width:calc(340*var(--k));height:calc(40*var(--k))}
 #chrono>svg{position:absolute;left:calc(-22*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));z-index:1}#chrono>div{flex:1;height:calc(28*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(16*var(--k));background:#241a33;overflow:hidden}#chrono i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#8ff0c4,#2fb87a)}#chrono.vite i{background:linear-gradient(#ff9a86,#e8434b)}#chrono b{position:absolute;left:0;right:0;text-align:center;font-weight:400;font-size:calc(26*var(--k))}
 .duel #exit{display:block;position:absolute;left:0;bottom:calc(206*var(--k) + var(--sb));border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0;font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
-.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #b-renfort,.duel #dots{display:none}
+.duel .side,.duel #b-missions,.duel #b-boost,.duel #b-passe,.duel #b-renfort,.duel #b-fete,.duel #dots{display:none}
 #sheet:has(.fix){height:84%}
 /* Passe de combat */
 #b-passe{--a:#ffcf5a;--b:#a8500c;left:0;top:calc(216*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
@@ -225,6 +225,9 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 @media(prefers-reduced-motion:reduce){.dn svg{animation:none}}
 /* Un champ de texte ou un bouton caché au bord ne doit jamais décaler l'écran */
 #app,body{overflow:clip}
+/* Fête de saison */
+#b-fete{--a:#8fd8ff;--b:#2c5fae;position:absolute;left:0;top:calc(298*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
+.fetb{position:relative;overflow:hidden}.fetb .dv{height:calc(150*var(--k));display:block;margin:0 auto}.fetb>svg:not(.dv){position:absolute;width:calc(38*var(--k));opacity:.75}.fl0{left:6%;top:12%}.fl1{left:20%;top:58%}.fl2{left:14%;top:32%}.fl3{right:7%;top:16%}.fl4{right:19%;top:60%}.fl5{right:15%;top:34%}.row>svg{flex:none;width:calc(56*var(--k));height:calc(56*var(--k))}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Panda Boum"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -1266,7 +1269,7 @@ const PASSP=[['arme','patate_0'],['jade',30],['plat',1],['jade',30],['pet',1],['
 const seasonKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
 const seasonLeft=()=>{const d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,1);return Math.ceil((e-d)/864e5)};
 const passLv=()=>Math.min(PASSF.length,Math.floor(S.pass.xp/PASS.xp));
-const passXp=n=>{S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)};
+const passXp=n=>{feteXp(n);S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)};
 const passCan=(i,pay)=>i<passLv()&&!S.pass[pay?'p':'f'].includes(i)&&(!pay||S.pass.pay);
 const passReady=()=>PASSF.some((_,i)=>passCan(i,0)||passCan(i,1));
 function givePass([t,v],pay){
@@ -1297,9 +1300,9 @@ const SHAPE={
 const DKIND={aura:['Auras','Elle entoure tes pandas'],trace:['Traînées','Elle suit tes pandas quand ils courent'],boum:['Explosions','Quand un bambou tombe'],decor:['Château','Autour du château, pendant la chasse'],danse:['Danses','Après un boss ou une victoire'],cadre:['Cadres','Autour de ton leader, chez tes amis'],titre:['Titres','Sous ton nom, chez tes amis']};
 // type, identifiant, nom, rareté, forme, couleurs
 const DECO=[
- ['aura','pluie','Pluie de feuilles',0,'feuille',['#7bd35c','#b6ee8e']],['aura','savon','Bulles de savon',0,'bulle',['#8fdcff','#dff6ff']],['aura','cerisier','Fleurs de cerisier',1,'petale',['#ffb3d1','#ffe0ee']],['aura','braises','Braises',1,'flamme',['#ff7a2e','#ffd75e']],['aura','orage','Orage',2,'eclair',['#7fb8ff','#fff27a']],['aura','constel','Constellation',2,'etoile',['#d9b3ff','#fff6c9']],
- ['trace','sentier','Sentier vert',0,'feuille',['#5fbf4a','#c6f0a0']],['trace','musique','Musique',0,'note',['#4a3a66','#8a6fd0']],['trace','coeurs','Petits cœurs',0,'coeur',['#ff6f91','#ffc1d0']],['trace','flammes','Flammes',1,'flamme',['#ff5a2a','#ffc93a']],['trace','givre','Givre',1,'flocon',['#a8e6ff','#ffffff']],['trace','arcenciel','Arc-en-ciel',2,'etoile',['#ff6b5a','#ffe066','#7be08a','#5cc8ff','#d99bff']],
- ['boum','bonbons','Bonbons',0,'bonbon',['#ff7fb0','#7fe3dc','#ffe066']],['boum','fleurs','Bouquet',0,'petale',['#ff9ac0','#fff0a0','#c9a0ff']],['boum','amour','Coup de cœur',1,'coeur',['#ff4f78','#ffb0c4']],['boum','tresor','Trésor',1,'piece',['#ffc93a','#ffe9a0']],['boum','papillons','Papillons',2,'papillon',['#7db7ff','#ffb35a','#d99bff']],['boum','galaxie','Galaxie',2,'etoile',['#b48aff','#7fe3ff','#ffffff']],
+ ['aura','pluie','Pluie de feuilles',0,'feuille',['#7bd35c','#b6ee8e']],['aura','savon','Bulles de savon',0,'bulle',['#8fdcff','#dff6ff']],['aura','cerisier','Fleurs de cerisier',1,'petale',['#ffb3d1','#ffe0ee']],['aura','braises','Braises',1,'flamme',['#ff7a2e','#ffd75e']],['aura','orage','Orage',2,'eclair',['#7fb8ff','#fff27a']],['aura','blizzard','Blizzard',2,'flocon',['#a8e6ff','#ffffff']],['aura','constel','Constellation',2,'etoile',['#d9b3ff','#fff6c9']],
+ ['trace','sentier','Sentier vert',0,'feuille',['#5fbf4a','#c6f0a0']],['trace','musique','Musique',0,'note',['#4a3a66','#8a6fd0']],['trace','coeurs','Petits cœurs',0,'coeur',['#ff6f91','#ffc1d0']],['trace','flammes','Flammes',1,'flamme',['#ff5a2a','#ffc93a']],['trace','givre','Givre',1,'flocon',['#a8e6ff','#ffffff']],['trace','hanami','Pluie de pétales',2,'petale',['#ffb3d1','#ffe0ee']],['trace','moisson','Feuilles d\'or',2,'feuille',['#ff9a3a','#ffd27a']],['trace','arcenciel','Arc-en-ciel',2,'etoile',['#ff6b5a','#ffe066','#7be08a','#5cc8ff','#d99bff']],
+ ['boum','bonbons','Bonbons',0,'bonbon',['#ff7fb0','#7fe3dc','#ffe066']],['boum','fleurs','Bouquet',0,'petale',['#ff9ac0','#fff0a0','#c9a0ff']],['boum','amour','Coup de cœur',1,'coeur',['#ff4f78','#ffb0c4']],['boum','tresor','Trésor',1,'piece',['#ffc93a','#ffe9a0']],['boum','papillons','Papillons',2,'papillon',['#7db7ff','#ffb35a','#d99bff']],['boum','plein','Plein soleil',2,'etoile',['#ffd23f','#fff3b0','#ff9a3a']],['boum','galaxie','Galaxie',2,'etoile',['#b48aff','#7fe3ff','#ffffff']],
  ['decor','lanternes','Lanternes',0],['decor','fanions','Fanions',0],['decor','cerisiers','Cerisiers',1],['decor','statues','Pandas de pierre',1],['decor','lucioles','Lucioles et lune',2],
  ['danse','bond','Petits bonds',0],['danse','balance','Balancé',0],['danse','ola','La ola',1],['danse','toupie','Toupie',1],['danse','salto','Salto',2],
  ['cadre','bambou','Bambou',0,'',['#8ed04b','#3f8f3a']],['cadre','corail','Corail',0,'',['#ff9a7a','#d0453a']],['cadre','glace','Glace',1,'',['#d9f6ff','#4fa8e0']],['cadre','or','Or',1,'',['#fff0a0','#d9940f']],['cadre','nebuleuse','Nébuleuse',2,'',['#ff8ad0','#5a3ad0']],
@@ -1319,13 +1322,41 @@ function buyDeco(id){const d=DEC[id],c=RARE[d.r][5];if(S.deco.includes(id)||S.sh
 // Toucher une pièce portée la retire
 function wearDeco(id){const d=DEC[id];if(!S.deco.includes(id))return false;S.decoOn[d.k]=S.decoOn[d.k]===id?'':id;return true}
 
+// ── 27-fete.js
+// Fêtes de saison : tout ce qui fait avancer le passe donne aussi des points de fête. Récompenses fixes, sans hasard ni achat.
+// La décoration de la fête se trouve aussi dans les coffres et avec des éclats : un joueur absent ne la perd jamais.
+const FETES=[
+ {id:'neige',n:'Fête de la neige',from:[12,20],to:[1,10],s:'flocon',c:['#a8e6ff','#ffffff'],bg:['#4a7fc4','#20325f'],deco:'blizzard',pt:'flocons'},
+ {id:'fleurs',n:'Fête des cerisiers',from:[3,20],to:[4,10],s:'petale',c:['#ffb3d1','#ffe0ee'],bg:['#e58ab4','#7a3566'],deco:'hanami',pt:'pétales'},
+ {id:'soleil',n:'Fête du soleil',from:[7,1],to:[7,21],s:'etoile',c:['#ffd23f','#fff3b0'],bg:['#f59a3c','#a23a3a'],deco:'plein',pt:'étoiles'},
+ {id:'moisson',n:'Fête de la moisson',from:[9,20],to:[10,10],s:'feuille',c:['#ff9a3a','#ffd27a'],bg:['#b8632a','#5a2436'],deco:'moisson',pt:'feuilles'}];
+const FSTEP=60,FPRIZE=[['jade',30],['shard',20],['box',1],['amber',60],['jade',50],['shard',40],['box',1],['seal',20],['jade',80],['deco',1]];
+const mdOf=d=>(d.getMonth()+1)*100+d.getDate();
+function feteNow(){const m=mdOf(new Date());return FETES.find(f=>{const a=f.from[0]*100+f.from[1],b=f.to[0]*100+f.to[1];return a<=b?m>=a&&m<=b:m>=a||m<=b})||null}
+function feteLeft(f){const d=new Date(),e=new Date(d.getFullYear(),f.to[0]-1,f.to[1]+1);if(e<=d)e.setFullYear(e.getFullYear()+1);return Math.ceil((e-d)/864e5)}
+// Une fête à cheval sur deux années garde la clé de son début
+const feteKey=f=>{const d=new Date();return f.id+(d.getFullYear()-(f.from[0]>f.to[0]&&d.getMonth()+1<=f.to[0]?1:0))};
+function giveFete(i,f){
+  let [k,v]=FPRIZE[i];if(k==='deco'&&S.deco.includes(f.deco)){k='shard';v=RARE[2][4]}
+  if(k==='box')giveBox(v);else if(k==='deco'){S.deco.push(f.deco);S.decoOn[DEC[f.deco].k]=f.deco}else S[k]+=v;return [k,v];
+}
+// À la fin, ce qui était gagné mais pas pris est donné
+function newFete(){
+  const f=feteNow(),k=f?feteKey(f):'';if(S.fete.k===k)return;
+  const old=FETES.find(x=>S.fete.k.startsWith(x.id));if(old)FPRIZE.forEach((_,i)=>{if(feteCan(i))giveFete(i,old)});
+  S.fete={k,p:0,g:[]};
+}
+const fetePts=()=>Math.floor(S.fete.p/10),feteCan=i=>!!S.fete.k&&fetePts()>=(i+1)*FSTEP&&!S.fete.g.includes(i);
+const feteXp=n=>{if(S.fete.k)S.fete.p=Math.min(FPRIZE.length*FSTEP*10,S.fete.p+n)};
+function claimFete(i){const f=feteNow();if(!f||!feteCan(i))return null;S.fete.g.push(i);return giveFete(i,f)}
+
 // ── 30-state.js
 // Partie sauvegardée et économie (aucun affichage ici)
 let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,guestT:0,warGot:0,box:1,shard:0,deco:[],decoOn:{}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,guestT:0,warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1337,7 +1368,7 @@ function loadState(){
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function newDay(){
-  newSeason();newPagoda();
+  newSeason();newPagoda();newFete();
   if(S.day!==today()){S.day=today();S.guestT=0;S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0}
 }
@@ -2110,11 +2141,11 @@ function pagodaFloor(){
 // Feuilles, lucioles, neige, pollen ou braises selon le monde
 const AMB=[['#8fcf5a',.5,26],['#ffe08a',-.25,12],['#ffffff',.9,14],['#ffe9b0',.2,9],['#ff9a3a',-.9,10],['#8dffd0',-.18,9],['#ffb3c7',.3,12]];
 function ambient(i,dt){
-  const [c,vy,sz]=AMB[i];
+  const F=S.fete.k&&FETES.find(f=>S.fete.k.startsWith(f.id)),[c,vy,sz]=F&&i<5?[F.c[0],.55,1]:AMB[i];
   while(R.amb.length<16)R.amb.push({x:Math.random()*700,y:Math.random()*R.H,p:Math.random()*6,s:rand(.5,1)});
   cx.fillStyle=c;
   for(const a of R.amb){a.p+=dt*2;a.y+=vy*90*dt*a.s;a.x+=(Math.sin(a.p)*22-34-(G.walk?70:0))*dt;if(a.x<-20)a.x=680;if(a.y>R.H)a.y=0;if(a.y<0)a.y=R.H;
-    cx.save();cx.globalAlpha=.75;cx.translate(a.x,a.y);if(i===0){cx.rotate(a.p);cx.beginPath();cx.ellipse(0,0,sz*.45*a.s,sz*.18*a.s,0,0,7)}else{cx.beginPath();cx.arc(0,0,sz*.35*a.s,0,7)}cx.fill();cx.restore()}
+    cx.save();cx.globalAlpha=.75;cx.translate(a.x,a.y);if(F&&i<5){cx.rotate(a.p*.5);cx.scale(a.s*.75,a.s*.75);cx.fillStyle=F.c[a.s>.75?0:1];const q=shapeP[F.s]=shapeP[F.s]||new Path2D(SHAPE[F.s]);cx.fill(q);cx.restore();continue}if(i===0){cx.rotate(a.p);cx.beginPath();cx.ellipse(0,0,sz*.45*a.s,sz*.18*a.s,0,0,7)}else{cx.beginPath();cx.arc(0,0,sz*.35*a.s,0,7)}cx.fill();cx.restore()}
 }
 
 const part=o=>{if(R.parts.length<(S.opt.fx?[210,130,70][R.low||0]:70))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
@@ -2537,7 +2568,7 @@ function buildHud(){
   <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Amis')}</div>
+  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-fete" data-p="fete"></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Amis')}</div>
   <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
@@ -2580,6 +2611,7 @@ function hud(force){
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
+  {const b=$('#b-fete'),f=S.max>=2&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-pagode'),'lock',S.max<PAG.from);cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&!G.guest&&guestLeft()===GUEST.time);cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
@@ -3217,7 +3249,7 @@ const decoPic=d=>{
   if(d.k==='cadre')return `<div class="fr f-${d.id}">${pandaPic(S.wear[0],74)}</div>`;
   if(d.k==='titre')return `<div class="ti">${icon('rang')}</div>`;
   const l=d.k==='aura'?[[-34,-10,.9],[34,-14,.9],[-22,-44,.8],[24,-48,1],[0,-62,.7]]:d.k==='trace'?[[-44,14,.6],[-24,6,.8],[-2,10,1],[22,2,1.2],[46,8,1.4]]:[[0,-14,1.5],[-34,-34,1.1],[34,-36,1.1],[-40,8,.9],[40,6,.9],[0,-54,1]];
-  return `<svg viewBox="-64 -78 128 104" class="dv">${d.k==='aura'?`<ellipse cy="8" rx="44" ry="13" fill="${d.c[0]}" opacity=".5"/><ellipse cy="8" rx="44" ry="13" fill="none" stroke="${d.c[1]}" stroke-width="4"/>`:''}${l.map(([x,y,z],i)=>`<path d="${SHAPE[d.s]}" transform="translate(${x},${y}) rotate(${i*37%60-30}) scale(${z})" fill="${d.c[i%d.c.length]}" stroke="#2a1626" stroke-width="2.200" stroke-linejoin="round"/>`).join('')}</svg>`;
+  return `<svg viewBox="-64 -78 128 104" class="dv">${d.k==='aura'?`<ellipse cy="8" rx="44" ry="13" fill="${d.c[0]}" opacity=".5"/><ellipse cy="8" rx="44" ry="13" fill="none" stroke="${d.c[1]}" stroke-width="4"/>`:''}${l.map(([x,y,z],i)=>`<path d="${SHAPE[d.s]}" transform="translate(${x},${y}) rotate(${i*37%60-30}) scale(${z})" fill="${d.c[i%d.c.length]}" stroke="#2a1626" stroke-width="3.500" paint-order="stroke" stroke-linejoin="round"/>`).join('')}</svg>`;
 };
 const decoCard=(d,own=S.deco.includes(d.id))=>`<div class="card dc ${own?'':'off'} ${S.decoOn[d.k]===d.id?'sel':''}" data-a="deco" data-v="${d.id}" role="button" style="background:linear-gradient(#fff,${RARE[d.r][1]});border-color:${RARE[d.r][2]}">${decoPic(d)}<span>${d.n}</span><em style="background:${RARE[d.r][2]}">${own?RARE[d.r][0]:`${shardI}${RARE[d.r][5]}`}</em></div>`;
 const shardI='<svg viewBox="-16 -16 32 32" class="shd" aria-hidden="true"><path d="M-3 -14L9 -5L5 12L-8 9L-11 -4Z" fill="#8fe8ff" stroke="#1d5a78" stroke-width="2.500" stroke-linejoin="round"/><path d="M-3 -14L-1 0L5 12M-1 0L-11 -4" fill="none" stroke="#e6fbff" stroke-width="1.800"/></svg>';
@@ -3248,6 +3280,24 @@ Object.assign(EN,{
  'Tu peux la prendre avec tes éclats.':'You can get it with your shards.','Il te manque # éclats. Elle peut aussi sortir d\'un coffre.':'You need # more shards. It can also come from a chest.','Prendre':'Get','Pas de coffre : gagne-les en jouant':'No chest: earn them by playing','Doublon !':'Duplicate!','Nouvelle décoration !':'New decoration!','Tu l\'as déjà : elle devient des éclats.':'You already have it: it turns into shards.','Encore':'Another','Super !':'Great!','Coffre gagné !':'Chest earned!','Voir les décorations':'See decorations'
 });
 for(const k in DKIND)EN[DKIND[k][1]+'.']=EN[DKIND[k][1]]+'.',EN[DKIND[k][1]+'. Aucun bonus.']=EN[DKIND[k][1]]+'. No bonus.';
+
+// ── 78-fete.js
+// Écran de la fête de saison
+const feteIcon=(f,z=1.6)=>`<path d="${SHAPE[f.s]}" transform="scale(${z})" fill="none" stroke="#2a1626" stroke-width="5" stroke-linejoin="round"/><path d="${SHAPE[f.s]}" transform="scale(${z})" fill="${f.c[0]}"/>`;
+const fetePic=f=>`<svg viewBox="-32 -32 64 64" aria-hidden="true">${feteIcon(f)}</svg>`;
+Object.assign(SHEETS,{fete(){
+  const f=feteNow();if(!f)return ['Fête','<div class="body"><p>La fête est finie. À la prochaine saison !</p></div>'];
+  const p=fetePts(),max=FPRIZE.length*FSTEP;
+  return [f.n,`<div class="body"><div class="hero fetb" style="background:linear-gradient(${f.bg})">${[0,1,2,3,4,5].map(i=>`<svg class="fl${i}" viewBox="-16 -18 32 36" aria-hidden="true"><path d="${SHAPE[f.s]}" fill="${f.c[i%2]}"/></svg>`).join('')}${decoPic(DEC[f.deco])}<b class="o">${p} / ${max}</b><span class="o">Fin dans ${feteLeft(f)} j</span></div>
+  <p>Missions, arène, mine, raids, Pagode et château : tout ce qui remplit ton passe fait aussi avancer la fête.</p>
+  ${FPRIZE.map(([k,v],i)=>{const got=S.fete.g.includes(i),need=(i+1)*FSTEP,can=feteCan(i),own=k==='deco';return `<div class="row ${got?'done':''}">${fetePic(f)}<div><b>${own?DEC[f.deco].n:k==='box'?'Coffre surprise':k==='shard'?`<span class="price">${shardI}${v}</span>`:cur(k,v)}</b>${got?'':`<span class="pb"><i style="width:${clamp((p-need+FSTEP)/FSTEP,0,1)*100}%"></i><em>${Math.min(p,need)}/${need}</em></span>`}</div>${got?'<span>Reçu ✓</span>':`<button class="btn ${can?'g':'no'}" data-a="fete" data-v="${i}">Prendre</button>`}</div>`}).join('')}
+  <p>Tu la manques ? Cette décoration sort aussi des coffres, toute l'année.</p></div>`]}});
+Object.assign(ACT,{fete(i){const g=claimFete(+i);if(!g){sfx('no');toast('Continue à jouer pour avancer dans la fête');return}sfx('win');if(g[0]==='deco')toast(`${DEC[feteNow().deco].n} !`);save();drawSheet();hud(true)}});
+Object.assign(EN,{
+ 'Fête':'Festival','Fête de la neige':'Snow festival','Fête des cerisiers':'Cherry blossom festival','Fête du soleil':'Sun festival','Fête de la moisson':'Harvest festival','La fête est finie. À la prochaine saison !':'The festival is over. See you next season!','Fin dans # j':'Ends in # d',
+ 'Missions, arène, mine, raids, Pagode et château : tout ce qui remplit ton passe fait aussi avancer la fête.':'Missions, arena, mine, raids, Pagoda and castle: everything that fills your pass also moves the festival forward.','Coffre surprise':'Surprise chest','Reçu':'Received','Tu la manques ? Cette décoration sort aussi des coffres, toute l\'année.':'Missed it? This decoration also comes from chests, all year round.','Continue à jouer pour avancer dans la fête':'Keep playing to move the festival forward',
+ 'Blizzard':'Blizzard','Pluie de pétales':'Petal rain','Plein soleil':'Full sun','Feuilles d\'or':'Golden leaves','Rejoins la fête de saison':'Join the seasonal festival'
+});
 
 // ── 90-main.js
 // Démarrage et boucle principale
@@ -3306,7 +3356,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,master,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,master,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,musicStep,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
