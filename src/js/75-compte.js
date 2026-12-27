@@ -52,12 +52,12 @@ async function connect(guest){
     NET.user=session.user;box.set('compte',1);
     const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
     await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();await joinPending();
-  }catch(e){console.warn('Panda Boum en ligne :',e&&e.message);NET.state='erreur'}
+  }catch(e){console.warn('Bamboo Brigade en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
 async function signGoogle(link){
   try{
-    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:pageUrl()};save();
+    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:pageUrl(),queryParams:{prompt:'select_account'}};save();// Google redemande toujours quel compte utiliser
     if(session&&link){const r=await NET.sb.auth.linkIdentity({provider:'google',options});if(!r.error)return}
     if(session)box.set('move',await rpc('move_out').catch(()=>null));
     box.set('compte',1);const r=await NET.sb.auth.signInWithOAuth({provider:'google',options});if(r.error)throw r.error;
@@ -141,7 +141,7 @@ function accountHtml(){
   if(NET.state==='erreur')return '<p>Connexion impossible. Ta partie reste gardée sur cet appareil.</p><button class="btn" data-a="retry">Réessayer</button>';
   const g=NET.cfg&&NET.cfg.google?'<button class="btn g" data-a="google">Continuer avec Google</button>':'';
   if(NET.state!=='ok')return `<p>Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.</p>${wait()}${g}`;
-  return `<p>${isGoogle()?'Ta partie est sauvée sur ton compte Google.':'Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.'}</p>${isGoogle()?'<button class="btn" data-a="logout">Se déconnecter</button>':g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
+  return `<p>${isGoogle()?'Ta partie est sauvée sur ton compte Google.':'Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.'}</p>${isGoogle()?'<b class="mail" id="mail"></b><button class="btn g" data-a="switch">Changer de compte Google</button><button class="btn" data-a="logout">Se déconnecter</button>':g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
 }
 Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet()},
@@ -150,18 +150,19 @@ Object.assign(ACT,{
  setlead(v){S.lead=+v;sfx('buy');save();autoPush();drawSheet()},
  join(){sfx('ui');joinModal()},
  google(){sfx('ui');signGoogle(true)},
+ switch(){sfx('ui');modal('<h2>Changer de compte Google ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien. Google va te demander quel compte utiliser.</p>',[['Choisir un compte','g',async()=>{await autoPush();signGoogle(false)}],['Annuler','']])},
  async retry(){sfx('ui');await connect(false)},
  addcode(){sfx('ui');modal(`<h2>Code de ton ami</h2>${field('cod','','6 caractères',6)}`,[['Ajouter','g',()=>addFriend($('#cod').value.trim())],['Fermer','']])},
  async invite(){
-  const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Panda Boum !');
-  try{if(navigator.share)await navigator.share({title:'Panda Boum',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
+  const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Bamboo Brigade !');
+  try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
  unfriend(i){const r=NET.board[+i];sfx('ui');modal('<h2>Retirer cet ami ?</h2><p>Vous ne verrez plus vos scores.</p>',[['Garder','g'],['Retirer','r',async()=>{try{await rpc('remove',{p_code:r.code});NET.board=await rpc('board')}catch(e){}redrawNet()}]])},
  async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);redrawNet()},
  forget(){modal('<h2>Supprimer mes données en ligne ?</h2><p>Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.</p>',[['Garder','g'],['Supprimer','r',async()=>{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
-function fillNames(){if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
+function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&NET.user.email||'';if(UI.sheet!=='rang')return;if(UI.ftab===2){fillGuild();return}const l=[...(NET.board||[]),master()];$('#sheet').querySelectorAll('[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
 Object.assign(EN,{
  'Entre amis':'With friends','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda','Un cinquième panda se bat avec toi, dans tous les modes.':'A fifth panda fights with you, in every mode.','Temps restant aujourd\'hui':'Time left today',
  'Personnage du jeu':'Game character','Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',
@@ -169,8 +170,8 @@ Object.assign(EN,{
  'Le classement marche sur la page web du jeu, pas dans cet aperçu.':'The leaderboard works on the game\'s web page, not in this preview.','Choisis un nom, partage ton code, et compare-toi à tes amis.':'Pick a name, share your code and see who goes furthest.','Rejoindre':'Join','Connexion…':'Connecting…',
  'Pas encore joué':'Not played yet','Invite tes amis : ils apparaîtront ici.':'Invite your friends: they will show up here.','Ton code':'Your code','Inviter':'Invite','Entrer un code':'Enter a code','Changer de nom':'Change name',
  'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
- 'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.':'Your game is saved online with a guest account. Link Google so you never lose it.','Se déconnecter':'Sign out','Supprimer mes données en ligne':'Delete my online data',
- 'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Panda Boum !':'Come and beat me at Panda Boum!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
+ 'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.':'Your game is saved online with a guest account. Link Google so you never lose it.','Se déconnecter':'Sign out','Changer de compte Google':'Switch Google account','Changer de compte Google ?':'Switch Google account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien. Google va te demander quel compte utiliser.':'Your game, name and friends move to the new account and leave the old one. Google will ask which account to use.','Choisir un compte':'Choose an account','Supprimer mes données en ligne':'Delete my online data',
+ 'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
  'Ton nom de panda':'Your panda name','Tes amis verront ce nom. N\'écris pas ton vrai nom complet.':'Your friends will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
  'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',

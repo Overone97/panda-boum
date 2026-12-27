@@ -4,7 +4,7 @@ const root=fileURLToPath(new URL('..',import.meta.url)),SITE='https://overone97.
 const DESC='Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !';
 const head=`<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="${DESC}">
-<meta property="og:title" content="Panda Boum"><meta property="og:description" content="${DESC}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}apercu.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="${DESC}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head>`;
 const html=readFileSync(root+'dist/index.html','utf8').replace('</head>',()=>head).replace('</body></html>',()=>`<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>`);
 cpSync(root+'src/web',root+'docs',{recursive:true});writeFileSync(root+'docs/index.html',html);writeFileSync(root+'docs/.nojekyll','');

@@ -1,4 +1,6 @@
-# Panda Boum
+# Bamboo Brigade
+
+Ancien nom : Panda Boum. L'adresse et les clés de sauvegarde (`panda-boum`) ne changent pas, pour ne perdre aucune partie.
 
 Jeu de tir incrémental en portrait : une bande de pandas récolte des bambous géants.
 

@@ -222,3 +222,6 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 /* Fête de saison */
 #b-fete{--a:#8fd8ff;--b:#2c5fae;position:absolute;left:0;top:calc(298*var(--k) + var(--st));border-left:0;border-radius:0 calc(18*var(--k)) calc(18*var(--k)) 0}
 .fetb{position:relative;overflow:hidden}.fetb .dv{height:calc(150*var(--k));display:block;margin:0 auto}.fetb>svg:not(.dv){position:absolute;width:calc(38*var(--k));opacity:.75}.fl0{left:6%;top:12%}.fl1{left:20%;top:58%}.fl2{left:14%;top:32%}.fl3{right:7%;top:16%}.fl4{right:19%;top:60%}.fl5{right:15%;top:34%}.row>svg{flex:none;width:calc(56*var(--k));height:calc(56*var(--k))}
+.mail{display:block;margin:0 0 calc(12*var(--k));overflow-wrap:anywhere}
+.mail:empty{display:none}
+#boot b small{display:block;font-size:.42em;color:var(--gold,#ffd23f);margin-top:.25em;-webkit-text-stroke:calc(12*var(--k)) var(--ink)}

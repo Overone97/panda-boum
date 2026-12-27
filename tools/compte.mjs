@@ -14,7 +14,7 @@ const mk=(google)=>{const id=`00000000-0000-4000-8000-${String(seq++).padStart(1
 const sess=u=>({access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:u.id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})}.c2ln`,token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,refresh_token:'r-'+u.id,user:u});
 const classement=p=>p.evaluate(()=>{T.UI.ftab=1;T.closeSheet();T.openSheet('rang')});
 const uidOf=q=>{try{return JSON.parse(Buffer.from(q.headers().authorization.split(' ')[1].split('.')[1],'base64url')).sub}catch{return null}};
-let gUser=null,known=false;// compte Google de l'essai ; known : déjà utilisé dans un autre jeu
+let demande='',gUser=null,known=false;// compte Google de l'essai ; known : déjà utilisé dans un autre jeu
 async function api(rt){
   const q=rt.request(),u=new URL(q.url()),m=q.method(),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
   const json=(b,s=200)=>rt.fulfill({status:s,contentType:'application/json',headers:H,body:b===undefined?'':JSON.stringify(b)}),go=l=>rt.fulfill({contentType:'text/html',body:`<script>location.replace(${JSON.stringify(l)})</script>`});
@@ -27,7 +27,7 @@ async function api(rt){
   if(u.pathname==='/auth/v1/user/identities/authorize')return json({url:SB+'/lien?u='+uid+'&redirect_to='+encodeURIComponent(u.searchParams.get('redirect_to'))});
   if(u.pathname==='/lien'){const back=u.searchParams.get('redirect_to');if(known)return go(back+'#error=server_error&error_code=identity_already_exists&error_description=x');
     const x=users[u.searchParams.get('u')];x.is_anonymous=false;x.identities=[{id:'1',provider:'google',identity_data:{}}];gUser=x;const s=sess(x);return go(`${back}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
-  if(u.pathname==='/auth/v1/authorize'){const s=sess(gUser=gUser||mk(true));return go(`${u.searchParams.get('redirect_to')}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
+  if(u.pathname==='/auth/v1/authorize'){demande=u.searchParams.get('prompt');const s=sess(gUser=gUser||mk(true));return go(`${u.searchParams.get('redirect_to')}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
   try{
     if(u.pathname.startsWith('/rest/v1/rpc/')){const f=u.pathname.slice(13);calls.push(f);const r=sql(uid,`select to_jsonb(${f}(${Object.entries(body).map(([k,v])=>`${k}=>${lit(v)}`).join(',')}));`);return json(r===''?null:JSON.parse(r))}
     if(u.pathname==='/rest/v1/panda_saves'){const r=sql(uid,`select coalesce(jsonb_agg(jsonb_build_object('data',data,'rev',rev,'updated_at',updated_at)),'[]') from panda_saves where user_id='${u.searchParams.get('user_id').slice(3)}';`);return json(JSON.parse(r))}
@@ -37,7 +37,7 @@ async function api(rt){
 const errs=[],br=await chromium.launch();
 const phone=async(save)=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:'fr-BE'});await c.route(SB+'/**',api);
   if(save)await c.addInitScript(s=>{if(location.hostname==='localhost'&&!localStorage.getItem('panda-boum.save'))localStorage.setItem('panda-boum.save',JSON.stringify(s))},save);
-  c.setDefaultTimeout(9000);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Panda Boum en ligne/.test(m.text()))errs.push(m.text())});return p};
+  c.setDefaultTimeout(9000);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Bamboo Brigade en ligne/.test(m.text()))errs.push(m.text())});return p};
 const ready=async p=>{await p.waitForFunction(()=>window.T&&!document.querySelector('#boot')&&T.NET.cfg&&T.NET.state!=='attente',null,{timeout:20000});await p.waitForTimeout(300)};
 // Google renvoie sans les paramètres d'essai : on les remet en gardant la réponse
 const wire=p=>p.context().route(u=>u.origin+'/'===HOME&&u.pathname==='/online-config.json',r=>r.fulfill({json:{url:SB,key:'test',google:true}}));
@@ -70,9 +70,15 @@ await A.waitForTimeout(400);await guilde(A);await A.waitForTimeout(500);await A.
 await A.locator('.zone').nth(0).click();await A.locator('[data-go]').first().click();await click(A,'Attaquer');await A.waitForFunction(()=>T.G.duel,null,{timeout:8000});await A.waitForTimeout(3000);await A.mouse.click(200,400);await A.waitForSelector('#modal.on',{timeout:40000});await A.locator('#modal button').click();await A.waitForTimeout(700);R.guerre=await gu(A);
 sql(null,`update panda_wars set ends=now()-interval '1 second'`);await guilde(A);await A.waitForSelector('#modal.on');R.finGuerre=[await A.locator('#modal').innerText(),await A.evaluate(()=>[T.S.jade,T.S.warGot])];await A.locator('#modal button').click();await guilde(A);await A.waitForTimeout(500);R.pasDeuxFois=await A.evaluate(()=>[T.S.jade,document.querySelector('#modal').classList.contains('on')]);await A.evaluate(()=>T.closeSheet());
 // 3. Alan relie Google, déjà connu dans un autre jeu : sa fiche et ses amis suivent
-known=true;gUser=mk(true);await A.evaluate(()=>T.openSheet('reglages'));await A.waitForTimeout(300);await A.locator('#sheet .body').evaluate(e=>e.scrollTop=9999);await A.screenshot({path:out+'/compte.jpg',type:'jpeg'});
+known=true;gUser=mk(true);gUser.email='mauvais@exemple.test';await A.evaluate(()=>T.openSheet('reglages'));await A.waitForTimeout(300);await A.locator('#sheet .body').evaluate(e=>e.scrollTop=9999);await A.screenshot({path:out+'/compte.jpg',type:'jpeg'});
 await A.locator('[data-a=google]').click();await A.waitForTimeout(4000);await A.goto(HOME+'?test=1');await ready(A);
 R.guildeSuit=sql(null,`select count(*) from panda_members m join panda_players p using(user_id) where p.name='Alan' and m.chief`);R.google=[await st(A),await A.evaluate(()=>T.NET.user.identities.length),sql(null,`select count(*) from panda_players where name='Alan'`),await A.evaluate(()=>T.NET.board.find(r=>r.me).code)===code];
+// 3 bis. Mauvais compte Google : Alan en change, sa partie, son nom et ses amis suivent ; annuler ne perd rien
+{const old=gUser,box=()=>A.evaluate(()=>T.openSheet('reglages'));gUser=mk(true);gUser.email='bon@exemple.test';const f0=await A.evaluate(()=>T.NET.board.length),m0=await A.evaluate(()=>T.S.max);
+await A.goto(HOME+'?test=1');await ready(A);await box();R.adresse=await A.locator('#mail').innerText();await A.locator('#mail').scrollIntoViewIfNeeded();await A.screenshot({path:out+'/changer.jpg',type:'jpeg'});
+gUser=[old,R.bon=gUser][0];await A.locator('[data-a=switch]').click();await click(A,'Choisir un compte');await A.waitForTimeout(3000);await A.goto(HOME+'?test=1');await ready(A);R.memeCompte=await A.evaluate(()=>[T.NET.user.email,T.NET.board.length]);
+gUser=R.bon;delete R.bon;await box();await A.locator('[data-a=switch]').click();await click(A,'Choisir un compte');await A.waitForTimeout(4000);await A.goto(HOME+'?test=1');await ready(A);
+R.change=await A.evaluate(([f,m])=>[T.NET.user.email,T.NET.board.length===f,T.S.max===m,document.querySelector('#modal').classList.contains('on')],[f0,m0]);R.changeCode=await A.evaluate(()=>T.NET.board.find(r=>r.me).code)===code;R.ancien=sql(null,`select (select count(*) from panda_saves where user_id='${old.id}')+(select count(*) from panda_players where user_id='${old.id}')`);R.choixDemande=demande}
 // 4. Deuxième téléphone, déjà bien joué : le joueur choisit
 known=false;const C=await phone(game(12,3));await wire(C);await C.goto(HOME+'?test=1');await ready(C);await C.evaluate(()=>{T.openSheet('reglages')});await C.locator('[data-a=google]').click();await C.waitForSelector('#modal.on',{timeout:15000});await C.waitForTimeout(400);await C.screenshot({path:out+'/choix.jpg',type:'jpeg'});
 await click(C,'Celle du compte');await C.waitForTimeout(1200);R.choix=await C.evaluate(()=>[JSON.parse(localStorage.getItem('panda-boum.save')).max,document.querySelector('#modal').classList.contains('on')]);
