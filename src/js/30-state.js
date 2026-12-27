@@ -31,6 +31,7 @@ const loyal=()=>Math.min(10,Math.floor(S.giftN/7))*.1;
 const giftAt=i=>[GIFTS[i][0],Math.round(GIFTS[i][1]*(1+loyal()))];
 function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
 // Étoiles : un échec garde l'étoile et ajoute 10 % de chance au prochain essai
+const raidPay=n=>n<S.raid?Math.ceil(RULES.raidSeal(n)*RULES.raidOld):RULES.raidSeal(n);
 const starOdds=i=>Math.min(1,STARS[S.star[i]][2]+S.luck[i]*.1);
 function upStar(i){
   const n=S.star[i];if(n>=STARS.length||S.seal<STARS[n][0])return null;
@@ -85,10 +86,10 @@ function rebirth(){
 
 const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>S.skins.includes(s.id));
 const skinJade=()=>S.jade+S.jadeBuy;
-function buySkin(id,cur){
-  const s=SKIN[id];if(S.skins.includes(id)||!tierOpen(s.t)||!s[cur]||(cur==='jade'?skinJade():S[cur])<s[cur])return false;
+function buySkin(id){
+  const s=SKIN[id];if(S.skins.includes(id)||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
   // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
-  if(cur==='jade'){const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b}else S[cur]-=s[cur];S.skins.push(id);return true;
+  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;S.skins.push(id);return true;
 }
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;fixEquip();return isNew}

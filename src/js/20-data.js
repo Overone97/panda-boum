@@ -32,11 +32,12 @@ const wRate=r=>Math.pow(1.13,r);              // la cadence monte aussi avec la 
 const wMult=r=>WDPS[r]/wRate(r);
 const wSyn=r=>.2*Math.pow(1.6,r);            // bonus de collection : les 5 armes d'une matière
 // Skins : id, palier, prix jade, prix sceaux, bonus de puissance
+// [nom, palier, jade, sceaux, bonus]. À partir des Guerriers, il faut les deux monnaies ensemble : les sceaux seuls allaient trop vite
 const SKINS=[
  ['classique',1,0,0,.1],['glouton',1,40,0,.2],['chef',1,80,0,.3],['sushi',1,130,0,.4],['boba',1,190,0,.5],['pasteque',1,260,0,.6],
  ['kungfu',2,450,0,1],['lanterne',2,600,0,1.3],['dj',2,800,0,1.6],['pirate',2,1050,0,2],['sorcier',2,1350,0,2.4],['astro',2,1700,0,3],
- ['ninja',3,3000,30,5],['samourai',3,3600,36,6],['viking',3,4300,43,7],['chevalier',3,5200,52,8.5],['dragon',3,6200,62,10],['cyborg',3,7500,75,12],
- ['gardien',4,0,250,30],['midas',4,0,400,45],['celeste',4,0,650,70]].map(([id,t,jade,seal,b])=>({id,t,jade,seal,b,n:SK[id][0]}));
+ ['ninja',3,2400,40,5],['samourai',3,2900,50,6],['viking',3,3500,60,7],['chevalier',3,4200,75,8.5],['dragon',3,5000,90,10],['cyborg',3,6000,110,12],
+ ['gardien',4,8000,250,30],['midas',4,12000,400,45],['celeste',4,18000,650,70]].map(([id,t,jade,seal,b])=>({id,t,jade,seal,b,n:SK[id][0]}));
 const SKIN=Object.fromEntries(SKINS.map(s=>[s.id,s]));
 const TIERS=['Gourmands','Aventuriers','Guerriers','Légendes'];
 const TIERBG=['#fff1cf','#cfe4ff','#ffc9c0','#8d7be0'];
@@ -49,7 +50,7 @@ const SYN=[
 const STARS=[[10,.5,1],[16,1.2,.9],[24,2.5,.8],[32,4.5,.7],[40,8,.6],[50,15,.5],[60,28,.45],[80,50,.4],[100,90,.35],[130,160,.3]];
 const starBonus=n=>n?STARS[n-1][1]:0;
 // Missions de raid, à réclamer chaque semaine
-const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',1,20,'Raid : bats le niveau 1'],['lv',5,30,'Raid : bats le niveau 5'],['lv',10,40,'Raid : bats le niveau 10'],['lv',20,50,'Raid : bats le niveau 20'],['lv',30,60,'Raid : bats le niveau 30']];
+const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',5,20,'Raid : bats le niveau 5'],['lv',10,30,'Raid : bats le niveau 10'],['lv',20,40,'Raid : bats le niveau 20'],['lv',30,50,'Raid : bats le niveau 30'],['lv',45,60,'Raid : bats le niveau 45']];
 // Missions du jour (jade) et cadeaux de connexion
 const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une arène']];
 const GIFTS=[['jade',20],['jade',30],['jade',40],['seal',8],['jade',60],['jade',80],['seal',25]];
@@ -86,7 +87,8 @@ const RULES={
  // Première victoire sur une étape, une seule fois par joueur : un peu de jade à x-4 et au boss, jamais d'arme
  firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
- raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>6+2*n,
+ // Un raid repart quelques dragons avant le record ; un dragon déjà battu ne rend qu'une petite part
+ raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>4+Math.floor(n/5),raidOld:.25,raidBack:3,raidNext:1.3,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};

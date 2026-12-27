@@ -192,6 +192,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .field{-webkit-user-select:text;user-select:text;width:100%;font:inherit;font-size:max(16px,calc(38*var(--k)));text-align:center;text-transform:uppercase;padding:calc(14*var(--k));border:calc(4*var(--k)) solid var(--ed);border-radius:calc(22*var(--k));background:#fff;color:inherit;margin:calc(10*var(--k)) 0}.field:focus{outline:calc(4*var(--k)) solid #57c785}.field::placeholder{text-transform:none;opacity:.45}
 .podium svg{width:calc(150*var(--k));height:calc(150*var(--k))}.lien{display:block;color:#1d7a4c;margin:calc(14*var(--k)) 0}
 #sheet .body>.btn,#sheet .body>div>.btn+.btn{margin:calc(6*var(--k)) calc(8*var(--k)) calc(6*var(--k)) 0}
+.box .both{margin:calc(4*var(--k)) 0}.both{display:inline-flex;gap:calc(10*var(--k));align-items:center;justify-content:center;flex-wrap:wrap}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Panda Boum"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -470,8 +471,21 @@ Raid du dragon|Dragon raid
 Niveau #|Level #
 Points de vie : #|Health: #
 # sceaux du dragon|# dragon seals
-pour les skins Guerriers et Légendes, et les étoiles d'armes|for Warrior and Legend skins, and weapon stars
-Bats-le en # minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.|Beat it in # minute. Your bamboo upgrades do not count here: only weapons, skins, kitchen, synergies and rebirths make the difference.
+pour les étoiles d'armes, et avec du jade pour les skins Guerriers et Légendes|for weapon stars, and together with jade for Warrior and Legend skins
+# sceaux par nouveau dragon|# seals per new dragon
+À battre : niveau #|To beat: level #
+# dragons vaincus !|# dragons defeated!
+Le dragon de niveau # t'a résisté : il lui restait # de vie.|The level # dragon held out: it had # health left.
+Il faut les deux ensemble. Tu as :|You need both. You have:
+Offert|Free
+Dragon de jade|Jade dragon
+Dragon de feu|Fire dragon
+Dragon d'orage|Storm dragon
+Dragon de l'ombre|Shadow dragon
+Dragon d'or|Golden dragon
+Dragon céleste|Celestial dragon
+Niveau #|Level #
+Chaque dragon vaincu revient plus fort, sans relancer le raid. Tu as une minute pour chacun, et tu repars du niveau #. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.|Each dragon you beat comes back stronger, in the same raid. You get one minute for each, and you start from level #. Your bamboo upgrades do not count here: only weapons, skins, kitchen, synergies and rebirths make the difference.
 Défier|Fight
 Missions de la semaine|Weekly missions
 Missions du jour|Daily missions
@@ -809,6 +823,11 @@ const BOSS={
  lion:['Gardien de pierre',shadow+FOOT('#7d8799')+[[60,60],[90,36],[120,28],[150,36],[180,60],[196,94],[194,130],[44,94],[46,130]].map(([x,y])=>C(x,y,27,'#5f9e7e')).join('')+P('M120 128Q186 126 190 178Q188 226 120 226Q52 226 50 178Q54 126 120 128Z','#a9b3c4')+P('M120 46Q184 48 184 102Q180 152 120 152Q60 152 56 102Q56 48 120 46Z','#c3ccd9')+eyes(120,88,30,'#ffe066')+P('M104 104Q120 96 136 104Q132 118 120 118Q108 118 104 104Z','#7d8799',4)+P('M80 124Q120 134 160 124Q154 148 120 148Q86 148 80 124Z','#4a3346',4)+P('M88 126l8 12 8 -10M136 128l8 10 8 -12','#fff',3)+P('M84 176H156V212H84Z','#d63b4a')+L('M104 184V204M120 184V204M136 184V204','#f7c948',5)+L('M66 70l10 12l-8 10M170 150l-10 10l8 10','#7d8799',4)],
  lave:['Démon de lave',shadow+P('M120 6Q140 -30 134 -2Q166 -16 156 16Q196 10 182 48H58Q44 10 84 16Q74 -16 106 -2Q100 -30 120 6Z','#ff8a2a')+FOOT('#3a2a3a')+P('M120 30Q210 32 210 134Q208 226 120 226Q32 226 30 134Q30 32 120 30Z','#4a3346')+L('M52 90l20 16l-10 22l16 18M188 90l-20 16l10 22l-16 18M96 206l12 -18l18 10l16 -16','#ff8a2a',8)+P('M54 58Q14 50 14 6Q38 14 78 40ZM186 58Q226 50 226 6Q202 14 162 40Z','#f1e2c8')+eyes(120,96,32,'#ffe066')+P('M70 136Q120 152 170 136Q164 180 120 180Q76 180 70 136Z','#ff8a2a')+P('M80 140l10 16 11 -12M139 144l11 12 10 -16M100 178l9 -13 10 14M122 179l9 -14 10 12','#fff3df',3)],
  dragon:['Dragon ancien',shadow+P('M50 150Q-24 140 -20 56Q4 70 18 62Q20 84 40 82Q40 104 66 108Z','#d9484f')+P('M190 150Q264 140 260 56Q236 70 222 62Q220 84 200 82Q200 104 174 108Z','#d9484f')+FOOT('#1f7a68')+P('M120 104Q190 104 194 168Q190 228 120 228Q50 228 46 168Q50 104 120 104Z','#2ea58c')+P('M120 128Q158 130 158 180Q154 222 120 222Q86 222 82 180Q82 130 120 128Z','#ffe9a8')+L('M90 160H150M88 180H152M94 200H146','#e5b95c',5)+P('M64 42Q28 26 32 -20Q60 -4 90 28ZM176 42Q212 26 208 -20Q180 -4 150 28Z','#f7c948')+P('M120 14Q196 16 192 74Q200 134 120 136Q40 134 48 74Q44 16 120 14Z','#2ea58c')+P('M106 20Q110 -10 120 -16Q130 -10 134 20Q120 30 106 20Z','#ff7043',4)+eyes(120,68,34,'#ffe066')+P('M78 100Q120 82 162 100Q166 130 120 132Q74 130 78 100Z','#49c9ad')+C(106,102,5,INK,0)+C(134,102,5,INK,0)+P('M88 120l7 12 8 -9M137 123l8 9 7 -12','#fff',3)+L('M80 104Q46 100 40 126M160 104Q194 100 200 126','#f7c948',6)]};
+// En raid, le dragon change de forme tous les 4 niveaux : [nom, corps, pattes, museau, ailes, cornes, ventre]
+const DRAGONS=[['Dragon de jade'],['Dragon de feu','#e0532f','#97301c','#ff8a5c','#ffb02e','#ffe27a','#ffe0a0'],['Dragon d\'orage','#3f7fe0','#26509c','#7db4ff','#ffd83d','#eaf4ff','#dff0ff'],
+ ['Dragon de l\'ombre','#54458c','#33285c','#8a76c9','#d63bb0','#b9ff5a','#cdbcf5'],['Dragon d\'or','#f0b429','#a86d12','#ffd866','#c8202f','#fff3c4','#fff6d8'],['Dragon céleste','#eef1ff','#a9b2dd','#ffffff','#6fd6ff','#ff9ad5','#ffe6f6']];
+const dragonForm=n=>Math.floor((n-1)/4)%DRAGONS.length;
+const dragonSVG=n=>{const D=DRAGONS[dragonForm(n)];return ['#2ea58c','#1f7a68','#49c9ad','#d9484f','#f7c948','#ffe9a8'].reduce((s,c,i)=>D[i+1]?s.replaceAll(c,D[i+1]):s,BOSS.dragon[1])};
 const THIEF=`<ellipse cx="0" cy="2" rx="34" ry="8" fill="${INK}" opacity=".2"/>`+L('M20 -20Q46 -22 40 -48',INK,12)+L('M20 -20Q46 -22 40 -48','#b0703f',6)+P('M-22 -4Q-26 -40 0 -42Q26 -40 22 -4Z','#b0703f')+C(-26,-62,9,'#ffdca8',4)+C(26,-62,9,'#ffdca8',4)+P('M0 -92Q32 -90 30 -62Q26 -38 0 -38Q-26 -38 -30 -62Q-32 -90 0 -92Z','#b0703f')+P('M-22 -70Q0 -82 22 -70Q24 -44 0 -43Q-24 -44 -22 -70Z','#ffdca8',4)+P('M-28 -74H28V-58H-28Z','#2f3352',4)+C(-10,-66,4,'#fff',0)+C(10,-66,4,'#fff',0)+P('M4 -46Q34 -52 40 -24Q40 0 14 0Q-6 -4 0 -28Z','#ffd84a',4)+L('M10 -28q10 -6 18 4','#b8861c',4);
 // Le château fort des pandas : donjon, deux tours rondes, toits de feuilles et bannière
 const CASTLE_SVG=(()=>{
@@ -1064,11 +1083,12 @@ const wRate=r=>Math.pow(1.13,r);              // la cadence monte aussi avec la 
 const wMult=r=>WDPS[r]/wRate(r);
 const wSyn=r=>.2*Math.pow(1.6,r);            // bonus de collection : les 5 armes d'une matière
 // Skins : id, palier, prix jade, prix sceaux, bonus de puissance
+// [nom, palier, jade, sceaux, bonus]. À partir des Guerriers, il faut les deux monnaies ensemble : les sceaux seuls allaient trop vite
 const SKINS=[
  ['classique',1,0,0,.1],['glouton',1,40,0,.2],['chef',1,80,0,.3],['sushi',1,130,0,.4],['boba',1,190,0,.5],['pasteque',1,260,0,.6],
  ['kungfu',2,450,0,1],['lanterne',2,600,0,1.3],['dj',2,800,0,1.6],['pirate',2,1050,0,2],['sorcier',2,1350,0,2.4],['astro',2,1700,0,3],
- ['ninja',3,3000,30,5],['samourai',3,3600,36,6],['viking',3,4300,43,7],['chevalier',3,5200,52,8.5],['dragon',3,6200,62,10],['cyborg',3,7500,75,12],
- ['gardien',4,0,250,30],['midas',4,0,400,45],['celeste',4,0,650,70]].map(([id,t,jade,seal,b])=>({id,t,jade,seal,b,n:SK[id][0]}));
+ ['ninja',3,2400,40,5],['samourai',3,2900,50,6],['viking',3,3500,60,7],['chevalier',3,4200,75,8.5],['dragon',3,5000,90,10],['cyborg',3,6000,110,12],
+ ['gardien',4,8000,250,30],['midas',4,12000,400,45],['celeste',4,18000,650,70]].map(([id,t,jade,seal,b])=>({id,t,jade,seal,b,n:SK[id][0]}));
 const SKIN=Object.fromEntries(SKINS.map(s=>[s.id,s]));
 const TIERS=['Gourmands','Aventuriers','Guerriers','Légendes'];
 const TIERBG=['#fff1cf','#cfe4ff','#ffc9c0','#8d7be0'];
@@ -1081,7 +1101,7 @@ const SYN=[
 const STARS=[[10,.5,1],[16,1.2,.9],[24,2.5,.8],[32,4.5,.7],[40,8,.6],[50,15,.5],[60,28,.45],[80,50,.4],[100,90,.35],[130,160,.3]];
 const starBonus=n=>n?STARS[n-1][1]:0;
 // Missions de raid, à réclamer chaque semaine
-const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',1,20,'Raid : bats le niveau 1'],['lv',5,30,'Raid : bats le niveau 5'],['lv',10,40,'Raid : bats le niveau 10'],['lv',20,50,'Raid : bats le niveau 20'],['lv',30,60,'Raid : bats le niveau 30']];
+const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',5,20,'Raid : bats le niveau 5'],['lv',10,30,'Raid : bats le niveau 10'],['lv',20,40,'Raid : bats le niveau 20'],['lv',30,50,'Raid : bats le niveau 30'],['lv',45,60,'Raid : bats le niveau 45']];
 // Missions du jour (jade) et cadeaux de connexion
 const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une arène']];
 const GIFTS=[['jade',20],['jade',30],['jade',40],['seal',8],['jade',60],['jade',80],['seal',25]];
@@ -1118,7 +1138,8 @@ const RULES={
  // Première victoire sur une étape, une seule fois par joueur : un peu de jade à x-4 et au boss, jamais d'arme
  firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
- raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>6+2*n,
+ // Un raid repart quelques dragons avant le record ; un dragon déjà battu ne rend qu'une petite part
+ raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>4+Math.floor(n/5),raidOld:.25,raidBack:3,raidNext:1.3,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};
@@ -1190,6 +1211,7 @@ const loyal=()=>Math.min(10,Math.floor(S.giftN/7))*.1;
 const giftAt=i=>[GIFTS[i][0],Math.round(GIFTS[i][1]*(1+loyal()))];
 function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
 // Étoiles : un échec garde l'étoile et ajoute 10 % de chance au prochain essai
+const raidPay=n=>n<S.raid?Math.ceil(RULES.raidSeal(n)*RULES.raidOld):RULES.raidSeal(n);
 const starOdds=i=>Math.min(1,STARS[S.star[i]][2]+S.luck[i]*.1);
 function upStar(i){
   const n=S.star[i];if(n>=STARS.length||S.seal<STARS[n][0])return null;
@@ -1244,10 +1266,10 @@ function rebirth(){
 
 const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>S.skins.includes(s.id));
 const skinJade=()=>S.jade+S.jadeBuy;
-function buySkin(id,cur){
-  const s=SKIN[id];if(S.skins.includes(id)||!tierOpen(s.t)||!s[cur]||(cur==='jade'?skinJade():S[cur])<s[cur])return false;
+function buySkin(id){
+  const s=SKIN[id];if(S.skins.includes(id)||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
   // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
-  if(cur==='jade'){const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b}else S[cur]-=s[cur];S.skins.push(id);return true;
+  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;S.skins.push(id);return true;
 }
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;fixEquip();return isNew}
@@ -1377,8 +1399,11 @@ function startStage(){
 }
 function startRaid(){
   G.mode='raid';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.done=0;G.total=1;G.timer=RULES.raidTime;G.clearT=0;G.throwIn=4;G.over=null;
-  addTree(G.cam+440,20,RULES.raidHp(S.raid),{boss:'dragon',r:100});S.raidN++;S.weekN++;emit('boss',{});
+  G.lvl=raidStart();G.won=0;G.seal=0;G.nextIn=0;S.raidN++;S.weekN++;raidBoss();
 }
+// Raid : chaque dragon vaincu revient plus fort, avec une minute neuve, jusqu'à celui qui résiste
+const raidStart=()=>Math.max(1,S.raid-RULES.raidBack);
+function raidBoss(){G.throwIn=3;G.timer=RULES.raidTime;addTree(G.cam+440,20,RULES.raidHp(G.lvl),{boss:'dragon',lvl:G.lvl,r:100});emit('boss',{})}
 // Mode « Jouer » : une arène, un nombre fixe de bambous, 60 secondes. C'est la source de jade.
 // Les améliorations en bambou comptent : si l'on échoue, on retourne récolter pour devenir plus fort.
 function startArena(n=S.arena){
@@ -1579,7 +1604,7 @@ function kill(t){
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
-    if(G.mode==='raid'){const n=RULES.raidSeal(S.raid);S.seal+=n;S.raid++;passXp(PASS.raid);emit('bossdead',{u:t.u,v:t.v});G.over={kind:'raid',win:true,seal:n};return}
+    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid)S.raid++;G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
     // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
     emit('bossdead',{u:t.u,v:t.v});return;
@@ -1644,12 +1669,13 @@ function step(dt){
     if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*115;if(m.off<-520)G.thief=null}
     else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+720,off:720,v:rand(190,250),hp:3,hurt:0};emit('thiefIn',{})}
   }else G.thief=null;
+  if(G.mode==='raid'&&G.nextIn>0&&(G.nextIn-=dt)<=0){raidBoss();return}
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
       if(G.mode==='mine'){endMine();return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
-      if(G.mode==='raid'){S.seal+=1;G.over={kind:'raid',win:false,seal:1,left:b.hp/b.max};return}
+      if(G.mode==='raid'){S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b.hp/b.max};return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
     }
   }
@@ -1699,6 +1725,7 @@ const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].ba
 const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
 const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
+const dragonSprite=n=>sprite('dg_'+dragonForm(n),[-30,-50,300,305],()=>dragonSVG(n),1.15);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
 const castleSprite=()=>sprite('castle',[-150,-295,300,340],()=>CASTLE_SVG,.98);
@@ -1851,7 +1878,7 @@ function onEvent(e){
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
-    case 'boss':R.bossIn=1;banner(G.mode==='raid'?'Raid : dragon ancien':BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
+    case 'boss':R.bossIn=1;G.mode==='raid'?banner(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):banner(BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
     case 'bossdead':R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
     case 'fail':banner('Trop costaud !','Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
@@ -1945,7 +1972,7 @@ function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
   const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
   if(t.boss){
-    const s=bossSprite(t.boss),b=Math.sin(G.time*3.2),inn=Math.min(1,age*2.2),z=1-dead;
+    const s=t.lvl?dragonSprite(t.lvl):bossSprite(t.boss),b=Math.sin(G.time*3.2),inn=Math.min(1,age*2.2),z=1-dead;
     if(s){cx.save();cx.translate(x+sh,y);cx.rotate(Math.sin(G.time*1.7)*.03+dead*.9);cx.scale(1.3*z*(1-b*.02+t.shake*.03),1.3*z*(1+b*.025-t.shake*.05)*inn);cx.drawImage(s.c,-150,-291,300,305);cx.restore()}
     if(!dead){const w=300,X=Math.min(x,WW-170),Y=Math.max(300/Z,y-405);bar(X-w/2,Y,w,34,t.hp/t.max,'#ff5d5d');label(X,Y+27,Math.ceil(t.hp/t.max*100)+' %',31)}
     return;
@@ -2176,7 +2203,7 @@ function hud(force){
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+S.raid:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   $('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -2201,7 +2228,8 @@ function hud(force){
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
 const arenaReady=()=>S.max>=2&&bandDps()*30>RULES.arenaHp(S.arena)*RULES.arenaTrees(S.arena);
-const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&(s.jade&&skinJade()>=s.jade||s.seal&&S.seal>=s.seal);
+const skinCost=s=>`<span class="both">${s.jade?cur('jade',s.jade):'<span>Offert</span>'}${s.seal?cur('seal',s.seal):''}</span>`;
+const canBuy=s=>!S.skins.includes(s.id)&&tierOpen(s.t)&&skinJade()>=s.jade&&S.seal>=s.seal;
 // Premiers pas : un seul conseil à la fois, au moment où il sert. [nom, quand, déjà compris, phrase, bouton à éclairer]
 // Sauf les deux premiers, un conseil ignoré disparaît au bout de 14 secondes et ne revient pas
 const pairs=()=>{const n={};return S.bag.some(k=>k&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
@@ -2267,7 +2295,7 @@ const SHEETS={
   return ['Skins',`<div class="tabs">${TIERS.map((n,i)=>`<button data-a="tier" data-v="${i+1}" class="${UI.tier===i+1?'on':''} ${SKINS.some(s=>s.t===i+1&&canBuy(s))?'dot':''}">${n}</button>`).join('')}</div>
   <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Voir les synergies</button></div>
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
-  <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''} ${canBuy(s)?'dot':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':s.jade?cur('jade',s.jade):cur('seal',s.seal)}</button>`}).join('')}</div></div>`]},
+  <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''} ${canBuy(s)?'dot':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
  armes(){
   if(UI.view==='col')return ['Collection',`<div class="body"><div class="stat">Découvre les 5 armes d'un palier : bonus de dégâts permanent</div>
    ${RAR.map((R,r)=>`<div class="row ${wSynDone(r)?'done':''}" style="display:block"><b>Palier ${r+1} · ${R[0]} : dégâts ${pct(wSyn(r))} ${wSynDone(r)?'✓':''}</b><div class="grid f">${fams(r).map(t=>`<div class="card wc arm ${S.disc[t+'_'+r]?'':'off'}" style="${rc(r)}">${weaponPic(t+'_'+r)}<span>${WTYPES[t].f}</span></div>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
@@ -2300,9 +2328,9 @@ const SHEETS={
  boost(){return ['Boosts',`<div class="body"><div class="hero" style="background:#3f8f5a"><b class="o">${boostAll()?'Les 3 sont actifs : ×4 !':'Un boost : ×2. Les trois ensemble : ×4 !'}</b></div>
   ${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×${boostAll()?4:2}</b><span id="bt-${k}"></span></div><button class="btn g" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Gratuits, jusqu'à 30 minutes d'avance. Ils ne comptent pas dans les raids et la chasse.</p></div>`]},
  synergie(){return ['Synergies',`<div class="body"><div class="stat">Réunis une série complète : tous tes dégâts sont multipliés.<br>Total actuel : ${pct(synBonus())}</div>${SYN.map(y=>`<div class="row ${synDone(y)?'done':''}"><div><b>${y.n} ${synDone(y)?'✓':''}</b>Dégâts ${pct(y.b)}</div><div class="mini" style="flex:none">${y.l.map(k=>`<span class="${S.skins.includes(k)?'':'off'}" style="background:${TIERBG[SKIN[k].t-1]};width:calc(92*var(--k));height:calc(98*var(--k));display:grid;place-items:center">${pandaPic(k,88)}</span>`).join('')}</div></div>`).join('')}<button class="btn" data-a="tocol">Collection d'armes</button></div>`]},
- raid(){const left=RULES.raidDay-S.raidN;return ['Raid du dragon',`<div class="body"><div class="hero" style="background:#3d3168"><svg viewBox="-30 -30 300 280" style="width:40%">${rich(BOSS.dragon[1])}</svg><b class="o">Niveau ${S.raid}</b>Points de vie : ${fmt(RULES.raidHp(S.raid))}</div>
-  <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux du dragon</b>pour les skins Guerriers et Légendes, et les étoiles d'armes</div></div>
-  <p>Bats-le en 1 minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p>
+ raid(){const left=RULES.raidDay-S.raidN;return ['Raid du dragon',`<div class="body"><div class="hero" style="background:#3d3168"><svg viewBox="-30 -30 300 280" style="width:40%">${rich(dragonSVG(S.raid))}</svg><b class="o">${DRAGONS[dragonForm(S.raid)][0]}</b><span class="o">À battre : niveau ${S.raid}</span><br>Points de vie : ${fmt(RULES.raidHp(S.raid))}</div>
+  <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux par nouveau dragon</b>pour les étoiles d'armes, et avec du jade pour les skins Guerriers et Légendes</div></div>
+  <p>Chaque dragon vaincu revient plus fort, sans relancer le raid. Tu as une minute pour chacun, et tu repars du niveau ${raidStart()}. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p>
   <div style="text-align:center"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button></div><h3>Missions de la semaine</h3>${byTurn(WEEKLY,weekReady,S.weekC).map(i=>{const m=WEEKLY[i];return mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)}).join('')}</div>`]},
  passe(){
   const lv=passLv(),n=PASSF.length,x=S.pass.xp-lv*PASS.xp,
@@ -2397,12 +2425,12 @@ function starModal(i,msg=''){
 }
 function skinModal(id){
   const s=SKIN[id],own=S.skins.includes(id),open=tierOpen(s.t),y=SYN.find(y=>y.l.includes(id)),b=[];
-  const buy=c=>()=>{const had=synDone(y);if(buySkin(id,c)){S.tuto=3;const i=firstPlain();S.wear[i]=id;R.flash=.6;sfx('win');save();drawSheet();
-    modal(`<h2>${s.n} rejoint la bande !</h2>${pandaPic(id,52)}<div class="big">${icon('puissance')}${pct(s.b)}</div>${!had&&synDone(y)?`<p>Synergie « ${y.n} » complète : dégâts ${pct(y.b)} !</p>`:''}`,[['Génial !','g']])}else{sfx('no');toast('Pas assez de '+(c==='jade'?'jade':'sceaux'))}};
+  const buy=()=>{const had=synDone(y);if(buySkin(id)){S.tuto=3;const i=firstPlain();S.wear[i]=id;R.flash=.6;sfx('win');save();drawSheet();
+    modal(`<h2>${s.n} rejoint la bande !</h2>${pandaPic(id,52)}<div class="big">${icon('puissance')}${pct(s.b)}</div>${!had&&synDone(y)?`<p>Synergie « ${y.n} » complète : dégâts ${pct(y.b)} !</p>`:''}`,[['Génial !','g']])}else{sfx('no');toast(skinJade()<s.jade?'Pas assez de jade':'Pas assez de sceaux : gagne-les dans les raids')}};
   if(own)G.pandas.map(p=>p.i).sort().forEach((i,n)=>b.push([`Panda ${n+1}${S.wear[i]===id?' ✓':''}`,S.wear[i]===id?'g':'',()=>{S.wear[i]=id;sfx('buy')}]));
-  else if(open){if(s.jade)b.push([cur('jade',s.jade),skinJade()>=s.jade?'g':'no',buy('jade')]);if(s.seal)b.push([cur('seal',s.seal),S.seal>=s.seal?'r':'no',buy('seal')])}
+  else if(open)b.push([skinCost(s),canBuy(s)?'g':'no',buy]);
   b.push(['Fermer','']);
-  modal(`<h2>${s.n}</h2><div style="background:${TIERBG[s.t-1]};border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))">${pandaPic(id,52)}</div><div class="stat">Dégâts ${pct(s.b)} · Récolte ${pct(s.b*.25)}</div><p>Synergie « ${y.n} » : dégâts ${pct(y.b)}</p>${own?'<p>Qui le porte ?</p>':open?'':'<p>Possède les 6 skins Guerriers pour l\'acheter.</p>'}`,b);
+  modal(`<h2>${s.n}</h2><div style="background:${TIERBG[s.t-1]};border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))">${pandaPic(id,52)}</div><div class="stat">Dégâts ${pct(s.b)} · Récolte ${pct(s.b*.25)}</div><p>Synergie « ${y.n} » : dégâts ${pct(y.b)}</p>${own?'<p>Qui le porte ?</p>':open?'':'<p>Possède les 6 skins Guerriers pour l\'acheter.</p>'}${!own&&s.seal?`<p>Il faut les deux ensemble. Tu as :</p><span class="both">${cur('jade',skinJade())}${cur('seal',S.seal)}</span>`:''}`,b);
 }
 const firstPlain=()=>{const l=G.pandas.map(p=>p.i);return l.reduce((a,i)=>SKIN[S.wear[i]].b<SKIN[S.wear[a]].b?i:a,l[0]||0)};
 // Glisser une tuile du sac : vers une case vide pour la ranger, sur une autre pour fusionner, en haut pour équiper
@@ -2460,7 +2488,7 @@ function overModal(o){
    o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
   else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,back);
   else if(o.kind==='hunt')modal(`<h2>Le château est touché !</h2><p>${o.won?`Vagues repoussées : ${o.won}.`:'Aucune vague repoussée cette fois.'} Tu reprendras à la vague ${o.wave}.</p>${o.amber?`<div class="big">${icon('ambre')}+${o.amber}</div>`:''}${o.jade?`<div class="big">${icon('jade')}+${o.jade}</div>`:''}<p>${S.amber>=RULES.petAmber?'Tu peux invoquer un compagnon !':'Fusionne tes armes et achète des skins pour aller plus loin.'}</p>`,[['Réessayer','r',()=>{startHunt();hud(true)}],["Retour à l'aventure",'',back[0][2]]]);
-  else if(o.win)modal(`<h2>Dragon vaincu !</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le prochain sera plus coriace : niveau ${S.raid}.</p>`,back);
+  else if(o.win)modal(`<h2>${o.won>1?`${o.won} dragons vaincus !`:'Dragon vaincu !'}</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le dragon de niveau ${o.lvl} t'a résisté : il lui restait ${Math.ceil(o.left*100)} % de vie.</p><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
   else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
 }
 
@@ -2639,6 +2667,7 @@ function pointer(){
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
+  if(e.t==='seal')toast(`${icon('sceau',26)}+${e.n}`);
   // Quand un panneau est ouvert, le jade monte dans le compteur sans message par-dessus les armes
   if(e.t==='first'){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');if(!UI.sheet)toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}
 }

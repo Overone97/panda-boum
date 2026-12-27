@@ -28,6 +28,7 @@ const treeSprite=i=>sprite('tree'+i,[-80,-250,160,275],()=>bambooSVG(LANDS[i].ba
 const rockSprite=()=>sprite('rock',[-72,-122,144,134],()=>CRYSTAL,1);
 const pandaSprite=i=>{const sk=S.wear[i],w=S.eq[i];return sprite('p_'+sk,[-44,-52,290,294],()=>panda({...SK[sk][1],front:sk==='midas'?SK.midas[1].front:'',gun:1}),.66)};
 const gunSprite=k=>sprite('w_'+k,[-10,70,250,176],()=>weaponArt(k),.86);
+const dragonSprite=n=>sprite('dg_'+dragonForm(n),[-30,-50,300,305],()=>dragonSVG(n),1.15);
 const bossSprite=b=>sprite('b_'+b,[-30,-50,300,305],()=>BOSS[b][1],1.15);
 const thiefSprite=()=>sprite('thief',[-50,-100,105,115],()=>THIEF,1);
 const castleSprite=()=>sprite('castle',[-150,-295,300,340],()=>CASTLE_SVG,.98);
@@ -180,7 +181,7 @@ function onEvent(e){
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
-    case 'boss':R.bossIn=1;banner(G.mode==='raid'?'Raid : dragon ancien':BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
+    case 'boss':R.bossIn=1;G.mode==='raid'?banner(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):banner(BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
     case 'bossdead':R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
     case 'fail':banner('Trop costaud !','Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
@@ -274,7 +275,7 @@ function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
   const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
   if(t.boss){
-    const s=bossSprite(t.boss),b=Math.sin(G.time*3.2),inn=Math.min(1,age*2.2),z=1-dead;
+    const s=t.lvl?dragonSprite(t.lvl):bossSprite(t.boss),b=Math.sin(G.time*3.2),inn=Math.min(1,age*2.2),z=1-dead;
     if(s){cx.save();cx.translate(x+sh,y);cx.rotate(Math.sin(G.time*1.7)*.03+dead*.9);cx.scale(1.3*z*(1-b*.02+t.shake*.03),1.3*z*(1+b*.025-t.shake*.05)*inn);cx.drawImage(s.c,-150,-291,300,305);cx.restore()}
     if(!dead){const w=300,X=Math.min(x,WW-170),Y=Math.max(300/Z,y-405);bar(X-w/2,Y,w,34,t.hp/t.max,'#ff5d5d');label(X,Y+27,Math.ceil(t.hp/t.max*100)+' %',31)}
     return;

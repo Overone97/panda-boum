@@ -31,8 +31,11 @@ function startStage(){
 }
 function startRaid(){
   G.mode='raid';G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.done=0;G.total=1;G.timer=RULES.raidTime;G.clearT=0;G.throwIn=4;G.over=null;
-  addTree(G.cam+440,20,RULES.raidHp(S.raid),{boss:'dragon',r:100});S.raidN++;S.weekN++;emit('boss',{});
+  G.lvl=raidStart();G.won=0;G.seal=0;G.nextIn=0;S.raidN++;S.weekN++;raidBoss();
 }
+// Raid : chaque dragon vaincu revient plus fort, avec une minute neuve, jusqu'à celui qui résiste
+const raidStart=()=>Math.max(1,S.raid-RULES.raidBack);
+function raidBoss(){G.throwIn=3;G.timer=RULES.raidTime;addTree(G.cam+440,20,RULES.raidHp(G.lvl),{boss:'dragon',lvl:G.lvl,r:100});emit('boss',{})}
 // Mode « Jouer » : une arène, un nombre fixe de bambous, 60 secondes. C'est la source de jade.
 // Les améliorations en bambou comptent : si l'on échoue, on retourne récolter pour devenir plus fort.
 function startArena(n=S.arena){
@@ -233,7 +236,7 @@ function kill(t){
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
-    if(G.mode==='raid'){const n=RULES.raidSeal(S.raid);S.seal+=n;S.raid++;passXp(PASS.raid);emit('bossdead',{u:t.u,v:t.v});G.over={kind:'raid',win:true,seal:n};return}
+    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid)S.raid++;G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
     // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
     emit('bossdead',{u:t.u,v:t.v});return;
@@ -298,12 +301,13 @@ function step(dt){
     if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*115;if(m.off<-520)G.thief=null}
     else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+720,off:720,v:rand(190,250),hp:3,hurt:0};emit('thiefIn',{})}
   }else G.thief=null;
+  if(G.mode==='raid'&&G.nextIn>0&&(G.nextIn-=dt)<=0){raidBoss();return}
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
       if(G.mode==='mine'){endMine();return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
-      if(G.mode==='raid'){S.seal+=1;G.over={kind:'raid',win:false,seal:1,left:b.hp/b.max};return}
+      if(G.mode==='raid'){S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b.hp/b.max};return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
     }
   }

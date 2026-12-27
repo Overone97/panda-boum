@@ -242,8 +242,21 @@ Raid du dragon|Dragon raid
 Niveau #|Level #
 Points de vie : #|Health: #
 # sceaux du dragon|# dragon seals
-pour les skins Guerriers et Légendes, et les étoiles d'armes|for Warrior and Legend skins, and weapon stars
-Bats-le en # minute. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.|Beat it in # minute. Your bamboo upgrades do not count here: only weapons, skins, kitchen, synergies and rebirths make the difference.
+pour les étoiles d'armes, et avec du jade pour les skins Guerriers et Légendes|for weapon stars, and together with jade for Warrior and Legend skins
+# sceaux par nouveau dragon|# seals per new dragon
+À battre : niveau #|To beat: level #
+# dragons vaincus !|# dragons defeated!
+Le dragon de niveau # t'a résisté : il lui restait # de vie.|The level # dragon held out: it had # health left.
+Il faut les deux ensemble. Tu as :|You need both. You have:
+Offert|Free
+Dragon de jade|Jade dragon
+Dragon de feu|Fire dragon
+Dragon d'orage|Storm dragon
+Dragon de l'ombre|Shadow dragon
+Dragon d'or|Golden dragon
+Dragon céleste|Celestial dragon
+Niveau #|Level #
+Chaque dragon vaincu revient plus fort, sans relancer le raid. Tu as une minute pour chacun, et tu repars du niveau #. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.|Each dragon you beat comes back stronger, in the same raid. You get one minute for each, and you start from level #. Your bamboo upgrades do not count here: only weapons, skins, kitchen, synergies and rebirths make the difference.
 Défier|Fight
 Missions de la semaine|Weekly missions
 Missions du jour|Daily missions

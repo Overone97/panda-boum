@@ -186,3 +186,4 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .field{-webkit-user-select:text;user-select:text;width:100%;font:inherit;font-size:max(16px,calc(38*var(--k)));text-align:center;text-transform:uppercase;padding:calc(14*var(--k));border:calc(4*var(--k)) solid var(--ed);border-radius:calc(22*var(--k));background:#fff;color:inherit;margin:calc(10*var(--k)) 0}.field:focus{outline:calc(4*var(--k)) solid #57c785}.field::placeholder{text-transform:none;opacity:.45}
 .podium svg{width:calc(150*var(--k));height:calc(150*var(--k))}.lien{display:block;color:#1d7a4c;margin:calc(14*var(--k)) 0}
 #sheet .body>.btn,#sheet .body>div>.btn+.btn{margin:calc(6*var(--k)) calc(8*var(--k)) calc(6*var(--k)) 0}
+.box .both{margin:calc(4*var(--k)) 0}.both{display:inline-flex;gap:calc(10*var(--k));align-items:center;justify-content:center;flex-wrap:wrap}
