@@ -12,7 +12,7 @@ function manage(){
   for(let i=0;i<40;i++){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break}
   if(crateReady())openCrate(true);mergeAll();equipBest();while(S.fish.length<PANS&&typeof drawDish(false)!=='string');mergeAllDishes();while(S.jade>=(slots()>squad()?25:200))openCrate(false,1);while(S.amber>=100)drawPet('amber');mergeAllPets();bestPets();WEEKLY.forEach((_,i)=>claimWeek(i));DAILY.forEach((_,i)=>claimDay(i));claimGift();for(let i=0;i<squad();i++)if(S.star[i]<STARS.length&&S.seal>=STARS[S.star[i]][0])upStar(i);
   for(const s of SKINS)if(!S.skins.includes(s.id)){if(!buySkin(s.id,'jade'))buySkin(s.id,'seal');break}
-  if(G.mode==='stage'&&S.max>=2&&t-(S._ar??-99)>60)startArena();else if(G.mode==='stage'&&S.arena>1&&S.arenaN<RULES.arenaDay)startArena(S.arena-1);else if(G.mode==='stage'&&S.max>=7&&S.huntN<RULES.huntDay)startHunt();else if(G.mode==='stage'&&S.max>=9&&S.raidN<RULES.raidDay)startRaid();
+  if(G.mode==='stage'&&S.max>=2&&t-(S._ar??-99)>180)startArena();else if(G.mode==='stage'&&S.arena>1&&S.arenaN<RULES.arenaDay)startArena(S.arena-1);else if(G.mode==='stage'&&S.max>=7&&S.huntN<RULES.huntDay)startHunt();else if(G.mode==='stage'&&S.max>=9&&S.raidN<RULES.raidDay)startRaid();
   if(S.farm&&t-(S._f||0)>45){S._f=t;challengeBoss()}
   if(G.mode==='stage'&&S.s>=RULES.rebirthAt+4&&t-(S._adv||0)>300){log('renaissance +'+rebirth());S._adv=t;S._pk=0;startStage()}
   for(let i=0;i<99;i++){const k=['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0];if(!buyRb(k))break}

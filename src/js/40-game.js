@@ -231,7 +231,7 @@ function step(dt){
   if(G.mode==='stage'&&!alive().length){
     if(!G.clearT){
       G.clearT=isBoss()?1.8:.75;emit('clear',{boss:isBoss()});
-      if(!isBoss()&&Math.random()<RULES.dropStage){const k=rollWeapon();emit('drop',{k,isNew:giveWeapon(k)})}
+      if(!isBoss()&&Math.random()<RULES.dropStage(S.max)){const k=rollWeapon();emit('drop',{k,isNew:giveWeapon(k)})}
     }
     else if((G.clearT-=dt)<=0){
       if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}
