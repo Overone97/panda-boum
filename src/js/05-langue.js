@@ -188,6 +188,7 @@ Bouillon céleste|Celestial broth
 Festin impérial|Imperial feast
 Missions|Missions
 Boosts|Boosts
+Boost|Boost
 Armes|Weapons
 Skins|Skins
 Copains|Pals

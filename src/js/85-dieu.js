@@ -31,7 +31,7 @@ async function dieu(){
 }
 function gScene(k){
   GOD.scene=k;GOD.f=[];G.ally=0;G.allyPos=null;
-  if(k==='chasse'){S.hunt=29;pret(['rond1','etabli','castle',...FOES.map(f=>'m_'+f[0])],()=>{startHunt();for(let i=0;G.trees.length<16&&i<16;i++){const f=FOES[i%8],a=i*.39;addTree(G.cu+Math.cos(a)*430,Math.sin(a)*430,1e30,{mob:true,foe:f[0],sp:f[2]*.4})}})}
+  if(k==='chasse'){S.hunt=29;pret(['rond1','etabli','castle',...foePics(99)],()=>{startHunt();for(let i=0;G.trees.length<16&&i<16;i++){const f=FOES[i%8],a=i*.39;addTree(G.cu+Math.cos(a)*430,Math.sin(a)*430,1e30,{mob:true,foe:f[0],sp:f[2]*.4})}})}
   else if(k==='eveil'){S.ev=[];startEveil(4)}else if(k==='raid')startRaid();
   else{startStage();if(k==='renfort'){S.allyOn=true;S.allyS=3;callAlly()}}
 }

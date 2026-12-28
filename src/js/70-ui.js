@@ -16,11 +16,12 @@ function buildHud(){
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
   <button id="b-coupe" aria-label="Classement">${icon('coupe')}<span class="o"></span></button>
+  <button id="b-boost" aria-label="Boosts">${icon('boost')}<span class="o"></span></button>
   <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}</div>
   <div class="side r"><button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats',sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',sq('missions','Missions')+sq('boost','Boosts')+sq('passe','Passe')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+sq('veille','Veille'))}
+  ${grp('menu',sq('missions','Missions')+sq('passe','Passe')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+sq('veille','Veille'))}
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -28,7 +29,7 @@ function buildHud(){
     startStage();hud(true)});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   on($('#gear'),()=>openSheet('reglages'));
-  on($('#b-coupe'),openCup);
+  on($('#b-coupe'),openCup);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(b.dataset.p)}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
@@ -73,7 +74,7 @@ function hud(force){
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',!S.allyOn&&n>0&&!shut&&!flat);set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Stock '+n:'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
-  cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
+  cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(boostOn);cls(b,'dot',!l.length);cls(b,'actif',l.length>0);cls(b,'or',l.length>2);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
@@ -263,7 +264,7 @@ const ACT={
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouvelle recette !':'C\'est prêt !'}</h2>${dishPic(x.r,56)}<div class="big" style="font-size:calc(40*var(--k))">${DISH[x.r]}</div><p>Dégâts ${pct(FPOW(x.r))}</p>`,[['À table !','g']])},
  pet(c){const x=drawPet(c);if(!x){sfx('no');toast(c==='amber'?'Gagne de l\'ambre à la chasse':'Pas assez de jade gagné');return}
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouveau compagnon !':'Encore lui !'}</h2>${petPic(x.r,52)}<div class="big" style="font-size:calc(40*var(--k))">${PETS[x.r]}</div><p>Récolte ${pct(PMON[x.r])}, marche ${pct(PMOVE(x.r))}</p>`,[['Bienvenue !','g']])},
- hunt(){closeSheet();pret(['rond1','etabli','castle',...FOES.filter(f=>S.hunt>=f[3]).map(f=>'m_'+f[0])],startHunt)},
+ hunt(){closeSheet();pret(['rond1','etabli','castle',...foePics()],startHunt)},
  castle(k){if(upCastle(k)){sfx('buy');save();drawSheet()}else{sfx('no');toast('Pas assez d\'ambre')}},
  pass(v){const [i,pay]=v.split(',').map(Number),r=claimPass(i,pay);if(typeof r==='string'){sfx('no');toast({sac:'Le sac est plein : fusionne des armes',cuisine:'La cuisine est pleine : fusionne des plats',non:'Pas encore débloqué'}[r]);return}
   sfx(r[0]==='jade'?'jade':'chest');syncSquad();save();drawSheet();hud(true)},
@@ -285,7 +286,7 @@ const ACT={
  pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
  rtab(v){openSheet(v)},
  eveil(v){closeSheet();const w=WORLDS[+v];pret(['b_'+w.boss+'_n','sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
- climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();startPagode(+v)},
+ climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},

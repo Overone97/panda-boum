@@ -7,9 +7,13 @@ function pate(k){
   let s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}k=cousin(k);s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}const b=PATE[k];if(!b)return null;
   s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400)menage();const img=new Image();img.decoding='async';
   // Le décodage se fait à l'écart, puis une seule grande image par affichage entre dans la puce graphique : pas d'à-coup en plein jeu
-  img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
+  img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),p=b[5]?4:1,w=p*Math.max(1,Math.min(Math.round(img.naturalWidth/p),Math.ceil(b[2]*q))),h=p===4?2*Math.max(1,Math.round(w/4*b[3]/b[2])):Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard
   img.onerror=()=>{s.ko=1;setTimeout(()=>{if(R.sp[k]===s)delete R.sp[k]},4000)};img.src=pateUrl(k);return null;
+}
+// Une planche de démarche (4 x 2 images, même cadre) : on n'en pose qu'une case
+function drawCase(s,n,x,y,sx,sy,rot){
+  const c=s.c,w=c.width/4,h=c.height/2;cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(sx,sy);cx.drawImage(c,n%4*w,(n>>2)*h,w,h,s.vb[0],s.vb[1],s.vb[2],s.vb[3]);cx.restore();
 }
 // Les grandes images (terrains, boss, arènes) pèsent lourd : on garde les huit dernières utilisées
 function menage(){
@@ -24,7 +28,7 @@ function pret(L,f){
 // Les images des combats sont rangées à l'avance dans l'appareil, une par une, quand rien ne presse
 async function provision(){
   if(location.protocol==='file:'||navigator.connection&&navigator.connection.saveData)return;
-  const L=[...WORLDS.flatMap((w,i)=>S.max>=i*5?['b_'+w.boss,...(evOpen(i)?['b_'+w.boss+'_n']:[]),'sol'+LANDS.indexOf(w),'rond'+LANDS.indexOf(w)]:[]),...[0,1,2,3,4,5].map(n=>'dg_'+n),'etabli','castle','b_gyin','b_gyang'];
+  const L=[...WORLDS.flatMap((w,i)=>S.max>=i*5?['b_'+w.boss,...(evOpen(i)?['b_'+w.boss+'_n']:[]),'sol'+LANDS.indexOf(w),'rond'+LANDS.indexOf(w)]:[]),...[0,1,2,3,4,5].map(n=>'dg_'+n),'etabli','castle','b_gyin','b_gyang',...foePics()];
   for(const k of new Set(L)){if(!PATE[k]||R.sp[k])continue;while(document.hidden)await new Promise(r=>setTimeout(r,3000));try{await (await fetch(pateUrl(k))).arrayBuffer()}catch(e){return}await new Promise(r=>setTimeout(r,250))}
 }
 // En aventure, le boss du monde et le terrain suivant sont prêts avant d'arriver

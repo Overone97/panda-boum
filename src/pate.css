@@ -16,12 +16,12 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 /* Autour du jeu : plaquettes cousues */
 #prog{background:var(--grain) 0 0/calc(300*var(--k)),#5f3c27;border-bottom:calc(3*var(--k)) solid #43281a}
 #prog i{background:var(--grain) 0 0/calc(260*var(--k)),#e2a637}#prog.t i{background:var(--grain) 0 0/calc(260*var(--k)),#cf4338}
-.sq,.side.l .sq,.side.r .sq,#b-missions,#b-boost{background:var(--p) center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0;width:calc(96*var(--k));height:calc(88*var(--k))}
+.sq,.side.l .sq,.side.r .sq,#b-missions{background:var(--p) center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0;width:calc(96*var(--k));height:calc(88*var(--k))}
 /* Autour du jeu, jamais de filter : Safari le recalcule à chaque image. L'ombre est une box-shadow, peinte une seule fois */
 .sq,.up{isolation:isolate}.sq::before,.up::before{content:'';display:block;position:absolute;inset:3%;z-index:-1;border-radius:22%;background:none;box-shadow:calc(2*var(--k)) calc(5*var(--k)) calc(5*var(--k)) rgba(40,20,10,.42)}.up::before{border-radius:calc(24*var(--k))}.sq svg{width:calc(60*var(--k));height:calc(60*var(--k));margin-left:calc(-30*var(--k));top:calc(3*var(--k));filter:none}.sq .o{bottom:calc(8*var(--k));font-size:calc(18*var(--k))}
 .side{gap:calc(1*var(--k))}.side.l{left:calc(-6*var(--k))}.side.r{right:calc(-6*var(--k))}
-.side.l .sq{--p:@@ui_sarc@@}.side.r .sq{--p:@@ui_srouge@@}#b-missions,#b-boost{--p:@@ui_sviolet@@}#b-passe,#b-rang,.side.l #b-rang{--p:@@ui_sor@@}#b-renfort{--p:@@ui_srouge@@}#b-fete{--p:@@ui_sviolet@@}
-#b-missions{left:calc(-6*var(--k));top:calc(126*var(--k) + var(--st))}#b-boost{left:calc(88*var(--k));top:calc(126*var(--k) + var(--st))}#b-boost.on{box-shadow:none;animation:hl .6s infinite alternate}
+.side.l .sq{--p:@@ui_sarc@@}.side.r .sq{--p:@@ui_srouge@@}#b-missions{--p:@@ui_sviolet@@}#b-passe,#b-rang,.side.l #b-rang{--p:@@ui_sor@@}#b-renfort{--p:@@ui_srouge@@}#b-fete{--p:@@ui_sviolet@@}
+#b-missions{left:calc(-6*var(--k));top:calc(126*var(--k) + var(--st))}
 .sq.lock,.side.r #b-next{--p:@@ui_sgris@@;filter:none}.sq.lock svg{opacity:.6}
 .dot::after,.side.r .dot::after{width:calc(22*var(--k));height:calc(22*var(--k));background:#d0382f;border:0;box-shadow:inset calc(2*var(--k)) calc(3*var(--k)) 0 rgba(255,220,200,.5),inset calc(-1*var(--k)) calc(-3*var(--k)) 0 rgba(80,10,5,.35),calc(1*var(--k)) calc(3*var(--k)) calc(3*var(--k)) rgba(40,20,10,.45);border-radius:52% 48% 50% 50%;right:calc(2*var(--k));top:calc(-2*var(--k))}.side.r .dot::after{left:calc(2*var(--k));right:auto}
 #gear svg{filter:none}
@@ -87,6 +87,10 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 #b-coupe{position:absolute;left:calc(8*var(--k));top:calc(82*var(--k) + var(--st));width:calc(96*var(--k));height:calc(104*var(--k));padding:0;border:0;background:none}
 #b-coupe:active{transform:scale(.94)}#b-coupe svg{position:absolute;left:50%;top:0;width:calc(84*var(--k));height:calc(84*var(--k));margin-left:calc(-42*var(--k))}
 #b-coupe .o{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:calc(66*var(--k));padding:0 calc(10*var(--k)) calc(2*var(--k));box-sizing:border-box;border-radius:calc(16*var(--k));background:#6a3f26;font-size:calc(23*var(--k));line-height:calc(31*var(--k));white-space:nowrap;text-align:center}#b-coupe.or .o{background:#c9781a}
+/* Boost : petit, sous la coupe, avec le temps qui reste quand il tourne */
+#hud #b-boost{position:absolute;left:calc(17*var(--k));top:calc(194*var(--k) + var(--st));width:calc(78*var(--k));height:calc(88*var(--k));padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+#b-boost:active{transform:scale(.94)}#b-boost svg{position:absolute;left:50%;top:0;width:calc(64*var(--k));height:calc(64*var(--k));margin-left:calc(-32*var(--k))}
+#b-boost .o{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:calc(66*var(--k));padding:0 calc(8*var(--k)) calc(2*var(--k));box-sizing:border-box;border-radius:calc(14*var(--k));background:#6a3f26;font-size:calc(20*var(--k));line-height:calc(27*var(--k));white-space:nowrap;text-align:center}#b-boost.actif .o{background:#2f8a4e}#b-boost.or .o{background:#c9781a}
 /* Podium des trois premiers */
 .tabs.deux button{height:calc(56*var(--k));font-size:calc(22*var(--k))}
 .marches{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:calc(6*var(--k));margin:calc(6*var(--k)) calc(6*var(--k)) calc(16*var(--k))}

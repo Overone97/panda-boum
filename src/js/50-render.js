@@ -202,7 +202,7 @@ function render(dt){
   for(const p of G.pandas){const a=pandaAt(p);L.push([toY(a.u,a.v),()=>drawPanda(p,a)])}
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
-  if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const b=Math.abs(Math.sin(G.time*13));draw(thiefSprite(),toX(m.u),toY(m.u,m.v)-b*13,1+m.hurt*.05,1-m.hurt*.05,Math.sin(G.time*13)*.07)}])}
+  if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
   L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
@@ -233,8 +233,9 @@ function drawTree(t,i){
   if(dead)return;
   if(t.mob&&!t.king&&FOEN[t.foe.replace('2','')]){drawEnnemi(t,x,y,age);return}
   if(t.mob){
-    const b=Math.abs(Math.sin(G.time*5+t.sp)),f=t.u<G.cu?1:-1,H=260,s=bossSprite(t.foe);
-    if(s){const z=H/-s.vb[1];draw(s,x,y-b*6,-z*f*(1+t.shake*.02),z*(1-t.shake*.03),Math.sin(G.time*4+t.sp)*.02)}
+    // Un chef est lourd : il passe d'une patte sur l'autre, s'étire en montant et se tasse à chaque appui
+    const m=G.time*3.4+t.sp,b=Math.abs(Math.sin(m)),q=Math.cos(m*2)*.022,f=t.u<G.cu?1:-1,H=260,s=bossSprite(t.foe);
+    if(s){const z=H/-s.vb[1];draw(s,x+Math.sin(m)*5,y-b*9,-z*f*(1+q+t.shake*.02),z*(1-q-t.shake*.03),Math.sin(m)*.055)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
@@ -242,24 +243,21 @@ function drawTree(t,i){
 }
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
 function drawEnnemi(t,x,y,age){
-  const T=G.time+1e3+t.v,s=pate('m_'+(t.abri?'pierre2':t.foe)),f=t.u<G.cu?-1:1,k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
-  if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;sy=1+h*.08;sx=1-h*.05;rot=(t.saut-.5)*.3*f}
+  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=t.u<G.cu?-1:1,k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;rot=(t.saut-.5)*.16*f}
   else switch(t.foe){
-    case 'bambou':if(t.elan===-1){sx=1.1;sy=.88;rot=.1*f}else if(t.elan){rot=-.2*f;sx=1.08;dy=-Math.abs(Math.sin(T*16))*7;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}else dy=-Math.abs(Math.sin(T*9))*8;break;
-    case 'lanterne':dy=-16+Math.sin(T*3.4)*9;rot=Math.sin(T*3.4+1)*.1;break;
+    case 'bambou':if(t.elan===-1){sx=1.06;sy=.92;rot=.1*f}else if(t.elan){rot=-.16*f;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}break;
+    case 'lanterne':dy=-16+Math.sin(T*3.4)*9;rot=Math.sin(T*3.4+1)*.08;break;
     case 'givre':rot=-.05*f*(t.el||1);if((t.el||0)>1&&Math.random()<.3)part({k:'dot',x:x+f*40,y:y-6,vx:f*rand(30,120),vy:-rand(30,110),g:500,c:'#f2f8fd',s:rand(3,6),life:.4});break;
-    case 'pierre':if(!t.abri){dy=-Math.abs(Math.sin(T*5))*4;rot=Math.sin(T*5)*.04}break;
-    case 'spore':sy=.93+.05*Math.sin(T*9);break;
-    case 'corail':rot=Math.sin(T*4)*.05;dy=Math.sin(T*4)*3;break;
+    case 'corail':rot=Math.sin(T*4)*.03;break;
     case 'nuage':dy=-14+Math.sin(T*2.6)*8;if(t.soin>2.8)rot=Math.sin(T*26)*.07;break;
-    default:dy=-Math.abs(Math.sin(T*8))*5;sy=1+Math.sin(T*8)*.03;
   }
   if(t.foe==='corail'&&t.fond>0){
     // Sous l'eau : il ne reste qu'un remous
     const q=1-t.fond;cx.fillStyle='#2f9aa8';cx.globalAlpha=.55*t.fond;cx.beginPath();cx.ellipse(x,y-2,58,19,0,0,7);cx.fill();cx.lineWidth=4;cx.strokeStyle='#d8f5f0';for(const e of [(T*1.2)%1,(T*1.2+.5)%1]){cx.globalAlpha=t.fond*(1-e);cx.beginPath();cx.ellipse(x,y-2,26+e*48,9+e*16,0,0,7);cx.stroke()}cx.globalAlpha=1;
-    if(q>.05&&s){cx.save();cx.beginPath();cx.rect(x-110,y-200,220,206);cx.clip();draw(s,x,y+t.fond*150,f*1.14,1.14,rot);cx.restore()}return;
+    if(q>.05&&s){cx.save();cx.beginPath();cx.rect(x-110,y-200,220,206);cx.clip();pose(x,y+t.fond*150,f*1.14,1.14,rot);cx.restore()}return;
   }
-  if(s)draw(s,x,y+dy,f*sx*pop*1.14*(1+k*.03),sy*pop*1.14*(1-k*.04),rot);
+  pose(x,y+dy,f*sx*pop*1.14*(1+k*.03),sy*pop*1.14*(1-k*.04),rot);
   if(t.gele>0){cx.globalAlpha=t.gele;ecrit('+',x,y-(s?-s.vb[1]:110)-26-(1-t.gele)*22,46,'#7be08a');cx.globalAlpha=1}
   if(t.hp<t.max)bar(x-34,y+Math.min(dy,0)-(s?-s.vb[1]*1.14:110)-12,68,11,t.hp/t.max,t.abri?'#9aa3a8':'#d9493c');
 }

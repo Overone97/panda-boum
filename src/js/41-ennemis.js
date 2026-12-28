@@ -2,6 +2,21 @@
 // [dessin, points de vie, vitesse, première vague]. Les nouveaux arrivent un par un, pour qu'on apprenne à les connaître
 const FOES=[['bambou',1,54,1],['lanterne',.8,68,3],['givre',2,42,6],['pierre',1.35,50,10],['braise',1.35,64,14],['spore',1.4,64,18],['corail',1.15,66,23],['nuage',1.15,66,28]];
 const FOEN={bambou:['Croque-Pousse','Il prend son élan, puis fonce'],lanterne:['Lampion Farceur','Il zigzague en volant'],givre:['Grêlin','Il glisse de plus en plus vite. Chaque coup le ralentit'],pierre:['Galet Têtu','Blessé, il rentre dans sa carapace'],braise:['Double-Tison','Il se sépare en deux quand il tombe'],spore:['Bondichampi','Il avance par grands bonds'],corail:['Pince-Vague','Il plonge et devient intouchable un instant'],nuage:['Nuagin','Sa clochette soigne ses voisins']};
+// Démarche : longueur d'un cycle de huit images, en unités du jeu, pour que les pieds suivent le sol. Négatif : cycles par seconde (ailes, onde)
+const ALLURE={bambou:66,givre:105,pierre:58,braise:54,braise2:40,lanterne:-1.9,corail:-1,nuage:-1.3};
+// Images à préparer avant un combat : les dragons déjà apparus à la vague w
+const foePics=(w=S.hunt+1)=>FOES.filter(f=>w>=f[3]).flatMap(f=>f[0]==='braise'?['m_braise_p','m_braise2_p']:f[0]==='pierre'?['m_pierre_p','m_pierre2']:['m_'+f[0]+'_p']);
+// Case de la planche à montrer maintenant
+function foulee(t,dt){
+  if(t.foe==='spore'){const s=t.saut||0,c=(t.age||0)%1.15;return s?s<.12?3:s<.42?4:s<.64?5:s<.9?6:7:c<.09?7:c>.34?2:t.age*3.4&1}
+  const a=ALLURE[t.foe],d=t.pu===undefined?0:Math.hypot(t.u-t.pu,t.v-t.pv);t.pu=t.u;t.pv=t.v;if(t.ph===undefined)t.ph=hash(t.v+t.u);
+  if(a<0)t.ph+=dt*-a*(t.foe==='nuage'&&t.soin>2.7?2:1);
+  // Croque-Pousse gratte le sol avant de foncer. À l'arrêt, chacun finit son pas et se pose
+  else if(t.elan===-1)t.ph+=dt*3;
+  else if(d>dt*5)t.ph+=Math.min(d,60)/a;
+  else{const r=Math.ceil(t.ph*2-.02)/2;t.ph=Math.min(r,t.ph+dt*1.2)}
+  return Math.floor((t.ph%1)*8+.01)%8;
+}
 // Chefs de la Chasse, toutes les dix vagues : [boss, taille]
 const CHEFS=['singe','sanglier','yeti','lion','lave','crapaud','kraken','phenix'];
 // Un pas d'ennemi vers sa cible, à la distance d. Rend [vitesse, écart de côté]. En moyenne, chacun garde la vitesse de son tableau
