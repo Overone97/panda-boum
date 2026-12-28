@@ -34,9 +34,9 @@ function startPagode(h){
   G.cu=G.cam+MIDU;G.rad=430;pagFloor();return true;
 }
 function pagFloor(){
-  const n=G.lvl,king=n%10===0,c=king?5:PAG.count(n),hp=PAG.need(n,G.hard)*22,open=FOES.filter(f=>n>=f[4]*2-1),a0=Math.random()*6.283;G.timer=PAG.time;
+  const n=G.lvl,king=n%10===0,c=king?5:PAG.count(n),hp=PAG.need(n,G.hard)*22,open=FOES.filter(f=>n>=f[3]*2-1),a0=Math.random()*6.283;G.timer=PAG.time;
   const foe=(k,a,d,hp,o)=>addTree(G.cu+Math.cos(a)*d,Math.sin(a)*d,hp,{mob:true,foe:k,cd:rand(.5,2),...o});
-  for(let i=0;i<c-(king?1:0);i++){const f=open[(i+n)%open.length];foe(f[0],a0+i*2.4,rand(270,390),hp*(king?.08:1/c),{sp:f[2],z:f[3]})}
+  for(let i=0;i<c-(king?1:0);i++){const f=open[(i+n)%open.length];foe(f[0],a0+i*2.4,rand(270,390),hp*(king?.08:1/c),{sp:f[2]})}
   if(king)foe(n%20?'gyin':'gyang',-1.57,250,hp*.68,{king:true,sp:34,r:80,z:1});
   G.done=0;G.total=c;if(!G.won||king||n%10===1)emit('floor',{n,king:king&&(n%20?'gyin':'gyang')});
 }
@@ -53,9 +53,9 @@ function pagWon(){
 function moveGuards(dt){
   for(const t of alive()){
     let p=null,d=1e9;for(const x of G.pandas){const l=Math.hypot(x.u-t.u,x.v-t.v);if(l<d){d=l;p=x}}if(!p||p.u===undefined)continue;
-    t.cd-=dt;const near=t.king?130:78,back=t.cd>2.2?-1.6:1,v=t.sp*back*dt;
-    if(d>near||back<0){t.u+=(p.u-t.u)/d*v;t.v+=(p.v-t.v)/d*v}
-    else if(t.cd<=0){t.cd=3;p.stun=t.king?1.3:.8;emit('stun',{p:p.i})}
+    t.cd-=dt;const near=t.king?130:78,back=t.cd>2.2?-1.6:1,[gv,gc]=t.king||back<0?[1,0]:geste(t,dt,d),q=t.sp*dt,v=q*back*gv,c=q*gc,du=(p.u-t.u)/(d||1),dv=(p.v-t.v)/(d||1);
+    if(d>near||back<0){t.u+=du*v-dv*c;t.v+=dv*v+du*c}
+    else if(t.cd<=0&&!t.cache&&!t.abri){t.cd=3;p.stun=t.king?1.3:.8;emit('stun',{p:p.i})}
     const a=t.u-G.cu,l=Math.hypot(a,t.v),m=G.rad-20;if(l>m){t.u=G.cu+a/l*m;t.v*=m/l}
   }
 }

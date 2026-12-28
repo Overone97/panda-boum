@@ -103,3 +103,5 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 #veille.on{display:flex}#veille time{display:block;font-size:72px;line-height:1.1;font-variant-numeric:tabular-nums}#veille p{margin:4px 0 26px;font-size:15px}#veille small{font-size:13px;white-space:pre;color:#383838}
 #veille span{position:absolute;left:0;right:0;bottom:calc(34px + var(--sb));font-size:14px;color:#6a6a6a;opacity:0;transition:opacity .3s}#veille.mot span{opacity:1}
 .nuit,.nuit body{background:#000}
+/* Les petits dragons, dans le panneau du château */
+.foes svg{width:calc(112*var(--k));height:calc(104*var(--k));flex:none}.foes .off svg{filter:brightness(0) opacity(.28)}

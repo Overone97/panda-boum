@@ -1,0 +1,20 @@
+// Les huit petits dragons : gestes, planche dans le jeu, Chasse, Pagode, voleur, anglais. Usage : node tools/build.mjs && node tools/ennemis.mjs [dossier]
+import {createRequire} from 'node:module';import {mkdirSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';
+const {chromium}=createRequire('/')('playwright'),out=process.argv[2]||'/tmp/enn';mkdirSync(out,{recursive:true});
+const url='file://'+join(dirname(fileURLToPath(import.meta.url)),'../dist/index.html')+'?test=1',b=await chromium.launch(),R={},errs=[];
+const c=await b.newContext({viewport:{width:440,height:894},hasTouch:true,isMobile:true,deviceScaleFactor:2,locale:'fr-BE'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto(url);await p.waitForSelector('#boot',{state:'detached',timeout:30000});
+await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:23,max:38,farm:true,tuto:99,taps:99,don:1,hunt:29,huntW:28,crateAt:Date.now()+1e7});S.opt.veille=0;S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;S.eq=['patate_4','riz_4','fusee_3','baguettes_4'];for(const k of S.eq)S.inv[k]=1;T.syncSquad();T.startStage();document.querySelector('#modal').classList.remove('on')});
+const pic=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:90});
+await p.evaluate(()=>T.openSheet('chasse'));await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('.foes').scrollIntoView());await pic('panneau');
+// Chaque geste seul, sans tir, pendant 8 secondes simulées
+R.gestes=await p.evaluate(()=>{T.closeSheet();const o={};for(const f of T.FOES){T.startHunt();const G=T.G;G.pandas.forEach(p=>p.stun=1e9);G.trees.length=0;const t=T.addTree(G.cu+900,0,100,{mob:true,foe:f[0],sp:f[2]});T.addTree(G.cu+4000,0,100,{mob:true,foe:'bambou',sp:0});const d0=900;let min=9,max=-9,side=0,hid=0,ab=0,n=0,q=900;t.hp=60;for(let i=0;i<480&&Math.hypot(t.u-G.cu,t.v)>130;i++){G.pandas.forEach(p=>p.stun=1e9);T.step(1/60);n++;const d=Math.hypot(t.u-G.cu,t.v);const v=(q-d)*60/f[2];q=d;min=Math.min(min,v);max=Math.max(max,v);side=Math.max(side,Math.abs(t.v));hid+=!!t.cache;ab+=!!t.abri}o[f[0]]={moyenne:+((900-q)/(n/60)/f[2]).toFixed(2),min:+min.toFixed(1),max:+max.toFixed(1),cote:Math.round(side),cache:hid,abri:ab}}return o});
+R.scission=await p.evaluate(()=>{T.startHunt();const G=T.G;G.trees.length=0;const t=T.addTree(G.cu+300,0,100,{mob:true,foe:'braise',sp:10});G.total=1;T.hit(t,1e6);const l=G.trees.filter(x=>x.hp>0).map(x=>x.foe);const w=G.wave;for(const x of G.trees.filter(x=>x.hp>0))T.hit(x,1e6);return [l,G.wave===w+1]});
+R.soin=await p.evaluate(()=>{T.startHunt();const G=T.G;G.trees.length=0;const a=T.addTree(G.cu+400,0,100,{mob:true,foe:'nuage',sp:1}),b=T.addTree(G.cu+450,0,100,{mob:true,foe:'bambou',sp:1});b.hp=50;for(let i=0;i<180;i++){G.pandas.forEach(p=>p.stun=1e9);T.step(1/60)}return b.hp});
+R.coque=await p.evaluate(()=>{T.startHunt();const G=T.G;G.trees.length=0;const a=T.addTree(G.cu+500,0,100,{mob:true,foe:'pierre',sp:10});T.hit(a,40);G.pandas.forEach(p=>p.stun=1e9);T.step(1/60);const h=a.hp;T.hit(a,10);return [h,a.hp]});
+// La planche dans le jeu : tous autour du château
+await p.evaluate(()=>{T.startHunt();const G=T.G;G.trees.length=0;T.FOES.forEach((f,i)=>{const a=-1.57+i*.785;T.addTree(G.cu+Math.cos(a)*300,Math.sin(a)*330,1e9,{mob:true,foe:f[0],sp:6})});G.trees[3].hp=5e8;G.trees[7].hp=8e8});for(const i of [1,2,3]){await p.waitForTimeout(1300);await pic('chasse'+i)}
+await p.evaluate(()=>{T.S.pag.n=54;T.startPagode(0);T.G.trees.forEach(t=>t.hp=t.max=1e9)});await p.waitForTimeout(2500);await pic('pagode');
+await p.evaluate(()=>{T.startStage();T.G.thief={u:T.G.cam+200,off:200,v:215,hp:3,hurt:0}});await p.waitForTimeout(500);await pic('voleur');
+R.manquants=await p.evaluate(()=>{T.setLang('en');T.S.hunt=T.S.huntW=0;T.openSheet('chasse');T.S.hunt=40;T.closeSheet();T.openSheet('chasse');T.closeSheet();for(const f of T.FOES){T.S.hunt=f[3];T.S.huntW=0;T.startHunt()}return [...T.MISS]});
+console.log(JSON.stringify(R,null,0).replace(/},/g,'},\n'),'erreurs :',errs);await b.close();

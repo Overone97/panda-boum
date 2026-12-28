@@ -76,12 +76,12 @@ function startHunt(){
   G.cu=G.cam+MIDU;G.rad=455;huntWave();
 }
 function huntWave(){
-  const w=G.wave=S.hunt,king=w%10===0,n=king?Math.ceil(RULES.huntCount(w)*.6):RULES.huntCount(w),open=FOES.filter(f=>w>=f[4]),a0=Math.random()*6.283,run=1+Math.min(.5,w*.012);
-  const foe=(f,a,d,o)=>addTree(G.cu+Math.cos(a)*d,Math.sin(a)*d*1.12,RULES.huntHp(w)*f[1]*(o.k||1),{mob:true,foe:f[0],sp:f[2]*run*(o.v||1)*rand(.92,1.08),z:f[3],...o});
+  const w=G.wave=S.hunt,king=w%10===0,n=king?Math.ceil(RULES.huntCount(w)*.6):RULES.huntCount(w),open=FOES.filter(f=>w>=f[3]),a0=Math.random()*6.283,run=1+Math.min(.5,w*.012);
+  const foe=(f,a,d,o)=>addTree(G.cu+Math.cos(a)*d,Math.sin(a)*d*1.12,RULES.huntHp(w)*f[1]*(o.k||1),{mob:true,foe:f[0],sp:f[2]*run*(o.v||1)*rand(.92,1.08),...o});
   // L'angle d'or répartit les arrivées tout autour du château
   for(let i=0;i<n;i++)foe(i%3===2?open[open.length-1]:pick(open),a0+i*2.4,640+i*(king?60:44),{});
-  if(king){const f=FOES[(w/10-1)%FOES.length];foe([f[0],1,30,f[0]==='singe'?1:f[3]],a0+1,660,{king:true,k:RULES.kingHp,r:80})}
-  G.done=0;G.total=alive().length;emit('wave',{n:w,king});
+  if(king){foe([CHEFS[(w/10-1)%CHEFS.length],1,30],a0+1,660,{king:true,k:RULES.kingHp,r:80})}
+  G.done=0;G.total=alive().length;emit('wave',{n:w,king,neuf:!king&&S.huntW<w?FOES.find(f=>f[3]===w):null});
 }
 function waveWon(){
   const w=G.wave,day=!S.huntN,a=RULES.huntAmber(w)+(day?RULES.huntBonus:0),j=RULES.huntJade(w);
@@ -90,7 +90,7 @@ function waveWon(){
 function moveFoes(dt){
   const slow=trapPow();
   for(const t of alive()){
-    const du=t.u-G.cu,d=Math.hypot(du,t.v)||1,v=t.sp*(d<340?1-slow:1)*dt;t.u-=du/d*v;t.v-=t.v/d*v;
+    const du=t.u-G.cu,d=Math.hypot(du,t.v)||1,[gv,gc]=t.king?[1,0]:geste(t,dt,d),q=t.sp*(d<340?1-slow:1)*dt,v=q*gv,c=q*gc,dv=t.v;t.u-=du/d*v-dv/d*c;t.v-=dv/d*v+du/d*c;
     if(d<WALL+(t.king?26:0)){
       if(G.shield>0){G.shield--;emit('shield',{});for(const x of alive()){const a=x.u-G.cu,l=Math.hypot(a,x.v)||1;if(l<420){const k=Math.max(1,430/l);x.u=G.cu+a*k;x.v*=k}}return}
       emit('breach',{u:t.u,v:t.v});G.over={kind:'hunt',win:false,amber:G.amber,jade:G.jade,wave:G.wave,won:G.won};return;
@@ -196,7 +196,7 @@ function moveSquad(dt){
     G.cam+=(clamp(m.u-G.cu,-e,e)*.9+G.cu-MIDU-G.cam)*k;G.cv+=(clamp(m.v,-e,e)*.9-G.cv)*k;
   }else{const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}
 }
-const inRange=t=>G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
+const inRange=t=>t.cache?false:G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
 function target(p){
   let best=null,bd=1e9;
   if(G.aimT<=0&&p.goal&&p.goal.hp>0&&inRange(p.goal)&&G.trees.includes(p.goal))return p.goal;
@@ -232,13 +232,13 @@ function fire(p,extra){
 }
 function hit(t,d,crit){
   if(t.hp<=0)return;
-  t.hp-=d;t.shake=1;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
+  if(t.mob)d=encaisse(t,d);t.hp-=d;t.shake=1;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
   if(t.hp<=0)kill(t);
 }
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
-  if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
+  if(t.mob){scission(t);emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
     if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}

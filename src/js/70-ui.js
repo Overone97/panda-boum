@@ -188,6 +188,7 @@ const SHEETS={
   <p>Les ennemis arrivent de partout. Si un seul touche le château, c'est fini, et tu reprendras à la même vague. Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.</p>
   <div class="row">${icon('ambre')}<div><b>Vague ${w} : ${RULES.huntAmber(w)} ambres</b>une seule fois par vague${S.huntN?'':`<br>Première vague du jour : ${RULES.huntBonus} de plus`}</div></div>
   <div class="row">${icon('boss')}<div><b>Chef à la vague ${nx}</b><div class="prices">${cur('amber',RULES.huntAmber(nx))}${cur('jade',RULES.huntJade(nx))}</div></div></div>
+  <h3>Tes ennemis</h3><div class="foes">${FOES.map(f=>{const k=S.hunt>=f[3]||S.huntW>=f[3],b=PATE['m_'+f[0]],n=FOEN[f[0]];return `<div class="row ${k?'':'off'}"><svg viewBox="${b.slice(0,4).join(' ')}">${pateImg('m_'+f[0])}</svg><div><b>${k?n[0]:'Vague '+f[3]}</b>${k?n[1]:'Pas encore rencontré'}</div></div>`}).join('')}</div>
   ${RULES.castleUp?`<h3>Améliorer le château</h3>${Object.keys(CASTLE).map(k=>{const c=CASTLE[k],n=S.castle[k],m=n>=c[2];return `<div class="row"><div><b>${c[0]} · ${n}/${c[2]}</b>${c[1]}</div>${m?'<span>Au maximum</span>':`<button class="btn ${S.amber>=castleCost(k)?'g':'no'}" data-a="castle" data-v="${k}">${cur('amber',castleCost(k))}</button>`}</div>`}).join('')}<div class="stat">Ton ambre : ${fmt(S.amber)}</div>`:''}</div>`]},
  boost(){return ['Boosts',`<div class="body"><div class="hero" style="background:#3f8f5a"><b class="o">${boostAll()?'Les 3 sont actifs : ×4 !':'Un boost : ×2. Les trois ensemble : ×4 !'}</b></div>
   ${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×${boostAll()?4:2}</b><span id="bt-${k}"></span></div><button class="btn g" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Gratuits, jusqu'à 30 minutes d'avance. Ils ne comptent pas dans les raids et la chasse.</p></div>`]},
@@ -261,7 +262,7 @@ const ACT={
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouvelle recette !':'C\'est prêt !'}</h2>${dishPic(x.r,56)}<div class="big" style="font-size:calc(40*var(--k))">${DISH[x.r]}</div><p>Dégâts ${pct(FPOW(x.r))}</p>`,[['À table !','g']])},
  pet(c){const x=drawPet(c);if(!x){sfx('no');toast(c==='amber'?'Gagne de l\'ambre à la chasse':'Pas assez de jade gagné');return}
   sfx('chest');drawSheet();modal(`<h2>${x.isNew?'Nouveau compagnon !':'Encore lui !'}</h2>${petPic(x.r,52)}<div class="big" style="font-size:calc(40*var(--k))">${PETS[x.r]}</div><p>Récolte ${pct(PMON[x.r])}, marche ${pct(PMOVE(x.r))}</p>`,[['Bienvenue !','g']])},
- hunt(){closeSheet();startHunt()},
+ hunt(){closeSheet();pret(['rond1','etabli','castle',...FOES.filter(f=>S.hunt>=f[3]).map(f=>'m_'+f[0])],startHunt)},
  castle(k){if(upCastle(k)){sfx('buy');save();drawSheet()}else{sfx('no');toast('Pas assez d\'ambre')}},
  pass(v){const [i,pay]=v.split(',').map(Number),r=claimPass(i,pay);if(typeof r==='string'){sfx('no');toast({sac:'Le sac est plein : fusionne des armes',cuisine:'La cuisine est pleine : fusionne des plats',non:'Pas encore débloqué'}[r]);return}
   sfx(r[0]==='jade'?'jade':'chest');syncSquad();save();drawSheet();hud(true)},

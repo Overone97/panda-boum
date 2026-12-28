@@ -30,7 +30,8 @@ const pandaSprite=i=>pate('p_'+wearOf(i));
 const gunSprite=k=>pate('w_'+k);
 const dragonSprite=n=>pate('dg_'+dragonForm(n));
 const bossSprite=(b,nuit)=>nuit&&pate('b_'+b+'_n')||pate('b_'+b);
-const thiefSprite=()=>pate('b_singe');
+// Le voleur de l'aventure est le petit dragon du monde où l'on se trouve
+const thiefSprite=()=>pate('m_'+FOES[WORLDS.indexOf(world())][0]);
 const castleSprite=()=>pate('castle');
 const allySprite=()=>pate('ally');
 const lootSprite=()=>pate('i_bambou');
@@ -95,7 +96,7 @@ const text=(x,y,s,c,z=30)=>{if(R.texts.length>7)R.texts.shift();R.texts.push({x:
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
 const HOLD=[6,-36],aimOf=p=>p.ang===undefined?-.2:p.ang;
-const targetXY=t=>[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.mob?(t.king?95:46):t.rock?52:75)];
+const targetXY=t=>[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.mob?(t.king?95:(t.foe==='spore'&&t.saut?46+Math.sin(t.saut*Math.PI)*92:t.foe==='lanterne'||t.foe==='nuage'?62:46)):t.rock?52:75)];
 // Un panda se tourne vers sa cible : face = 1 à droite, -1 à gauche. aimOf est l'angle dans son repère, realAim celui de l'écran
 const realAim=p=>p.face<0?Math.PI-aimOf(p):aimOf(p);
 const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pandaAt(p),r=realAim(p);return [toX(a.u)+HOLD[0]*(p.face||1)+Math.cos(r)*70,toY(a.u,a.v)+HOLD[1]+Math.sin(r)*70]};
@@ -147,7 +148,10 @@ function onEvent(e){
     case 'world':banner(world().n,'Nouveau monde !','#ffe066');break;
     case 'recruit':banner('Nouveau panda !','Une arme de plus = un panda de plus','#7be08a');sfx('win');break;
     case 'frenzy':R.flash=.5;banner('FRINGALE !','Tir ×3 pendant 8 secondes','#ffe066');sfx('frenzy');break;
-    case 'wave':if(e.king){banner('Vague '+e.n,'Un chef arrive, protège le château !','#ff6b5a');sfx('boss')}else banner('Vague '+e.n,'Aucun ennemi ne doit toucher le château !','#ffb36b');break;
+    case 'wave':if(e.king){banner('Vague '+e.n,'Un chef arrive, protège le château !','#ff6b5a');sfx('boss')}else if(e.neuf){const n=FOEN[e.neuf[0]];banner(n[0],n[1],'#ffd257');sfx('win')}else banner('Vague '+e.n,'Aucun ennemi ne doit toucher le château !','#ffb36b');break;
+    case 'coque':part({k:'ring',x,y:y-40,s:80,c:'#c9d2d8',life:.35});miettes(x,y-40,4,['#8f9486','#7fae4a'],240);sfx('cut');break;
+    case 'scission':burst(x,y-40,14,['#ff7a1e','#ffc83a','#4a2f3a'],360);part({k:'ring',x,y:y-40,s:100,c:'#ff9a3a',life:.35});break;
+    case 'soin':part({k:'ring',x,y:y-50,s:190,c:'#7be08a',life:.55});sfx('jade');break;
     case 'shield':R.flash=.35;part({k:'ring',x:toX(G.cu),y:toY(G.cu,0)-60,s:430,c:'#8fd8ff',life:.5,w:22});text(toX(G.cu),toY(G.cu,0)-220,'Bouclier !','#8fd8ff',44);sfx('parry');break;
     case 'breach':burst(x,y-40,26,['#d8d0de','#a99fb4','#ff8a2a'],520);part({k:'ring',x,y:y-40,s:150,c:'#ff8f80',life:.4});sfx('fail');break;
     case 'thiefIn':sfx('thief');break;
@@ -171,7 +175,7 @@ function render(dt){
   for(const p of G.pandas){const a=pandaAt(p);L.push([toY(a.u,a.v),()=>drawPanda(p,a)])}
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
-  if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const b=Math.abs(Math.sin(G.time*13));draw(thiefSprite(),toX(m.u),toY(m.u,m.v)-b*13,-.36-m.hurt*.05,.36-m.hurt*.05,Math.sin(G.time*13)*.09)}])}
+  if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const b=Math.abs(Math.sin(G.time*13));draw(thiefSprite(),toX(m.u),toY(m.u,m.v)-b*13,1+m.hurt*.05,1-m.hurt*.05,Math.sin(G.time*13)*.07)}])}
   L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
@@ -199,13 +203,37 @@ function drawTree(t,i){
     return;
   }
   if(dead)return;
+  if(t.mob&&!t.king&&FOEN[t.foe.replace('2','')]){drawEnnemi(t,x,y,age);return}
   if(t.mob){
-    const b=Math.abs(Math.sin(G.time*(t.king?5:9)+t.sp)),f=t.u<G.cu?1:-1,H=t.king?260:112,s=t.foe==='singe'&&!t.king?thiefSprite():bossSprite(t.foe);
-    if(s){const z=H/-s.vb[1];draw(s,x,y-b*(t.king?6:9),-z*f*(1+t.shake*.02),z*(1-t.shake*.03),Math.sin(G.time*(t.king?4:9)+t.sp)*(t.king?.02:.06))}
-    if(t.hp<t.max)t.king?bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c'):bar(x-34,y-H-14,68,11,t.hp/t.max,'#d9493c');return}
+    const b=Math.abs(Math.sin(G.time*5+t.sp)),f=t.u<G.cu?1:-1,H=260,s=bossSprite(t.foe);
+    if(s){const z=H/-s.vb[1];draw(s,x,y-b*6,-z*f*(1+t.shake*.02),z*(1-t.shake*.03),Math.sin(G.time*4+t.sp)*.02)}
+    if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
   if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
+}
+// Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
+function drawEnnemi(t,x,y,age){
+  const T=G.time+t.v,s=pate('m_'+(t.abri?'pierre2':t.foe)),f=t.u<G.cu?-1:1,k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;sy=1+h*.08;sx=1-h*.05;rot=(t.saut-.5)*.3*f}
+  else switch(t.foe){
+    case 'bambou':if(t.elan===-1){sx=1.1;sy=.88;rot=.1*f}else if(t.elan){rot=-.2*f;sx=1.08;dy=-Math.abs(Math.sin(T*16))*7;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}else dy=-Math.abs(Math.sin(T*9))*8;break;
+    case 'lanterne':dy=-16+Math.sin(T*3.4)*9;rot=Math.sin(T*3.4+1)*.1;break;
+    case 'givre':rot=-.05*f*(t.el||1);if((t.el||0)>1&&Math.random()<.3)part({k:'dot',x:x+f*40,y:y-6,vx:f*rand(30,120),vy:-rand(30,110),g:500,c:'#f2f8fd',s:rand(3,6),life:.4});break;
+    case 'pierre':if(!t.abri){dy=-Math.abs(Math.sin(T*5))*4;rot=Math.sin(T*5)*.04}break;
+    case 'spore':sy=.93+.05*Math.sin(T*9);break;
+    case 'corail':rot=Math.sin(T*4)*.05;dy=Math.sin(T*4)*3;break;
+    case 'nuage':dy=-14+Math.sin(T*2.6)*8;if(t.soin>2.8)rot=Math.sin(T*26)*.07;break;
+    default:dy=-Math.abs(Math.sin(T*8))*5;sy=1+Math.sin(T*8)*.03;
+  }
+  if(t.foe==='corail'&&t.fond>0){
+    // Sous l'eau : il ne reste qu'un remous
+    const q=1-t.fond;cx.fillStyle='#2f9aa8';cx.globalAlpha=.55*t.fond;cx.beginPath();cx.ellipse(x,y-2,58,19,0,0,7);cx.fill();cx.lineWidth=4;cx.strokeStyle='#d8f5f0';for(const e of [(T*1.2)%1,(T*1.2+.5)%1]){cx.globalAlpha=t.fond*(1-e);cx.beginPath();cx.ellipse(x,y-2,26+e*48,9+e*16,0,0,7);cx.stroke()}cx.globalAlpha=1;
+    if(q>.05&&s){cx.save();cx.beginPath();cx.rect(x-110,y-200,220,206);cx.clip();draw(s,x,y+t.fond*150,f*1.14,1.14,rot);cx.restore()}return;
+  }
+  if(s)draw(s,x,y+dy,f*sx*pop*1.14*(1+k*.03),sy*pop*1.14*(1-k*.04),rot);
+  if(t.gele>0){cx.globalAlpha=t.gele;ecrit('+',x,y-(s?-s.vb[1]:110)-26-(1-t.gele)*22,46,'#7be08a');cx.globalAlpha=1}
+  if(t.hp<t.max)bar(x-34,y+Math.min(dy,0)-(s?-s.vb[1]*1.14:110)-12,68,11,t.hp/t.max,t.abri?'#9aa3a8':'#d9493c');
 }
 // Le renfort descend du ciel, plane doucement, puis remonte. Lui non plus ne tremble pas quand il tire
 function allyXY(){

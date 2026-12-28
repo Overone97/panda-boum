@@ -74,8 +74,6 @@ const BOOST={p:'Dégâts',v:'Vitesse',r:'Récolte'};
 const HP=s=>14*Math.pow(1.44,s)*Math.pow(1+s/6.5,3)*Math.pow(1.0012,s*s);
 // Château : [nom, effet, niveau maximal, prix de départ, hausse du prix]
 const CASTLE={t:['Tour de guet','Tire sur l\'ennemi le plus proche',10,60,1.55],p:['Pièges','Ralentissent les ennemis près des murs',8,50,1.6],b:['Bouclier','Pardonne une touche par partie et par niveau',3,150,3]};
-// Ennemis du château : [dessin, vie, vitesse, taille, première vague]
-const FOES=[['singe',1,54,1,1],['sanglier',.8,78,.4,4],['yeti',2.2,38,.46,8],['lion',1.6,52,.42,13],['lave',1.3,68,.42,19]];
 const RULES={
  // Renfort : le panda roux vaut la bande entière à lui seul, 30 s toutes les 10 minutes. Coupé, il s'accumule en stock (3 au plus). Aventure seulement
  allyEvery:600,allyTime:30,allyMax:3,allyFrom:4,allyRate:.25,
