@@ -1,8 +1,8 @@
 // Profils, demandes d'ami, duel amical, classement général et joueurs fictifs, avec les vraies migrations sur Postgres.
 // Usage : node tools/site.mjs && node tools/communaute.mjs [dossier]. Remet la communauté à zéro : FICHIER=/chemin/018.sql
 import {readFileSync} from 'node:fs';import {out,HOME,sql,mk,lit,errs,br,phone,ready,wire,click,game,srv} from './faux-net.mjs';
-const R={};sql(null,'truncate auth.users,panda_guilds cascade;');sql(null,readFileSync(process.env.FICHIER||'/tmp/018.sql','utf8'));
-const pic=(p,n)=>p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg'}),tab=(p,t,l=0)=>p.evaluate(([t,l])=>{T.UI.ftab=t;T.UI.lad=l;T.closeSheet();T.openSheet('rang');T.loadLadder()},[t,l]),toast=p=>p.locator('#toast').innerText();
+const R={};sql(null,'truncate auth.users,panda_guilds cascade;');for(const f of (process.env.FICHIER||'/tmp/018.sql,/tmp/019.sql').split(','))sql(null,readFileSync(f,'utf8'));
+const pic=(p,n)=>p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg'}),tab=(p,t,l=0)=>p.evaluate(([t,l])=>{T.UI.by=1;T.UI.ftab=t;T.UI.lad=l;T.closeSheet();T.openSheet('rang');T.loadLadder()},[t,l]),toast=p=>p.locator('#toast').innerText();
 const shut=p=>p.evaluate(()=>document.querySelector('#modal').classList.remove('on'));
 const save={...game(48,22,['classique','dj','ninja']),inv:{riz_3:1,patate_3:1,dragon_2:1},eq:['riz_3','patate_3','dragon_2'],wear:['dj','ninja','classique'],star:[2,1,0,0]};
 const join=async(n)=>{const p=await phone(save);await wire(p);await p.goto(HOME+'?test=1');await ready(p);await tab(p,0);await p.locator('[data-a=join]').first().click();await p.fill('#nom','Sal0pe');await click(p,'Valider');await p.waitForTimeout(700);const x=await toast(p);await p.waitForTimeout(200);await shut(p);await p.locator('[data-a=join]').first().click();await p.fill('#nom',n);await click(p,'Valider');await p.waitForFunction(()=>T.NET.board&&T.NET.board.length);return [p,x]};
@@ -14,11 +14,15 @@ await tab(B,1,1);await B.waitForFunction(()=>T.LAD.d);R.cache=await B.evaluate((
 await A.locator('[data-a=pub]').click();await A.waitForTimeout(700);await B.evaluate(()=>T.loadLadder());await B.waitForTimeout(700);R.visible=await B.evaluate(()=>T.LAD.d.l.some(r=>r.name==='Alan'));R.sansCode=await B.evaluate(()=>JSON.stringify(T.LAD.d).includes(T.NET.board[0].code));
 // Le temps passe : le classement bouge sous les yeux du joueur
 sql(null,"update panda_bots set until=now()+interval '1 hour',act=.9;update panda_ticks set at=now()-interval '25 minutes'");await A.evaluate(()=>T.loadLadder());await A.waitForTimeout(800);R.bouge=await A.evaluate(()=>[Object.keys(T.LAD.up).length,T.LAD.news.length]);await pic(A,'general-bouge');
+// La coupe de l'écran de jeu : ma place par étape, puis les deux classements
+R.coupe=await A.evaluate(async()=>{const S=T.S;for(const n of T.NEWS)if(!S.open.includes(n[0]))S.open.push(n[0]);T.closeSheet();T.UI.by=0;await T.loadLadder(0);T.hud(true);return document.querySelector('#b-coupe .o').textContent});await pic(A,'coupe-jeu');
+await A.locator('#b-coupe').click();await A.waitForTimeout(900);await pic(A,'etapes');R.etapes=await A.evaluate(()=>{const l=T.LAD.d.l;return [T.UI.ftab,T.UI.lad,l.every((r,i)=>!i||r.stage<=l[i-1].stage),l.find(r=>r.me).rk]});
+await A.locator('[data-a=lad][data-v="0"]').click();await A.waitForTimeout(300);await pic(A,'etapes-amis');
 await tab(A,1,2);await A.waitForTimeout(600);await pic(A,'ladder-guildes');
 // Profil d'un joueur fictif, ami tout de suite, duel amical
-await tab(A,1,1);await A.waitForTimeout(500);const pid=await A.evaluate(()=>T.LAD.d.l.find(r=>r.bot&&r.stage>40&&r.stage<70||r.bot).pid);await A.locator(`.row[data-v="${pid}"]`).click();await A.waitForSelector('#modal.on');await A.waitForTimeout(300);await pic(A,'profil');R.profil=(await A.locator('#modal').innerText()).split('\n').filter(Boolean).slice(0,14).join(' | ');
+await tab(A,1,1);await A.waitForTimeout(500);const pid=await A.evaluate(()=>T.LAD.d.l.find(r=>r.bot&&r.stage>40&&r.stage<70||r.bot).pid);await A.locator(`#sheet [data-a=prof][data-v="${pid}"]`).click();await A.waitForSelector('#modal.on');await A.waitForTimeout(300);await pic(A,'profil');R.profil=(await A.locator('#modal').innerText()).split('\n').filter(Boolean).slice(0,14).join(' | ');
 await click(A,'Demander en ami');await A.waitForTimeout(700);R.amiFictif=[await toast(A),await A.evaluate(()=>T.NET.board.filter(r=>r.bot).length)];
-await A.locator(`.row[data-v="${pid}"]`).click();await A.waitForSelector('#modal.on');await click(A,'Duel amical');await A.waitForTimeout(300);await click(A,'Attaquer');await A.waitForFunction(()=>T.G.duel,null,{timeout:8000});await A.waitForTimeout(1500);await pic(A,'duel');R.titre=await A.locator('#sname').innerText();await A.mouse.click(200,400);await A.waitForSelector('#modal.on',{timeout:45000});R.duel=(await A.locator('#modal').innerText()).replace(/\n+/g,' | ');await pic(A,'duel-fin');await click(A,'Retour');
+await A.locator(`#sheet [data-a=prof][data-v="${pid}"]`).click();await A.waitForSelector('#modal.on');await click(A,'Duel amical');await A.waitForTimeout(300);await click(A,'Attaquer');await A.waitForFunction(()=>T.G.duel,null,{timeout:8000});await A.waitForTimeout(1500);await pic(A,'duel');R.titre=await A.locator('#sname').innerText();await A.mouse.click(200,400);await A.waitForSelector('#modal.on',{timeout:45000});R.duel=(await A.locator('#modal').innerText()).replace(/\n+/g,' | ');await pic(A,'duel-fin');await click(A,'Retour');
 R.sansTrace=sql(null,'select count(*) from panda_attacks a join panda_players p using(user_id) where not p.bot');
 // Entre vrais joueurs : demande, puis accord
 const pa=sql(null,"select pid from panda_players where name='Alan'"),uz=sql(null,"select user_id from panda_players where name='Zoé'"),ua=sql(null,"select user_id from panda_players where name='Alan'"),pz=sql(null,"select pid from panda_players where name='Zoé'");
@@ -35,5 +39,5 @@ R.dixFictifs=[];for(const p of sql(null,`select string_agg(pid,',') from (select
 sql(ua,`select panda_block('${pz}')`);t('bloque',`select panda_profile('${pa}') is null`,uz);t('bloqueDuel',`select panda_spar('${pa}',null)->>'no'`,uz);t('bloqueAmi',`select panda_ask('${pa}')`,uz);sql(ua,`select panda_unblock('${pz}')`);
 sql(null,`insert into panda_flags(author,user_id,txt) select '${uz}',user_id,'[nom] Zoé' from panda_players where bot limit 3`);t('nomCache',`select panda_profile('${pz}')->>'name'`);t('parole',`select panda_muted('${uz}')`,null);
 sql(null,'select panda_bots_remove()');R.apresRetrait=sql(null,"select (select count(*) from panda_players)||' joueurs, '||(select count(*) from panda_guilds)||' guilde, chef '||(select bool_or(chief) from panda_members)");
-R.manquants=await A.evaluate(async()=>{T.setLang('en');for(const [f,l] of [[0,0],[1,0],[1,1],[1,2],[2,0]]){T.UI.ftab=f;T.UI.lad=l;T.closeSheet();T.openSheet('rang')}return [...T.MISS]});
+R.manquants=await A.evaluate(async()=>{T.setLang('en');for(const [f,l,y] of [[0,0],[1,0,0],[1,0,1],[1,1,0],[1,1,1],[1,2],[2,0]]){T.UI.by=y;T.UI.ftab=f;T.UI.lad=l;T.closeSheet();T.openSheet('rang')}return [...T.MISS]});
 console.log(JSON.stringify(R,null,1),'erreurs :',errs);await br.close();srv.close();

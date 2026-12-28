@@ -82,3 +82,16 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 :root{--sa:calc(var(--sb)*.62)}#ups{bottom:calc(14*var(--k) + var(--sa))}#fz{bottom:calc(138*var(--k) + var(--sa))}#auto,#mode{bottom:calc(144*var(--k) + var(--sa))}
 .duel #exit,.raid #exit{bottom:calc(206*var(--k) + var(--sa))}.guerre #exit{bottom:calc(40*var(--k) + var(--sa))}
 #tip{max-width:calc(436*var(--k))}
+/* Coupe du classement : sous les réglages, avec ma place au classement général */
+#b-coupe{position:absolute;left:calc(8*var(--k));top:calc(82*var(--k) + var(--st));width:calc(96*var(--k));height:calc(104*var(--k));padding:0;border:0;background:none;filter:drop-shadow(0 calc(3*var(--k)) calc(3*var(--k)) rgba(40,20,10,.4))}
+#b-coupe:active{transform:scale(.94)}#b-coupe svg{position:absolute;left:50%;top:0;width:calc(84*var(--k));height:calc(84*var(--k));margin-left:calc(-42*var(--k))}
+#b-coupe .o{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:calc(66*var(--k));padding:0 calc(10*var(--k)) calc(2*var(--k));box-sizing:border-box;border-radius:calc(16*var(--k));background:#6a3f26;font-size:calc(23*var(--k));line-height:calc(31*var(--k));white-space:nowrap;text-align:center}#b-coupe.or .o{background:#c9781a}
+/* Podium des trois premiers */
+.tabs.deux button{height:calc(56*var(--k));font-size:calc(22*var(--k))}
+.marches{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:calc(6*var(--k));margin:calc(6*var(--k)) calc(6*var(--k)) calc(16*var(--k))}
+.marches>div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;position:relative;font-size:calc(21*var(--k));line-height:1.2}
+.marches svg{width:calc(118*var(--k))!important;height:auto;margin-bottom:calc(-4*var(--k))}.marches .m0 svg{width:calc(142*var(--k))!important}
+.marches b{order:-2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(25*var(--k))}.marches .bot{order:-1;margin:0}.marches .moi b{color:#1d7a4c}
+.marches span{order:3;position:absolute;left:0;right:0;bottom:calc(8*var(--k));color:#4b2a14}
+.marches i{width:100%;font-style:normal;font-size:calc(46*var(--k));line-height:calc(60*var(--k));color:#4b2a14;box-sizing:border-box;background:var(--grain) 0 0/calc(300*var(--k)),var(--m);box-shadow:var(--rel),var(--omb);border-radius:calc(16*var(--k)) calc(16*var(--k)) calc(8*var(--k)) calc(8*var(--k));height:calc(104*var(--k))}
+.marches .m0 i{--m:#f0b02e;height:calc(142*var(--k));line-height:calc(84*var(--k));font-size:calc(58*var(--k))}.marches .m1 i{--m:#cfd3d8;height:calc(118*var(--k));line-height:calc(70*var(--k))}.marches .m2 i{--m:#d99a5f}

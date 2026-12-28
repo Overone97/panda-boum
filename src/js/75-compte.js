@@ -120,11 +120,14 @@ const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
 const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
 const titleOf=l=>l&&l.t&&DEC[l.t]&&DEC[l.t].k==='titre'?`<span class="tit">${DEC[l.t].n}</span>`:'';
 const mates=()=>(NET.board||[]).filter(r=>!r.me),lenders=()=>mates().filter(r=>okLead(r.lead));
+// Mes amis et moi, du plus avancé au moins avancé dans le classement affiché
+const boardRows=()=>[...(NET.board||[])].sort((a,b)=>UI.by?b.wave-a.wave||b.stage-a.stage:b.stage-a.stage||b.rebirths-a.rebirths);
 function boardHtml(){
-  const l=NET.board||[],me=myRow(),head='<div class="stat">La meilleure vague au château, du lundi au dimanche.<br>Tout le monde repart de zéro chaque semaine.</div>';
+  const l=boardRows(),me=myRow(),head=byText();
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
   if(!me)return `${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`;
-  return `${head}${l.map((r,i)=>`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${titleOf(r.lead)}Étape ${stageName(r.stage)}</div><span class="rw">${r.wave?`Vague ${r.wave}`:'Pas encore joué'}</span>${r.me?'':`<button class="off1" data-a="unfriend" data-v="${i}" aria-label="Retirer"></button>`}</div>`).join('')}
+  const n=l.length>2?3:0;
+  return `${byTabs()}${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
