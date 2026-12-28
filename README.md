@@ -52,3 +52,8 @@ Retour en arrière : la branche `sauvegarde-v0.18` contient la version d'avant, 
 `WORLDS` compte 8 mondes ; après la Cité des nuages le voyage recommence avec les boss éveillés (`nightLap`). Les images des mondes 6 à 8 portent les numéros 7 à 9 (`LANDS`), 5 et 6 restant à la mine et à la Pagode.
 `48-eveil.js` : 8 boss x 10 niveaux (`EV`), essais illimités, gains uniques, +3 % de dégâts permanents par niveau (`S.ev`). Ouvert à l'étape 6-1, dans les Raids. Images : `art/boss2.py [eveil]`. Test : `node tools/eveil.mjs /tmp/ev`.
 La version affichée en bas des réglages est `VERSION` dans `00-core.js`.
+
+## Écran de jeu (v0.22)
+Six boutons permanents ; le reste est rangé dans deux groupes, `#g-combats` et `#g-menu` (`70-ui.js`, `showGroup`, `groups`). La pastille d'un groupe reprend celles de ses boutons. Mise en page à la fin de `pate.css`.
+`node tools/ecran.mjs DOSSIER` relève ce qui se chevauche sur 4 tailles d'iPhone, en FR et EN : à relancer après tout changement de l'écran.
+Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`neuf`), test `node tools/maj.mjs`.

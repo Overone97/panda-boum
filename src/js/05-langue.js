@@ -467,6 +467,8 @@ Marché de nuit|Night market
 Montagne enneigée|Snowy mountain
 Temple oublié|Forgotten temple
 Volcan|Volcano
+Combats|Battles
+Menu|Menu
 Version #|Version #
 Marais aux champignons|Mushroom Marsh
 Lagon de corail|Coral Lagoon

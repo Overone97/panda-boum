@@ -35,7 +35,7 @@ const errs=[],br=await chromium.launch();
 const phone=async(save)=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:'fr-BE'});await c.route(SB+'/**',api);
   if(save)await c.addInitScript(s=>{if(location.hostname==='localhost'&&!localStorage.getItem('panda-boum.save'))localStorage.setItem('panda-boum.save',JSON.stringify(s))},save);
   c.setDefaultTimeout(9000);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Bamboo Brigade en ligne/.test(m.text()))errs.push(m.text())});return p};
-const ready=async p=>{await p.waitForFunction(()=>window.T&&!document.querySelector('#boot')&&T.NET.cfg&&T.NET.state!=='attente',null,{timeout:20000});await p.waitForTimeout(300)};
+const ready=async p=>{await p.waitForFunction(()=>window.T&&!document.querySelector('#boot')&&T.NET.cfg&&T.NET.state!=='attente',null,{timeout:20000});await p.evaluate(()=>{for(const n of T.NEWS)if(T.S.max>=n[1]&&!T.S.open.includes(n[0]))T.S.open.push(n[0]);const m=document.querySelector('#modal');if(m.querySelector('.neuf'))m.classList.remove('on')});await p.waitForTimeout(300)};
 // Google renvoie sans les paramètres d'essai : on les remet en gardant la réponse
 const wire=p=>p.context().route(u=>u.origin+'/'===HOME&&u.pathname==='/online-config.json',r=>r.fulfill({json:{url:SB,key:'test',google:true}}));
 const click=(p,t)=>p.locator(`#modal button:has-text("${t}")`).click(),st=p=>p.evaluate(()=>({etat:T.NET.state,max:T.S.max,huntW:T.S.huntW,rang:T.NET.board&&T.NET.board.map(r=>[r.name,r.wave,r.me])}));

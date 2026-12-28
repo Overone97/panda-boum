@@ -12,7 +12,7 @@ while((Date.now()-t0)/1000<secs){
   if(s.sheet){await p.evaluate(()=>T.closeSheet());continue}
   if(/Tape/.test(s.m))await p.mouse.click(230,330);
   else if(/doigt/.test(s.m)){await p.mouse.move(200,400);await p.mouse.down();await p.waitForTimeout(500);await p.mouse.up()}
-  else if(/arène/.test(s.m)){await clic('#b-arene');await p.waitForTimeout(400);await clic('[data-a=arena]')}
+  else if(/arène/.test(s.m)){await clic('#b-combats');await clic('#b-arene');await p.waitForTimeout(400);await clic('[data-a=arena]')}
   else if(await p.locator('.up.hl').count())await clic('.up.hl');
   else if(/panda roux/.test(s.m))await clic('#b-renfort');
   else if(await p.locator('.sq.hl').count())await clic('.sq.hl');

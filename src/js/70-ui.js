@@ -11,12 +11,15 @@ const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 
 function buildHud(){
   const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon(k)}<span class="o">${n}</span></button>`;
-  $('#hud').innerHTML=trHTML(`<div id="prog"><i></i><b class="o"></b></div>
-  <div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
-   <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
-   <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
-  <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-fete" data-p="fete"></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Amis')}</div>
-  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}<button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button></div>
+  // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
+  const grp=(k,h)=>`<div class="grp" id="g-${k}">${h}</div>`;
+  $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
+   <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
+  <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
+  <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}</div>
+  <div class="side r"><button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
+  ${grp('combats',sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
+  ${grp('menu',sq('missions','Missions')+sq('boost','Boosts')+sq('passe','Passe')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître'))}
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -25,7 +28,9 @@ function buildHud(){
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
-  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
+  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openSheet(b.dataset.p)}));
+  // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
+  document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(l.length===1)openSheet(l[0].dataset.p);else showGroup(UI.grp===k?null:k)}));
   on($('#b-renfort'),()=>{if(S.max<RULES.allyFrom){sfx('no');toast('Atteins l\'étape 1-5 pour appeler le renfort');return}
     const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
@@ -72,7 +77,7 @@ function hud(force){
   
   cls($('#b-raid'),'dot',S.max>=9&&(S.raidN<RULES.raidDay||WEEKLY.some((_,i)=>weekReady(i)))&&!flat);cls($('#b-arene'),'dot',arenaReady()&&!flat);
   cls($('#b-renaissance'),'dot',Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.farm&&S.s>=RULES.rebirthAt);
-  news();tuto();
+  news();groups();tuto();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
@@ -106,7 +111,7 @@ function tuto(){
   // Dans l'écran des armes, on éclaire le bouton utile
   if(st&&UI.sheet==='armes'&&UI.view==='inv'){const e=st[0]==='coffre'?$('#free'):st[0]==='invoque'?$('.big1'):null;if(e)e.classList.add('hl')}
   if(st&&!UI.sheet){
-    m=st[3];if(st[4])$(st[4]).classList.add('hl');
+    m=st[3];if(st[4]){const e=$(st[4]),g=e.closest('.grp');e.classList.add('hl');if(g&&UI.grp!==g.id.slice(2))$('#b-'+g.id.slice(2)).classList.add('hl')}
     const n=performance.now();if(tipK!==st[0]){tipK=st[0];tipT=n}else if(n-tipT>14000&&st[0]!=='tir'&&st[0]!=='force')S.tu[st[0]]=1;
   }else tipK='';
   t.style.display=m?'block':'none';if(m){set(t,m);t.style.bottom='calc(215*var(--k) + var(--sb))'}
@@ -114,6 +119,10 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
+const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none');
+function showGroup(k){if(UI.grp===k)return;UI.grp=k;for(const g of ['combats','menu']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
+// Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
+function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';cls(b,'dot',l.some(e=>e.classList.contains('dot')))}if(UI.grp&&(G.mode!=='stage'||UI.sheet))showGroup(null)}
 function openSheet(k){
   if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}

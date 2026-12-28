@@ -11,10 +11,10 @@ function pointer(){
   let down=new Set();
   // Toucher : tir et fringale. Doigt gardé ou glissé : dirige la bande, qui repart seule au relâchement
   let hold=0,at=null,sx=0,sy=0;const steer=()=>{if(at&&!UI.sheet)G.steer={u:at.u-G.cam,v:at.v}};
-  cv.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();if(UI.sheet){closeSheet();return}down.add(e.pointerId);const p=at=go(e);sx=e.clientX;sy=e.clientY;tap(p.u,p.v);clearTimeout(hold);hold=setTimeout(()=>{if(down.size)steer()},180)});
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();if(UI.sheet){closeSheet();return}if(UI.grp){showGroup(null);return}down.add(e.pointerId);const p=at=go(e);sx=e.clientX;sy=e.clientY;tap(p.u,p.v);clearTimeout(hold);hold=setTimeout(()=>{if(down.size)steer()},180)});
   cv.addEventListener('pointermove',e=>{if(down.has(e.pointerId)){at=go(e);if(G.steer||Math.hypot(e.clientX-sx,e.clientY-sy)>10)steer()}});
   for(const t of ['pointerup','pointercancel'])window.addEventListener(t,e=>{down.delete(e.pointerId);if(!down.size){clearTimeout(hold);G.steer=null}});
-  addEventListener('keydown',e=>{if(e.code==='Space'&&!UI.sheet&&document.activeElement===document.body&&!e.repeat){audioOn();const t=alive()[0];if(t)tap(t.u,t.v)}if(e.key==='Escape'&&UI.sheet)closeSheet()});
+  addEventListener('keydown',e=>{if(e.code==='Space'&&!UI.sheet&&document.activeElement===document.body&&!e.repeat){audioOn();const t=alive()[0];if(t)tap(t.u,t.v)}if(e.key==='Escape')UI.sheet?closeSheet():showGroup(null)});
   // iPhone : le son ne démarre qu'à la fin d'un toucher ; bloque aussi le zoom
   document.addEventListener('touchend',audioOn,{passive:true});
   // iPhone : plusieurs doigts à la fois ouvrent la barre « annuler, copier, coller ». On retient ces touchers avant le système.
@@ -67,16 +67,23 @@ function visibility(){
   if(!document.hidden&&(parti||!mine())){location.reload();return}
   if(document.hidden&&UI.drag)UI.drag();
   if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
-  else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame)}
+  else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame);plein();neuf()}
 }
 // Jeu installé sur l'écran d'accueil d'un iPhone : le système annonce parfois une hauteur trop courte, qui laisse une bande vide en bas
 function plein(){
   const h=navigator.standalone===true&&innerWidth<innerHeight&&parseFloat(getComputedStyle($('#tip')).getPropertyValue('scroll-margin-top'))>20&&screen.height>innerHeight?screen.height+'px':'';
-  for(const e of [document.documentElement,document.body]){e.style.height=h;e.style.bottom=h?'auto':''}
+  for(const e of [document.documentElement,document.body]){if(e.style.height===h)continue;e.style.height=h;e.style.bottom=h?'auto':''}
+}
+// Le téléphone garde le jeu ouvert des jours entiers : au retour, il se met à jour tout seul si une nouvelle version est en ligne
+let vuA=0;
+async function neuf(){
+  if(!window.BUILD||Date.now()-vuA<60000)return;vuA=Date.now();
+  try{const r=await fetch('version.json?'+vuA,{cache:'no-store'}),v=r.ok&&(await r.json()).v;
+    if(v&&v!==window.BUILD&&G.mode==='stage'&&!UI.sheet&&!$('#modal').classList.contains('on')&&mine()&&box.get('maj')!==v){box.set('maj',v);save();location.reload()}}catch(e){}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
   NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
-  syncSquad();G.events.length=0;startStage();buildHud();pointer();plein();addEventListener('resize',plein);
+  syncSquad();G.events.length=0;startStage();buildHud();pointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}
   // Écran de démarrage : on attend les images du premier écran, 9 secondes au plus si le réseau est lent

@@ -59,3 +59,26 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .sav b{display:block}.sav .live{display:block;margin:0 0 calc(4*var(--k))}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:calc(4*var(--k)) calc(14*var(--k));margin:calc(4*var(--k)) 0}.grid2 span{white-space:nowrap}#modal .sav{text-align:left}
 #tip{scroll-margin-top:env(safe-area-inset-top,0px)}
 #hud,#c{touch-action:none}
+/* Écran de jeu, v0.22 : tout en haut les réglages et les monnaies, dessous l'étape, et trois boutons de chaque côté au plus */
+#hud::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--st) + 26*var(--k));background:linear-gradient(rgba(44,24,14,.62) 55%,transparent)}
+#top{left:calc(12*var(--k));right:calc(12*var(--k));top:calc(10*var(--k) + var(--st));justify-content:flex-start;align-items:center;gap:calc(14*var(--k));height:calc(60*var(--k))}
+#gear{width:calc(64*var(--k));height:calc(64*var(--k));flex:none;margin-right:auto}
+#top .pill{margin:0;height:calc(48*var(--k));min-width:calc(128*var(--k));font-size:calc(25*var(--k));flex:none}#top #pg{min-width:calc(158*var(--k))}
+#stage{top:calc(80*var(--k) + var(--st));width:calc(340*var(--k));display:flex;flex-direction:column;align-items:center}
+#ligne{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k))}#sname{margin:0;font-size:calc(26*var(--k));padding:calc(6*var(--k)) calc(24*var(--k)) calc(8*var(--k))}
+#dots{height:calc(40*var(--k));gap:calc(7*var(--k))}#dots:empty{display:none}#dots i{width:calc(16*var(--k));height:calc(16*var(--k));border-width:calc(2*var(--k))}#dots svg{width:calc(38*var(--k));height:calc(38*var(--k))}
+#prog{position:relative;left:auto;right:auto;top:auto;width:calc(300*var(--k));height:calc(26*var(--k));margin-top:calc(5*var(--k));padding:0;border:0;border-radius:calc(13*var(--k));background:#4a2c1c;box-shadow:0 calc(2*var(--k)) calc(4*var(--k)) rgba(40,20,10,.4);overflow:hidden}
+#prog i{height:100%;top:0;bottom:auto}#prog b{top:0;bottom:0;line-height:calc(25*var(--k));font-size:calc(20*var(--k));-webkit-text-stroke-width:calc(4*var(--k))}
+.duel #prog{display:none}.duel #chrono{top:calc(134*var(--k) + var(--st))}
+#bossbtn{margin-top:calc(10*var(--k));font-size:calc(25*var(--k));padding:calc(9*var(--k)) calc(22*var(--k))}
+.side{bottom:calc(206*var(--k) + var(--sa));gap:calc(8*var(--k))}.side.l{left:calc(4*var(--k))}.side.r{right:calc(4*var(--k))}
+#hud .side .sq,#hud .grp .sq{position:relative;left:auto;right:auto;top:auto;flex:none}#hud .side.l .sq{--p:@@ui_sarc@@}#hud .side.r .sq{--p:@@ui_srouge@@}#hud .side.r #b-menu{--p:@@ui_sor@@}#hud .side.r #b-renfort{--p:@@ui_sviolet@@}#hud .side.r #b-next{--p:@@ui_sgris@@}
+.sq.open{transform:scale(1.08)}
+.grp{position:absolute;right:calc(108*var(--k));bottom:calc(206*var(--k) + var(--sa));display:none;grid-template-columns:repeat(3,calc(128*var(--k)));gap:calc(12*var(--k)) calc(8*var(--k));padding:calc(20*var(--k)) calc(18*var(--k));background:var(--grain) 0 0/calc(300*var(--k)),#f1dfb6;border-radius:calc(30*var(--k));box-shadow:0 calc(8*var(--k)) calc(22*var(--k)) rgba(40,20,10,.5),inset 0 0 0 calc(3*var(--k)) rgba(120,72,40,.35);pointer-events:auto;z-index:4;justify-items:center}
+.grp.on{display:grid;animation:grp .14s ease-out}@keyframes grp{from{transform:translateX(calc(20*var(--k)));opacity:0}}
+#hud .grp .sq{width:calc(120*var(--k));height:calc(110*var(--k));--p:@@ui_srouge@@}#hud .grp .sq svg{width:calc(74*var(--k));height:calc(74*var(--k));margin-left:calc(-37*var(--k));top:calc(6*var(--k))}#hud .grp .sq .o{font-size:calc(21*var(--k));bottom:calc(10*var(--k))}
+#hud #g-menu .sq{--p:@@ui_sviolet@@}#hud #g-menu #b-passe,#hud #g-menu #b-rang{--p:@@ui_sor@@}#hud #g-menu #b-amis{--p:@@ui_sarc@@}#hud #g-menu #b-renaissance{--p:@@ui_srouge@@}
+/* La marge du bas suit la barre d'accueil de l'iPhone, sans perdre de place */
+:root{--sa:calc(var(--sb)*.62)}#ups{bottom:calc(14*var(--k) + var(--sa))}#fz{bottom:calc(138*var(--k) + var(--sa))}#auto,#mode{bottom:calc(144*var(--k) + var(--sa))}
+.duel #exit,.raid #exit{bottom:calc(206*var(--k) + var(--sa))}.guerre #exit{bottom:calc(40*var(--k) + var(--sa))}
+#tip{max-width:calc(436*var(--k))}

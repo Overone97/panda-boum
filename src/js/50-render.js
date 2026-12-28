@@ -96,10 +96,14 @@ const CONF=['#ff6b5a','#ffe066','#5cc8ff','#7be08a','#d99bff'];
 const puff=(x,y,s,c,l=.5,vx=0)=>part({k:'puff',x:x+rand(-12,12),y:y+rand(-12,12),vx:vx+rand(-50,50),vy:rand(-90,-20),s:s*rand(.7,1.2),life:l*rand(.8,1.2)});
 // Les dégâts rapprochés sur une même cible s'additionnent dans un seul nombre, plus lisible
 function hurtText(e,x,y){
-  const o=R.texts.find(t=>t.tr===e.tr&&t.t<.22);
-  if(o){o.d+=e.d;o.crit=o.crit||e.crit;o.t=Math.min(o.t,.05);o.z=Math.min(o.crit?42:34,o.z+1.5)}
-  else{const h=e.boss?rand(100,190):rand(75,125);text(x,y-h,'','#fff',e.crit?29:22);const n=R.texts[R.texts.length-1];n.tr=e.tr;n.d=e.d;n.crit=e.crit}
-  const n=o||R.texts[R.texts.length-1];n.s=fmt(n.d);n.c=n.crit?'#ffc23a':'#fff6e4';
+  let n=R.texts.find(t=>t.tr===e.tr&&t.t<.22);
+  if(n){n.d+=e.d;n.crit=n.crit||e.crit;n.t=Math.min(n.t,.05);n.z=Math.min(n.crit?42:34,n.z+1.5)}
+  else{
+    // Jamais deux nombres l'un sur l'autre : quatre au plus à l'écran, et seulement là où il y a la place
+    y-=e.boss?rand(100,190):rand(75,125);const here=t=>Math.abs(t.x-x)<118&&Math.abs(t.y-t.t/.75*62-y)<46;
+    if(R.texts.filter(t=>t.tr).length>3||R.texts.some(here))return;
+    text(x,y,'','#fff',e.crit?29:22);n=R.texts[R.texts.length-1];n.x=x;n.y=y;n.tr=e.tr;n.d=e.d;n.crit=e.crit}
+  n.s=fmt(n.d);n.c=n.crit?'#ffc23a':'#fff6e4';
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
@@ -107,7 +111,7 @@ function onEvent(e){
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
     case 'burn':{const Y=y-(e.big?120:70);blast(x,Y,e.r,'jaderay');sfx('beam');break}
-    case 'hit':{hurtText(e,x,y);if(Math.random()<.3)miettes(x,y-(e.boss?120:70),1,LANDS[wi()].bam.slice(0,2),200,.8);break}
+    case 'hit':{if(e.tr)e.tr.vu=G.time;hurtText(e,x,y);if(Math.random()<.3)miettes(x,y-(e.boss?120:70),1,LANDS[wi()].bam.slice(0,2),200,.8);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<6;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-160,220),vy:rand(-420,-120),g:1150,vr:rand(-9,9),r:Math.random()*3,s:rand(14,24),fl:y+rand(-10,46),c:c[i%2?0:2],life:.85});miettes(x,y-60,4,[c[0],c[3],'#c98a52'],330,1.1);puff(x,y-14,17,0,.6);boumFx(x,y);sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
@@ -154,6 +158,8 @@ function render(dt){
   cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.round)clearing(i);else ground(i);
   drawMarks(dt);
   const L=[];
+  // Barres de vie : seulement les quatre bambous touchés les plus entamés
+  R.bars=G.trees.filter(t=>!t.boss&&!t.mob&&t.hp>0&&t.hp<t.max&&G.time-(t.vu||0)<.8).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,4);
   for(const t of G.trees)L.push([toY(t.u,t.v),()=>drawTree(t,i)]);
   for(const p of G.pandas){const a=pandaAt(p);L.push([toY(a.u,a.v),()=>drawPanda(p,a)])}
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
@@ -192,7 +198,7 @@ function drawTree(t,i){
     if(t.hp<t.max)t.king?bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c'):bar(x-34,y-H-14,68,11,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
-  if(t.hp<t.max)bar(x-42,y-(t.rock?146:244),84,14,t.hp/t.max,'#d9493c');
+  if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
 }
 // Le renfort descend du ciel, plane doucement, puis remonte. Lui non plus ne tremble pas quand il tire
 function allyXY(){
