@@ -56,23 +56,34 @@ const fxOf=e=>{const {t,r}=wpn(e);return [...(t==='jaderay'?[]:[shotKey(t,r)]),.
 function preload(){needNow().forEach(pate)}
 const preloadNext=()=>{for(const k of ['i_jade','s_coco',...BTN,'o_allumette','o_sequin','o_copeau','o_fil1','o_fil2','sol'+LANDS.indexOf(world(S.s+5))])pate(k)};
 
+// Cinq crans de qualité : finesse de l'image, nombre de particules
+const QUAL=[[2,150],[1.7,120],[1.4,95],[1.2,70],[1,50]];
 function resize(){
   const a=document.getElementById('app').getBoundingClientRect();if(!a.width)return;
-  const k=a.width/660,d=Math.min([2,1.5,1.2][R.low||0],window.devicePixelRatio||1);
+  const k=a.width/660,d=Math.min(QUAL[R.low||0][0],window.devicePixelRatio||1);
   if(Math.abs(k-R.k)>.001)vider();
   R.k=k;R.dpr=d;R.H=a.height/k;cv.width=Math.round(a.width*d);cv.height=Math.round(a.height*d);
   cv.style.width=a.width+'px';cv.style.height=a.height+'px';
   document.documentElement.style.setProperty('--k',k+'px');
   R.top=130;R.WH=R.H/Z;R.cy=(R.top+(R.H-R.top-230)*.6)/Z;
 }
-// Fluidité : on mesure la cadence sur 2 secondes. Trop lente, l'image s'allège d'un cran ; si cela n'aide pas, c'est l'appareil
-// qui se limite lui-même (économie d'énergie), alors on rend la qualité et on n'y touche plus
-const Q={n:0,sum:0,was:0,lock:false};
+// Fluidité : on mesure la cadence par tranches. Trop lente, l'image s'allège de deux crans d'un coup, car l'écran n'affiche qu'à 60, 30 ou 20 :
+// un petit gain ne se verrait pas. Si même le dernier cran n'aide pas, c'est l'appareil qui se limite (chaleur, économie d'énergie) :
+// on rend la qualité et on n'y touche plus. Le cran trouvé est gardé sur l'appareil, et retenté un peu plus haut au lancement suivant
+const Q={n:0,sum:0,was:0,from:0,lock:false};
+function qualite(){
+  const g=box.get('cran');R.low=g===null?(navigator.deviceMemory&&navigator.deviceMemory<=3||R.moteur==='2d'&&location.protocol!=='file:'?2:0):clamp(g-1,0,4);resize();
+}
 function pace(ms){
   if(Q.lock||S.opt.eco||UI.sheet||ms>500||G.time<4)return;
-  Q.sum+=Math.min(ms,120);if(++Q.n<120)return;const m=Q.sum/Q.n;Q.n=Q.sum=0;
-  if(Q.was){if(m>Q.was*.88){R.low--;Q.lock=true;resize()}Q.was=0;return}
-  if(m>21&&(R.low||0)<2){Q.was=m;R.low=(R.low||0)+1;resize()}
+  Q.sum+=Math.min(ms,120);if(++Q.n<90)return;const m=Q.sum/Q.n,l=R.low||0;Q.n=Q.sum=0;
+  const cran=n=>{if(n!==l){R.low=n;resize()}};
+  if(Q.was){
+    if(m<Q.was*.85){Q.was=0;box.set('cran',l);if(m<=20)return}
+    else if(l<4){cran(4);return}
+    else{cran(Q.from);Q.lock=true;return}
+  }
+  if(m>20&&l<4){Q.was=m;Q.from=l;cran(Math.min(4,l+2))}
 }
 const PAS=1200,PLAIN=['#6f9045','#5a5090','#c9d9e6','#c6a771','#73393e','#4f4a74','#2d2140','#4f7f78','#f0dcae','#f3dbe8'];
 const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
@@ -83,7 +94,7 @@ function penche(s){
   c.width=Math.ceil(PAS*VX*q)+1;c.height=Math.ceil((h+dy)*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q);g.drawImage(s.c,0,y,w+2/q,h);return s.penche={c,q,top:(y-dy)*q};
 }
 function ground(i){
-  const s=pate('sol'+i);cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH);if(!s)return;
+  const s=pate('sol'+i);if(cx.aplat)cx.aplat(PLAIN[i]);else{cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)}if(!s)return;
   if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb;cx.save();for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){cx.setTransform(q,-VY/VX*q,0,q,toX(n*PAS)*q,toY(n*PAS,0)*q);cx.drawImage(s.c,0,y,w+2/q,h)}cx.restore();return}
   const m=penche(s),q=m.q;
   cx.save();cx.setTransform(1,0,0,1,0,0);
@@ -92,7 +103,7 @@ function ground(i){
 }
 // Arène, château, guerre, Pagode : une galette ronde posée sur l'établi
 function clearing(i){
-  const e=pate('etabli'),d=pate('rond'+(i===5?0:i)),x=toX(G.cu),y=toY(G.cu,0),z=(G.rad+45)/500;cx.fillStyle='#8a5a3a';cx.fillRect(0,0,WW,R.WH);
+  const e=pate('etabli'),d=pate('rond'+(i===5?0:i)),x=toX(G.cu),y=toY(G.cu,0),z=(G.rad+45)/500;if(cx.aplat)cx.aplat('#8a5a3a');else{cx.fillStyle='#8a5a3a';cx.fillRect(0,0,WW,R.WH)}
   if(e){const q=Math.max(WW/e.vb[2],R.WH/e.vb[3]);cx.drawImage(e.c,(WW-e.vb[2]*q)/2,(R.WH-e.vb[3]*q)/2,e.vb[2]*q,e.vb[3]*q)}
   if(d)draw(d,x,y,z);if(i===6&&G.hard){cx.fillStyle='rgba(60,8,24,.3)';cx.fillRect(0,0,WW,R.WH)}
 }
@@ -106,7 +117,7 @@ function ambient(i,dt){
     cx.save();cx.globalAlpha=.75;cx.translate(a.x,a.y);if(F&&i!==5&&i!==6){cx.rotate(a.p*.5);cx.scale(a.s*.75,a.s*.75);const k=F.c[a.s>.75?0:1],f=once('fe'+F.s+k,44,48,g=>{const q=new Path2D(SHAPE[F.s]);g.lineJoin='round';g.lineWidth=3.6;g.strokeStyle=mix(k,BROWN,.4);g.stroke(q);g.translate(-.8,-1);g.lineWidth=2.4;g.strokeStyle=g.fillStyle=k;g.stroke(q);g.fill(q)});cx.drawImage(f.c,...f.vb);cx.restore();continue}if(i===0){cx.rotate(a.p);cx.beginPath();cx.ellipse(0,0,sz*.45*a.s,sz*.18*a.s,0,0,7)}else{cx.beginPath();cx.arc(0,0,sz*.35*a.s,0,7)}cx.fill();cx.restore()}
 }
 
-const part=o=>{if(R.parts.length<(S.opt.fx?[150,100,60][R.low||0]:60))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
+const part=o=>{if(R.parts.length<(S.opt.fx?QUAL[R.low||0][1]:50))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
 const text=(x,y,s,c,z=30)=>{if(R.texts.length>7)R.texts.shift();R.texts.push({x:x+rand(-26,26),y:y+rand(-14,14),s:tr(s),c,z:z*1.3,t:0})};
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.

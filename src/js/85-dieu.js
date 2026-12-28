@@ -47,8 +47,8 @@ function gPanel(){
 // L'essai : chaque couche est retirée tour à tour. Ce que l'on gagne sans elle est ce qu'elle coûte
 async function essai(){
   GOD.out=null;GOD.run=true;gScene('farm');gPanel();const at=ms=>new Promise(r=>setTimeout(r,ms)),app=$('#hud'),rien=()=>{},O={drawBeams,drawShot,drawParts,ecrit,ground},T=[];
-  const plain=i=>{cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)};
-  const COU=[['Tout',rien],['Sans boutons',()=>{app.style.display='none'}],['Sans tirs ni effets',()=>{drawBeams=drawShot=drawParts=ecrit=rien}],['Sans décor',()=>{ground=plain}],['Image allégée',()=>{R.low=2;resize()}],['Écran vide',()=>{GOD.vide=true}]];
+  const plain=i=>{if(cx.aplat){cx.aplat(PLAIN[i]);return}cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)};
+  const COU=[['Tout',rien],['Sans boutons',()=>{app.style.display='none'}],['Sans tirs ni effets',()=>{drawBeams=drawShot=drawParts=ecrit=rien}],['Sans décor',()=>{ground=plain}],['Image allégée',()=>{R.low=4;resize()}],['Écran vide',()=>{GOD.vide=true}]];
   const net=()=>{app.style.display='';({drawBeams,drawShot,drawParts,ecrit,ground}=O);GOD.vide=false;if(R.low){R.low=0;resize()}};
   const depart=R.moteur;
   for(const m of ['gl','2d']){

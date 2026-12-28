@@ -62,4 +62,6 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 - `src/js/48-gl.js` : dessin par la puce graphique (WebGL2), même langue que le canvas 2D pour la partie utilisée. Le canvas 2D reste en secours (`moteur()` dans `50-render.js`), et sert toujours quand la page est ouverte en `file://`. Choix gardé dans `localStorage` `panda-boum.dessin`.
 - `cx.clip()` ne découpe qu'un rectangle et `cx.fill()` ne remplit que des formes étoilées : un dessin plus riche passe par `once()`.
 - Pas de `filter` CSS sur ce qui reste affiché au-dessus du jeu : Safari le recalcule à chaque image.
+- Une image part en une douzaine d'envois : huit images par lot, bords des formes unies adoucis dans le shader (pas d'antialias de la page), fond posé par `cx.aplat()`. Ne jamais interroger la puce graphique pendant une image.
+- Qualité automatique : `QUAL` et `pace()` (`50-render.js`), test `tools/qualite.mjs`.
 - God mode PROVISOIRE : `src/js/85-dieu.js`, `tools/dieu.mjs` et le bouton `data-a="dieu"` des Réglages. À retirer d'un bloc.

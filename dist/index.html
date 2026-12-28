@@ -392,7 +392,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.26.1';                                 // affichée en bas des réglages
+const VERSION='0.27';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -2328,23 +2328,24 @@ function eveilEnd(){const b=G.trees.find(t=>t.boss);G.over={kind:'eveil',win:G.l
 // ruban() remplit une bande ondulée. Un dessin plus riche se peint une fois avec once() (49-pate.js), puis se pose comme une image.
 // Sans vraie puce graphique (vieil ordinateur), le navigateur la simule très lentement : on refuse, sauf si « force » le demande
 function moteurGL(cv,force){
-  const o={alpha:false,antialias:true,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
-  let prog,buf,vao,blanc,ur,MAXV=1<<15,F=new Float32Array(MAXV*5),U=new Uint32Array(F.buffer),n=0,L=[],tex=new Map(),perdu=false;
+  const o={alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
+  const NU=8,PV=6;let prog,ring,tour=0,ur,MAXV=1<<15,F=new Float32Array(MAXV*PV),U=new Uint32Array(F.buffer),n=0,L=[],tex=new Map(),perdu=false;
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x};
   function init(){
     prog=g.createProgram();
-    g.attachShader(prog,sh(g.VERTEX_SHADER,'#version 300 es\nin vec2 p;in vec2 t;in vec4 c;uniform vec2 r;out vec2 v;out vec4 k;void main(){v=t;k=c;gl_Position=vec4(p.x*r.x-1.,1.-p.y*r.y,0.,1.);}'));
-    g.attachShader(prog,sh(g.FRAGMENT_SHADER,'#version 300 es\nprecision mediump float;in highp vec2 v;in vec4 k;uniform sampler2D s;out vec4 f;void main(){f=texture(s,v,-.6)*k;}'));
-    ['p','t','c'].forEach((a,i)=>g.bindAttribLocation(prog,i,a));g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))return false;
-    vao=g.createVertexArray();buf=g.createBuffer();g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);
-    [[2,g.FLOAT,false,0],[2,g.FLOAT,false,8],[4,g.UNSIGNED_BYTE,true,16]].forEach((a,i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,a[0],a[1],a[2],20,a[3])});
-    g.useProgram(prog);ur=g.getUniformLocation(prog,'r');g.uniform1i(g.getUniformLocation(prog,'s'),0);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
-    blanc=g.createTexture();g.bindTexture(g.TEXTURE_2D,blanc);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+    // k = 0 : couleur unie, bord adouci par le calcul (t = écart au milieu, demi-largeur). k = 1 à 8 : une des huit images du lot
+    g.attachShader(prog,sh(g.VERTEX_SHADER,'#version 300 es\nin vec2 p;in vec2 t;in vec4 c;in float u;uniform vec2 r;out highp vec2 v;out vec4 k;flat out int n;void main(){v=t;k=c;n=int(u);gl_Position=vec4(p.x*r.x-1.,1.-p.y*r.y,0.,1.);}'));
+    g.attachShader(prog,sh(g.FRAGMENT_SHADER,`#version 300 es\nprecision mediump float;in highp vec2 v;in vec4 k;flat in int n;uniform sampler2D s[${NU}];out vec4 f;void main(){if(n==0)f=k*clamp(v.y-abs(v.x),0.,1.);${Array.from({length:NU},(_,i)=>`else if(n==${i+1})f=k*texture(s[${i}],v,-.6);`).join('')}}`));
+    ['p','t','c','u'].forEach((a,i)=>g.bindAttribLocation(prog,i,a));g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))return false;
+    // Trois réserves de points à tour de rôle : on n'écrit jamais dans celle que la puce graphique est en train de lire
+    ring=[0,1,2].map(()=>{const vao=g.createVertexArray(),buf=g.createBuffer();g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);
+      [[2,g.FLOAT,false,0],[2,g.FLOAT,false,8],[4,g.UNSIGNED_BYTE,true,16],[1,g.FLOAT,false,20]].forEach((a,i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,a[0],a[1],a[2],PV*4,a[3])});return {vao,buf}});
+    g.useProgram(prog);ur=g.getUniformLocation(prog,'r');g.uniform1iv(g.getUniformLocation(prog,'s'),[...Array(NU).keys()]);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.BLEND);g.disable(g.DITHER);
     return true;
   }
   if(!init())return null;
   function envoie(c){
-    const t=g.createTexture(),mip=c.width*c.height<4e5;g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    const t=g.createTexture(),mip=c.width*c.height<4e5;g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);if(mip)g.generateMipmap(g.TEXTURE_2D);
     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
     return t;
@@ -2360,22 +2361,25 @@ function moteurGL(cv,force){
   // État courant, comme celui du canvas 2D
   let a=1,b=0,c=0,d=1,e=0,f=0,cut=null,P=[],cur=null;const pile=[];
   const X=(x,y)=>a*x+c*y+e,Y=(x,y)=>b*x+d*y+f;
-  function lot(t){const l=L[L.length-1];if(!l||l.t!==t||l.cut!==cut)L.push({t,cut,i:n})}
-  function v(x,y,s,t,k){if(n>=MAXV){MAXV*=2;const N=new Float32Array(MAXV*5);N.set(F);F=N;U=new Uint32Array(F.buffer)}const i=n++*5;F[i]=x;F[i+1]=y;F[i+2]=s;F[i+3]=t;U[i+4]=k}
+  // Un lot = un seul envoi : jusqu'à huit images différentes, dans l'ordre du dessin
+  let un=0,fond=[0,0,0];
+  function lot(t){let l=L[L.length-1];if(!l||l.cut!==cut||t&&l.T.length>=NU&&!l.T.includes(t))L.push(l={T:[],cut,i:n});if(!t){un=0;return}let k=l.T.indexOf(t);if(k<0)k=l.T.push(t)-1;un=k+1}
+  function v(x,y,s,t,k){if(n>=MAXV){MAXV*=2;const N=new Float32Array(MAXV*PV);N.set(F);F=N;U=new Uint32Array(F.buffer)}const i=n++*PV;F[i]=x;F[i+1]=y;F[i+2]=s;F[i+3]=t;U[i+4]=k;F[i+5]=un}
   const encre=s=>{const q=lis(s);return pack(q[0],q[1],q[2],q[3]*o2.globalAlpha)};
-  const tri=(x0,y0,x1,y1,x2,y2,k)=>{v(x0,y0,0,0,k);v(x1,y1,0,0,k);v(x2,y2,0,0,k)};
+  const tri=(x0,y0,x1,y1,x2,y2,k)=>{v(x0,y0,0,9,k);v(x1,y1,0,9,k);v(x2,y2,0,9,k)};
   const pt=(x,y)=>{if(!cur)P.push(cur={p:[],z:false});cur.p.push(X(x,y),Y(x,y))};
   function rond(x,y,r,k){const N=Math.max(8,Math.min(28,Math.ceil(r*1.6)));for(let i=0;i<N;i++){const p=i*6.2832/N,q=(i+1)*6.2832/N;tri(x,y,x+Math.cos(p)*r,y+Math.sin(p)*r,x+Math.cos(q)*r,y+Math.sin(q)*r,k)}}
   function trait(p,z,w,k,cap){
-    const N=p.length/2;if(N<2)return;const S=[];
+    const N=p.length/2;if(N<2)return;w+=.5;const S=[];
     for(let i=0;i<(z?N:N-1);i++){const j=(i+1)%N,dx=p[j*2]-p[i*2],dy=p[j*2+1]-p[i*2+1],l=Math.hypot(dx,dy);if(l>.01)S.push([p[i*2],p[i*2+1],p[j*2],p[j*2+1],-dy/l*w,dx/l*w])}
     const M=S.length;if(!M)return;
     // Deux morceaux presque alignés partagent leur bord ; un angle vif reçoit un petit rond
     const bord=(s,t)=>{if(!s||!t)return null;const q=(s[4]*t[4]+s[5]*t[5])/(w*w);if(q<.3)return null;const m=1/(1+q);return [(s[4]+t[4])*m,(s[5]+t[5])*m]};
     for(let i=0;i<M;i++){const s=S[i],av=i?S[i-1]:z?S[M-1]:null,ap=i<M-1?S[i+1]:z?S[0]:null,q=bord(av,s)||[s[4],s[5]],r=bord(s,ap)||[s[4],s[5]];
-      tri(s[0]+q[0],s[1]+q[1],s[0]-q[0],s[1]-q[1],s[2]+r[0],s[3]+r[1],k);tri(s[2]+r[0],s[3]+r[1],s[0]-q[0],s[1]-q[1],s[2]-r[0],s[3]-r[1],k);
-      if(ap&&!bord(s,ap)&&w>.8)rond(s[2],s[3],w,k)}
-    if(!z&&cap==='round'&&w>.8)for(const [x,y,nx,ny] of [[S[0][0],S[0][1],S[0][4],S[0][5]],[S[M-1][2],S[M-1][3],-S[M-1][4],-S[M-1][5]]]){const h=Math.atan2(ny,nx);for(let i=0;i<6;i++){const p=h+i*.5236,q=p+.5236;tri(x,y,x+Math.cos(p)*w,y+Math.sin(p)*w,x+Math.cos(q)*w,y+Math.sin(q)*w,k)}}
+      const ax=s[0]+q[0],ay=s[1]+q[1],bx=s[0]-q[0],by=s[1]-q[1],cx=s[2]+r[0],cy=s[3]+r[1],dx=s[2]-r[0],dy=s[3]-r[1];
+      v(ax,ay,w,w,k);v(bx,by,-w,w,k);v(cx,cy,w,w,k);v(cx,cy,w,w,k);v(bx,by,-w,w,k);v(dx,dy,-w,w,k);
+      if(ap&&!bord(s,ap)&&w>.8)rond(s[2],s[3],w-.5,k)}
+    if(!z&&cap==='round'&&w>.8)for(const [x,y,nx,ny] of [[S[0][0],S[0][1],S[0][4],S[0][5]],[S[M-1][2],S[M-1][3],-S[M-1][4],-S[M-1][5]]]){const h=Math.atan2(ny,nx);for(let i=0;i<6;i++){const p=h+i*.5236,q=p+.5236;tri(x,y,x+Math.cos(p)*(w-.5),y+Math.sin(p)*(w-.5),x+Math.cos(q)*(w-.5),y+Math.sin(q)*(w-.5),k)}}
   }
   const CLE=['globalAlpha','fillStyle','strokeStyle','lineWidth','lineCap'];
   const o2={gl:g,canvas:cv,globalAlpha:1,fillStyle:'#000',strokeStyle:'#000',lineWidth:1,lineCap:'butt',lineJoin:'round',textAlign:'center',
@@ -2387,11 +2391,15 @@ function moteurGL(cv,force){
     rotate(r){const p=Math.cos(r),q=Math.sin(r),A=a,B=b;a=A*p+c*q;b=B*p+d*q;c=c*p-A*q;d=d*p-B*q},
     drawImage(i,...m){
       if(!i||!i.width||perdu)return;let sx=0,sy=0,sw=i.width,sh=i.height,x,y,w,h;if(m.length>=8)[sx,sy,sw,sh,x,y,w,h]=m;else{[x,y,w,h]=m;if(w===undefined){w=sw;h=sh}}
-      lot(texDe(i));const q=Math.round(Math.max(0,Math.min(1,o2.globalAlpha))*255),k=(q<<24|q<<16|q<<8|q)>>>0,u=sx/i.width,t=sy/i.height,u2=(sx+sw)/i.width,t2=(sy+sh)/i.height,X2=x+w,Y2=y+h;
-      const ax=X(x,y),ay=Y(x,y),bx=X(X2,y),by=Y(X2,y),dx=X(x,Y2),dy=Y(x,Y2),ex=X(X2,Y2),ey=Y(X2,Y2);
+      const X2=x+w,Y2=y+h,ax=X(x,y),ay=Y(x,y),bx=X(X2,y),by=Y(X2,y),dx=X(x,Y2),dy=Y(x,Y2),ex=X(X2,Y2),ey=Y(X2,Y2);
+      // Hors de l'écran : rien à envoyer
+      if(Math.max(ax,bx,dx,ex)<0||Math.max(ay,by,dy,ey)<0||Math.min(ax,bx,dx,ex)>cv.width||Math.min(ay,by,dy,ey)>cv.height)return;
+      lot(texDe(i));const q=Math.round(Math.max(0,Math.min(1,o2.globalAlpha))*255),k=(q<<24|q<<16|q<<8|q)>>>0,u=sx/i.width,t=sy/i.height,u2=(sx+sw)/i.width,t2=(sy+sh)/i.height;
       v(ax,ay,u,t,k);v(bx,by,u2,t,k);v(dx,dy,u,t2,k);v(dx,dy,u,t2,k);v(bx,by,u2,t,k);v(ex,ey,u2,t2,k);
     },
-    fillRect(x,y,w,h){lot(blanc);const k=encre(o2.fillStyle),X2=x+w,Y2=y+h;tri(X(x,y),Y(x,y),X(X2,y),Y(X2,y),X(x,Y2),Y(x,Y2),k);tri(X(x,Y2),Y(x,Y2),X(X2,y),Y(X2,y),X(X2,Y2),Y(X2,Y2),k)},
+    fillRect(x,y,w,h){lot(null);const k=encre(o2.fillStyle),X2=x+w,Y2=y+h;tri(X(x,y),Y(x,y),X(X2,y),Y(X2,y),X(x,Y2),Y(x,Y2),k);tri(X(x,Y2),Y(x,Y2),X(X2,y),Y(X2,y),X(X2,Y2),Y(X2,Y2),k)},
+    // Couleur du fond : la puce graphique commence l'image par là, sans rien repeindre par-dessus
+    aplat(c){fond=lis(c)},
     beginPath(){P=[];cur=null},closePath(){if(cur){cur.z=true;cur=null}},
     moveTo(x,y){cur=null;pt(x,y)},lineTo(x,y){pt(x,y)},
     rect(x,y,w,h){cur=null;pt(x,y);pt(x+w,y);pt(x+w,y+h);pt(x,y+h);o2.closePath()},
@@ -2399,22 +2407,27 @@ function moteurGL(cv,force){
     arc(x,y,r,s,t){o2.ellipse(x,y,r,r,0,s,t)},
     ellipse(x,y,rx,ry,rot,s,t){const D=Math.min(6.28319,t-s),plein=D>6.28,N=Math.max(6,Math.ceil(Math.max(10,Math.min(64,Math.sqrt(Math.max(rx,ry)*Math.hypot(a,b))*4.2))*D/6.28319)),p=Math.cos(rot),q=Math.sin(rot);
       if(plein)cur=null;for(let i=0;i<(plein?N:N+1);i++){const z=s+D*i/N,k=Math.cos(z)*rx,l=Math.sin(z)*ry;pt(x+k*p-l*q,y+k*q+l*p)}if(plein)o2.closePath()},
-    fill(){lot(blanc);const k=encre(o2.fillStyle);for(const {p} of P){const N=p.length/2;if(N<3)continue;let x=0,y=0;for(let i=0;i<N;i++){x+=p[i*2];y+=p[i*2+1]}x/=N;y/=N;for(let i=0;i<N;i++){const j=(i+1)%N;tri(x,y,p[i*2],p[i*2+1],p[j*2],p[j*2+1],k)}}},
-    ruban(A,B){lot(blanc);const k=encre(o2.fillStyle);for(let i=0;i<A.length-1;i++){const [x,y]=A[i],[p,q]=A[i+1],[r,s]=B[i],[t,u]=B[i+1];tri(X(x,y),Y(x,y),X(p,q),Y(p,q),X(r,s),Y(r,s),k);tri(X(r,s),Y(r,s),X(p,q),Y(p,q),X(t,u),Y(t,u),k)}},
-    stroke(){lot(blanc);const w=o2.lineWidth*Math.sqrt(Math.abs(a*d-b*c))/2;let k=encre(o2.strokeStyle);for(const s of P)trait(s.p,s.z,Math.max(.5,w),k,o2.lineCap)},
+    fill(){lot(null);const k=encre(o2.fillStyle);for(const {p} of P){const N=p.length/2;if(N<3)continue;let x=0,y=0;for(let i=0;i<N;i++){x+=p[i*2];y+=p[i*2+1]}x/=N;y/=N;
+      // Bord poussé d'un demi-point, puis fondu : la distance au bord va de h au milieu à 0 sur le trait
+      const Q=[];for(let i=0;i<N;i++){const a=p[i*2]-x,b=p[i*2+1]-y,l=Math.hypot(a,b)||1;Q.push(p[i*2]+a/l*.5,p[i*2+1]+b/l*.5)}
+      for(let i=0;i<N;i++){const j=(i+1)%N,a=Q[i*2],b=Q[i*2+1],c=Q[j*2],d=Q[j*2+1],l=Math.hypot(c-a,d-b);if(l<.01)continue;v(x,y,0,Math.abs((c-a)*(b-y)-(a-x)*(d-b))/l,k);v(a,b,0,0,k);v(c,d,0,0,k)}}},
+    ruban(A,B){lot(null);const k=encre(o2.fillStyle),m=Math.hypot(c,d)||1,q=.5/m;for(let i=0;i<A.length-1;i++){const [x,y]=A[i],[p,r]=A[i+1],s=B[i][1],t=B[i+1][1],w=(s-y)/2*m+.5,z=(t-r)/2*m+.5;
+      const ax=X(x,y-q),ay=Y(x,y-q),bx=X(p,r-q),by=Y(p,r-q),dx=X(x,s+q),dy=Y(x,s+q),ex=X(p,t+q),ey=Y(p,t+q);v(ax,ay,-w,w,k);v(bx,by,-z,z,k);v(dx,dy,w,w,k);v(dx,dy,w,w,k);v(bx,by,-z,z,k);v(ex,ey,z,z,k)}},
+    stroke(){lot(null);const w=o2.lineWidth*Math.sqrt(Math.abs(a*d-b*c))/2;let k=encre(o2.strokeStyle);for(const s of P)trait(s.p,s.z,Math.max(.35,w),k,o2.lineCap)},
     clip(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const {p} of P)for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}
       if(cut){x0=Math.max(x0,cut[0]);y0=Math.max(y0,cut[1]);x1=Math.min(x1,cut[2]);y1=Math.min(y1,cut[3])}cut=[Math.round(x0),Math.round(y0),Math.round(Math.max(x0,x1)),Math.round(Math.max(y0,y1))]},
     // Une image chargée va tout de suite dans la puce graphique, puis sa copie est rendue à la mémoire
     garde(c){if(perdu)return c;const r={t:envoie(c),width:c.width,height:c.height};c.width=c.height=0;return r},
     oublie(c){if(!c)return;if(c.t){g.deleteTexture(c.t);c.width=0}else{const t=tex.get(c);if(t){g.deleteTexture(t);tex.delete(c)}}},
     fin(){
-      pile.length=0;cut=null;P=[];cur=null;o2.globalAlpha=1;o2.nb=[L.length,n];if(perdu||!n){L=[];n=0;return}
+      pile.length=0;cut=null;P=[];cur=null;o2.globalAlpha=1;o2.nb=[L.length,n];if(perdu){L=[];n=0;return}
       const W=cv.width,H=cv.height;g.viewport(0,0,W,H);// Ne jamais interroger la puce graphique ici (getUniformLocation, getError...) : Safari attendrait qu'elle ait tout fini, à chaque image
-      g.uniform2f(ur,2/W,2/H);g.disable(g.SCISSOR_TEST);
-      g.bufferData(g.ARRAY_BUFFER,F.subarray(0,n*5),g.STREAM_DRAW);let q=null;
+      g.uniform2f(ur,2/W,2/H);g.disable(g.SCISSOR_TEST);g.clearColor(fond[0]/255,fond[1]/255,fond[2]/255,1);g.clear(g.COLOR_BUFFER_BIT);const B=ring[tour=(tour+1)%3];g.bindVertexArray(B.vao);g.bindBuffer(g.ARRAY_BUFFER,B.buf);
+      g.bufferData(g.ARRAY_BUFFER,F.subarray(0,n*PV),g.STREAM_DRAW);let q=null;const lie=[];
       for(let i=0;i<L.length;i++){const l=L[i],m=(i+1<L.length?L[i+1].i:n)-l.i;if(!m)continue;
         if(l.cut!==q){q=l.cut;if(q){g.enable(g.SCISSOR_TEST);g.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1])}else g.disable(g.SCISSOR_TEST)}
-        g.bindTexture(g.TEXTURE_2D,l.t);g.drawArrays(g.TRIANGLES,l.i,m)}
+        for(let u=0;u<l.T.length;u++)if(lie[u]!==l.T[u]){lie[u]=l.T[u];g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,l.T[u])}
+        g.drawArrays(g.TRIANGLES,l.i,m)}
       L=[];n=0;
     }};
   // Le téléphone peut reprendre la puce graphique quand le jeu passe en arrière-plan : tout est rechargé au retour
@@ -2567,7 +2580,7 @@ function drawBeams(){
     cx.rotate(a);cx.lineCap='round';cx.lineJoin='round';cx.fillStyle=c;for(const [k,o] of [[5,.15],[3.4,.24],[2.4,.34]]){cx.globalAlpha=o;gaine(k)}
     cx.globalAlpha=1;
     // Deux brins de lumière s'enroulent autour du rayon : l'un passe derrière, l'autre devant
-    const brin=(s,k,q)=>{cx.strokeStyle=k;cx.lineWidth=q;cx.beginPath();for(let X=0;X<=L*.94;X+=10)cx.lineTo(X,Math.sin(X*.036-T*15+s)*w*(1.05+r*.03)*Math.min(1,X/60)*Math.min(1,(L-X)/120));cx.stroke()};
+    const brin=(s,k,q)=>{cx.strokeStyle=k;cx.lineWidth=q;cx.beginPath();for(let X=0;X<=L*.94;X+=12)cx.lineTo(X,Math.sin(X*.036-T*15+s)*w*(1.05+r*.03)*Math.min(1,X/60)*Math.min(1,(L-X)/120));cx.stroke()};
     if(r>=3){brin(0,dk,w*.3);if(r>=7)brin(2.1,dk,w*.3)}
     cx.fillStyle=dk;gaine(2.05);cx.fillStyle=c;gaine(1.75);cx.fillStyle=li;gaine(1.05);cx.fillStyle='#ffffff';gaine(.62);
     if(r>=3){brin(3.14,li,w*.26);if(r>=7)brin(5.24,r>=10?'#fff3b0':li,w*.24)}
@@ -2676,23 +2689,34 @@ const fxOf=e=>{const {t,r}=wpn(e);return [...(t==='jaderay'?[]:[shotKey(t,r)]),.
 function preload(){needNow().forEach(pate)}
 const preloadNext=()=>{for(const k of ['i_jade','s_coco',...BTN,'o_allumette','o_sequin','o_copeau','o_fil1','o_fil2','sol'+LANDS.indexOf(world(S.s+5))])pate(k)};
 
+// Cinq crans de qualité : finesse de l'image, nombre de particules
+const QUAL=[[2,150],[1.7,120],[1.4,95],[1.2,70],[1,50]];
 function resize(){
   const a=document.getElementById('app').getBoundingClientRect();if(!a.width)return;
-  const k=a.width/660,d=Math.min([2,1.5,1.2][R.low||0],window.devicePixelRatio||1);
+  const k=a.width/660,d=Math.min(QUAL[R.low||0][0],window.devicePixelRatio||1);
   if(Math.abs(k-R.k)>.001)vider();
   R.k=k;R.dpr=d;R.H=a.height/k;cv.width=Math.round(a.width*d);cv.height=Math.round(a.height*d);
   cv.style.width=a.width+'px';cv.style.height=a.height+'px';
   document.documentElement.style.setProperty('--k',k+'px');
   R.top=130;R.WH=R.H/Z;R.cy=(R.top+(R.H-R.top-230)*.6)/Z;
 }
-// Fluidité : on mesure la cadence sur 2 secondes. Trop lente, l'image s'allège d'un cran ; si cela n'aide pas, c'est l'appareil
-// qui se limite lui-même (économie d'énergie), alors on rend la qualité et on n'y touche plus
-const Q={n:0,sum:0,was:0,lock:false};
+// Fluidité : on mesure la cadence par tranches. Trop lente, l'image s'allège de deux crans d'un coup, car l'écran n'affiche qu'à 60, 30 ou 20 :
+// un petit gain ne se verrait pas. Si même le dernier cran n'aide pas, c'est l'appareil qui se limite (chaleur, économie d'énergie) :
+// on rend la qualité et on n'y touche plus. Le cran trouvé est gardé sur l'appareil, et retenté un peu plus haut au lancement suivant
+const Q={n:0,sum:0,was:0,from:0,lock:false};
+function qualite(){
+  const g=box.get('cran');R.low=g===null?(navigator.deviceMemory&&navigator.deviceMemory<=3||R.moteur==='2d'&&location.protocol!=='file:'?2:0):clamp(g-1,0,4);resize();
+}
 function pace(ms){
   if(Q.lock||S.opt.eco||UI.sheet||ms>500||G.time<4)return;
-  Q.sum+=Math.min(ms,120);if(++Q.n<120)return;const m=Q.sum/Q.n;Q.n=Q.sum=0;
-  if(Q.was){if(m>Q.was*.88){R.low--;Q.lock=true;resize()}Q.was=0;return}
-  if(m>21&&(R.low||0)<2){Q.was=m;R.low=(R.low||0)+1;resize()}
+  Q.sum+=Math.min(ms,120);if(++Q.n<90)return;const m=Q.sum/Q.n,l=R.low||0;Q.n=Q.sum=0;
+  const cran=n=>{if(n!==l){R.low=n;resize()}};
+  if(Q.was){
+    if(m<Q.was*.85){Q.was=0;box.set('cran',l);if(m<=20)return}
+    else if(l<4){cran(4);return}
+    else{cran(Q.from);Q.lock=true;return}
+  }
+  if(m>20&&l<4){Q.was=m;Q.from=l;cran(Math.min(4,l+2))}
 }
 const PAS=1200,PLAIN=['#6f9045','#5a5090','#c9d9e6','#c6a771','#73393e','#4f4a74','#2d2140','#4f7f78','#f0dcae','#f3dbe8'];
 const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
@@ -2703,7 +2727,7 @@ function penche(s){
   c.width=Math.ceil(PAS*VX*q)+1;c.height=Math.ceil((h+dy)*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q);g.drawImage(s.c,0,y,w+2/q,h);return s.penche={c,q,top:(y-dy)*q};
 }
 function ground(i){
-  const s=pate('sol'+i);cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH);if(!s)return;
+  const s=pate('sol'+i);if(cx.aplat)cx.aplat(PLAIN[i]);else{cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)}if(!s)return;
   if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb;cx.save();for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){cx.setTransform(q,-VY/VX*q,0,q,toX(n*PAS)*q,toY(n*PAS,0)*q);cx.drawImage(s.c,0,y,w+2/q,h)}cx.restore();return}
   const m=penche(s),q=m.q;
   cx.save();cx.setTransform(1,0,0,1,0,0);
@@ -2712,7 +2736,7 @@ function ground(i){
 }
 // Arène, château, guerre, Pagode : une galette ronde posée sur l'établi
 function clearing(i){
-  const e=pate('etabli'),d=pate('rond'+(i===5?0:i)),x=toX(G.cu),y=toY(G.cu,0),z=(G.rad+45)/500;cx.fillStyle='#8a5a3a';cx.fillRect(0,0,WW,R.WH);
+  const e=pate('etabli'),d=pate('rond'+(i===5?0:i)),x=toX(G.cu),y=toY(G.cu,0),z=(G.rad+45)/500;if(cx.aplat)cx.aplat('#8a5a3a');else{cx.fillStyle='#8a5a3a';cx.fillRect(0,0,WW,R.WH)}
   if(e){const q=Math.max(WW/e.vb[2],R.WH/e.vb[3]);cx.drawImage(e.c,(WW-e.vb[2]*q)/2,(R.WH-e.vb[3]*q)/2,e.vb[2]*q,e.vb[3]*q)}
   if(d)draw(d,x,y,z);if(i===6&&G.hard){cx.fillStyle='rgba(60,8,24,.3)';cx.fillRect(0,0,WW,R.WH)}
 }
@@ -2726,7 +2750,7 @@ function ambient(i,dt){
     cx.save();cx.globalAlpha=.75;cx.translate(a.x,a.y);if(F&&i!==5&&i!==6){cx.rotate(a.p*.5);cx.scale(a.s*.75,a.s*.75);const k=F.c[a.s>.75?0:1],f=once('fe'+F.s+k,44,48,g=>{const q=new Path2D(SHAPE[F.s]);g.lineJoin='round';g.lineWidth=3.6;g.strokeStyle=mix(k,BROWN,.4);g.stroke(q);g.translate(-.8,-1);g.lineWidth=2.4;g.strokeStyle=g.fillStyle=k;g.stroke(q);g.fill(q)});cx.drawImage(f.c,...f.vb);cx.restore();continue}if(i===0){cx.rotate(a.p);cx.beginPath();cx.ellipse(0,0,sz*.45*a.s,sz*.18*a.s,0,0,7)}else{cx.beginPath();cx.arc(0,0,sz*.35*a.s,0,7)}cx.fill();cx.restore()}
 }
 
-const part=o=>{if(R.parts.length<(S.opt.fx?[150,100,60][R.low||0]:60))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
+const part=o=>{if(R.parts.length<(S.opt.fx?QUAL[R.low||0][1]:50))R.parts.push({t:0,vx:0,vy:0,g:0,r:0,vr:0,s:10,life:.5,...o})};
 const text=(x,y,s,c,z=30)=>{if(R.texts.length>7)R.texts.shift();R.texts.push({x:x+rand(-26,26),y:y+rand(-14,14),s:tr(s),c,z:z*1.3,t:0})};
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
@@ -3151,7 +3175,7 @@ function buildHud(){
 }
 const set=(el,t)=>{if(el&&el._t!==t){el._t=t;el.textContent=tr(t)}};
 const cls=(el,c,v)=>{if(el.classList.contains(c)!==!!v)el.classList.toggle(c,!!v)};
-const bump=k=>{const e=$(k==='jade'?'#pj':'#pg');if(!e||e._b>performance.now())return;e._b=performance.now()+240;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')};
+const bump=k=>{const e=$(k==='jade'?'#pj':'#pg');if(!e||e._b>performance.now())return;e._b=performance.now()+400;const s=e.querySelector('svg');if(s.animate)s.animate([{transform:'none'},{transform:'scale(1.3)',offset:.4},{transform:'none'}],220)};
 let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
@@ -4195,8 +4219,8 @@ function gPanel(){
 // L'essai : chaque couche est retirée tour à tour. Ce que l'on gagne sans elle est ce qu'elle coûte
 async function essai(){
   GOD.out=null;GOD.run=true;gScene('farm');gPanel();const at=ms=>new Promise(r=>setTimeout(r,ms)),app=$('#hud'),rien=()=>{},O={drawBeams,drawShot,drawParts,ecrit,ground},T=[];
-  const plain=i=>{cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)};
-  const COU=[['Tout',rien],['Sans boutons',()=>{app.style.display='none'}],['Sans tirs ni effets',()=>{drawBeams=drawShot=drawParts=ecrit=rien}],['Sans décor',()=>{ground=plain}],['Image allégée',()=>{R.low=2;resize()}],['Écran vide',()=>{GOD.vide=true}]];
+  const plain=i=>{if(cx.aplat){cx.aplat(PLAIN[i]);return}cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)};
+  const COU=[['Tout',rien],['Sans boutons',()=>{app.style.display='none'}],['Sans tirs ni effets',()=>{drawBeams=drawShot=drawParts=ecrit=rien}],['Sans décor',()=>{ground=plain}],['Image allégée',()=>{R.low=4;resize()}],['Écran vide',()=>{GOD.vide=true}]];
   const net=()=>{app.style.display='';({drawBeams,drawShot,drawParts,ecrit,ground}=O);GOD.vide=false;if(R.low){R.low=0;resize()}};
   const depart=R.moteur;
   for(const m of ['gl','2d']){
@@ -4309,7 +4333,7 @@ async function neuf(){
     if(v&&v!==window.BUILD&&G.mode==='stage'&&!UI.sheet&&!$('#modal').classList.contains('on')&&mine()&&box.get('maj')!==v){box.set('maj',v);save();location.reload()}}catch(e){}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
-  moteur(box.get('dessin'));NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
+  moteur(box.get('dessin'));qualite();NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
   syncSquad();G.events.length=0;startStage();buildHud();pointer();veillePointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}
@@ -4321,7 +4345,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>

@@ -141,7 +141,7 @@ function drawBeams(){
     cx.rotate(a);cx.lineCap='round';cx.lineJoin='round';cx.fillStyle=c;for(const [k,o] of [[5,.15],[3.4,.24],[2.4,.34]]){cx.globalAlpha=o;gaine(k)}
     cx.globalAlpha=1;
     // Deux brins de lumière s'enroulent autour du rayon : l'un passe derrière, l'autre devant
-    const brin=(s,k,q)=>{cx.strokeStyle=k;cx.lineWidth=q;cx.beginPath();for(let X=0;X<=L*.94;X+=10)cx.lineTo(X,Math.sin(X*.036-T*15+s)*w*(1.05+r*.03)*Math.min(1,X/60)*Math.min(1,(L-X)/120));cx.stroke()};
+    const brin=(s,k,q)=>{cx.strokeStyle=k;cx.lineWidth=q;cx.beginPath();for(let X=0;X<=L*.94;X+=12)cx.lineTo(X,Math.sin(X*.036-T*15+s)*w*(1.05+r*.03)*Math.min(1,X/60)*Math.min(1,(L-X)/120));cx.stroke()};
     if(r>=3){brin(0,dk,w*.3);if(r>=7)brin(2.1,dk,w*.3)}
     cx.fillStyle=dk;gaine(2.05);cx.fillStyle=c;gaine(1.75);cx.fillStyle=li;gaine(1.05);cx.fillStyle='#ffffff';gaine(.62);
     if(r>=3){brin(3.14,li,w*.26);if(r>=7)brin(5.24,r>=10?'#fff3b0':li,w*.24)}

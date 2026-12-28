@@ -49,7 +49,7 @@ function buildHud(){
 }
 const set=(el,t)=>{if(el&&el._t!==t){el._t=t;el.textContent=tr(t)}};
 const cls=(el,c,v)=>{if(el.classList.contains(c)!==!!v)el.classList.toggle(c,!!v)};
-const bump=k=>{const e=$(k==='jade'?'#pj':'#pg');if(!e||e._b>performance.now())return;e._b=performance.now()+240;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')};
+const bump=k=>{const e=$(k==='jade'?'#pj':'#pg');if(!e||e._b>performance.now())return;e._b=performance.now()+400;const s=e.querySelector('svg');if(s.animate)s.animate([{transform:'none'},{transform:'scale(1.3)',offset:.4},{transform:'none'}],220)};
 let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
