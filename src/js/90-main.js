@@ -7,6 +7,7 @@ function elsewhere(){if(parti||mine())return;parti=true;running=false;UI.sheet&&
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
 function pointer(){
   const go=e=>{const r=cv.getBoundingClientRect(),p=fromXY((e.clientX-r.left)/R.k,(e.clientY-r.top)/R.k);return p};
+  addEventListener('pointerdown',()=>{touche=performance.now()},true);
   let down=new Set();
   // Toucher : tir et fringale. Doigt gardé ou glissé : dirige la bande, qui repart seule au relâchement
   let hold=0,at=null,sx=0,sy=0;const steer=()=>{if(at&&!UI.sheet)G.steer={u:at.u-G.cam,v:at.v}};
@@ -36,11 +37,13 @@ function uiEvent(e){
   // Quand un panneau est ouvert, le jade monte dans le compteur sans message par-dessus les armes
   if(e.t==='first'){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');if(!UI.sheet)toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}
 }
-let last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
+let touche=performance.now(),calme=false,last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
 function frame(t){
   if(!running)return;requestAnimationFrame(frame);
-  // Batterie : 60 images par seconde au plus, 30 quand un panneau cache le jeu ou en mode économie
-  if(t-last<(S.opt.eco||UI.sheet?31:14.5))return;
+  // Chaleur et batterie : 60 images par seconde quand on joue, 30 quand un panneau cache le jeu, en mode économie,
+  // ou quand le joueur regarde l'aventure sans toucher l'écran depuis 20 secondes
+  calme=G.mode==='stage'&&!isBoss()&&performance.now()-touche>20000;
+  if(t-last<(S.opt.eco||UI.sheet||calme?31:14.5))return;
   pace(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;

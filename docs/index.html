@@ -32,12 +32,12 @@ button:focus-visible{outline:calc(5*var(--k)) solid #fff;outline-offset:2px}
 .bump svg{animation:bump .22s}@keyframes bump{40%{transform:scale(1.35)}}
 .side{position:absolute;bottom:calc(282*var(--k) + var(--sb));display:flex;flex-direction:column;gap:calc(12*var(--k))}
 .side.l{left:calc(10*var(--k))}.side.r{right:calc(10*var(--k))}
-.dot::after{content:'';position:absolute;right:calc(-9*var(--k));top:calc(-9*var(--k));width:calc(24*var(--k));height:calc(24*var(--k));border-radius:50%;background:#ff4b4b;border:calc(3*var(--k)) solid var(--ed);animation:pop 1s infinite}@keyframes pop{50%{transform:scale(1.2)}}
+.dot::after{content:'';position:absolute;right:calc(-9*var(--k));top:calc(-9*var(--k));width:calc(24*var(--k));height:calc(24*var(--k));border-radius:50%;background:#ff4b4b;border:calc(3*var(--k)) solid var(--ed);animation:pop .8s 3}@keyframes pop{50%{transform:scale(1.2)}}
 .lock{filter:grayscale(1) brightness(.72)}
 #auto{position:absolute;right:calc(146*var(--k));bottom:calc(196*var(--k) + var(--sb));width:calc(114*var(--k));height:calc(52*var(--k));font-size:calc(26*var(--k))}
 #fz{position:absolute;left:calc(24*var(--k));right:calc(276*var(--k));bottom:calc(203*var(--k) + var(--sb));height:calc(36*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(20*var(--k));background:#4a3a66;overflow:hidden}
 #fz i{position:absolute;inset:0;transform-origin:0 0;background:linear-gradient(90deg,#ff8a2a,#ffe066)}#fz b{position:absolute;inset:0;font-weight:400;text-align:center;font-size:calc(24*var(--k));line-height:calc(27*var(--k))}
-#fz.on{animation:shk .12s infinite}@keyframes shk{50%{transform:translate(1px,-1px)}}
+
 #mode{position:absolute;right:calc(20*var(--k));bottom:calc(196*var(--k) + var(--sb));width:calc(114*var(--k));height:calc(52*var(--k));font-size:calc(26*var(--k))}
 #ups{position:absolute;left:calc(18*var(--k));right:calc(18*var(--k));bottom:calc(26*var(--k) + var(--sb));display:grid;grid-template-columns:repeat(3,1fr);gap:calc(14*var(--k))}
 .up{position:relative;height:calc(190*var(--k));border:calc(3*var(--k)) solid var(--ed);border-radius:calc(28*var(--k));box-shadow:0 calc(7*var(--k)) 0 var(--ink);font-size:calc(27*var(--k));padding-top:calc(6*var(--k));touch-action:none}
@@ -2338,7 +2338,7 @@ function bar(x,y,w,h,f,c){cx.fillStyle='rgba(40,22,12,.3)';rr(x-5,y,w+10,h+7,h*.
 // ── 50-render.js
 // Affichage : tout ce qui bouge est dessiné sur un canvas, à partir d'images préparées
 const R={W:660,H:1430,k:1,dpr:1,sp:{},parts:[],texts:[],loot:[],flash:0,amb:[],banner:null,goldPos:[560,130],bossIn:0};
-const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false});
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
 const toX=u=>(u-G.cam)*VX+OX;
@@ -2392,7 +2392,7 @@ function resize(){
 // qui se limite lui-même (économie d'énergie), alors on rend la qualité et on n'y touche plus
 const Q={n:0,sum:0,was:0,lock:false};
 function pace(ms){
-  if(Q.lock||S.opt.eco||UI.sheet||ms>120||G.time<4)return;
+  if(Q.lock||S.opt.eco||UI.sheet||calme||ms>120||G.time<4)return;
   Q.sum+=ms;if(++Q.n<120)return;const m=Q.sum/Q.n;Q.n=Q.sum=0;
   if(Q.was){if(m>Q.was*.88){R.low--;Q.lock=true;resize()}Q.was=0;return}
   if(m>21&&(R.low||0)<2){Q.was=m;R.low=(R.low||0)+1;resize()}
@@ -2799,7 +2799,7 @@ const cls=(el,c,v)=>{if(el.classList.contains(c)!==!!v)el.classList.toggle(c,!!v
 const bump=k=>{const e=$(k==='jade'?'#pj':'#pg');if(!e||e._b>performance.now())return;e._b=performance.now()+240;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')};
 let hudT=0;
 function hud(force){
-  const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
+  const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid');cls($('#hud'),'guerre',G.mode==='guerre');
@@ -3708,6 +3708,7 @@ function elsewhere(){if(parti||mine())return;parti=true;running=false;UI.sheet&&
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
 function pointer(){
   const go=e=>{const r=cv.getBoundingClientRect(),p=fromXY((e.clientX-r.left)/R.k,(e.clientY-r.top)/R.k);return p};
+  addEventListener('pointerdown',()=>{touche=performance.now()},true);
   let down=new Set();
   // Toucher : tir et fringale. Doigt gardé ou glissé : dirige la bande, qui repart seule au relâchement
   let hold=0,at=null,sx=0,sy=0;const steer=()=>{if(at&&!UI.sheet)G.steer={u:at.u-G.cam,v:at.v}};
@@ -3737,11 +3738,13 @@ function uiEvent(e){
   // Quand un panneau est ouvert, le jade monte dans le compteur sans message par-dessus les armes
   if(e.t==='first'){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');if(!UI.sheet)toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}
 }
-let last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
+let touche=performance.now(),calme=false,last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
 function frame(t){
   if(!running)return;requestAnimationFrame(frame);
-  // Batterie : 60 images par seconde au plus, 30 quand un panneau cache le jeu ou en mode économie
-  if(t-last<(S.opt.eco||UI.sheet?31:14.5))return;
+  // Chaleur et batterie : 60 images par seconde quand on joue, 30 quand un panneau cache le jeu, en mode économie,
+  // ou quand le joueur regarde l'aventure sans toucher l'écran depuis 20 secondes
+  calme=G.mode==='stage'&&!isBoss()&&performance.now()-touche>20000;
+  if(t-last<(S.opt.eco||UI.sheet||calme?31:14.5))return;
   pace(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;

@@ -44,7 +44,7 @@ const cls=(el,c,v)=>{if(el.classList.contains(c)!==!!v)el.classList.toggle(c,!!v
 const bump=k=>{const e=$(k==='jade'?'#pj':'#pg');if(!e||e._b>performance.now())return;e._b=performance.now()+240;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')};
 let hudT=0;
 function hud(force){
-  const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
+  const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid');cls($('#hud'),'guerre',G.mode==='guerre');

@@ -1,6 +1,6 @@
 // Affichage : tout ce qui bouge est dessiné sur un canvas, à partir d'images préparées
 const R={W:660,H:1430,k:1,dpr:1,sp:{},parts:[],texts:[],loot:[],flash:0,amb:[],banner:null,goldPos:[560,130],bossIn:0};
-const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false});
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
 const toX=u=>(u-G.cam)*VX+OX;
@@ -54,7 +54,7 @@ function resize(){
 // qui se limite lui-même (économie d'énergie), alors on rend la qualité et on n'y touche plus
 const Q={n:0,sum:0,was:0,lock:false};
 function pace(ms){
-  if(Q.lock||S.opt.eco||UI.sheet||ms>120||G.time<4)return;
+  if(Q.lock||S.opt.eco||UI.sheet||calme||ms>120||G.time<4)return;
   Q.sum+=ms;if(++Q.n<120)return;const m=Q.sum/Q.n;Q.n=Q.sum=0;
   if(Q.was){if(m>Q.was*.88){R.low--;Q.lock=true;resize()}Q.was=0;return}
   if(m>21&&(R.low||0)<2){Q.was=m;R.low=(R.low||0)+1;resize()}
