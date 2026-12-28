@@ -153,7 +153,7 @@ function moveSquad(dt){
       }
       const t=p.goal,w=eqOf(p.i)?wpn(eqOf(p.i)).t:'sarbacane';
       if(t){
-        const d=(t.boss?Math.max(235,REACH[w]+70):REACH[w])*p.far;
+        const d=(t.boss?Math.max(365,REACH[w]+160):REACH[w])*p.far;
         gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;
         // Dans l'arène, il tire depuis l'intérieur de la clairière, où que soit le bambou
         if(G.round){const b=Math.atan2(m.v*.4-t.v,G.cu*.6+m.u*.4-t.u)+p.arc*.7;gu=t.u+Math.cos(b)*d*.8;gv=t.v+Math.sin(b)*d*.8}
@@ -168,7 +168,7 @@ function moveSquad(dt){
     if(!G.round){gu=clamp(gu,G.cam-330,G.cam+520);gv=clamp(gv,VMIN,VMAX)}
     // Écart entre pandas et contournement des bambous
     let pu=0,pv=0;
-    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<128){const k=(128-d)/128;pu+=du/d*k*330;pv+=(dv/d||(n%2?1:-1))*k*330}}
+    for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<172){const k=(172-d)/172;pu+=du/d*k*430;pv+=(dv/d||(n%2?1:-1))*k*430}}
     for(const t of L)if(!t.mob){const du=p.u-t.u,dv=p.v-t.v,d=Math.hypot(du,dv)||1,min=t.r+30;if(d<min+26){const k=(min+26-d)/26;pu+=du/d*k*230;pv+=dv/d*k*230}}
     // On contourne le château, on ne le traverse pas
     if(G.mode==='hunt'){const a=p.u-G.cu,b=p.v,l=Math.hypot(a,b)||1;if(l<165){const k=(165-l)/60*420;pu+=a/l*k;pv+=b/l*k}if(l<240&&((gu-G.cu)*a+gv*b)<0){const q=(gu-G.cu)*-b+gv*a>0?1:-1;pu+=-b/l*q*300;pv+=a/l*q*300}}

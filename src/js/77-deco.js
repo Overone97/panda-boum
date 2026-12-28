@@ -1,6 +1,6 @@
 // Écran des décorations et ouverture des coffres
 const decoPic=d=>{
-  if(d.k==='decor')return `<svg viewBox="-175 -290 350 330" class="dv">${rich(CASTLE_SVG+DECOSVG[d.id]())}</svg>`;
+  if(d.k==='decor')return `<svg viewBox="-175 -290 350 330" class="dv">${pateImg('castle')+pateImg('dc_'+d.id)}</svg>`;
   if(d.k==='danse')return `<div class="dn d-${d.id}">${pandaPic(S.wear[0],62)}</div>`;
   if(d.k==='cadre')return `<div class="fr f-${d.id}">${pandaPic(S.wear[0],74)}</div>`;
   if(d.k==='titre')return `<div class="ti">${icon('rang')}</div>`;

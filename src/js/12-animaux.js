@@ -20,4 +20,4 @@ const PETART=[
  ()=>P('M-30 -30Q-66 -48 -58 -70Q-40 -66 -24 -48Z','#d9484f',4)+P('M30 -30Q66 -48 58 -70Q40 -66 24 -48Z','#d9484f',4)+P('M-18 -56L-26 -84L-4 -62ZM18 -56L26 -84L4 -62Z','#f7c948',4)+pB('#2ea58c')+belly('#ffe9a8')+pE(14,-40)+C(-5,-28,2,INK,0)+C(5,-28,2,INK,0)+pM(-23)+pC(-28),
  ()=>[0,1,2,3,4,5,6,7].map(i=>C(Math.cos(i*.785)*32,-36+Math.sin(i*.785)*30,15,'#f5b52e')).join('')+pB('#fff1b8',58,32)+pE(12,-38)+P('M-7 -33H7L0 -25Z','#e8334f',3)+pM(-23)+P('M-10 -62L0 -82L10 -62Z','#e8334f',4)+pC(-26)];
 const petSVG=r=>`<ellipse cx="0" cy="3" rx="36" ry="7" fill="${INK}" opacity=".18"/>`+PETART[r]();
-const petPic=(r,w=80)=>`<svg viewBox="-82 -108 164 120" style="width:${w}%;height:auto" aria-hidden="true">${rich(petSVG(r))}</svg>`;
+const petPic=(r,w=80)=>`<svg viewBox="-82 -108 164 120" style="width:${w}%;height:auto" aria-hidden="true"><g transform="scale(1.613)">${pateImg('pet'+r)}</g></svg>`;

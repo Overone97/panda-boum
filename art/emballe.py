@@ -1,0 +1,22 @@
+# Prépare les images pour le jeu : ombre nettoyée, bords coupés, WebP, et la carte src/js/01-carte.js (nom, boîte en unités du jeu)
+import json,glob,os,hashlib,re;import numpy as np
+from PIL import Image
+from multiprocessing import Pool
+RAW='/home/user/raw/';D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/');OUT=D+'pate/'
+OK=re.compile(r'^(p_|w_|s_|e_|g_|o_|b_|dg_|tree|i_|pet|d\d|dc_|steamer|castle|ally|cook|rond|ui_)')
+def un(f):
+    k=os.path.basename(f)[:-5];b=json.load(open(f));I=Image.open(RAW+k+'.png').convert('RGBA');A=np.asarray(I).copy();a=A[...,3].astype('f');H,W=a.shape
+    if k[0] in 'pbdtcar' and not k.startswith(('pet','dc_','d1','d2','d3','d4','d5','d6','d7','d8','d9','d0')):
+        # Le sol d'ombre laisse un voile : on l'enlève, et l'ombre s'éteint avant le bord
+        v=np.percentile(np.r_[a[0],a[-1],a[:,0],a[:,-1]],60)+3;a=np.clip((a-v)/(255-v)*255,0,255);y,x=np.mgrid[0:H,0:W];e=np.minimum.reduce([x,y,W-1-x,H-1-y])/(.07*W);so=(A[...,:3].max(-1)<40);a=np.where(so,a*np.clip(e,0,1)*.85,a)
+    a[a<4]=0;A[...,3]=a.astype('u1');ys,xs=np.where(a>0);x0,x1,y0,y1=max(0,xs.min()-1),min(W,xs.max()+2),max(0,ys.min()-1),min(H,ys.max()+2);I=Image.fromarray(A[y0:y1,x0:x1]);q=b['w']/W
+    o=OUT+k+'.webp';I.save(o,quality=84,method=6,alpha_quality=88);h=hashlib.sha1(open(o,'rb').read()).hexdigest()[:6];r=lambda v:round(v,1);return k,[r(b['x']+x0*q),r(b['y']+y0*q),r((x1-x0)*q),r((y1-y0)*q),h]
+if __name__=='__main__':
+    os.makedirs(OUT,exist_ok=True);F=[f for f in sorted(glob.glob(RAW+'*.json')) if OK.match(os.path.basename(f)) and os.path.exists(f[:-5]+'.png')]
+    with Pool(3) as p:M=dict(p.map(un,F))
+    for f in sorted(glob.glob(RAW+'sol?.png'))+[RAW+'etabli.png']:
+        if not os.path.exists(f):continue
+        k=os.path.basename(f)[:-4];o=OUT+k+'.webp';Image.open(f).convert('RGB').save(o,quality=80,method=6);h=hashlib.sha1(open(o,'rb').read()).hexdigest()[:6]
+        M[k]=[0,-1480,1044,2900,h] if k!='etabli' else [0,0,1040,2340,h]
+    open(D+'js/01-carte.js','w').write('// Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu\nconst PATE='+json.dumps(M,separators=(',',':'))+';\n')
+    s={k:os.path.getsize(OUT+k+'.webp') for k in M};print(len(M),'images',round(sum(s.values())/1024),'Ko');print(sorted(((v//1024,k) for k,v in s.items()),reverse=True)[:14])

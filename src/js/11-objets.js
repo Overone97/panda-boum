@@ -1,9 +1,10 @@
 // Décors, armes, boss et icônes, dessinés en SVG
 const weaponArt=k=>{const [t,r]=k.split('_');return `<g transform="translate(100 168) rotate(-12.6)">${WEAPONS[t](+r||0)}</g>`};
 const wrap=(vb,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}">${s}</svg>`;
-const icon=(k,size=40)=>`<svg viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true">${ICONS[k]}</svg>`;
-const weaponIcon=(k,size=76)=>`<svg viewBox="22 100 188 122" style="overflow:visible" width="${size}" height="${size*.63}" aria-hidden="true">${rich(weaponArt(k))}</svg>`;
-const pandaIcon=(k,size=80,w)=>`<svg viewBox="-34 -48 268 284" width="${size}" height="${size*1.06}" aria-hidden="true">${rich(panda({...SK[k][1],...(w?{weapon:w,front:''}:{})}))}</svg>`;
+// Images en pâte dans les menus : même cadre SVG qu'avant, l'image sculptée dedans
+const icon=(k,size=40)=>`<svg viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true">${pateImg('i_'+k)||ICONS[k]}</svg>`;
+const weaponIcon=(k,size=76)=>{const b=PATE['w_'+k]||PATE.w_sarbacane_0,x=b[0]+b[2]/2,y=b[1]+b[3]/2;return `<svg viewBox="${x-66} ${y-41.6} 132 83.2" style="overflow:visible" width="${size}" height="${size*.63}" aria-hidden="true">${pateImg('w_'+k)}</svg>`};
+const pandaIcon=(k,size=80,w)=>`<svg viewBox="-98 -186 196 208" width="${size}" height="${size*1.06}" aria-hidden="true">${pateImg('p_'+k)}${w?`<g transform="translate(6 -36) rotate(-12)">${pateImg('w_'+w)}</g>`:''}</svg>`;
 
 // Bambou géant d'un monde : [tige, reflet, nœud, feuille]
 function bambooSVG(c,extra){

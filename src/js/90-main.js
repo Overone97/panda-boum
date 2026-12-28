@@ -47,10 +47,11 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   syncSquad();G.events.length=0;startStage();buildHud();pointer();
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}
-  preload();const all=()=>{const v=Object.values(R.sp);return v.filter(s=>s.c).length/v.length},t0=performance.now();
-  while(all()<1&&performance.now()-t0<4000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
+  // Écran de démarrage : on attend les images du premier écran, 9 secondes au plus si le réseau est lent
+  preload();const N=needNow(),all=()=>N.filter(k=>R.sp[k]&&(R.sp[k].c||R.sp[k].ko)).length/N.length,t0=performance.now();
+  while(all()<1&&performance.now()-t0<9000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
   $('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),360);
-  place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
+  setTimeout(preloadNext,1500);place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}

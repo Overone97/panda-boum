@@ -45,7 +45,7 @@ async function guildDo(f,a,good){
 const mini=(t,hp)=>`<div class="team">${t.map((f,i)=>`<div class="tm ${hp&&hp[i]<=0?'ko':''}" style="background:${TIERBG[SKIN[f.s].t-1]}">${clsIcon(clsOf(f.w))}${pandaPic(f.s,78)}<div>${weaponPic(f.w,74)}</div><em>${f.l+10}</em>${hp?`<span class="pb"><i style="width:${hp[i]/(duelPow(f.l)*4)*100}%"></i></span>`:''}</div>`).join('')}</div>`;
 const RULE3=`<div class="stat tri3"><span>${[0,1,2].map(c=>clsIcon(c)+CLS[c]).join('</span><span>')}</span></div>`;
 function mapHtml(w){
-  const def=UI.wside&&!w.trial,l=def?w.mine:w.theirs,bam=rich(bambooSVG(WORLDS[0].bam,WORLDS[0].ex)),path=(a,b,o)=>`<path d="M${ZXY[a]}Q${(ZXY[a][0]+ZXY[b][0])/2+(ZXY[a][0]<310?-26:26)} ${(ZXY[a][1]+ZXY[b][1])/2} ${ZXY[b]}" class="${o?'op':''}"/>`;
+  const def=UI.wside&&!w.trial,l=def?w.mine:w.theirs,bam=pateImg('tree0_2'),path=(a,b,o)=>`<path d="M${ZXY[a]}Q${(ZXY[a][0]+ZXY[b][0])/2+(ZXY[a][0]<310?-26:26)} ${(ZXY[a][1]+ZXY[b][1])/2} ${ZXY[b]}" class="${o?'op':''}"/>`;
   const art=z=>z<2?`<g transform="scale(1.35)">${TORII}</g>`:z<4?[-44,34,-6].map((x,i)=>`<g transform="translate(${x},${46+i*8}) scale(${.5+i*.06})">${bam}</g>`).join(''):`<g transform="scale(2.7)">${ICONS.pagode}</g>`;
   return `<div class="wmap ${def?'def':''}"><svg viewBox="0 0 620 570"><defs><radialGradient id="wsol" cy=".4"><stop stop-color="#b9dd7a"/><stop offset="1" stop-color="#7fb24e"/></radialGradient></defs>
    <path d="M60 150Q90 30 310 26Q540 30 566 160Q600 300 580 440Q560 552 310 552Q60 552 40 440Q14 290 60 150Z" fill="#5a4a7e" transform="translate(0,16)"/><path d="M60 150Q90 30 310 26Q540 30 566 160Q600 300 580 440Q560 552 310 552Q60 552 40 440Q14 290 60 150Z" fill="url(#wsol)" stroke="#2a1626" stroke-width="5"/>
