@@ -61,7 +61,7 @@ async function essai(){
   const S2={};for(const k of ['eveil','chasse']){$('#gods').textContent=GSC[k];gScene(k);await at(2500);GOD.m=[];await at(2000);S2[k]=gMoy(GOD.m);GOD.m=null}
   GOD.res={T,S2,best,depart};GOD.run=false;gScene('farm');
   // L'écran vide dit ce que le téléphone permet : s'il est lui-même à 30, ce n'est pas le dessin qui freine
-  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=(best==='gl'?a:b).fps,dit=vide<45?`Ton iPhone bloque lui-même à ${Math.round(vide)} : chaleur ou mode économie d'énergie`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
+  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=(best==='gl'?a:b).fps,dit=vide<45?`Ton téléphone bloque lui-même à ${Math.round(vide)} images, même écran vide`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
   GOD.out=`<b>${Math.round(fps)} images/s</b>${dit}<br>Dessin gardé : ${best==='gl'?'nouveau':'ancien'}<table><tr><th>Images par seconde</th><th>Nouveau</th><th>Ancien</th></tr>${T.map(r=>`<tr><td>${r.n}</td><td>${c(r.gl)}</td><td>${c(r['2d'])}</td></tr>`).join('')}${Object.keys(S2).map(k=>`<tr><td>${GSC[k]}</td><td colspan="2" style="text-align:center">${Math.round(S2[k].fps)}</td></tr>`).join('')}</table><small>Économie de batterie du jeu : ${GOD.eco?'OUI, donc 30 au plus en partie normale':'non'}</small><small>v${VERSION} · ${mesures()}</small><small>Fais une capture de cet écran</small>`;gPanel();
 }
 Object.assign(EN,{'God mode':'God mode','Sauvegarde en cours, réessaie':'Saving, try again'});

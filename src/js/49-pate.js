@@ -1,10 +1,13 @@
 // Pâte à modeler : les images sculptées, les tirs et les explosions animées image par image.
 // PATE (01-carte.js) donne la boîte de chaque image en unités du jeu ; l'origine est le pied, la main ou le centre de l'objet.
 // Charge une image une seule fois, à la taille exacte de l'écran. Rend null tant qu'elle n'est pas prête
+const FILE=[];
+function file(f){FILE.push(f);if(FILE.length>1)return;const va=()=>{const t0=performance.now();do{const f=FILE[0];try{f()}finally{FILE.shift()}}while(FILE.length&&performance.now()-t0<4);if(FILE.length)setTimeout(va,document.querySelector('#boot')||document.hidden?0:16)};va()}
 function pate(k){
   let s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}k=cousin(k);s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}const b=PATE[k];if(!b)return null;
   s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400)menage();const img=new Image();img.decoding='async';
-  img.onload=()=>{const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)};
+  // Le décodage se fait à l'écart, puis une seule grande image par affichage entre dans la puce graphique : pas d'à-coup en plein jeu
+  img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard
   img.onerror=()=>{s.ko=1;setTimeout(()=>{if(R.sp[k]===s)delete R.sp[k]},4000)};img.src=pateUrl(k);return null;
 }

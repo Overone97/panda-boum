@@ -4,7 +4,7 @@
 // ruban() remplit une bande ondulée. Un dessin plus riche se peint une fois avec once() (49-pate.js), puis se pose comme une image.
 // Sans vraie puce graphique (vieil ordinateur), le navigateur la simule très lentement : on refuse, sauf si « force » le demande
 function moteurGL(cv,force){
-  const o={alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
+  const o={alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
   const NU=8,PV=6;let prog,ring,tour=0,ur,MAXV=1<<15,F=new Float32Array(MAXV*PV),U=new Uint32Array(F.buffer),n=0,L=[],tex=new Map(),perdu=false;
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x};
   function init(){

@@ -69,7 +69,7 @@ function resize(){
 }
 // Fluidité : on mesure la cadence par tranches. Trop lente, l'image s'allège de deux crans d'un coup, car l'écran n'affiche qu'à 60, 30 ou 20 :
 // un petit gain ne se verrait pas. Si même le dernier cran n'aide pas, c'est l'appareil qui se limite (chaleur, économie d'énergie) :
-// on rend la qualité et on n'y touche plus. Le cran trouvé est gardé sur l'appareil, et retenté un peu plus haut au lancement suivant
+// on revient presque à la pleine qualité, un cran plus léger pour l'aider à refroidir, et on n'y touche plus. Le cran trouvé est gardé sur l'appareil, et retenté un peu plus haut au lancement suivant
 const Q={n:0,sum:0,was:0,from:0,lock:false};
 function qualite(){
   const g=box.get('cran');R.low=g===null?(navigator.deviceMemory&&navigator.deviceMemory<=3||R.moteur==='2d'&&location.protocol!=='file:'?2:0):clamp(g-1,0,4);resize();
@@ -81,7 +81,7 @@ function pace(ms){
   if(Q.was){
     if(m<Q.was*.85){Q.was=0;box.set('cran',l);if(m<=20)return}
     else if(l<4){cran(4);return}
-    else{cran(Q.from);Q.lock=true;return}
+    else{cran(Math.max(Q.from,1));Q.lock=true;return}
   }
   if(m>20&&l<4){Q.was=m;Q.from=l;cran(Math.min(4,l+2))}
 }

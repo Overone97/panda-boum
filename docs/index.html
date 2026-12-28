@@ -362,7 +362,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .nuit,.nuit body{background:#000}
 /* Les petits dragons, dans le panneau du château */
 .foes svg{width:calc(112*var(--k));height:calc(104*var(--k));flex:none}.foes .off svg{filter:brightness(0) opacity(.28)}
-</style><script>window.BUILD='c519347eda'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='b4673c7b5c'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -395,7 +395,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.27';                                 // affichée en bas des réglages
+const VERSION='0.28';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -2331,7 +2331,7 @@ function eveilEnd(){const b=G.trees.find(t=>t.boss);G.over={kind:'eveil',win:G.l
 // ruban() remplit une bande ondulée. Un dessin plus riche se peint une fois avec once() (49-pate.js), puis se pose comme une image.
 // Sans vraie puce graphique (vieil ordinateur), le navigateur la simule très lentement : on refuse, sauf si « force » le demande
 function moteurGL(cv,force){
-  const o={alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
+  const o={alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
   const NU=8,PV=6;let prog,ring,tour=0,ur,MAXV=1<<15,F=new Float32Array(MAXV*PV),U=new Uint32Array(F.buffer),n=0,L=[],tex=new Map(),perdu=false;
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x};
   function init(){
@@ -2443,10 +2443,13 @@ function moteurGL(cv,force){
 // Pâte à modeler : les images sculptées, les tirs et les explosions animées image par image.
 // PATE (01-carte.js) donne la boîte de chaque image en unités du jeu ; l'origine est le pied, la main ou le centre de l'objet.
 // Charge une image une seule fois, à la taille exacte de l'écran. Rend null tant qu'elle n'est pas prête
+const FILE=[];
+function file(f){FILE.push(f);if(FILE.length>1)return;const va=()=>{const t0=performance.now();do{const f=FILE[0];try{f()}finally{FILE.shift()}}while(FILE.length&&performance.now()-t0<4);if(FILE.length)setTimeout(va,document.querySelector('#boot')||document.hidden?0:16)};va()}
 function pate(k){
   let s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}k=cousin(k);s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}const b=PATE[k];if(!b)return null;
   s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400)menage();const img=new Image();img.decoding='async';
-  img.onload=()=>{const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)};
+  // Le décodage se fait à l'écart, puis une seule grande image par affichage entre dans la puce graphique : pas d'à-coup en plein jeu
+  img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard
   img.onerror=()=>{s.ko=1;setTimeout(()=>{if(R.sp[k]===s)delete R.sp[k]},4000)};img.src=pateUrl(k);return null;
 }
@@ -2705,7 +2708,7 @@ function resize(){
 }
 // Fluidité : on mesure la cadence par tranches. Trop lente, l'image s'allège de deux crans d'un coup, car l'écran n'affiche qu'à 60, 30 ou 20 :
 // un petit gain ne se verrait pas. Si même le dernier cran n'aide pas, c'est l'appareil qui se limite (chaleur, économie d'énergie) :
-// on rend la qualité et on n'y touche plus. Le cran trouvé est gardé sur l'appareil, et retenté un peu plus haut au lancement suivant
+// on revient presque à la pleine qualité, un cran plus léger pour l'aider à refroidir, et on n'y touche plus. Le cran trouvé est gardé sur l'appareil, et retenté un peu plus haut au lancement suivant
 const Q={n:0,sum:0,was:0,from:0,lock:false};
 function qualite(){
   const g=box.get('cran');R.low=g===null?(navigator.deviceMemory&&navigator.deviceMemory<=3||R.moteur==='2d'&&location.protocol!=='file:'?2:0):clamp(g-1,0,4);resize();
@@ -2717,7 +2720,7 @@ function pace(ms){
   if(Q.was){
     if(m<Q.was*.85){Q.was=0;box.set('cran',l);if(m<=20)return}
     else if(l<4){cran(4);return}
-    else{cran(Q.from);Q.lock=true;return}
+    else{cran(Math.max(Q.from,1));Q.lock=true;return}
   }
   if(m>20&&l<4){Q.was=m;Q.from=l;cran(Math.min(4,l+2))}
 }
@@ -4236,7 +4239,7 @@ async function essai(){
   const S2={};for(const k of ['eveil','chasse']){$('#gods').textContent=GSC[k];gScene(k);await at(2500);GOD.m=[];await at(2000);S2[k]=gMoy(GOD.m);GOD.m=null}
   GOD.res={T,S2,best,depart};GOD.run=false;gScene('farm');
   // L'écran vide dit ce que le téléphone permet : s'il est lui-même à 30, ce n'est pas le dessin qui freine
-  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=(best==='gl'?a:b).fps,dit=vide<45?`Ton iPhone bloque lui-même à ${Math.round(vide)} : chaleur ou mode économie d'énergie`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
+  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=(best==='gl'?a:b).fps,dit=vide<45?`Ton téléphone bloque lui-même à ${Math.round(vide)} images, même écran vide`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
   GOD.out=`<b>${Math.round(fps)} images/s</b>${dit}<br>Dessin gardé : ${best==='gl'?'nouveau':'ancien'}<table><tr><th>Images par seconde</th><th>Nouveau</th><th>Ancien</th></tr>${T.map(r=>`<tr><td>${r.n}</td><td>${c(r.gl)}</td><td>${c(r['2d'])}</td></tr>`).join('')}${Object.keys(S2).map(k=>`<tr><td>${GSC[k]}</td><td colspan="2" style="text-align:center">${Math.round(S2[k].fps)}</td></tr>`).join('')}</table><small>Économie de batterie du jeu : ${GOD.eco?'OUI, donc 30 au plus en partie normale':'non'}</small><small>v${VERSION} · ${mesures()}</small><small>Fais une capture de cet écran</small>`;gPanel();
 }
 Object.assign(EN,{'God mode':'God mode','Sauvegarde en cours, réessaie':'Saving, try again'});
@@ -4292,10 +4295,11 @@ function mesure(ms){
 const cadence=()=>['a','c'].map(k=>{const f=FL[k];return f.n<30?'-':`${Math.round(1000/(f.ms/f.n))} · ${(f.js/f.n).toFixed(1)} · ${Math.round(f.l/f.n*100)}% · ${Math.round(f.pire)}`}).join(' | ')+` · ${R.low||0}`;
 function frame(t){
   if(!running||VEI.on)return;requestAnimationFrame(frame);
-  // Chaleur et batterie : 60 images par seconde quand on joue, 30 quand un panneau cache le jeu ou en mode économie
-  if(t-last<(S.opt.eco||UI.sheet?30:12))return;
-  const deb=performance.now();mesure(t-last);
-  pace(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  // Chaleur et batterie : 60 images par seconde quand on joue (90 sur un écran 90 Hz, une image sur deux à 120 Hz), 30 quand un panneau
+  // cache le jeu ou en mode économie, 10 derrière une fenêtre, où tout est arrêté
+  const fige=$('#modal').classList.contains('on');
+  if(t-last<(fige?95:S.opt.eco||UI.sheet?30:10))return;
+  const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}

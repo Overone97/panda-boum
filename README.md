@@ -65,3 +65,4 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 - Une image part en une douzaine d'envois : huit images par lot, bords des formes unies adoucis dans le shader (pas d'antialias de la page), fond posé par `cx.aplat()`. Ne jamais interroger la puce graphique pendant une image.
 - Qualité automatique : `QUAL` et `pace()` (`50-render.js`), test `tools/qualite.mjs`.
 - God mode PROVISOIRE : `src/js/85-dieu.js`, `tools/dieu.mjs` et le bouton `data-a="dieu"` des Réglages. À retirer d'un bloc.
+- Chargement, mémoire, fuites : `node tools/charge.mjs`.
