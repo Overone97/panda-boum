@@ -15,10 +15,13 @@ function buildHud(){
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
   <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-fete" data-p="fete"></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Amis')}</div>
-  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
+  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}<button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button></div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
-  on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
+  on($('#exit'),()=>{sfx('ui');
+    if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
+    startStage();hud(true)});
+  on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
@@ -43,7 +46,7 @@ function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
-  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'guerre',G.mode==='guerre');
+  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid');cls($('#hud'),'guerre',G.mode==='guerre');
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
   set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?(G.duel&&G.duel.r.spar?'Duel amical':'Guerre de territoire'):G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
@@ -57,17 +60,17 @@ function hud(force){
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
-  {const b=$('#b-fete'),f=S.max>=2&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
+  {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-pagode'),'lock',S.max<PAG.from);cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
-  cls($('#b-renaissance'),'lock',S.max<RULES.rebirthAt);
+  
   cls($('#b-raid'),'dot',S.max>=9&&(S.raidN<RULES.raidDay||WEEKLY.some((_,i)=>weekReady(i)))&&!flat);cls($('#b-arene'),'dot',arenaReady()&&!flat);
   cls($('#b-renaissance'),'dot',Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.farm&&S.s>=RULES.rebirthAt);
-  tuto();
+  news();tuto();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
@@ -80,17 +83,18 @@ const pairs=()=>{const n={};return S.bag.some(k=>k&&!isYY(k)&&wpn(k).r<RAR.lengt
 const STEPS=[
  ['tir',()=>1,()=>S.taps>=8||S.tuto>0,'Tape l\'écran pour tirer plus vite !'],
  ['force',()=>S.gold>=upCost('p'),()=>S.tuto>1,'Rends ton panda plus fort','.up[data-k=p]'],
+ ['but',()=>S.tuto>1,()=>S.max>0,'Coupe tous les bambous pour passer à l\'étape suivante'],
  ['coffre',()=>S.max>=1&&crateReady(),()=>S.crateAt>0,'Une arme gratuite t\'attend !','#b-armes'],
+ ['vitesse',()=>S.max>=1&&S.gold>=upCost('v'),()=>S.lv.v>1,'Vitesse : tes pandas tirent plus vite','.up[data-k=v]'],
+ ['recolte',()=>S.max>=2&&S.gold>=upCost('r'),()=>S.lv.r>1,'Récolte : chaque bambou rapporte plus','.up[data-k=r]'],
  ['doigt',()=>S.max>=2,()=>S.tuto4,'Garde le doigt appuyé pour diriger ta bande'],
  ['arene',()=>arenaReady(),()=>S.arena>1,'Nettoie une arène pour gagner du jade','#b-arene'],
  ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre une arme','#b-armes'],
  ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
+ ['bande',()=>squad()>1,()=>squad()>2,'Chaque arme équipée amène un panda dans ta bande'],
  ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
- ['skin',()=>S.max>=4&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
- ['chateau',()=>S.max>=7,()=>S.hunt>1,'Viens défendre le château','#b-chasse'],
- ['pagode',()=>S.max>=PAG.from,()=>S.pagMax[0]>0,'La Pagode est ouverte : grimpe le plus haut possible','#b-pagode'],
- ['ami',()=>S.max>=10,()=>Object.keys(S.gT).length>0||(NET.board||[]).length>1,'Invite un ami : son panda viendra t\'aider','#b-rang'],
- ['mine',()=>S.max>=8,()=>S.mine>0||S.mineN>0,'La mine ouvre 2 fois par jour : choisis ton moment','#b-mine'],
+ ['skin',()=>isOpen('skins')&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
+ ['ami',()=>isOpen('rang'),()=>Object.keys(S.gT).length>0||(NET.board||[]).length>1,'Invite un ami : son panda viendra t\'aider','#b-rang'],
  ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];
 let tipT=0,tipK='';
 function tuto(){
@@ -108,9 +112,8 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={pagode:[PAG.from,'Atteins l\'étape 3-3 pour ouvrir la Pagode'],rang:[7,'Atteins l\'étape 2-3 pour retrouver tes amis'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
-  if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
+  if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
@@ -202,7 +205,7 @@ const SHEETS={
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
   ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
  mine(){const left=RULES.mineDay-S.mineN,n=mineStart();return ['Mine de jade',`<div class="body"><div class="hero" style="background:linear-gradient(${CAVE.far},${CAVE.ground})"><svg viewBox="-72 -118 144 130" style="width:36%">${CRYSTAL}</svg><b class="o">Avec ta force actuelle : galerie ${n}</b><span class="o">Record : galerie ${S.mine}</span></div>
-  <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>1 de plus à chaque galerie nettoyée</div></div>
+  <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>${RULES.mineStep} de plus à chaque galerie nettoyée</div></div>
   <div class="row">${icon('bambou')}<div><b>Beaucoup de bambou doré</b>chaque galerie en donne plus que la précédente</div></div>
   <p>Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.</p>
   <div style="text-align:center"><button class="btn ${left>0?'g':'no'}" data-a="mine">Creuser · ${left}/${RULES.mineDay} aujourd'hui</button></div></div>`]},
@@ -269,7 +272,7 @@ const ACT={
  opt(k){S.opt[k]=!S.opt[k];volumes();sfx('ui');drawSheet()},
  wipe(){modal('<h2>Tout effacer ?</h2><p>Tu perdras tes skins, tes armes et ta progression. C\'est définitif.</p>',[['Garder ma partie','g'],['Effacer','r',()=>{store.clear();loadState();G.pandas=[];G.time=0;closeSheet();syncSquad();startStage();save()}]])}
 };
-const openSheetSafe=k=>{if(!LOCKS[k]||S.max>=LOCKS[k][0])openSheet(k)};
+const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
 function modal(html,btns){
   if($('#modal').classList.contains('on')){modalQ.push([html,btns]);return}

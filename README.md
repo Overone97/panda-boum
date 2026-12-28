@@ -38,3 +38,6 @@ Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami
 
 ## Communauté (v0.17)
 `80-communaute.js` : profil, demandes d'ami, duel amical, classement général et des guildes. Migration 018 : 100 joueurs fictifs dans 8 guildes, toujours marqués « Fictif » (`panda_players.bot`). Ils avancent selon le temps écoulé quand un joueur regarde (`panda_tick`), sans tâche planifiée. Pour les retirer : `select public.panda_bots_remove();`. Le code ami reste secret, `pid` est l'identifiant public. Test : `node tools/communaute.mjs`.
+
+## Nouveautés pas à pas (v0.18)
+`69-etapes.js` : liste `NEWS`, l'étape où chaque bouton apparaît et sa phrase d'explication. `S.open` garde ce qui est ouvert ; une partie d'avant la v0.18 garde tout ce qu'elle avait. Le lien d'un ami ou d'une guilde ouvre « Amis » tout de suite. Raid : le bouton « Sortir » passe par `raidEnd()`, comme la fin du temps. Mine : `mineJade` et `mineStep` dans `20-data.js`.

@@ -238,3 +238,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 [data-a=prof]{cursor:pointer}.onl{flex:none!important;width:calc(18*var(--k))!important;height:calc(18*var(--k))!important;border-radius:50%;background:#2fae5f!important;border:calc(2*var(--k)) solid #fff!important}
 .rk u{flex:none;text-decoration:none;font-size:calc(23*var(--k));animation:pop .5s}.rk .plus{color:#1f8f4d}.rk .moins{color:#c2412d}.rk .rw small{display:block;font-size:calc(17*var(--k));opacity:.75}
 .gap{text-align:center;letter-spacing:.3em;opacity:.6}.news{display:block;margin-top:calc(6*var(--k))}.news b{display:inline-block;font-weight:400;font-size:calc(20*var(--k));margin:0 calc(8*var(--k));color:#1f8f4d}
+
+/* Nouveautés et sortie de raid */
+.neuf svg{width:calc(150*var(--k));height:calc(150*var(--k))}#b-next{opacity:.85}#b-next::before{content:'';}
+.raid .side.r{display:none}.raid #exit{display:block;position:absolute;right:0;bottom:calc(206*var(--k) + var(--sb));border-radius:calc(18*var(--k)) 0 0 calc(18*var(--k));font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}

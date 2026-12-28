@@ -16,6 +16,43 @@ Mine|Mine
 Économie de batterie|Battery saver
 # images par seconde au lieu de #|# frames per second instead of #
 Renfort|Backup
+s'ouvre à l'étape|opens at stage
+Nouveau !|New!
+Prochaine nouveauté|Next unlock
+Voir|Show me
+Le mode Jouer|Play mode
+Nettoie l'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.|Clear the arena in one minute to earn jade. Jade gets you new weapons.
+Les missions|Missions
+Un cadeau chaque jour, et du jade pour chaque mission réussie.|A gift every day, and jade for each mission you complete.
+Les skins|Skins
+Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.|Each skin makes the whole squad stronger, even when nobody wears it.
+La cuisine|The kitchen
+Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.|Cook dishes: they raise damage and critical hits. You regularly get a free one.
+La chasse|The hunt
+Défends le château contre les vagues d'ennemis, autant de fois que tu veux.|Defend the castle against waves of enemies, as often as you like.
+La mine|The mine
+Elle ouvre # fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.|It opens # times a day. The stronger you are when you enter, the more jade you earn.
+Les boosts|Boosts
+Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.|Free bonuses that last a few minutes. All three together are even stronger.
+Les raids|Raids
+Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.|Beat the dragon to earn seals. They upgrade your weapons and unlock the finest skins.
+Les copains|Pals
+Adopte de petits compagnons : trois peuvent te suivre et t'aider.|Adopt little pals: three can follow and help you.
+La Pagode|The Pagoda
+Grimpe le plus haut possible. Des armes uniques t'attendent en chemin.|Climb as high as you can. Unique weapons await on the way.
+Les amis et la guilde|Friends and guild
+Ajoute tes amis, emprunte leur panda et rejoins une guilde.|Add your friends, borrow their panda and join a guild.
+Le passe|The pass
+Tout ce que tu fais le remplit. Chaque niveau donne une récompense.|Everything you do fills it. Each level gives a reward.
+La renaissance|Rebirth
+Quand tu bloques, repars de l'étape #-# beaucoup plus fort. Tes armes, tes skins et ton jade restent.|When you're stuck, restart from stage #-# much stronger. You keep your weapons, skins and jade.
+Quitter le raid ?|Leave the raid?
+Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes # du jour.|You keep the seals you've earned. This raid counts toward your # for today.
+Quitter|Leave
+Coupe tous les bambous pour passer à l'étape suivante|Cut all the bamboo to reach the next stage
+Vitesse : tes pandas tirent plus vite|Speed: your pandas shoot faster
+Récolte : chaque bambou rapporte plus|Harvest: each bamboo pays more
+Chaque arme équipée amène un panda dans ta bande|Each equipped weapon adds a panda to your squad
 Renfort !|Backup!
 Le panda roux arrive, aussi fort que ta bande|The red panda is here, as strong as your squad
 Atteins l'étape # pour appeler le renfort|Reach stage # to call for backup

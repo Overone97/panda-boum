@@ -87,7 +87,7 @@ const RULES={
  arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
  // Mine : deux descentes par jour. Chaque galerie a 6 cristaux aussi solides que les bambous de l'étape du même rang, et la suivante est plus dure.
  // Tout compte (améliorations, boosts, fringale) : plus la bande est forte à l'entrée, plus elle descend et plus elle gagne.
- mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>10+n,mineGold:n=>7*Math.pow(1.27,n-1)*10,
+ mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>50+3*n,mineStep:5,mineGold:n=>7*Math.pow(1.27,n-1)*10,
  // Première victoire sur une étape, une seule fois par joueur : un peu de jade à x-4 et au boss, jamais d'arme
  firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,

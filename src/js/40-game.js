@@ -36,6 +36,8 @@ function startRaid(){
   G.lvl=raidStart();G.won=0;G.seal=0;G.nextIn=0;S.raidN++;S.weekN++;raidBoss();
 }
 // Raid : chaque dragon vaincu revient plus fort, avec une minute neuve, jusqu'à celui qui résiste
+// Fin du raid, par le temps ou par le bouton Sortir : les sceaux gagnés restent
+function raidEnd(){const b=G.trees.find(t=>t.boss);S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b?Math.max(0,b.hp/b.max):1}}
 const raidStart=()=>Math.max(1,S.raid-RULES.raidBack);
 function raidBoss(){G.throwIn=3;G.timer=RULES.raidTime;addTree(G.cam+440,20,RULES.raidHp(G.lvl),{boss:'dragon',lvl:G.lvl,r:100});emit('boss',{})}
 // Mode « Jouer » : une arène, un nombre fixe de bambous, 60 secondes. C'est la source de jade.
@@ -233,7 +235,7 @@ function kill(t){
   if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
-    if(!alive().length){const j=G.dug?1:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
+    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
     return;
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
@@ -318,7 +320,7 @@ function step(dt){
       if(G.mode==='mine'){endMine();return}
       if(G.mode==='pagode'){G.over={kind:'pagode',win:false,lvl:G.lvl,hard:G.hard,won:G.won,gain:G.gain};return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
-      if(G.mode==='raid'){S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b.hp/b.max};return}
+      if(G.mode==='raid'){raidEnd();return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
     }
   }

@@ -244,6 +244,10 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 [data-a=prof]{cursor:pointer}.onl{flex:none!important;width:calc(18*var(--k))!important;height:calc(18*var(--k))!important;border-radius:50%;background:#2fae5f!important;border:calc(2*var(--k)) solid #fff!important}
 .rk u{flex:none;text-decoration:none;font-size:calc(23*var(--k));animation:pop .5s}.rk .plus{color:#1f8f4d}.rk .moins{color:#c2412d}.rk .rw small{display:block;font-size:calc(17*var(--k));opacity:.75}
 .gap{text-align:center;letter-spacing:.3em;opacity:.6}.news{display:block;margin-top:calc(6*var(--k))}.news b{display:inline-block;font-weight:400;font-size:calc(20*var(--k));margin:0 calc(8*var(--k));color:#1f8f4d}
+
+/* Nouveautés et sortie de raid */
+.neuf svg{width:calc(150*var(--k));height:calc(150*var(--k))}#b-next{opacity:.85}#b-next::before{content:'';}
+.raid .side.r{display:none}.raid #exit{display:block;position:absolute;right:0;bottom:calc(206*var(--k) + var(--sb));border-radius:calc(18*var(--k)) 0 0 calc(18*var(--k));font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
@@ -293,6 +297,43 @@ Mine|Mine
 Économie de batterie|Battery saver
 # images par seconde au lieu de #|# frames per second instead of #
 Renfort|Backup
+s'ouvre à l'étape|opens at stage
+Nouveau !|New!
+Prochaine nouveauté|Next unlock
+Voir|Show me
+Le mode Jouer|Play mode
+Nettoie l'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.|Clear the arena in one minute to earn jade. Jade gets you new weapons.
+Les missions|Missions
+Un cadeau chaque jour, et du jade pour chaque mission réussie.|A gift every day, and jade for each mission you complete.
+Les skins|Skins
+Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.|Each skin makes the whole squad stronger, even when nobody wears it.
+La cuisine|The kitchen
+Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.|Cook dishes: they raise damage and critical hits. You regularly get a free one.
+La chasse|The hunt
+Défends le château contre les vagues d'ennemis, autant de fois que tu veux.|Defend the castle against waves of enemies, as often as you like.
+La mine|The mine
+Elle ouvre # fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.|It opens # times a day. The stronger you are when you enter, the more jade you earn.
+Les boosts|Boosts
+Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.|Free bonuses that last a few minutes. All three together are even stronger.
+Les raids|Raids
+Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.|Beat the dragon to earn seals. They upgrade your weapons and unlock the finest skins.
+Les copains|Pals
+Adopte de petits compagnons : trois peuvent te suivre et t'aider.|Adopt little pals: three can follow and help you.
+La Pagode|The Pagoda
+Grimpe le plus haut possible. Des armes uniques t'attendent en chemin.|Climb as high as you can. Unique weapons await on the way.
+Les amis et la guilde|Friends and guild
+Ajoute tes amis, emprunte leur panda et rejoins une guilde.|Add your friends, borrow their panda and join a guild.
+Le passe|The pass
+Tout ce que tu fais le remplit. Chaque niveau donne une récompense.|Everything you do fills it. Each level gives a reward.
+La renaissance|Rebirth
+Quand tu bloques, repars de l'étape #-# beaucoup plus fort. Tes armes, tes skins et ton jade restent.|When you're stuck, restart from stage #-# much stronger. You keep your weapons, skins and jade.
+Quitter le raid ?|Leave the raid?
+Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes # du jour.|You keep the seals you've earned. This raid counts toward your # for today.
+Quitter|Leave
+Coupe tous les bambous pour passer à l'étape suivante|Cut all the bamboo to reach the next stage
+Vitesse : tes pandas tirent plus vite|Speed: your pandas shoot faster
+Récolte : chaque bambou rapporte plus|Harvest: each bamboo pays more
+Chaque arme équipée amène un panda dans ta bande|Each equipped weapon adds a panda to your squad
 Renfort !|Backup!
 Le panda roux arrive, aussi fort que ta bande|The red panda is here, as strong as your squad
 Atteins l'étape # pour appeler le renfort|Reach stage # to call for backup
@@ -1258,7 +1299,7 @@ const RULES={
  arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
  // Mine : deux descentes par jour. Chaque galerie a 6 cristaux aussi solides que les bambous de l'étape du même rang, et la suivante est plus dure.
  // Tout compte (améliorations, boosts, fringale) : plus la bande est forte à l'entrée, plus elle descend et plus elle gagne.
- mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>10+n,mineGold:n=>7*Math.pow(1.27,n-1)*10,
+ mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>50+3*n,mineStep:5,mineGold:n=>7*Math.pow(1.27,n-1)*10,
  // Première victoire sur une étape, une seule fois par joueur : un peu de jade à x-4 et au boss, jamais d'arme
  firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
@@ -1369,7 +1410,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[]});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1378,6 +1419,7 @@ function loadState(){
   // Avant le château, la chasse repartait 4 vagues avant le record
   if(d&&!d.castle)S.hunt=Math.max(1,S.hunt-4);
   if(S.guest&&S.guest.code==='maitre')S.guest=null;// ancien personnage prêté par le jeu
+  if(d&&!d.open)keepOpen();
   newDay();
 }
 const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1593,6 +1635,8 @@ function startRaid(){
   G.lvl=raidStart();G.won=0;G.seal=0;G.nextIn=0;S.raidN++;S.weekN++;raidBoss();
 }
 // Raid : chaque dragon vaincu revient plus fort, avec une minute neuve, jusqu'à celui qui résiste
+// Fin du raid, par le temps ou par le bouton Sortir : les sceaux gagnés restent
+function raidEnd(){const b=G.trees.find(t=>t.boss);S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b?Math.max(0,b.hp/b.max):1}}
 const raidStart=()=>Math.max(1,S.raid-RULES.raidBack);
 function raidBoss(){G.throwIn=3;G.timer=RULES.raidTime;addTree(G.cam+440,20,RULES.raidHp(G.lvl),{boss:'dragon',lvl:G.lvl,r:100});emit('boss',{})}
 // Mode « Jouer » : une arène, un nombre fixe de bambous, 60 secondes. C'est la source de jade.
@@ -1790,7 +1834,7 @@ function kill(t){
   if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
-    if(!alive().length){const j=G.dug?1:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
+    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
     return;
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
@@ -1875,7 +1919,7 @@ function step(dt){
       if(G.mode==='mine'){endMine();return}
       if(G.mode==='pagode'){G.over={kind:'pagode',win:false,lvl:G.lvl,hard:G.hard,won:G.won,gain:G.gain};return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
-      if(G.mode==='raid'){S.seal++;G.over={kind:'raid',win:G.won>0,won:G.won,lvl:G.lvl,seal:G.seal+1,left:b.hp/b.max};return}
+      if(G.mode==='raid'){raidEnd();return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
     }
   }
@@ -2559,6 +2603,50 @@ function music(){
   g.gain.setValueAtTime(0,now);g.gain.setTargetAtTime(1,now,at?.35:.08);s.connect(g);g.connect(A.mus);s.start(now,at+.1);A.cur={n,s,g,t0:now,at};
 }
 
+// ── 69-etapes.js
+// Nouveautés : le jeu s'ouvre petit à petit, une seule chose à la fois.
+// [nom, étape, étape avant la v0.18, bouton, titre, image, à quoi ça sert]
+const NEWS=[
+ ['armes',1,0,'#b-armes'],
+ ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie l\'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
+ ['missions',3,0,'#b-missions','Les missions','missions','Un cadeau chaque jour, et du jade pour chaque mission réussie.'],
+ ['renfort',4,4,'#b-renfort'],
+ ['skins',5,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
+ ['cuisine',6,4,'#b-cuisine','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
+ ['chasse',7,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
+ ['mine',8,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
+ ['raid',10,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
+ ['boost',11,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
+ ['pagode',12,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
+ ['amis',13,7,'#b-amis','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
+ ['renaissance',15,15,'#b-renaissance','La renaissance','renaissance','Quand tu bloques, repars de l\'étape 1-1 beaucoup plus fort. Tes armes, tes skins et ton jade restent.'],
+ ['rang',16,7,'#b-rang','Les amis et la guilde','rang','Ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
+ ['passe',17,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
+ ['fete',18,2,'#b-fete']];
+const isOpen=k=>!NEWS.some(n=>n[0]===k)||S.open.includes(k);
+// Une partie commencée avant la v0.18 garde tout ce qu'elle avait déjà ouvert
+const keepOpen=()=>{S.open=S.max?NEWS.filter(n=>S.max>=n[2]).map(n=>n[0]):[]};
+const nextNews=()=>NEWS.find(n=>n[4]&&!S.open.includes(n[0])&&S.max<n[1]);
+function news(){
+  // Venu par le lien d'un ami ou d'une guilde : il le retrouve tout de suite
+  if(!isOpen('rang')&&(box.get('ami')||box.get('guilde')))S.open.push('rang');
+  const due=NEWS.filter(n=>S.max>=n[1]&&!S.open.includes(n[0]));
+  // Beaucoup d'un coup : partie avancée reprise d'ailleurs, on ouvre sans rien annoncer
+  if(due.length>4)S.open.push(...due.map(n=>n[0]));
+  else for(const n of due){
+    if(!n[4]){S.open.push(n[0]);continue}
+    if(G.mode!=='stage'||isBoss()||UI.sheet||G.steer||$('#modal').classList.contains('on')||!$('#hud').childElementCount||$('#boot'))break;
+    S.open.push(n[0]);save();sfx('win');
+    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']]);break;
+  }
+  const o=S.open.join();
+  if(news.k!==o+S.max+LANG){
+    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete')$(n[3]).style.display=isOpen(n[0])?'':'none';
+    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
+    const x=nextNews(),b=$('#b-next');show('#b-next',x);if(x)b.innerHTML=trHTML(`${icon(x[5])}<span class="o">${stageName(x[1])}</span>`);
+  }
+}
+
 // ── 70-ui.js
 // Interface : barre du haut, améliorations, panneaux et fenêtres
 const $=s=>document.querySelector(s);
@@ -2577,10 +2665,13 @@ function buildHud(){
    <div id="stage"><div id="dots"></div><div class="o" id="sname"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
    <div><div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div></div>
   <button class="sq" id="b-missions" data-p="missions">${icon('missions')}<span class="o">Missions</span></button><button class="sq" id="b-boost" data-p="boost">${icon('boost')}<span class="o">Boosts</span></button><button class="sq" id="b-passe" data-p="passe">${icon('passe')}<span class="o">Passe</span></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-fete" data-p="fete"></button><div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}${sq('amis','Copains')}${sq('rang','Amis')}</div>
-  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}</div>
+  <div class="side r">${sq('arene','Jouer')}${sq('mine','Mine')}${sq('raid','Raid')}${sq('pagode','Pagode')}${sq('chasse','Chasse')}${sq('renaissance','Renaître')}<button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button></div>
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
-  on($('#exit'),()=>{sfx('ui');startStage();hud(true)});
+  on($('#exit'),()=>{sfx('ui');
+    if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
+    startStage();hud(true)});
+  on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
@@ -2605,7 +2696,7 @@ function hud(force){
   const now=performance.now();if(!force&&now-hudT<90)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:RULES.bossTime;
-  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'guerre',G.mode==='guerre');
+  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid');cls($('#hud'),'guerre',G.mode==='guerre');
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
   set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?(G.duel&&G.duel.r.spar?'Duel amical':'Guerre de territoire'):G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
@@ -2619,17 +2710,17 @@ function hud(force){
   cls($('#b-armes'),'dot',(crateReady()||S.jade>=RULES.cratePrice)&&!bagFull());
   cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
-  {const b=$('#b-fete'),f=S.max>=2&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
+  {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
   {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-raid'),'lock',S.max<9);cls($('#b-rang'),'lock',S.max<7);cls($('#b-pagode'),'lock',S.max<PAG.from);cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-arene'),'lock',S.max<2);cls($('#b-cuisine'),'lock',S.max<4);cls($('#b-mine'),'lock',S.max<4);cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#b-amis'),'lock',S.max<7);cls($('#b-chasse'),'lock',S.max<7);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
+  cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
-  cls($('#b-renaissance'),'lock',S.max<RULES.rebirthAt);
+  
   cls($('#b-raid'),'dot',S.max>=9&&(S.raidN<RULES.raidDay||WEEKLY.some((_,i)=>weekReady(i)))&&!flat);cls($('#b-arene'),'dot',arenaReady()&&!flat);
   cls($('#b-renaissance'),'dot',Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.farm&&S.s>=RULES.rebirthAt);
-  tuto();
+  news();tuto();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
@@ -2642,17 +2733,18 @@ const pairs=()=>{const n={};return S.bag.some(k=>k&&!isYY(k)&&wpn(k).r<RAR.lengt
 const STEPS=[
  ['tir',()=>1,()=>S.taps>=8||S.tuto>0,'Tape l\'écran pour tirer plus vite !'],
  ['force',()=>S.gold>=upCost('p'),()=>S.tuto>1,'Rends ton panda plus fort','.up[data-k=p]'],
+ ['but',()=>S.tuto>1,()=>S.max>0,'Coupe tous les bambous pour passer à l\'étape suivante'],
  ['coffre',()=>S.max>=1&&crateReady(),()=>S.crateAt>0,'Une arme gratuite t\'attend !','#b-armes'],
+ ['vitesse',()=>S.max>=1&&S.gold>=upCost('v'),()=>S.lv.v>1,'Vitesse : tes pandas tirent plus vite','.up[data-k=v]'],
+ ['recolte',()=>S.max>=2&&S.gold>=upCost('r'),()=>S.lv.r>1,'Récolte : chaque bambou rapporte plus','.up[data-k=r]'],
  ['doigt',()=>S.max>=2,()=>S.tuto4,'Garde le doigt appuyé pour diriger ta bande'],
  ['arene',()=>arenaReady(),()=>S.arena>1,'Nettoie une arène pour gagner du jade','#b-arene'],
  ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre une arme','#b-armes'],
  ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
+ ['bande',()=>squad()>1,()=>squad()>2,'Chaque arme équipée amène un panda dans ta bande'],
  ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
- ['skin',()=>S.max>=4&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
- ['chateau',()=>S.max>=7,()=>S.hunt>1,'Viens défendre le château','#b-chasse'],
- ['pagode',()=>S.max>=PAG.from,()=>S.pagMax[0]>0,'La Pagode est ouverte : grimpe le plus haut possible','#b-pagode'],
- ['ami',()=>S.max>=10,()=>Object.keys(S.gT).length>0||(NET.board||[]).length>1,'Invite un ami : son panda viendra t\'aider','#b-rang'],
- ['mine',()=>S.max>=8,()=>S.mine>0||S.mineN>0,'La mine ouvre 2 fois par jour : choisis ton moment','#b-mine'],
+ ['skin',()=>isOpen('skins')&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
+ ['ami',()=>isOpen('rang'),()=>Object.keys(S.gT).length>0||(NET.board||[]).length>1,'Invite un ami : son panda viendra t\'aider','#b-rang'],
  ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];
 let tipT=0,tipK='';
 function tuto(){
@@ -2670,9 +2762,8 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const LOCKS={pagode:[PAG.from,'Atteins l\'étape 3-3 pour ouvrir la Pagode'],rang:[7,'Atteins l\'étape 2-3 pour retrouver tes amis'],mine:[4,'Atteins l\'étape 1-5 pour ouvrir la mine'],cuisine:[4,'Atteins l\'étape 1-5 pour ouvrir la cuisine'],amis:[7,'Atteins l\'étape 2-3 pour adopter des compagnons'],chasse:[7,'Atteins l\'étape 2-3 pour ouvrir la chasse'],raid:[9,'Bats le boss 2-5 pour ouvrir les raids'],arene:[2,'Atteins l\'étape 1-3 pour ouvrir l\'arène'],renaissance:[15,'Atteins l\'étape 4-1 pour renaître']};
 function openSheet(k){
-  if(LOCKS[k]&&S.max<LOCKS[k][0]){sfx('no');toast(LOCKS[k][1]);return}
+  if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
@@ -2764,7 +2855,7 @@ const SHEETS={
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
   ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
  mine(){const left=RULES.mineDay-S.mineN,n=mineStart();return ['Mine de jade',`<div class="body"><div class="hero" style="background:linear-gradient(${CAVE.far},${CAVE.ground})"><svg viewBox="-72 -118 144 130" style="width:36%">${CRYSTAL}</svg><b class="o">Avec ta force actuelle : galerie ${n}</b><span class="o">Record : galerie ${S.mine}</span></div>
-  <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>1 de plus à chaque galerie nettoyée</div></div>
+  <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>${RULES.mineStep} de plus à chaque galerie nettoyée</div></div>
   <div class="row">${icon('bambou')}<div><b>Beaucoup de bambou doré</b>chaque galerie en donne plus que la précédente</div></div>
   <p>Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.</p>
   <div style="text-align:center"><button class="btn ${left>0?'g':'no'}" data-a="mine">Creuser · ${left}/${RULES.mineDay} aujourd'hui</button></div></div>`]},
@@ -2831,7 +2922,7 @@ const ACT={
  opt(k){S.opt[k]=!S.opt[k];volumes();sfx('ui');drawSheet()},
  wipe(){modal('<h2>Tout effacer ?</h2><p>Tu perdras tes skins, tes armes et ta progression. C\'est définitif.</p>',[['Garder ma partie','g'],['Effacer','r',()=>{store.clear();loadState();G.pandas=[];G.time=0;closeSheet();syncSquad();startStage();save()}]])}
 };
-const openSheetSafe=k=>{if(!LOCKS[k]||S.max>=LOCKS[k][0])openSheet(k)};
+const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
 function modal(html,btns){
   if($('#modal').classList.contains('on')){modalQ.push([html,btns]);return}
@@ -3547,7 +3638,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>
