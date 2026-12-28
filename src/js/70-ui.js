@@ -240,7 +240,7 @@ const SHEETS={
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}</small></div></div>`]}
+  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()}</small></div></div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -277,10 +277,10 @@ const ACT={
  automerge(){if(!autoMergeOpen()){sfx('no');return}S.autoMerge=!S.autoMerge;sfx('ui');toast(S.autoMerge?'Tes armes du sac fusionnent toutes seules':'Fusion à la main');save();drawSheet()},
  free(){pull(true)},crate(){pull(false)},
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
- raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();startRaid()},
+ raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();pret([0,1,2].map(n=>'dg_'+dragonForm(raidStart()+n)),startRaid)},
  pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
  rtab(v){openSheet(v)},
- eveil(v){closeSheet();if(startEveil(+v))hud(true)},
+ eveil(v){closeSheet();const w=WORLDS[+v];pret(['b_'+w.boss+'_n','sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();startPagode(+v)},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},

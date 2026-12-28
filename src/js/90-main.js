@@ -38,22 +38,28 @@ function uiEvent(e){
   // Quand un panneau est ouvert, le jade monte dans le compteur sans message par-dessus les armes
   if(e.t==='first'){for(let i=0;i<Math.min(8,e.jade);i++)loot(OX+60,R.cy-120,'jade');if(!UI.sheet)toast(`Première victoire ! ${icon('jade',26)}+${e.jade}`)}
 }
-let touche=performance.now(),calme=false,last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
+let touche=performance.now(),last=0,savT=0,autT=0,merT=0,running=true,shownOver=null;
+// Cadence réelle, en aventure et en combat, affichée dans les réglages pour comprendre une lenteur sur un vrai téléphone
+const FL={a:{n:0,ms:0,js:0,pire:0,l:0},c:{n:0,ms:0,js:0,pire:0,l:0},on:null};
+function mesure(ms){
+  if(UI.sheet||ms>3000||G.time<3){FL.on=null;return}const f=FL.on=FL[G.mode==='stage'?'a':'c'];
+  if(f.n>900){f.n/=2;f.ms/=2;f.js/=2;f.l/=2;f.pire*=.8}f.n++;f.ms+=ms;if(ms>34)f.l++;f.pire=Math.max(f.pire,ms);
+}
+const cadence=()=>['a','c'].map(k=>{const f=FL[k];return f.n<30?'-':`${Math.round(1000/(f.ms/f.n))} · ${(f.js/f.n).toFixed(1)} · ${Math.round(f.l/f.n*100)}% · ${Math.round(f.pire)}`}).join(' | ')+` · ${R.low||0}`;
 function frame(t){
   if(!running)return;requestAnimationFrame(frame);
-  // Chaleur et batterie : 60 images par seconde quand on joue, 30 quand un panneau cache le jeu, en mode économie,
-  // ou quand le joueur regarde l'aventure sans toucher l'écran depuis 20 secondes
-  calme=G.mode==='stage'&&!isBoss()&&performance.now()-touche>20000;
-  if(t-last<(S.opt.eco||UI.sheet||calme?31:14.5))return;
+  // Chaleur et batterie : 60 images par seconde quand on joue, 30 quand un panneau cache le jeu ou en mode économie
+  if(t-last<(S.opt.eco||UI.sheet?31:14.5))return;
+  const deb=performance.now();mesure(t-last);
   pace(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on'))step(dt);
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
-  render(dt);hud();music();
+  render(dt);hud();music();if(FL.on)FL.on.js+=performance.now()-deb;
   if(G.over&&G.over!==shownOver){shownOver=G.over;save();setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
   if(G.keep){G.keep=false;save()}
-  if((savT+=dt)>5){savT=0;save();netTick()}
+  if((savT+=dt)>5){savT=0;avance();save();netTick()}
 }
 function welcome(){
   // La mine a pu perdre du jade avant la v0.20 (deux fenêtres ou deux appareils) : un geste, une seule fois
@@ -92,9 +98,9 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   preload();const N=needNow(),all=()=>N.filter(k=>R.sp[k]&&(R.sp[k].c||R.sp[k].ko)).length/N.length,t0=performance.now();
   while(all()<1&&performance.now()-t0<9000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
   $('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),360);
-  setTimeout(preloadNext,1500);place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
+  setTimeout(preloadNext,1500);setTimeout(provision,9000);place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

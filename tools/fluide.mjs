@@ -1,0 +1,21 @@
+// Fluidité : temps de calcul, d'affichage et cadence, avec un processeur ralenti et une partie avancée.
+// Usage : node tools/fluide.mjs [dossier du site] [ralentissement]
+import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFileSync,existsSync} from 'node:fs';import {join,extname,resolve} from 'node:path';
+const {chromium}=createRequire('/')('playwright'),docs=resolve(process.argv[2]||'docs'),slow=+process.argv[3]||4,TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.png':'image/png'};
+const srv=createServer((q,r)=>{const f=join(docs,new URL(q.url,'http://x').pathname.replace(/\/$/,'/index.html'));if(!existsSync(f)){r.writeHead(404).end();return}r.writeHead(200,{'content-type':TY[extname(f)]||'application/octet-stream'}).end(readFileSync(f))}).listen(0);await new Promise(r=>srv.on('listening',r));
+const b=await chromium.launch(),c=await b.newContext({viewport:{width:440,height:956},hasTouch:true,isMobile:true,deviceScaleFactor:3,locale:'fr-BE',serviceWorkers:'block'}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+// Compte les appels du canvas et mesure chaque image
+await p.addInitScript(()=>{window.M={ops:{},long:[],f:[]};const P=CanvasRenderingContext2D.prototype;for(const k of ['drawImage','fill','stroke','fillText','strokeText','fillRect','clip']){const o=P[k];P[k]=function(...a){M.ops[k]=(M.ops[k]||0)+1;return o.apply(this,a)}}
+  const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>r(t=>{const a=performance.now();f(t);M.f.push([a,performance.now()-a])})});
+await p.goto(`http://127.0.0.1:${srv.address().port}/?test=1`);await p.waitForFunction(()=>window.T&&!document.querySelector('#boot'),null,{timeout:30000});
+await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:38,max:42,farm:true,tuto:99,taps:99,don:1,gold:8e8,jade:8888,seal:8888,crateAt:Date.now()+1e7,allyOn:false,allyS:3});S.lv={p:130,v:128,r:129};if(T.NEWS)S.open=T.NEWS.map(n=>n[0]);if(T.STEPS)for(const k of T.STEPS)S.tu[k[0]]=1;S.eq=['patate_9','jaderay_9','fusee_9','dragon_9'];for(const k of S.eq)S.inv[k]=1;S.pets={0:1,1:1};S.petEq=[0,1,null];T.syncSquad();T.startStage();const m=document.querySelector('#modal');m.classList.remove('on')});
+await p.waitForTimeout(2500);const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:slow});
+const mesure=async(n,ms,f)=>{const t0=await p.evaluate(f=>{M.ops={};M.f=[];const a=performance.now();if(f)eval(f);return [a,performance.now()-a]},f);await p.waitForTimeout(ms);
+  const r=await p.evaluate(([a,l])=>{const d=[];for(let i=1;i<M.f.length;i++)d.push(M.f[i][0]-M.f[i-1][0]);const w=M.f.filter(x=>x[1]>.3).map(x=>x[1]).sort((a,b)=>a-b),q=(l,k)=>+(l[Math.floor(l.length*k)]||0).toFixed(1),n=w.length||1;d.sort((a,b)=>a-b);return {lancement:+l.toFixed(1),images:n,js:q(w,.5),js95:q(w,.95),pire:q(w,.999),intervalle:q(d,.5),pireTrou:q(d,.999),trous100:d.filter(x=>x>100).length,ops:Object.fromEntries(Object.entries(M.ops).map(([k,v])=>[k,Math.round(v/n)])),dpr:T.R.dpr,low:T.R.low||0,sprites:Object.keys(T.R.sp).length}},t0);console.log(n.padEnd(14),JSON.stringify(r))};
+await mesure('farm',8000);
+await mesure('farm renfort',8000,"T.S.allyOn=true;T.callAlly&&T.callAlly()");
+if(await p.evaluate(()=>!!T.startEveil)){await p.evaluate(()=>{T.EV&&(T.EV.hp=()=>1e30)});await mesure('éveil début',2500,"T.startEveil(4)");await mesure('éveil',8000)}
+await mesure('raid début',2500,"T.RULES.raidHp=()=>1e30;T.startRaid()");await mesure('raid',8000);
+await mesure('retour farm',4000,"T.startStage()");
+if(process.env.PROFIL){await cdp.send('Profiler.enable');await p.evaluate(m=>{m==='eveil'?T.startEveil(4):T.startStage()},process.env.PROFIL);await p.waitForTimeout(1500);await cdp.send('Profiler.start');await p.waitForTimeout(6000);const {profile}=await cdp.send('Profiler.stop'),self={},dt=profile.timeDeltas,id={};for(const n of profile.nodes)id[n.id]=n;profile.samples.forEach((s,i)=>{const n=id[s].callFrame,k=n.functionName+':'+n.lineNumber;self[k]=(self[k]||0)+dt[i]});const tot=Object.values(self).reduce((a,b)=>a+b);console.log(Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,22).map(([k,v])=>(v/tot*100).toFixed(1)+'% '+k).join('\n'))}
+console.log('erreurs :',errs);await b.close();srv.close();
