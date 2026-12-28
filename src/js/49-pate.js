@@ -2,7 +2,7 @@
 // PATE (01-carte.js) donne la boîte de chaque image en unités du jeu ; l'origine est le pied, la main ou le centre de l'objet.
 // Charge une image une seule fois, à la taille exacte de l'écran. Rend null tant qu'elle n'est pas prête
 function pate(k){
-  let s=R.sp[k];if(s)return s.c?s:null;const b=PATE[k];if(!b)return null;
+  let s=R.sp[k];if(s)return s.c?s:null;k=cousin(k);s=R.sp[k];if(s)return s.c?s:null;const b=PATE[k];if(!b)return null;
   s=R.sp[k]={vb:b,scale:1,c:null};const img=new Image();img.decoding='async';
   img.onload=()=>{const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=c};
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard

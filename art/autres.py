@@ -42,7 +42,7 @@ def renfort():
     prend('ally',.1,2.6,5.4,units=46,pitch=14,res=1.75,ground=False)
 def rond(i):
     """Clairière ronde vue à plat : une galette posée sur l'établi. Rayon 5 = rayon de l'arène."""
-    w=MONDES[i];lib._g=np.random.default_rng(3);C=lambda h:np.array(lin(h));g1,g2,g3,oc=map(C,w['g']);TR=[C(h) for h in w['t']];V=[];Col=[];n=420;prof=[(r,0) for r in np.linspace(.02,4.78,60)]+[(4.86,-.02),(4.93,-.08),(4.97,-.2),(4.98,-.4),(4.96,-.65),(4.98,-.9),(5.03,-1.15)]
+    w=MONDES[i];lib._g=np.random.default_rng(3);C=lambda h:np.array(lin(h));g1,g2,g3,oc=map(C,w['g']);TR=[C(h) for h in w['t']];V=[];Col=[];n=420;prof=[(r,0) for r in np.linspace(.0005,4.78,60)]+[(4.86,-.02),(4.93,-.08),(4.97,-.2),(4.98,-.4),(4.96,-.65),(4.98,-.9),(5.03,-1.15)]
     for r,z in prof:
         for k in range(n):
             a=2*math.pi*k/n;x,y=r*math.sin(a),-r*math.cos(a);m=M.bruit(x*.4+y*.2,y,1.1,3);b=M.bruit(x*.5,y,2.6,9);q=M.bruit(x,y*.6,.7,21)
@@ -69,7 +69,7 @@ def rond(i):
             if j%4<2:
                 for k in range(5):t=(k-2)*.42;h=s*g.uniform(.7,1.1);tube([p,(p[0]+t*h*.35,p[1],h*.6),(p[0]+t*h*.95,p[1]-.02,h)],[.1*s,.09*s,.004],clay(cl))
             else:q=g.uniform(.06,.14);ball(clay((w['caillou']+w['fleur'])[j%6]),lambda d:d*[q*1.1,q,q*.6],loc=p,nu=26,nv=16)
-    prend(f'rond{i}',0,0,11.6,11.6,units=100,pitch=48,res=.8,samples=28)
+    prend(f'rond{i}',0,0,11.6,11.6,units=100,pitch=48,res=.8,samples=28,ground=-1.12)
 def etabli():
     g=np.random.default_rng(5);lar,hau=10.4,23.4
     for j in range(-9,10):

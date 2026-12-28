@@ -1,5 +1,6 @@
 // Écran de la fête de saison
-const feteIcon=(f,z=1.6)=>`<path d="${SHAPE[f.s]}" transform="scale(${z})" fill="none" stroke="#2a1626" stroke-width="5" stroke-linejoin="round"/><path d="${SHAPE[f.s]}" transform="scale(${z})" fill="${f.c[0]}"/>`;
+// Le symbole de la fête, en boudins de pâte : ombre, corps, puis la lumière
+const feteIcon=(f,z=1.6)=>[['#1d1430',2.2,7,.4],[mix(f.c[0],'#3a2418',.38),.9,7,1],[f.c[0],-.5,5,1],[lite(f.c[0],.45),-1.4,1.2,.9]].map(([c,d,w,o])=>`<path d="${SHAPE[f.s]}" transform="translate(${d} ${d}) scale(${z})" fill="${c}" stroke="${c}" stroke-width="${w/z}" stroke-linejoin="round" opacity="${o}"/>`).join('');
 const fetePic=f=>`<svg viewBox="-32 -32 64 64" aria-hidden="true">${feteIcon(f)}</svg>`;
 Object.assign(SHEETS,{fete(){
   const f=feteNow();if(!f)return ['Fête','<div class="body"><p>La fête est finie. À la prochaine saison !</p></div>'];

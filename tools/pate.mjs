@@ -15,6 +15,6 @@ for(const q of Q){
   const k=q[0],n=+q.slice(1);if(q==='debut')continue;
   if(k==='t')await eq((n<4?['sarbacane','riz','patate','jaderay']:n<8?['riz','fusee','baguettes','jaderay']:['baguettes','fusee','dragon','patate']).map(t=>t+'_'+n),T4[n<4?0:n<8?1:n<11?2:3]);
   else await eq(['patate_3','riz_5','jaderay_6','fusee_7'],T4[(n||0)%5]);
-  await p.evaluate(([q,k,n])=>{T.closeSheet();const S=T.S;S.arenaN=S.mineN=S.raidN=0;S.s=k==='b'?n*5+4:k==='m'?n*5+1:1;({raid:T.startRaid,mine:T.startMine,arene:T.startArena,chasse:T.startHunt,pagode:T.startPagode}[q]||T.startStage)()},[q,k,n]);
+  await p.evaluate(([q,k,n])=>{T.closeSheet();const S=T.S;document.querySelectorAll('.modal,#modal').forEach(m=>{m.innerHTML='';m.classList.remove('on','show')});T.G.over=null;S.arena=90;S.arenaN=S.mineN=S.raidN=0;S.s=k==='b'?n*5+4:k==='m'?n*5+1:1;({raid:T.startRaid,mine:T.startMine,arene:T.startArena,chasse:T.startHunt,pagode:T.startPagode}[q]||T.startStage)()},[q,k,n]);
   await go(k==='b'||q==='raid'?260:200,60);await p.waitForTimeout(400);await go(43);await shot(q);await go(29);await shot(q+'b')}
 console.log(errs.length?errs.join('\n'):'aucune erreur');await b.close();

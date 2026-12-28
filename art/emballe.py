@@ -8,7 +8,7 @@ def un(f):
     k=os.path.basename(f)[:-5];b=json.load(open(f));I=Image.open(RAW+k+'.png').convert('RGBA');A=np.asarray(I).copy();a=A[...,3].astype('f');H,W=a.shape
     if k[0] in 'pbdtcar' and not k.startswith(('pet','dc_','d1','d2','d3','d4','d5','d6','d7','d8','d9','d0')):
         # Le sol d'ombre laisse un voile : on l'enlève, et l'ombre s'éteint avant le bord
-        v=np.percentile(np.r_[a[0],a[-1],a[:,0],a[:,-1]],60)+3;a=np.clip((a-v)/(255-v)*255,0,255);y,x=np.mgrid[0:H,0:W];e=np.minimum.reduce([x,y,W-1-x,H-1-y])/(.07*W);so=(A[...,:3].max(-1)<40);a=np.where(so,a*np.clip(e,0,1)*.85,a)
+        v=np.percentile(np.r_[a[0],a[-1],a[:,0],a[:,-1]],60)+3;a=np.clip((a-v)/(255-v)*255,0,255);y,x=np.mgrid[0:H,0:W];e=np.minimum.reduce([x,y,W-1-x,H-1-y])/(.07*W);so=(A[...,:3].max(-1)<40)&(a<215);a=np.where(so,a*np.clip(e,0,1)*.85,a)
     a[a<4]=0;A[...,3]=a.astype('u1');ys,xs=np.where(a>0);x0,x1,y0,y1=max(0,xs.min()-1),min(W,xs.max()+2),max(0,ys.min()-1),min(H,ys.max()+2);I=Image.fromarray(A[y0:y1,x0:x1]);q=b['w']/W
     o=OUT+k+'.webp';I.save(o,quality=84,method=6,alpha_quality=88);h=hashlib.sha1(open(o,'rb').read()).hexdigest()[:6];r=lambda v:round(v,1);return k,[r(b['x']+x0*q),r(b['y']+y0*q),r((x1-x0)*q),r((y1-y0)*q),h]
 if __name__=='__main__':

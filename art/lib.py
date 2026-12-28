@@ -138,8 +138,8 @@ def render2(path,w,h,cx,cz,width,pitch=20,samples=48,scale=1,ground=True,key=1):
     cam=bpy.data.cameras.new('c');cam.type='ORTHO';cam.ortho_scale=max(width,width*h/w);cam.clip_end=300;o=bpy.data.objects.new('c',cam);s.collection.objects.link(o)
     a=math.radians(pitch);o.location=(cx,-60*math.cos(a),cz+60*math.sin(a));o.rotation_euler=(math.pi/2-a,0,0);s.camera=o
     l=bpy.data.lights.new('s','SUN');l.energy=3.1*key;l.angle=math.radians(16);l.color=lin('#ffe9c9');q=bpy.data.objects.new('s',l);s.collection.objects.link(q);q.rotation_euler=Vector((.36,.42,-1.0)).to_track_quat('-Z','Y').to_euler()
-    if ground:
-        g=mesh([(-40,-40,0),(40,-40,0),(40,40,0),(-40,40,0)],[(0,1,2,3)],clay('#7a9a48'));g.is_shadow_catcher=True
+    if ground is not False:
+        q=0 if ground is True else ground;g=mesh([(-40,-40,q),(40,-40,q),(40,40,q),(-40,40,q)],[(0,1,2,3)],clay('#7a9a48'));g.is_shadow_catcher=True
     s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGBA';s.render.filepath=path;bpy.ops.render.render(write_still=True)
 
 RAW='/home/user/raw/'
