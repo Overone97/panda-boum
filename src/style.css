@@ -241,4 +241,4 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 
 /* Nouveautés et sortie de raid */
 .neuf svg{width:calc(150*var(--k));height:calc(150*var(--k))}#b-next{opacity:.85}#b-next::before{content:'';}
-.raid .side.r{display:none}.raid #exit{display:block;position:absolute;right:0;bottom:calc(206*var(--k) + var(--sb));border-radius:calc(18*var(--k)) 0 0 calc(18*var(--k));font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}
+.raid .side.r{display:none}.raid #exit{display:block;position:absolute;left:auto;right:0;bottom:calc(206*var(--k) + var(--sb));border-radius:calc(18*var(--k)) 0 0 calc(18*var(--k));font-size:calc(26*var(--k));padding:calc(12*var(--k)) calc(20*var(--k))}

@@ -160,6 +160,24 @@ def lave(w):
         blob([((s*1.05,-.75,.3),(.7,.85,.35))],L,w,.08,2,.2,.1)
     ball(mat('#ff7a14',.5,emit=1.6),lambda d:d*[.52,.14,.26],parent=w,loc=(0,-1.58,3.98));fangs(w,[((s*x,-1.68,4.2),(s*x,-1.75,4.2-l),.09) for s in(-1,1) for x,l in((.38,.4),(.14,.22))]+[((s*.26,-1.66,3.74),(s*.27,-1.74,4.02),.09) for s in(-1,1)],mat('#2a1820',.3,coat=.7))
     fire(w,(0,-.45,4.9),2.0,22,.3,9);ball(mat('#ffb02a',.4,emit=1.6),lambda d:d*[.42,.25,.5],parent=w,loc=(0,-.95,3.1));torus(.55,.14,mat('#1c1018',.3,coat=.7),parent=w,loc=(0,-1.02,3.1),rot=(R(90),0,0),scale=(1,1.15,1))
+    # Fissures de lave : des boudins orange posés sur la roche, en suivant sa surface
+    bpy.context.view_layer.update();O=[o for o in w.children if o.type=='MESH'];g=np.random.default_rng(4)
+    def pose_(x,z):
+        h=[]
+        for o in O:
+            m=o.matrix_local.inverted();ok,p,_,_=o.ray_cast(m@Vector((x,-9,z)),(m.to_3x3()@Vector((0,1,0))).normalized())
+            if ok:h.append(o.matrix_local@p)
+        return min(h,key=lambda p:p.y) if h else None
+    def fente(x,z,a,n,r,br=1):
+        P=[]
+        for i in range(n):
+            p=pose_(x,z)
+            if p is None or (P and abs(p.y-P[-1][1])>.75):break
+            P.append((p.x,p.y-.01,p.z));t=a+(.65 if i%2 else -.65)+g.normal(0,.15);x+=.3*math.cos(t);z+=.3*math.sin(t)
+            if br and i==n//2:fente(x,z,a+1.1*g.choice([-1,1]),max(3,n//2),r*.7,0)
+        if len(P)>2:tube(P,[r*(.35+.65*math.sin(math.pi*(i+.4)/len(P))) for i in range(len(P))],clay('#ff7a1e'),parent=w,smooth=False);tube([(p[0],p[1]-r*.6,p[2]+.01) for p in P[:-1]],[r*.42]*(len(P)-1),clay('#ffd04a'),parent=w,smooth=False)
+    for s in(-1,1):
+        fente(s*2.3,4.4,-1.57+s*.25,6,.11);fente(s*2.75,3.3,-1.75,6,.1);fente(s*2.7,2.0,-1.6,5,.12);fente(s*2.2,1.7,-1.4,5,.1);fente(s*.75,3.5,-1.2 if s>0 else -1.95,5,.1);fente(s*1.2,2.9,-1.75,4,.09);fente(s*1.0,1.5,-1.5,4,.09)
 def dragon(w):
     P=cr([(2.6,2.4,.5),(1.0,2.9,.6),(-1.3,2.3,.7),(-2.2,.7,.9),(-1.0,-.7,.95),(1.0,-.6,1.2),(2.2,.6,1.8),(1.5,1.9,2.7),(-.4,2.1,3.4),(-1.2,1.1,4.2),(-.5,.1,5.0),(.0,-.6,5.8)],14);n=len(P);K=40
     s=np.linspace(0,1,n);rad=.12+.72*np.minimum(1,s*3)**.8*(1-.28*s**3);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]
