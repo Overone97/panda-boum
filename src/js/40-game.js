@@ -241,7 +241,7 @@ function kill(t){
   if(t.mob){emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
-    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
+    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
     return;
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}

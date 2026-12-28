@@ -59,6 +59,9 @@ Atteins l'étape # pour appeler le renfort|Reach stage # to call for backup
 Renfort activé : # secondes toutes les # minutes|Backup on: # seconds every # minutes
 Renfort coupé : il attend en stock|Backup off: it waits in stock
 Stock #|Stock #
+Jade retrouvé !|Jade recovered!
+Un bug pouvait faire perdre le jade gagné à la mine. Il est corrigé, et voici de quoi te rattraper.|A bug could make you lose jade earned in the mine. It's fixed, and here's something to make up for it.
+Merci !|Thanks!
 Coupé|Off
 Une arme gratuite t'attend !|A free weapon is waiting!
 Nettoie une arène pour gagner du jade|Clear an arena to earn jade

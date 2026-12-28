@@ -1,5 +1,10 @@
 // Démarrage et boucle principale
-const save=()=>{S.last=Date.now();store.save(S)};
+// Une seule fenêtre du jeu écrit la partie : un vieil onglet resté ouvert remettait sinon une ancienne sauvegarde
+const TAB=Math.random().toString(36).slice(2),mine=()=>{const t=box.get('tab');return !t||t===TAB};
+const save=()=>{if(!mine())return;S.last=Date.now();store.save(S)};
+let parti=false;
+function elsewhere(){if(parti||mine())return;parti=true;running=false;UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
+  modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
 function pointer(){
   const go=e=>{const r=cv.getBoundingClientRect(),p=fromXY((e.clientX-r.left)/R.k,(e.clientY-r.top)/R.k);return p};
   let down=new Set();
@@ -11,6 +16,19 @@ function pointer(){
   addEventListener('keydown',e=>{if(e.code==='Space'&&!UI.sheet&&document.activeElement===document.body&&!e.repeat){audioOn();const t=alive()[0];if(t)tap(t.u,t.v)}if(e.key==='Escape'&&UI.sheet)closeSheet()});
   // iPhone : le son ne démarre qu'à la fin d'un toucher ; bloque aussi le zoom
   document.addEventListener('touchend',audioOn,{passive:true});
+  // iPhone : plusieurs doigts à la fois ouvrent la barre « annuler, copier, coller ». On retient ces touchers avant le système.
+  // Un doigt seul sur un bouton reste normal ; à plusieurs doigts, le bouton touché est pressé par le jeu
+  const libre=t=>t.closest&&t.closest('input,textarea,a,[contenteditable]'),doigts=new Map(),stop={passive:false};
+  document.addEventListener('touchstart',e=>{
+    const t=e.target;if(libre(t))return;const b=t.closest&&t.closest('button,[data-a],[data-i]');
+    if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!b)document.activeElement.blur();
+    if(e.touches.length<2&&(b||t.closest('.body,#sheet,#modal')))return;
+    if(b)for(const f of e.changedTouches)doigts.set(f.identifier,b);if(e.cancelable)e.preventDefault()},stop);
+  document.addEventListener('touchend',e=>{let n=0;for(const f of e.changedTouches){const b=doigts.get(f.identifier);if(!b)continue;n=1;doigts.delete(f.identifier);const x=document.elementFromPoint(f.clientX,f.clientY);if(x&&b.contains(x))b.click()}if((n||e.touches.length)&&e.cancelable&&!libre(e.target))e.preventDefault()},stop);
+  document.addEventListener('touchcancel',e=>{for(const f of e.changedTouches)doigts.delete(f.identifier)});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},stop);
+  document.addEventListener('selectstart',e=>{if(!libre(e.target.nodeType===1?e.target:e.target.parentElement||document.body))e.preventDefault()});
+  document.addEventListener('beforeinput',e=>{if(/^history/.test(e.inputType)&&!libre(e.target))e.preventDefault()});
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
@@ -29,22 +47,32 @@ function frame(t){
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
   render(dt);hud();music();
-  if(G.over&&G.over!==shownOver){shownOver=G.over;setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
+  if(G.over&&G.over!==shownOver){shownOver=G.over;save();setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
+  if(G.keep){G.keep=false;save()}
   if((savT+=dt)>5){savT=0;save();netTick()}
 }
 function welcome(){
+  // La mine a pu perdre du jade avant la v0.20 (deux fenêtres ou deux appareils) : un geste, une seule fois
+  if(!S.don){S.don=1;if(S.mine>0){S.jade+=200;save();modal(`<h2>Jade retrouvé !</h2><p>Un bug pouvait faire perdre le jade gagné à la mine. Il est corrigé, et voici de quoi te rattraper.</p><div class="big">${icon('jade')}+200</div>`,[['Merci !','g',()=>sfx('jade')]])}}
   const g=offlineGain();if(!g)return;S.gold+=g.gold;
   modal(`<h2>Pendant ton absence</h2><p>Tes pandas ont récolté pendant ${clock(g.dt)}</p><div class="big">${icon('bambou')}+${fmt(g.gold)}</div>`,[['Miam !','g',()=>sfx('win')]]);
 }
 function visibility(){
   G.steer=null;
+  // Une autre fenêtre a joué depuis : on relit la dernière partie au lieu de continuer sur l'ancienne
+  if(!document.hidden&&(parti||!mine())){location.reload();return}
   if(document.hidden&&UI.drag)UI.drag();
   if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame)}
 }
+// Jeu installé sur l'écran d'accueil d'un iPhone : le système annonce parfois une hauteur trop courte, qui laisse une bande vide en bas
+function plein(){
+  const h=navigator.standalone===true&&innerWidth<innerHeight&&parseFloat(getComputedStyle($('#tip')).getPropertyValue('scroll-margin-top'))>20&&screen.height>innerHeight?screen.height+'px':'';
+  for(const e of [document.documentElement,document.body]){e.style.height=h;e.style.bottom=h?'auto':''}
+}
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
-  loadState();resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
-  syncSquad();G.events.length=0;startStage();buildHud();pointer();
+  NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
+  syncSquad();G.events.length=0;startStage();buildHud();pointer();plein();addEventListener('resize',plein);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}
   // Écran de démarrage : on attend les images du premier écran, 9 secondes au plus si le réseau est lent
@@ -55,5 +83,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

@@ -1,6 +1,6 @@
 // Compte et classement entre amis. Sans compte, la partie reste sur l'appareil ; le joueur choisit lui-même d'en créer un.
 // La bibliothèque Supabase n'est chargée qu'à ce moment-là. Hors de la page web du jeu, tout ceci reste éteint.
-const NET={state:'off',cfg:null,sb:null,user:null,board:null,cut0:0,busy:false,pushAt:0};// off | absent | attente | ok | erreur
+const NET={state:'off',cfg:null,sb:null,user:null,board:null,sig0:null,busy:false,pushAt:0};// off | absent | attente | ok | erreur
 const box={get(k){try{return JSON.parse(localStorage.getItem('panda-boum.'+k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('panda-boum.'+k):localStorage.setItem('panda-boum.'+k,JSON.stringify(v))}catch(e){}}};
 const isGoogle=()=>!!NET.user&&(NET.user.identities||[]).some(i=>i.provider==='google');
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
@@ -17,7 +17,6 @@ const loadLib=()=>window.supabase?Promise.resolve():new Promise((ok,ko)=>{const 
 async function rpc(f,a){const {data,error}=await NET.sb.rpc('panda_'+f,a);if(error)throw error;return data}
 
 async function startNet(){
-  NET.cut0=S.cut;
   // Lien d'invitation : le code attend que le joueur ait choisi un nom
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
@@ -67,27 +66,32 @@ async function signGoogle(link){
 // ── Sauvegarde ──
 const seen=()=>{const m=box.get('sync');return m&&NET.user&&m.uid===NET.user.id?m:null};
 async function push(force){
-  const cut=S.cut,rev=await rpc('push',{p_data:S,p_rev:(seen()||{rev:0}).rev,p_force:!!force});
+  const g=sig(S),rev=await rpc('push',{p_data:S,p_rev:(seen()||{rev:0}).rev,p_force:!!force});
   if(rev===null)return false;
-  box.set('sync',{uid:NET.user.id,rev,cut});NET.pushAt=Date.now();return true;
+  box.set('sync',{uid:NET.user.id,rev,sig:g});NET.pushAt=Date.now();return true;
 }
-// Rien n'est jamais écrasé en silence : si les deux parties ont avancé chacune de leur côté, le joueur choisit
+// Empreinte de tout ce qu'une partie a gagné ou dépensé. Un simple compteur de bambous ne voyait ni la mine, ni les raids, ni les achats
+const sig=d=>{const {last,gps,allyAt,allyS,allyLeft,gT,fishAt,...o}=d,t=JSON.stringify(o,Object.keys(o).sort().concat(...Object.values(o).filter(v=>v&&typeof v==='object').map(v=>Object.keys(v))));let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+'.'+t.length};
+// Rien n'est jamais écrasé en silence : la partie en ligne ne remplace celle d'ici que si celle d'ici n'a rien gagné depuis le dernier envoi
 async function syncSave(){
   const {data,error}=await NET.sb.from('panda_saves').select('data,rev,updated_at').eq('user_id',NET.user.id).maybeSingle();if(error)throw error;
-  const m=seen();
+  const m=seen(),now=NET.sig0||sig(S);NET.sig0=null;
   if(!data||m&&m.rev===data.rev){await push();return}
-  const idle=m?NET.cut0===m.cut:S.max<3&&!S.rebirths;
-  if(idle||await choose(data)==='net')takeSave(data);else await push(true);
+  if(m&&m.sig===now){takeSave(data);return}
+  if(await choose(data)==='net'){keepCopy(S,'ici');takeSave(data)}else{keepCopy(data.data,'compte');await push(true);toast('Ta partie est sauvée sur ton compte')}
 }
-const saveCard=(t,d,at)=>`<div class="row"><div><b>${t}</b>Étape ${stageName(d.max||0)}<br>Renaissances : ${+d.rebirths||0}<br>Skins : ${(d.skins||[]).length}<br>Château : vague ${+d.hunt||1}<br>${new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div></div>`;
-const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. L'autre sera remplacée.</p>${saveCard('Ton compte',r.data,r.updated_at)}${saveCard('Cet appareil',S,Date.now())}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
-function takeSave(r){
-  store.save(r.data);loadState();NET.cut0=S.cut;box.set('sync',{uid:NET.user.id,rev:r.rev,cut:S.cut});
-  G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true);welcome();toast('Partie récupérée !');
-}
+// La partie écartée reste sur l'appareil, au cas où le joueur se serait trompé
+const keepCopy=(d,o)=>box.set('copie',{o,at:Date.now(),d:JSON.parse(JSON.stringify(d))});
+const when=at=>new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+const ahead=(a,b)=>{for(const f of [d=>+d.rebirths||0,d=>+d.max||0,d=>(d.skins||[]).length,d=>+d.jade||0])if(f(a)!==f(b))return f(a)>f(b);return false};
+const saveCard=(t,d,o,at)=>`<div class="row sav"><div><b>${t}</b>${ahead(d,o)?'<em class="live">La plus avancée</em>':''}<div class="grid2"><span>Étape ${stageName(+d.max||0)}</span><span>${icon('jade',18)} ${fmt(+d.jade||0)}</span><span>Skins : ${(d.skins||[]).length}</span><span>Renaissances : ${+d.rebirths||0}</span><span>Château : vague ${+d.hunt||1}</span><span>${icon('sceau',18)} ${fmt(+d.seal||0)}</span></div>Dernière partie : ${when(at)}</div></div>`;
+const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. Rien n'est effacé : l'autre reste en copie dans les réglages.</p>${saveCard('Sur ton compte',r.data,S,+r.data.last||r.updated_at)}${saveCard('Sur cet appareil',S,r.data,S.last)}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
+function useSave(d){store.save(d);loadState();G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
+function takeSave(r){useSave(r.data);box.set('sync',{uid:NET.user.id,rev:r.rev,sig:sig(S)});welcome();toast('Partie récupérée !')}
 async function autoPush(){
-  if(NET.state!=='ok'||NET.busy)return;NET.busy=true;
-  try{if(!await push())await syncSave()}catch(e){}
+  if(NET.state!=='ok'||NET.busy||!mine())return;NET.busy=true;
+  // Une question ne coupe jamais une arène, une mine ou un raid : elle attend le retour à l'aventure
+  try{if(!await push()&&G.mode==='stage'&&!document.hidden)await syncSave()}catch(e){}
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
@@ -138,6 +142,11 @@ function leaderHtml(){
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
+// La partie écartée lors d'un choix : on peut la reprendre, celle d'aujourd'hui prend alors sa place
+function copyHtml(){
+  const c=box.get('copie');if(!c||!c.d)return '';
+  return `<h3>Partie en copie</h3>${saveCard(c.o==='compte'?'Venue du compte':'Venue de cet appareil',c.d,S,c.at)}<button class="btn" data-a="copie">Reprendre cette partie</button>`;
+}
 Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Communauté',`<div class="tabs"><button data-a="ftab" data-v="0" class="${t?'':'on'}">Amis</button><button data-a="ftab" data-v="1" class="${t===1?'on':''}">Classement</button><button data-a="ftab" data-v="2" class="${t===2?'on':''} ${NET.state==='ok'&&unread(null)?'dot':''}">Guilde</button></div><div class="body ${t===2?'war':''}">${t===2?guildHtml():t?ladderHtml():leaderHtml()}</div>`]}});
 // Compte, dans les réglages
 function accountHtml(){
@@ -155,13 +164,14 @@ Object.assign(ACT,{
  join(){sfx('ui');joinModal()},
  google(){sfx('ui');signGoogle(true)},
  switch(){sfx('ui');modal('<h2>Changer de compte Google ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien. Google va te demander quel compte utiliser.</p>',[['Choisir un compte','g',async()=>{await autoPush();signGoogle(false)}],['Annuler','']])},
+ copie(){const c=box.get('copie');if(!c)return;sfx('ui');modal('<h2>Reprendre cette partie ?</h2><p>Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.</p>',[['Reprendre','g',async()=>{keepCopy(S,'ici');useSave(c.d);sfx('win');await autoPush();drawSheet()}],['Annuler','']])},
  async retry(){sfx('ui');await connect(false)},
  addcode(){sfx('ui');modal(`<h2>Code de ton ami</h2>${field('cod','','6 caractères',6)}`,[['Ajouter','g',()=>addFriend($('#cod').value.trim())],['Fermer','']])},
  async invite(){
   const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Bamboo Brigade !');
   try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
  unfriend(i){const r=NET.board[+i];sfx('ui');modal('<h2>Retirer cet ami ?</h2><p>Vous ne verrez plus vos scores.</p>',[['Garder','g'],['Retirer','r',async()=>{try{await rpc('remove',{p_code:r.code});NET.board=await rpc('board')}catch(e){}redrawNet()}]])},
- async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);redrawNet()},
+ async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);box.set('sync',null);redrawNet()},
  forget(){modal('<h2>Supprimer mes données en ligne ?</h2><p>Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.</p>',[['Garder','g'],['Supprimer','r',async()=>{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
@@ -179,4 +189,4 @@ Object.assign(EN,{
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
  'Ton nom de panda':'Your panda name','Les autres joueurs verront ce nom. N\'écris pas ton vrai nom complet.':'Other players will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
  'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',
- 'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. L\'autre sera remplacée.':'Your account and this device each have a game. The other one will be replaced.','Ton compte':'Your account','Cet appareil':'This device','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});
+ 'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. Rien n\'est effacé : l\'autre reste en copie dans les réglages.':'Your account and this device each have a game. Nothing is deleted: the other one stays in Settings as a backup.','Sur ton compte':'On your account','Sur cet appareil':'On this device','La plus avancée':'Furthest ahead','Dernière partie':'Last played','Dernière partie : #':'Last played: #','Ta partie est sauvée sur ton compte':'Your game is saved to your account','Partie en copie':'Backup game','Venue du compte':'From your account','Venue de cet appareil':'From this device','Reprendre cette partie':'Use this game','Reprendre cette partie ?':'Use this game?','Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.':'Your current game will take its place in the backup. You can switch back.','Reprendre':'Use it','Le jeu est ouvert ailleurs':'The game is open somewhere else','Pour ne rien perdre, une seule fenêtre joue à la fois.':'To keep your progress safe, only one window plays at a time.','Jouer ici':'Play here','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});
