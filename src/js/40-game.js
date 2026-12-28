@@ -105,7 +105,13 @@ function moveFoes(dt){
 // Renfort : il survole la bande et tire comme les quatre pandas réunis. Son temps ne s'écoule que dans l'aventure
 function callAlly(){
   if(G.mode!=='stage'||G.ally>0||!allyReady())return false;
-  G.ally=RULES.allyTime;G.allyAge=0;G.allyCd=.9;G.allyPos=null;S.allyAt=Date.now()+RULES.allyEvery*1000;S.allyN++;emit('ally',{});return true;
+  if(S.allyLeft>0){G.ally=S.allyLeft;S.allyLeft=0}else{G.ally=RULES.allyTime;S.allyS--;S.allyN++}
+  G.allyAge=0;G.allyCd=.9;G.allyPos=null;emit('ally',{});return true;
+}
+// La case du renfort : activée, il vient tout seul ; coupée, il repart et le temps qui restait est gardé
+function toggleAlly(){
+  S.allyOn=!S.allyOn;if(S.allyOn){tickAlly();callAlly()}else if(G.ally>.7){S.allyLeft=G.ally>2?G.ally:0;G.ally=.7}
+  return S.allyOn;
 }
 function stepAlly(dt){
   G.ally-=dt;G.allyAge+=dt;G.allyCd-=dt;
@@ -214,7 +220,7 @@ function fire(p,extra){
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
-    p.beam={t,till:G.time+.3,r};
+    p.beam={t,till:G.time+.5,r};
     for(const o of alive().filter(inRange)){const ex=X(o)-ax,ey=Y(o)-ay;if(o===t||(ex*dx+ey*dy>0&&Math.abs(ex*dy-ey*dx)/n<46+r*3))hit(o,d*(o.boss?T.boss:1),crit)}
     emit('burn',{u:t.u,v:t.v,r,big:!!t.boss});
   }else if(w.t==='riz'){
@@ -299,6 +305,7 @@ function step(dt){
     p.stun=Math.max(0,p.stun-dt);p.kick=Math.max(0,p.kick-dt*7);p.cd-=dt;
     if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(eqOf(p.i),flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
+  tickAlly();if(S.allyOn&&!(G.ally>0)&&allyReady())callAlly();
   if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);

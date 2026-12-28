@@ -41,3 +41,9 @@ Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami
 
 ## Nouveautés pas à pas (v0.18)
 `69-etapes.js` : liste `NEWS`, l'étape où chaque bouton apparaît et sa phrase d'explication. `S.open` garde ce qui est ouvert ; une partie d'avant la v0.18 garde tout ce qu'elle avait. Le lien d'un ami ou d'une guilde ouvre « Amis » tout de suite. Raid : le bouton « Sortir » passe par `raidEnd()`, comme la fin du temps. Mine : `mineJade` et `mineStep` dans `20-data.js`.
+
+## Pâte à modeler (v0.19)
+Toutes les images sont sculptées avec Blender (`pip install bpy`), scripts dans `art/`. `lib.py` : boîte à outils ; `panda.py`, `skins.py`, `armes.py`, `tirs.py`, `boss.py`, `monde.py`, `autres.py` : modèles ; `icones.mjs` puis `pate.py` : anciennes icônes passées en pâte ; `emballe.py` : coupe, écrit `src/pate/*.webp` et la carte `src/js/01-carte.js`. Ne pas modifier un script pendant qu'il calcule.
+`49-pate.js` : tirs, explosions, laser (seule vraie lumière du jeu). `src/pate.css` : habillage des menus. Vérifier : `node tools/pate.mjs /tmp/pt m0,b0,raid`. Aperçu en une page : `node tools/apercu.mjs`.
+Renfort : case `S.allyOn`, stock `S.allyS` (3 au plus), test `node tools/renfort.mjs`.
+Retour en arrière : la branche `sauvegarde-v0.18` contient la version d'avant, les parties sont compatibles.

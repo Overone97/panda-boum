@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[]});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[]});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -101,7 +101,13 @@ const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw*yyMult(w.t)};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+(i<0?0:starBonus(S.star[i])));
 const bandDps=()=>S.eq.reduce((a,k,i)=>a+(k?weaponPower(k,i):0),0);
-const allyReady=()=>S.max>=RULES.allyFrom&&Date.now()>=S.allyAt;
+// Renfort : une venue s'ajoute au stock toutes les 10 minutes, même jeu fermé. Activé, il vient dès qu'il en reste une
+const allyReady=()=>S.max>=RULES.allyFrom&&(S.allyS>0||S.allyLeft>0);
+function tickAlly(){
+  if(S.max<RULES.allyFrom)return;const n=Date.now(),e=RULES.allyEvery*1000;if(S.allyOn===null&&S.allyN>0)S.allyOn=true;
+  if(!S.allyAt||S.allyAt>n+e||S.allyS>=RULES.allyMax)S.allyAt=n+e;
+  while(S.allyS<RULES.allyMax&&S.allyAt<=n){S.allyS++;S.allyAt+=e}
+}
 // Galerie de départ : la plus profonde que la bande nettoie en deux secondes environ
 const mineStart=()=>{const d=bandDps()*2;let n=1;while(n<400&&RULES.mineHp(n+1)*RULES.mineRocks<d)n++;return n};
 // Château : la tour suit la force permanente de la bande, comme le reste de la chasse

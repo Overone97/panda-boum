@@ -25,7 +25,8 @@ function buildHud(){
   on($('#gear'),()=>openSheet('reglages'));
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>openSheet(b.dataset.p)));
-  on($('#b-renfort'),()=>{if(callAlly()){save();hud(true);return}sfx('no');toast(S.max<RULES.allyFrom?'Atteins l\'étape 1-5 pour appeler le renfort':G.ally>0?'Le renfort est déjà là':G.mode!=='stage'?'Le renfort ne vient que dans l\'aventure':'Le renfort se repose : '+clock((S.allyAt-Date.now())/1000))});
+  on($('#b-renfort'),()=>{if(S.max<RULES.allyFrom){sfx('no');toast('Atteins l\'étape 1-5 pour appeler le renfort');return}
+    const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
   on($('#auto'),()=>{S.autoUp=!S.autoUp;sfx('ui');toast(S.autoUp?'Améliorations automatiques':'Améliorations à la main');hud(true)});
   // Appui long : achète en continu
@@ -61,7 +62,7 @@ function hud(force){
   cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
-  {const b=$('#b-renfort'),r=allyReady(),a=G.ally>0,rest=(S.allyAt-Date.now())/1000;cls(b,'lock',S.max<RULES.allyFrom||flat);cls(b,'rest',!r&&!a);cls(b,'live',a);cls(b,'dot',r&&!flat&&!a);set(b.querySelector('span'),a?Math.ceil(G.ally)+' s':r||S.max<RULES.allyFrom?'Renfort':clock(rest))}
+  {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',!S.allyOn&&n>0&&!shut&&!flat);set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Stock '+n:'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);cls($('#b-boost'),'dot',!Object.keys(BOOST).some(boostOn));
@@ -92,7 +93,7 @@ const STEPS=[
  ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre une arme','#b-armes'],
  ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
  ['bande',()=>squad()>1,()=>squad()>2,'Chaque arme équipée amène un panda dans ta bande'],
- ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Appelle le panda roux','#b-renfort'],
+ ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Active le panda roux','#b-renfort'],
  ['skin',()=>isOpen('skins')&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
  ['ami',()=>isOpen('rang'),()=>Object.keys(S.gT).length>0||(NET.board||[]).length>1,'Invite un ami : son panda viendra t\'aider','#b-rang'],
  ['renaitre',()=>S.farm&&S.s>=RULES.rebirthAt,()=>S.rebirths>0,'Bloqué ? Renais pour repartir plus fort','#b-renaissance']];

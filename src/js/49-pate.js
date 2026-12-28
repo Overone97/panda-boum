@@ -27,6 +27,7 @@ const miettes=(x,y,n,c,sp,s=1,o={})=>{for(let i=0;i<n;i++){const a=Math.random()
 const eclat=(w,x,y,s,o={})=>part({k:'eclat',w,x,y,s,r:Math.random()*6.3,life:.36,...o});
 // Départ du tir : une petite fleur de pâte qui s'ouvre au bout du canon
 function muzzleFx(e){
+  if(e.w==='jaderay')return;
   const [x,y]=muzzle(e.p),p=G.pandas.find(p=>p.i===e.p),a=p?realAim(p):0,big=BIG[e.w],c=CLAYC[e.w],z=1+e.r*.04;
   part({k:'eclat',w:e.w,x,y,s:(big?.5:.32)*z,r:a,life:.13,n:2});
   for(let i=0;i<(big||e.w==='riz'?3:1);i++)part({k:'dot',x,y,vx:Math.cos(a)*rand(160,340)+rand(-60,60),vy:Math.sin(a)*rand(160,340)+rand(-90,30),g:900,c:pick(c),s:rand(3,5.5),life:.3});
@@ -34,6 +35,8 @@ function muzzleFx(e){
 }
 // Impact : l'éclat s'ouvre en cinq sculptures, puis chaque famille ajoute sa matière. Le palier ajoute du spectacle
 function blast(x,y,r,w,e){
+  // Le laser ne sculpte rien : il fait fondre. Une onde de lumière et des gouttes brillantes
+  if(w==='jaderay'){const c=r<11?LASER[r]:pick(LASER),n=2+(r>>1);part({k:'onde',x,y,s:44+r*7,c,life:.34});for(let i=0;i<n;i++){const a=rand(-2.8,-.3),v=rand(200,430)+r*12;part({k:'goutte',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:1000,c:pick([c,lite(c,.55),'#ffffff']),s:rand(4,7)+r*.25,fl:y+rand(50,100),life:rand(.4,.75)})}return}
   const big=BIG[w],c=CLAYC[w]||CLAYC.patate,z=(big?big*1.08:.6)*(1+r*.055),v=Math.floor(r/4);
   eclat(w,x,y,z);miettes(x,y,(big?5:1)+(r>>2),c,(big?430:270)+r*14,big?1.15:.8);
   if(w==='sarbacane'&&r>1&&Math.random()<.5)jet('o_fil1',x,y,1,240,.7);
@@ -83,21 +86,47 @@ function drawShot(s,x,y,a){
   const S0=pate(shotKey(w,r));if(!S0)return;const spin=w==='patate'||isYY(w);
   draw(S0,x,y,z,Math.abs(a)>1.57&&!spin?-z:z,spin?saute(G.time*2,9)*5:a);
 }
-// Rayon de jade : un boudin de pâte torsadé. Les paliers ajoutent un second brin, puis des perles qui filent dessus
+// Le laser est la seule vraie lumière du jeu : un cœur blanc, une gaine colorée, une lueur qui éclaire la pâte autour.
+// Il se charge au bout du canon, jaillit, ondule, et des anneaux d'énergie filent vers la cible. Aucun clignotement.
+const LASER=['#12d69a','#0fdcc4','#16c4f2','#3a86ff','#7358ff','#b04aff','#ff3fc4','#ff3a62','#ff5526','#ff9417','#ffc414'];
+const laserC=r=>{if(r<11)return LASER[r];const t=G.time*1.1,n=Math.floor(t)%10;return mix(LASER[n],LASER[n+1],t%1)};
+// Lueur ronde, peinte une fois par couleur
+const lueur=c=>{const k='ha'+c;if(R.sp[k])return R.sp[k];const s=document.createElement('canvas');s.width=s.height=96;const g=s.getContext('2d'),d=g.createRadialGradient(48,48,0,48,48,48),h=(a,b)=>c+Math.round(a*255).toString(16).padStart(2,'0');
+  d.addColorStop(0,h(.85));d.addColorStop(.25,h(.5));d.addColorStop(.6,h(.14));d.addColorStop(1,h(0));g.fillStyle=d;g.fillRect(0,0,96,96);return R.sp[k]={vb:[-48,-48,96,96],scale:1,c:s}};
+function etoile(x,y,r,c,rot,n=8){cx.fillStyle=c;cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*.2:r*(i%4?.55:1);cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fill()}
 function drawBeams(){
+  const T=G.time,dt=Math.min(.05,Math.max(0,T-(R.bT||0)));R.bT=T;
   for(const p of G.pandas){
-    const b=p.beam;if(!b||b.till<G.time||p.stun>0)continue;
-    const [x0,y0]=muzzle(p.i),t=b.t,[x1,y1]=targetXY(t),n=Math.hypot(x1-x0,y1-y0)||1,L=Math.max(n,560),a=Math.atan2(y1-y0,x1-x0);
-    const M=b.r?RAR[b.r][2]:'#4fb5a2',[c0,c1,c2]=[mix(M,BROWN,.42),b.r?M:'#4fb5a2',lite(M,.45)],w=11+b.r*1.9,q=saute(G.time),ph=q*150;
-    cx.save();cx.translate(x0,y0);cx.rotate(a);cx.lineCap='round';cx.lineJoin='round';
-    const way=(o,k=1)=>{cx.beginPath();for(let i=0;i<=28;i++){const X=L*i/28;cx.lineTo(X,o+Math.sin(i*2.1+q*17)*1.7*k)}cx.stroke()};
-    cx.strokeStyle='rgba(40,22,12,.24)';cx.lineWidth=w*1.1;way(w*.75+6);
-    cx.strokeStyle=c0;cx.lineWidth=w*1.5;way(1.5);cx.strokeStyle=c1;cx.lineWidth=w*1.18;way(-.8);
-    // Torsade : de courtes bandes en biais qui avancent
-    const st=w*1.5;cx.strokeStyle=c2;cx.lineWidth=w*.3;cx.beginPath();for(let X=ph%st;X<L;X+=st){cx.moveTo(X-w*.3,w*.42);cx.lineTo(X+w*.34,-w*.45)}cx.stroke();
-    if(b.r>=4){const br=(s,c)=>{cx.strokeStyle=c;cx.lineWidth=w*.34;cx.beginPath();for(let X=0;X<=L;X+=9)cx.lineTo(X,Math.sin(X*.045+ph*.06+s)*w*1.05);cx.stroke()};br(0,c0);br(3.14,c2)}
-    if(b.r>=8)for(let X=(ph*2.2)%74;X<L;X+=74)drawBead(X,0,w*.62,'#ffd257');
-    cx.restore();drawBead(x0,y0,w*.85,c2);drawBead(x1,y1,w*1.05+Math.sin(q*20)*2,c1);
+    const b=p.beam,on=b&&b.till>=T&&!(p.stun>0);p.bz=clamp((p.bz||0)+(on?dt/.16:-dt/.12),0,1);if(!b||p.bz<=0)continue;
+    const r=b.r,[x0,y0]=muzzle(p.i),[tx,ty]=on||!p.bxy?p.bxy=targetXY(b.t):p.bxy,n=Math.hypot(tx-x0,ty-y0)||1,a=Math.atan2(ty-y0,tx-x0),z=p.bz,e=z*z*(3-2*z),L=Math.max(n+90,560)*(.25+.75*e),
+      c=laserC(r),hc=r<11?c:LASER[Math.floor(T*2)%11],dk=mix(c,'#1a0f3a',.35),li=lite(c,.55),w=(10+r*1.5)*e*(1+.09*Math.sin(T*31)+.06*Math.sin(T*47));
+    // La forme : fine au canon, pleine au milieu, effilée au bout, avec une onde qui court
+    const gaine=(k,o=0)=>{const U=[],D=[];for(let i=0;i<=34;i++){const q=i/34,X=L*q,f=(.42+.58*Math.min(1,X/70))*(q>.72?Math.sqrt(Math.max(0,(1-q)/.28)):1)*(1+.2*Math.sin(X*.05-T*26)),m=Math.sin(X*.021-T*13)*2.2+o;U.push([X,m-w*k*f/2]);D.push([X,m+w*k*f/2])}
+      cx.beginPath();for(const v of U)cx.lineTo(v[0],v[1]);for(const v of D.reverse())cx.lineTo(v[0],v[1]);cx.closePath();cx.fill()};
+    cx.save();cx.translate(x0,y0);
+    // Reflet coloré sur le sol, sous le rayon
+    cx.save();cx.translate(0,62);cx.rotate(a);cx.fillStyle=c;for(const [k,o] of [[7,.06],[4.6,.08],[2.6,.09]]){cx.globalAlpha=o;gaine(k)}cx.restore();
+    cx.rotate(a);cx.lineCap='round';cx.lineJoin='round';cx.fillStyle=c;for(const [k,o] of [[5.6,.1],[4.2,.14],[3.1,.2],[2.3,.32]]){cx.globalAlpha=o;gaine(k)}
+    cx.globalAlpha=1;
+    // Deux brins de lumière s'enroulent autour du rayon : l'un passe derrière, l'autre devant
+    const brin=(s,k,q)=>{cx.strokeStyle=k;cx.lineWidth=q;cx.beginPath();for(let X=0;X<=L*.94;X+=10)cx.lineTo(X,Math.sin(X*.036-T*15+s)*w*(1.05+r*.03)*Math.min(1,X/60)*Math.min(1,(L-X)/120));cx.stroke()};
+    if(r>=3){brin(0,dk,w*.3);if(r>=7)brin(2.1,dk,w*.3)}
+    cx.fillStyle=dk;gaine(2.05);cx.fillStyle=c;gaine(1.75);cx.fillStyle=li;gaine(1.05);cx.fillStyle='#ffffff';gaine(.62);
+    if(r>=3){brin(3.14,li,w*.26);if(r>=7)brin(5.24,r>=10?'#fff3b0':li,w*.24)}
+    // Paquets d'énergie qui filent dans le cœur, puis anneaux aux hauts paliers
+    const st=170-r*4;for(let X=(T*1150)%st;X<L*.86;X+=st){cx.fillStyle=li;cx.beginPath();cx.ellipse(X,0,46+r*2,w*.66,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(X+5,0,36+r*1.5,w*.42,0,0,7);cx.fill()}
+    if(r>=5)for(let X=(T*620)%130+30;X<L*.85;X+=130){const h=w*(1.5+.5*Math.sin(X*.02));cx.lineWidth=w*.3;cx.strokeStyle=dk;cx.beginPath();cx.ellipse(X+2,2,h*.34,h,0,0,7);cx.stroke();cx.lineWidth=w*.2;cx.strokeStyle='#fff';cx.beginPath();cx.ellipse(X,0,h*.34,h,0,0,7);cx.stroke()}
+    // Petits éclairs qui s'échappent de la gaine
+    if(r>=1){const g=Math.floor(T*18);cx.strokeStyle=li;cx.lineWidth=2.4;for(let i=0;i<1+(r>>2);i++){let X=hash(g*3.7+i*9+p.i)*L*.6+40,Y=0;const sg=i%2?1:-1;cx.beginPath();cx.moveTo(X,0);for(let q=0;q<4;q++){X+=16+hash(g+q+i)*12;Y+=sg*(q<2?1:-.6)*(w*.6+hash(g*1.3+q*5+i)*12);cx.lineTo(X,Y)}cx.stroke()}}
+    cx.restore();
+    // Bouche du canon : la charge, plus grosse au départ du tir
+    const m=w*(3.4+(1-e)*4)+16*z;cx.globalAlpha=.9;draw(lueur(hc),x0,y0,m/40);cx.globalAlpha=1;etoile(x0,y0,w*2.3+8*z,li,T*5);cx.fillStyle='#fff';cx.beginPath();cx.arc(x0,y0,w*.72,0,7);cx.fill();
+    // Impact : la matière fond, coule en gouttes brillantes et fume
+    if(z>.6){
+      const q=w*(5+.5*Math.sin(T*23));draw(lueur(hc),tx,ty,q/40);etoile(tx,ty,w*3.3,c,-T*3.2,10);etoile(tx,ty,w*2.4,li,T*4.4);cx.fillStyle='#fff';cx.beginPath();cx.arc(tx,ty,w*.95,0,7);cx.fill();
+      if(on&&Math.random()<dt*(26+r*3)){const v=a+Math.PI+rand(-1.25,1.25),k=rand(160,420);part({k:'goutte',x:tx,y:ty,vx:Math.cos(v)*k,vy:Math.sin(v)*k-130,g:980,c:pick([hc,li,'#ffffff']),s:rand(4,7.5)+r*.25,fl:ty+rand(55,100),life:rand(.45,.8)})}
+      if(on&&Math.random()<dt*7)part({k:'puff',x:tx+rand(-12,12),y:ty-10,vx:rand(-20,20),vy:-70,s:13+r*.6,life:.6});
+    }
   }
 }
 // ── Particules ── tout est en pâte, en bouton, en fil ou en coton. Une particule peut attendre son tour (t négatif)
@@ -109,6 +138,8 @@ function drawParts(dt){
     switch(p.k){
       case 'deco':drawBit(p,a);break;
       case 'dot':case 'spark':drawBead(p.x,p.y,p.s*(p.k==='dot'?1:.9)*f,p.c);break;
+      case 'onde':{const q=p.s*(.25+.75*Math.sqrt(a));cx.globalAlpha=1-a;draw(lueur(p.c),p.x,p.y,q/36);cx.lineWidth=7*(1-a)+1;cx.strokeStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,q,0,7);cx.stroke();cx.lineWidth=3*(1-a)+.5;cx.strokeStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,q,0,7);cx.stroke();cx.globalAlpha=1;break}
+      case 'goutte':{const v=Math.min(1.9,1+Math.hypot(p.vx,p.vy)/500),q=Math.atan2(p.vy,p.vx);draw(lueur(p.c),p.x,p.y,p.s*f/14);cx.fillStyle=p.c;cx.beginPath();cx.ellipse(p.x,p.y,p.s*f*v,p.s*f/v,q,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(p.x,p.y,p.s*f*v*.5,p.s*f/v*.5,q,0,7);cx.fill();break}
       case 'eclat':{const s=pate('e_'+p.w+'_'+Math.min(4,Math.floor(a*(p.n||5))));if(s)draw(s,p.x,p.y,p.s,p.s,p.r);break}
       case 'obj':{const s=pate(p.im);if(s)draw(s,p.x,p.y,p.s*f,p.s*f,saute(p.r,3));break}
       case 'puff':{const s=pate('o_coton');if(s)draw(s,p.x,p.y,p.s/30*(.6+a*.7),undefined,p.x%6,a<.5?.95:(1-a)*1.9);break}

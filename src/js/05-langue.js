@@ -56,14 +56,15 @@ Chaque arme équipée amène un panda dans ta bande|Each equipped weapon adds a 
 Renfort !|Backup!
 Le panda roux arrive, aussi fort que ta bande|The red panda is here, as strong as your squad
 Atteins l'étape # pour appeler le renfort|Reach stage # to call for backup
-Le renfort est déjà là|Backup is already here
-Le renfort ne vient que dans l'aventure|Backup only comes in the adventure
-Le renfort se repose : #|Backup is resting: #
+Renfort activé : # secondes toutes les # minutes|Backup on: # seconds every # minutes
+Renfort coupé : il attend en stock|Backup off: it waits in stock
+Stock #|Stock #
+Coupé|Off
 Une arme gratuite t'attend !|A free weapon is waiting!
 Nettoie une arène pour gagner du jade|Clear an arena to earn jade
 Échange ton jade contre une arme|Trade your jade for a weapon
 Glisse une arme sur une autre du même palier pour les fusionner|Drag a weapon onto another of the same tier to merge them
-Un boss ! Appelle le panda roux|A boss! Call the red panda
+Un boss ! Active le panda roux|A boss! Turn on the red panda
 Viens défendre le château|Come defend the castle
 La mine ouvre # fois par jour : choisis ton moment|The mine opens # times a day: pick your moment
 Bloqué ? Renais pour repartir plus fort|Stuck? Be reborn to come back stronger
