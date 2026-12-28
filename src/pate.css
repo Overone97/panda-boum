@@ -98,3 +98,8 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 /* iPhone, jeu installé : iOS floute ce qui touche la barre d'état, et sa page s'arrête parfois avant le bas de l'écran */
 .poste{--st:calc(env(safe-area-inset-top,0px) + 9px)}.court{--sb:0px}
 #mesure{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+/* Mode veille : rien de coloré, tout en gris sombre */
+#veille{position:fixed;inset:0;z-index:70;background:#000;color:#4a4a4a;display:none;align-items:center;justify-content:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,sans-serif;font-weight:300}
+#veille.on{display:flex}#veille time{display:block;font-size:72px;line-height:1.1;font-variant-numeric:tabular-nums}#veille p{margin:4px 0 26px;font-size:15px}#veille small{font-size:13px;white-space:pre;color:#383838}
+#veille span{position:absolute;left:0;right:0;bottom:calc(34px + var(--sb));font-size:14px;color:#6a6a6a;opacity:0;transition:opacity .3s}#veille.mot span{opacity:1}
+.nuit,.nuit body{background:#000}

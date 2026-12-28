@@ -29,8 +29,17 @@ def coupe(w):
     for s in(-1,1):
         ball(n,lambda q:q*[.12,.08,.12],parent=w,loc=(s*.27,y,.62));ball(n,lambda q:q*[.085,.05,.1],parent=w,loc=(s*.14,y-.11,.38),rot=(0,s*.4,0))
     ball(n,lambda q:q*[.05,.04,.035],parent=w,loc=(0,y-.13,.26))
+def veille(w):
+    # Croissant de lune endormi, et deux étoiles
+    n=28;V=[];ang=np.linspace(-2.15,2.15,n)
+    tube([(-math.cos(t)*.78+.1,0,math.sin(t)*.86) for t in ang],[.04+.36*math.cos(t/2.15*1.5) for t in ang],clay('#f5cf6b'),parent=w)
+    for s in(0,1):tube([(-.86+s*.3+.1*math.cos(t),-.4,.1+.09*math.sin(t)) for t in np.linspace(math.pi,2*math.pi,8)],.035,clay('#5a3a1c'),parent=w)
+    for x,z,r in((.62,.5,.24),(.8,-.28,.16)):
+        for k in range(5):
+            a=k*2*math.pi/5+math.pi/2;ball(clay('#fbf3e2'),lambda q:q*[r*.62,r*.5,r*.34],parent=w,loc=(x+math.cos(a)*r*.62,-.1,z+math.sin(a)*r*.62),rot=(0,-a,0))
+        ball(clay('#fbf3e2'),lambda q:q*r*.55,parent=w,loc=(x,-.12,z))
 if __name__=='__main__':
-    for k,f in(('combats',combats),('menu',sac),('coupe',coupe)):
+    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille)):
         if len(sys.argv)>1 and k not in sys.argv[1].split(','):continue
         reset();r=empty((0,0,0),(0,0,0));f(r);prend('i_'+k,0,.1,3.0,3.0,units=25,pitch=10,res=3.4,samples=40,ground=False)
         json.dump(dict(x=-38,y=-38,w=76,h=76),open(RAW+f'i_{k}.json','w'))

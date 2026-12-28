@@ -3,7 +3,7 @@
 const TAB=Math.random().toString(36).slice(2),mine=()=>{const t=box.get('tab');return !t||t===TAB};
 const save=()=>{if(!mine())return;S.last=Date.now();store.save(S)};
 let parti=false;
-function elsewhere(){if(parti||mine())return;parti=true;running=false;UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
+function elsewhere(){if(parti||mine())return;parti=true;running=false;stopVeille();UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
 function pointer(){
   const go=e=>{const r=cv.getBoundingClientRect(),p=fromXY((e.clientX-r.left)/R.k,(e.clientY-r.top)/R.k);return p};
@@ -47,7 +47,7 @@ function mesure(ms){
 }
 const cadence=()=>['a','c'].map(k=>{const f=FL[k];return f.n<30?'-':`${Math.round(1000/(f.ms/f.n))} · ${(f.js/f.n).toFixed(1)} · ${Math.round(f.l/f.n*100)}% · ${Math.round(f.pire)}`}).join(' | ')+` · ${R.low||0}`;
 function frame(t){
-  if(!running)return;requestAnimationFrame(frame);
+  if(!running||VEI.on)return;requestAnimationFrame(frame);
   // Chaleur et batterie : 60 images par seconde quand on joue, 30 quand un panneau cache le jeu ou en mode économie
   if(t-last<(S.opt.eco||UI.sheet?31:14.5))return;
   const deb=performance.now();mesure(t-last);
@@ -56,10 +56,10 @@ function frame(t){
   for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
-  render(dt);hud();music();if(FL.on)FL.on.js+=performance.now()-deb;
+  render(dt);hud();music();if(FL.on)FL.on.js+=performance.now()-deb;if(!$('#modal').classList.contains('on'))veilleAuto();
   if(G.over&&G.over!==shownOver){shownOver=G.over;save();setTimeout(()=>overModal(shownOver),G.over.win?900:300)}
   if(G.keep){G.keep=false;save()}
-  if((savT+=dt)>5){savT=0;avance();save();netTick()}
+  if((savT+=dt)>5){savT=0;avance();save();netTick();if(!VEI.no||performance.now()-touche<5000)wake()}
 }
 function welcome(){
   // La mine a pu perdre du jade avant la v0.20 (deux fenêtres ou deux appareils) : un geste, une seule fois
@@ -73,7 +73,7 @@ function visibility(){
   if(!document.hidden&&(parti||!mine())){location.reload();return}
   if(document.hidden&&UI.drag)UI.drag();
   if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
-  else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame);plein();neuf()}
+  else if(!running){running=true;touche=VEI.last=performance.now();newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame);plein();wake();if(VEI.on){if(A.ctx)A.ctx.suspend().catch(()=>{})}else neuf()}
 }
 // Jeu installé sur l'écran d'accueil d'un iPhone : iOS donne parfois une page plus courte que l'écran, et coupe tout ce qui dépasse.
 // On reste donc dans la page réellement dessinée. Quand elle s'arrête avant la barre d'accueil, la marge du bas ne sert plus
@@ -91,7 +91,7 @@ async function neuf(){
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
   NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
-  syncSquad();G.events.length=0;startStage();buildHud();pointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
+  syncSquad();G.events.length=0;startStage();buildHud();pointer();veillePointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}
   // Écran de démarrage : on attend les images du premier écran, 9 secondes au plus si le réseau est lent
@@ -102,5 +102,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
