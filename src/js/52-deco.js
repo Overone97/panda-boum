@@ -1,7 +1,6 @@
 // Dessin des décorations dans le jeu
-const shapeP={};
 const bit=(id,x,y,o)=>{const d=DEC[id];part({k:'deco',d:d.s,c:pick(d.c),x,y,s:rand(.7,1.15),r:rand(-.6,.6),...o})};
-function drawBit(p,a){const q=shapeP[p.d]=shapeP[p.d]||new Path2D(SHAPE[p.d]);cx.save();cx.globalAlpha=Math.min(1,a*6,(1-a)*2.2);cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(p.s,p.s);cx.lineWidth=2.5;cx.strokeStyle='rgba(42,22,38,.45)';cx.stroke(q);cx.fillStyle=p.c;cx.fill(q);cx.restore()}
+const drawBit=(p,a)=>draw(once('bi'+p.d+p.c,64,64,g=>{const q=new Path2D(SHAPE[p.d]);g.lineWidth=2.5;g.strokeStyle='rgba(42,22,38,.45)';g.stroke(q);g.fillStyle=p.c;g.fill(q)}),p.x,p.y,p.s,p.s,p.r,Math.min(1,a*6,(1-a)*2.2));
 // L'aura est posée au sol, sous le panda ; quelques formes montent doucement
 function decoUnder(p,x,y,dt){
   const a=decoOn('aura'),t=decoOn('trace');if(p.foe)return;

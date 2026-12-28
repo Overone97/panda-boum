@@ -243,7 +243,7 @@ const SHEETS={
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()}</small></div></div>`]}
+  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}</small></div><button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button></div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -256,6 +256,7 @@ function pull(free){
   sfx('chest');syncSquad();UI.pop=x.k;drawSheet();UI.pop=null;if(x.isNew)toast(`<span style="width:calc(80*var(--k))">${weaponPic(x.k,100)}</span>Neuf : ${wname(x.k)}`);save();
 }
 const ACT={
+ dieu(){dieu()},
  syn(){UI.sheet='synergie';sfx('ui');drawSheet()},
  boost(k){if(addBoost(k))sfx('buy');else{sfx('no');toast('Déjà au maximum')}drawSheet();hud(true)},
  dish(v){const x=drawDish(v==='1');if(typeof x==='string'){sfx('no');toast({plein:'La cuisine est pleine : fusionne des plats',jade:'Pas assez de jade gagné',attente:'Prochain plat gratuit bientôt'}[x]);return}

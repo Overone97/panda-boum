@@ -4,14 +4,14 @@
 function pate(k){
   let s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}k=cousin(k);s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}const b=PATE[k];if(!b)return null;
   s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400)menage();const img=new Image();img.decoding='async';
-  img.onload=()=>{const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=c};
+  img.onload=()=>{const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),w=Math.max(1,Math.min(img.naturalWidth,Math.ceil(b[2]*q))),h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)};
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard
   img.onerror=()=>{s.ko=1;setTimeout(()=>{if(R.sp[k]===s)delete R.sp[k]},4000)};img.src=pateUrl(k);return null;
 }
 // Les grandes images (terrains, boss, arènes) pèsent lourd : on garde les huit dernières utilisées
 function menage(){
   const l=Object.keys(R.sp).filter(k=>R.sp[k].c&&R.sp[k].vb[2]>400).sort((a,b)=>(R.sp[b].at||0)-(R.sp[a].at||0));
-  for(const k of l.slice(7)){const s=R.sp[k];if(G.time-(s.at||0)<2)continue;delete R.sp[k];for(const c of [s.c,s.penche&&s.penche.c])if(c)c.width=c.height=0}
+  for(const k of l.slice(7)){const s=R.sp[k];if(G.time-(s.at||0)<2)continue;delete R.sp[k];for(const c of [s.c,s.penche&&s.penche.c])if(c){if(cx.oublie)cx.oublie(c);else c.width=c.height=0}}
 }
 // Un combat commence quand ses images sont là, une seconde et demie au plus : le chrono ne tourne pas dans le vide
 function pret(L,f){
@@ -134,7 +134,7 @@ function drawBeams(){
       c=laserC(r),hc=r<11?c:LASER[Math.floor(T*2)%11],dk=mix(c,'#1a0f3a',.35),li=lite(c,.55),w=(10+r*1.5)*e*(1+.09*Math.sin(T*31)+.06*Math.sin(T*47));
     // La forme : fine au canon, pleine au milieu, effilée au bout, avec une onde qui court
     const gaine=(k,o=0)=>{const U=[],D=[];for(let i=0;i<=20;i++){const q=i/20,X=L*q,f=(.42+.58*Math.min(1,X/70))*(q>.72?Math.sqrt(Math.max(0,(1-q)/.28)):1)*(1+.2*Math.sin(X*.05-T*26)),m=Math.sin(X*.021-T*13)*2.2+o;U.push([X,m-w*k*f/2]);D.push([X,m+w*k*f/2])}
-      cx.beginPath();for(const v of U)cx.lineTo(v[0],v[1]);for(const v of D.reverse())cx.lineTo(v[0],v[1]);cx.closePath();cx.fill()};
+      if(cx.ruban){cx.ruban(U,D);return}cx.beginPath();for(const v of U)cx.lineTo(v[0],v[1]);for(const v of D.reverse())cx.lineTo(v[0],v[1]);cx.closePath();cx.fill()};
     cx.save();cx.translate(x0,y0);
     // Reflet coloré sur le sol, sous le rayon
     cx.save();cx.translate(0,62);cx.rotate(a);cx.fillStyle=c;for(const [k,o] of [[6.4,.09],[3.2,.13]]){cx.globalAlpha=o;gaine(k)}cx.restore();

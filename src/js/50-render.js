@@ -1,6 +1,19 @@
 // Affichage : tout ce qui bouge est dessiné sur un canvas, à partir d'images préparées
 const R={W:660,H:1430,k:1,dpr:1,sp:{},parts:[],texts:[],loot:[],flash:0,amb:[],banner:null,goldPos:[560,130],bossIn:0};
-const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false});
+let cv=document.getElementById('c'),cx=null;
+// Deux moteurs, mêmes images : la puce graphique (gl) par défaut, le canvas 2D en secours. Le choix reste sur l'appareil
+function moteur(k){
+  const nu=()=>{const c=document.createElement('canvas');c.id='c';cv.replaceWith(c);cv=c;if(R.brancher)R.brancher(c)};
+  if(cx){vider();for(const c in LET){if(cx.oublie)cx.oublie(LET[c].c);delete LET[c]}if(cx.gl){const x=cx.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}nu();cx=null}
+  // Une page ouverte depuis un fichier n'a pas le droit de donner ses images à la puce graphique
+  if(location.protocol==='file:')k='2d';
+  if(k!=='2d')try{cx=moteurGL(cv,k==='gl')}catch(e){}
+  if(cx)cx.retour=()=>{R.sp={}};else{if(k!=='2d')nu();cx=cv.getContext('2d',{alpha:false})}
+  R.moteur=cx.gl?'gl':'2d';
+}
+// Oublie toutes les images, y compris celles gardées par la puce graphique
+function vider(){if(cx.oublie)for(const k in R.sp)cx.oublie(R.sp[k].c);R.sp={}}
+const garde=c=>{if(!cx.garde)return c;try{return cx.garde(c)}catch(e){setTimeout(()=>{if(cx.gl){moteur('2d');resize()}});return c}};
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
 const toX=u=>(u-G.cam)*VX+OX;
@@ -13,7 +26,7 @@ function sprite(key,vb,svgFn,scale){
   let s=R.sp[key];if(s)return s.c?s:null;
   s=R.sp[key]={vb,scale,c:null};
   const img=new Image(),q=scale*R.k*R.dpr*Z*1.15,w=Math.ceil(vb[2]*q),h=Math.ceil(vb[3]*q);
-  img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);s.c=c};
+  img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);s.c=garde(c)};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wrap(vb,(a=>defsOf(a)+a)(rich(svgFn()))).replace(/width="\d+" height="\d+">/,`width="${w}" height="${h}">`));
   return null;
 }
@@ -46,7 +59,7 @@ const preloadNext=()=>{for(const k of ['i_jade','s_coco',...BTN,'o_allumette','o
 function resize(){
   const a=document.getElementById('app').getBoundingClientRect();if(!a.width)return;
   const k=a.width/660,d=Math.min([2,1.5,1.2][R.low||0],window.devicePixelRatio||1);
-  if(Math.abs(k-R.k)>.001)R.sp={};
+  if(Math.abs(k-R.k)>.001)vider();
   R.k=k;R.dpr=d;R.H=a.height/k;cv.width=Math.round(a.width*d);cv.height=Math.round(a.height*d);
   cv.style.width=a.width+'px';cv.style.height=a.height+'px';
   document.documentElement.style.setProperty('--k',k+'px');
@@ -70,7 +83,9 @@ function penche(s){
   c.width=Math.ceil(PAS*VX*q)+1;c.height=Math.ceil((h+dy)*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q);g.drawImage(s.c,0,y,w+2/q,h);return s.penche={c,q,top:(y-dy)*q};
 }
 function ground(i){
-  const s=pate('sol'+i);cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH);if(!s)return;const m=penche(s),q=m.q;
+  const s=pate('sol'+i);cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH);if(!s)return;
+  if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb;cx.save();for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){cx.setTransform(q,-VY/VX*q,0,q,toX(n*PAS)*q,toY(n*PAS,0)*q);cx.drawImage(s.c,0,y,w+2/q,h)}cx.restore();return}
+  const m=penche(s),q=m.q;
   cx.save();cx.setTransform(1,0,0,1,0,0);
   for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){const X=Math.round(toX(n*PAS)*q),Y=Math.round(toY(n*PAS,0)*q+m.top),x0=Math.max(0,-X),y0=Math.max(0,-Y),w=Math.min(m.c.width-x0,cv.width-X-x0),h=Math.min(m.c.height-y0,cv.height-Y-y0);if(w>0&&h>0)cx.drawImage(m.c,x0,y0,w,h,X+x0,Y+y0,w,h)}
   cx.restore();
@@ -162,6 +177,7 @@ const banner=(a,b,c)=>{R.banner={a:tr(a),b:tr(b),c,t:0}};
 function loot(x,y,k){if(R.loot.length<45)R.loot.push({k,x,y,vx:rand(-190,190),vy:rand(-460,-160),fl:y+rand(20,90),r:Math.random()*6,t:-rand(0,.35),s:rand(.95,1.35)})}
 
 function render(dt){
+  if(cx.perdu&&cx.perdu())return;
   R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
@@ -192,6 +208,7 @@ function render(dt){
   cx.setTransform(q,0,0,q,0,0);
   if(R.flash>0){cx.fillStyle=`rgba(255,250,220,${R.flash})`;cx.fillRect(0,0,660,R.H)}
   if(R.banner)drawBanner(dt);
+  if(cx.fin)cx.fin();
 }
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
@@ -214,7 +231,7 @@ function drawTree(t,i){
 }
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
 function drawEnnemi(t,x,y,age){
-  const T=G.time+t.v,s=pate('m_'+(t.abri?'pierre2':t.foe)),f=t.u<G.cu?-1:1,k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  const T=G.time+1e3+t.v,s=pate('m_'+(t.abri?'pierre2':t.foe)),f=t.u<G.cu?-1:1,k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
   if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;sy=1+h*.08;sx=1-h*.05;rot=(t.saut-.5)*.3*f}
   else switch(t.foe){
     case 'bambou':if(t.elan===-1){sx=1.1;sy=.88;rot=.1*f}else if(t.elan){rot=-.2*f;sx=1.08;dy=-Math.abs(Math.sin(T*16))*7;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}else dy=-Math.abs(Math.sin(T*9))*8;break;
@@ -253,7 +270,6 @@ function drawCastle(){
   if(G.shield>0){cx.save();cx.translate(x,y-70);cx.globalAlpha=.2+.05*Math.sin(G.time*2);cx.fillStyle='#8fd8ff';cx.beginPath();cx.arc(0,0,172,0,7);cx.fill();cx.globalAlpha=.8;cx.strokeStyle='#dff4ff';cx.lineWidth=6;cx.stroke();cx.restore();for(let i=0;i<G.shield;i++)star(x+(i-(G.shield-1)/2)*34,y-268,14,'#8fd8ff')}
 }
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()}
-function label(x,y,s,z,c='#fff'){cx.textAlign='center';cx.font=z+'px Lilita';cx.lineWidth=z*.26;cx.lineJoin='round';cx.strokeStyle=BROWN;cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)}
 function drawPanda(p,a){
   if(p.max&&p.hp<=0){const q=(G.time-p.dead)/.5;const s=pandaSprite(p.i),z=1-q*.5;if(q<1&&s){cx.save();cx.globalAlpha=1-q;cx.translate(toX(p.u),toY(p.u,p.v)-q*40);cx.scale(z*p.face,z);cx.drawImage(s.c,...s.vb.slice(0,4));cx.restore()}return}
   const s=pandaSprite(p.i);let x=toX(a.u),y=toY(a.u,a.v);if(!s)return;
@@ -272,7 +288,7 @@ function drawPanda(p,a){
 // Pastille de famille en combat de guilde : éclair, flèche ou explosion
 const CLSC=['#3fa9f5','#a35cf0','#ff7a2e'];
 const CLSD=['M3 -14L-9 3H-1L-4 14L10 -4H1Z','M-12 3V-3H1V-10L13 0L1 10V3Z','M0 -14L4 -5L13 -8L8 0L14 7L5 6L2 14L-3 6L-12 9L-8 1L-14 -5L-4 -5Z'];
-function clsBadge(x,y,c){cx.fillStyle=INK;cx.beginPath();cx.arc(x,y,17,0,7);cx.fill();cx.fillStyle=CLSC[c];cx.beginPath();cx.arc(x,y,14,0,7);cx.fill();cx.save();cx.translate(x,y);cx.scale(.8,.8);cx.fillStyle='#fff';cx.fill(new Path2D(CLSD[c]));cx.restore()}
+function clsBadge(x,y,c){draw(once('cl'+c,36,36,g=>{g.fillStyle=INK;g.beginPath();g.arc(0,0,17,0,7);g.fill();g.fillStyle=CLSC[c];g.beginPath();g.arc(0,0,14,0,7);g.fill();g.scale(.8,.8);g.fillStyle='#fff';g.fill(new Path2D(CLSD[c]))}),x,y)}
 function star(x,y,r,c,rot=0,n=5,inn=.45){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,q=i%2?r*inn:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill()}
 function drawLoot(dt){
   for(const l of R.loot){
@@ -290,7 +306,14 @@ function drawFrenzy(){
 function drawBanner(dt){
   const b=R.banner;b.t+=dt;const T=1.9;if(b.t>T){R.banner=null;return}
   const i=Math.min(1,b.t*6),o=b.t>T-.25?(T-b.t)/.25:1,y=462,h=112*i*o,e=1-Math.pow(1-i,3);
-  cx.save();cx.fillStyle='#5f3c27';cx.fillRect(0,y-h/2-6,660,h+12);cx.fillStyle='#8a5a3a';cx.fillRect(0,y-h/2,660,h);
-  cx.beginPath();cx.rect(0,y-h/2,660,h);cx.clip();cx.strokeStyle='rgba(70,38,20,.35)';cx.lineWidth=2;for(let k=0;k<5;k++){cx.beginPath();cx.moveTo(0,y-40+k*21);cx.bezierCurveTo(200,y-48+k*21,420,y-30+k*21,660,y-42+k*22);cx.stroke()}cx.strokeStyle='#d0382f';cx.lineWidth=5;cx.lineCap='round';cx.setLineDash([16,13]);for(const d of [-h/2+9,h/2-9]){cx.beginPath();cx.moveTo(-(b.t*50)%29,y+d);cx.lineTo(660,y+d);cx.stroke()}cx.setLineDash([]);
-  label(330+(1-e)*-420,y+2,b.a,b.a.length>18?42:52,b.c);label(330+(1-e)*420,y+38,b.b,24,'#fff');cx.restore();
+  cx.save();cx.fillStyle='#5f3c27';cx.fillRect(0,y-h/2-6,660,h+12);
+  const p=once('planche',660,112,g=>{g.fillStyle='#8a5a3a';g.fillRect(-330,-56,660,112);g.strokeStyle='rgba(70,38,20,.35)';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(-330,-40+k*21);g.bezierCurveTo(-130,-48+k*21,90,-30+k*21,330,-42+k*22);g.stroke()}});
+  cx.beginPath();cx.rect(0,y-h/2,660,h);cx.clip();draw(p,330,y);
+  cx.fillStyle='#d0382f';for(const d of [-h/2+9,h/2-9])for(let X=-(b.t*50)%29;X<660;X+=29)rr(X-2.5,y+d-2.5,21,5,2.5);
+  draw(titre(0,b.a,b.a.length>18?42:52,b.c),330+(1-e)*-420,y-10);draw(titre(1,b.b,24,'#ffffff'),330+(1-e)*420,y+31);cx.restore();
+}
+// Les deux lignes d'une annonce, peintes une fois
+function titre(n,s,z,c){
+  const k='bt'+n,q=R.sp[k];if(q&&q.txt===s+c)return q;if(q&&cx.oublie)cx.oublie(q.c);delete R.sp[k];
+  const o=once(k,660,z*1.7,g=>{g.textAlign='center';g.font=z+'px Lilita';g.lineWidth=z*.26;g.lineJoin='round';g.strokeStyle=BROWN;g.strokeText(s,0,z*.3);g.fillStyle=c;g.fillText(s,0,z*.3)});o.txt=s+c;return o;
 }
