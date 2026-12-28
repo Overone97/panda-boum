@@ -351,12 +351,15 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .marches span{order:3;position:absolute;left:0;right:0;bottom:calc(8*var(--k));color:#4b2a14}
 .marches i{width:100%;font-style:normal;font-size:calc(46*var(--k));line-height:calc(60*var(--k));color:#4b2a14;box-sizing:border-box;background:var(--grain) 0 0/calc(300*var(--k)),var(--m);box-shadow:var(--rel),var(--omb);border-radius:calc(16*var(--k)) calc(16*var(--k)) calc(8*var(--k)) calc(8*var(--k));height:calc(104*var(--k))}
 .marches .m0 i{--m:#f0b02e;height:calc(142*var(--k));line-height:calc(84*var(--k));font-size:calc(58*var(--k))}.marches .m1 i{--m:#cfd3d8;height:calc(118*var(--k));line-height:calc(70*var(--k))}.marches .m2 i{--m:#d99a5f}
-</style><script>window.BUILD='6229d29473'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+/* iPhone, jeu installé : iOS floute ce qui touche la barre d'état, et sa page s'arrête parfois avant le bas de l'écran */
+.poste{--st:calc(env(safe-area-inset-top,0px) + 9px)}.court{--sb:0px}
+#mesure{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+</style><script>window.BUILD='10a8683285'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
-<div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div>
+<div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="modal"></div><div id="toast"></div><div id="mesure"></div>
 <div id="boot"><div id="bootart"></div><b>Bamboo<br>Brigade<small>Idle Panda</small></b><i><s></s></i></div></div>
 <script>(()=>{
 'use strict';
@@ -383,7 +386,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.23';                                 // affichée en bas des réglages
+const VERSION='0.23.1';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -3106,7 +3109,7 @@ const SHEETS={
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}</div></div>`]}
+  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}</small></div></div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -3916,11 +3919,13 @@ function visibility(){
   if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame);plein();neuf()}
 }
-// Jeu installé sur l'écran d'accueil d'un iPhone : le système annonce parfois une hauteur trop courte, qui laisse une bande vide en bas
+// Jeu installé sur l'écran d'accueil d'un iPhone : iOS donne parfois une page plus courte que l'écran, et coupe tout ce qui dépasse.
+// On reste donc dans la page réellement dessinée. Quand elle s'arrête avant la barre d'accueil, la marge du bas ne sert plus
 function plein(){
-  const h=navigator.standalone===true&&innerWidth<innerHeight&&parseFloat(getComputedStyle($('#tip')).getPropertyValue('scroll-margin-top'))>20&&screen.height>innerHeight?screen.height+'px':'';
-  for(const e of [document.documentElement,document.body]){if(e.style.height===h)continue;e.style.height=h;e.style.bottom=h?'auto':''}
+  const h=document.documentElement,poste=navigator.standalone===true;
+  h.classList.toggle('poste',poste);h.classList.toggle('court',poste&&innerWidth<innerHeight&&screen.height-innerHeight>20);
 }
+const mesures=()=>{const g=getComputedStyle($('#mesure')),a=$('#app').getBoundingClientRect();return `${screen.width}×${screen.height} · ${innerWidth}×${innerHeight} · ${Math.round(a.top)}+${Math.round(a.height)} · ${parseFloat(g.paddingTop)}/${parseFloat(g.paddingBottom)} · ×${devicePixelRatio}`};
 // Le téléphone garde le jeu ouvert des jours entiers : au retour, il se met à jour tout seul si une nouvelle version est en ligne
 let vuA=0;
 async function neuf(){

@@ -69,11 +69,13 @@ function visibility(){
   if(document.hidden){if(running){running=false;save();autoPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame);plein();neuf()}
 }
-// Jeu installé sur l'écran d'accueil d'un iPhone : le système annonce parfois une hauteur trop courte, qui laisse une bande vide en bas
+// Jeu installé sur l'écran d'accueil d'un iPhone : iOS donne parfois une page plus courte que l'écran, et coupe tout ce qui dépasse.
+// On reste donc dans la page réellement dessinée. Quand elle s'arrête avant la barre d'accueil, la marge du bas ne sert plus
 function plein(){
-  const h=navigator.standalone===true&&innerWidth<innerHeight&&parseFloat(getComputedStyle($('#tip')).getPropertyValue('scroll-margin-top'))>20&&screen.height>innerHeight?screen.height+'px':'';
-  for(const e of [document.documentElement,document.body]){if(e.style.height===h)continue;e.style.height=h;e.style.bottom=h?'auto':''}
+  const h=document.documentElement,poste=navigator.standalone===true;
+  h.classList.toggle('poste',poste);h.classList.toggle('court',poste&&innerWidth<innerHeight&&screen.height-innerHeight>20);
 }
+const mesures=()=>{const g=getComputedStyle($('#mesure')),a=$('#app').getBoundingClientRect();return `${screen.width}×${screen.height} · ${innerWidth}×${innerHeight} · ${Math.round(a.top)}+${Math.round(a.height)} · ${parseFloat(g.paddingTop)}/${parseFloat(g.paddingBottom)} · ×${devicePixelRatio}`};
 // Le téléphone garde le jeu ouvert des jours entiers : au retour, il se met à jour tout seul si une nouvelle version est en ligne
 let vuA=0;
 async function neuf(){

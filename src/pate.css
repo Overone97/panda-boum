@@ -95,3 +95,6 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .marches span{order:3;position:absolute;left:0;right:0;bottom:calc(8*var(--k));color:#4b2a14}
 .marches i{width:100%;font-style:normal;font-size:calc(46*var(--k));line-height:calc(60*var(--k));color:#4b2a14;box-sizing:border-box;background:var(--grain) 0 0/calc(300*var(--k)),var(--m);box-shadow:var(--rel),var(--omb);border-radius:calc(16*var(--k)) calc(16*var(--k)) calc(8*var(--k)) calc(8*var(--k));height:calc(104*var(--k))}
 .marches .m0 i{--m:#f0b02e;height:calc(142*var(--k));line-height:calc(84*var(--k));font-size:calc(58*var(--k))}.marches .m1 i{--m:#cfd3d8;height:calc(118*var(--k));line-height:calc(70*var(--k))}.marches .m2 i{--m:#d99a5f}
+/* iPhone, jeu installé : iOS floute ce qui touche la barre d'état, et sa page s'arrête parfois avant le bas de l'écran */
+.poste{--st:calc(env(safe-area-inset-top,0px) + 9px)}.court{--sb:0px}
+#mesure{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
