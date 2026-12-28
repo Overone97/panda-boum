@@ -17,7 +17,11 @@ MONDES=[
  dict(n='temple',g=('#d9bd86','#e6cd9b','#c6a771','#b9b57a'),f=('#7f8f5c','#6a7a4e'),t=('#c6a771','#f3e2ba','#b99a6e','#8f7a5c','#6c5a48'),bam=('#d2a03c','#c08f33','#dfb350'),noeud='#f8e39a',fe=('#8fa648','#b5c462','#7c943e'),fil='#2f9a72',herbe=('#a5a85a','#8f9a4a'),caillou=('#b3a688','#cfc3a6','#93886e'),fleur=('#d94f43','#f3e6c8','#eab23f')),
  dict(n='volcan',g=('#8a4a48','#9c5a52','#73393e','#a86a4a'),f=('#4a2832','#3a2029'),t=('#73393e','#f0863a','#5c3038','#43242e','#2f1a24'),bam=('#5b4450','#4c3844','#6a505c'),noeud='#f0863a',fe=('#e8653a','#f2a04a','#c8472f'),fil='#f2b53a',herbe=('#5c2f36','#c8572f'),caillou=('#4a3340','#5f4450','#36242f'),fleur=('#f0863a','#f2b53a','#e8653a')),
  dict(n='mine',g=('#5f5a86','#706a9a','#4f4a74','#5a7a86'),f=('#36314f','#2b2742'),t=('#4f4a74','#8fd8b8','#57507a','#433d62','#2f2a48'),bam=('#45c496','#35ad82','#6fdcb4'),noeud='#dcfff0',fe=('#45c496','#8ff0cc','#35ad82'),fil='#4fcfa0',herbe=('#706a9a','#4f8f86'),caillou=('#7a74a4','#918bb8','#4a456c'),fleur=('#4fd8a4','#a5f2d4','#eab23f')),
- dict(n='pagode',g=('#c9905a','#d9a26a','#b57e4c','#d9a26a'),f=('#2d2140','#241a34'),t=('#c8323f','#f0b93c','#a82836','#7a1f2b','#4c141c'),bam=('#c8323f','#a82836','#d84a50'),noeud='#f0b93c',fe=('#f0b93c','#c8323f','#f0b93c'),fil='#f0b93c',herbe=('#b57e4c','#a06a3c'),caillou=('#c9905a','#a06a3c','#8a5a34'),fleur=('#f0b93c','#c8323f','#fff0d2'))]
+ dict(n='pagode',g=('#c9905a','#d9a26a','#b57e4c','#d9a26a'),f=('#2d2140','#241a34'),t=('#c8323f','#f0b93c','#a82836','#7a1f2b','#4c141c'),bam=('#c8323f','#a82836','#d84a50'),noeud='#f0b93c',fe=('#f0b93c','#c8323f','#f0b93c'),fil='#f0b93c',herbe=('#b57e4c','#a06a3c'),caillou=('#c9905a','#a06a3c','#8a5a34'),fleur=('#f0b93c','#c8323f','#fff0d2')),
+ # Mondes 6 à 8 (images 7 à 9, la mine et la Pagode gardent 5 et 6)
+ dict(n='marais',g=('#4f7f78','#5f9284','#41696a','#8a7a9a'),f=('#3a3f5c','#2d3049'),t=('#41696a','#9fd0a0','#6a4a6c','#553a5c','#3d2a48'),bam=('#a56bb5','#935aa6','#b67cc4'),noeud='#f3d06a',fe=('#5fae7a','#8fd08a','#4f9a72'),fil='#f3b43f',herbe=('#5fa07c','#8a6aa8'),caillou=('#6f7f92','#8f9fae','#545f78'),fleur=('#f3d06a','#e86a9a','#d8f0c0')),
+ dict(n='lagon',g=('#f0dcae','#f7e8c4','#e3c88f','#7fcfc8'),f=('#2f9aa8','#25859a'),t=('#e3c88f','#fff3d6','#f0a58a','#d9786c','#a84f5c'),bam=('#f0806a','#e06a5c','#f59a7c'),noeud='#ffe6b8',fe=('#2fa58f','#5fc8a4','#3fb59a'),fil='#1f7fb0',herbe=('#5fbfa8','#3fa58f'),caillou=('#e8b8a0','#fff0dc','#c8907c'),fleur=('#f0708a','#ffffff','#f5b53f')),
+ dict(n='nuages',g=('#f3dbe8','#fbeaf2','#e3c4dc','#ffe9b4'),f=('#8a9ee0','#7488d0'),t=('#fbeaf2','#ffffff','#d8c4ec','#b8a8e0','#8f86c8'),bam=('#8f7fe0','#7d6cd2','#a596ec'),noeud='#ffd45e',fe=('#ff9ec0','#ffc4d8','#f585ac'),fil='#e8a52a',herbe=('#c9a4dc','#a9b8f0'),caillou=('#ffffff','#e8ddf4','#cfc0e8'),fleur=('#ffd45e','#ff9ec0','#ffffff'))]
 def proto(f,*a):
     """Sculpte un objet une fois ; il est ensuite posé partout où il faut."""
     sc=bpy.context.scene.collection;av=set(sc.objects);f(*a);co=bpy.data.collections.new('p')
@@ -39,6 +43,13 @@ def bambou(w,seed,k=1):
         if w['n']=='neige':ball(clay('#ffffff'),lambda d:np.c_[d[:,0]*r*1.7,d[:,1]*r*1.6,np.maximum(d[:,2],-.3)*r*1.3],loc=p(1.03),nu=40,nv=24)
         if w['n']=='volcan':
             for q in range(3):z=h*(.2+.25*q);tube([(x-.1,y-r*.95,z),(x+.0,y-r*1.12,z+.09),(x-.03,y-r*1.12,z+.17),(x+.09,y-r*.95,z+.26)],.035,clay('#f0863a'))
+    if w['n']=='marais' and seed!=1:
+        for x,y,z,q in((.5,-.3,0,1),(-.55,-.25,0,.8)):champis([(x,y,.34*q,.24*q,'#e8893a')])
+    if w['n']=='lagon' and seed!=3:
+        e=set(bpy.context.scene.collection.objects);coquille('#f5b53f')
+        for o in set(bpy.context.scene.collection.objects)-e:o.location.x+=.45 if seed==1 else -.5;o.location.y-=.4
+    if w['n']=='nuages':
+        for x,y,q in((-.5,-.2,.24),(-.15,-.36,.27),(.25,-.34,.25),(.55,-.15,.22)):ball(clay('#ffffff'),lambda d:d*[q*1.3,q,q*.75],loc=(x,y,.1),nu=30,nv=18)
     if w['n']=='marche' and seed!=2:lanterne((-.42 if seed==1 else .5,-.42,1.02),.8)
     if w['n']=='temple' and seed!=2:
         box(.34,.06,.62,.03,clay('#fff0d2'),loc=(.05,-.36,1.0),rot=(0,R(4),0))
@@ -102,7 +113,36 @@ def decors(i,w):
     if i==2:return [(rocher,3,c,.6),(bonhomme,),(souche,.28)],[(sapin,),(rocher,5,('#dfe9f0','#a3b4c6','#ffffff'),1.2)]
     if i==3:return [(colonne,.7),(rocher,8,c,.6),(colonne,.45)],[(colonne,1.7),(buisson,('#7f9148','#93a556'),4)]
     if i==4:return [(rocher,2,c,.7),(rocher,6,c,.55)],[(lave,),(rocher,9,c,1.3)]
+    if i==7:return [(champis,[(0,0,.42,.3,'#e8893a'),(.35,.1,.26,.2,'#d2447a')]),(rocher,4,c,.55),(champis,[(0,0,.5,.32,'#d2447a'),(-.32,-.05,.24,.2,'#f3b43f'),(.3,.08,.3,.17,'#f3b43f')])],[(champis,[(0,0,1.7,1.0,'#8a4a9a'),(.95,.2,1.0,.55,'#a8486a')]),(buisson,('#3f6a6a','#4a7a74'),5),(champis,[(0,0,1.2,.75,'#a8486a')])]
+    if i==8:return [(corail,'#f0708a',3,.6),(coquille,'#f0a58a'),(corail,'#f5b53f',5,.55)],[(palmier,),(rocher,5,('#d9786c','#e8a08c','#c8907c'),1.2),(corail,'#c85a7a',8,1.5)]
+    if i==9:return [(nuage,3,.5),(nuage,5,.42)],[(portique,),(nuage,8,1.3),(nuage,12,1.6)]
     return [(cristal,3,.55),(rocher,6,c,.6),(cristal,5,.45)],[(cristal,8,1.5),(rocher,4,c,1.4),(cristal,12,1.2)]
+def champi(h,r,c):
+    lathe([(r*.34,-.05),(r*.26,h*.5),(r*.3,h)],clay('#ead9c0'),soft=True);lathe([(0,h+r*.62),(r*.5,h+r*.52),(r*.88,h+r*.2),(r,h-.04),(r*.9,h-.1),(r*.3,h+.02)],clay(c),soft=True)
+    for i in range(6):t=i*2.4;q=.25+.55*(i/6);ball(clay('#fff2d6'),lambda d:d*[r*.13,r*.13,r*.06],loc=(r*q*math.cos(t),r*q*math.sin(t),h+r*(.62-.5*q*q)-.02),nu=20,nv=12)
+def champis(L):
+    for x,y,h,r,c in L:
+        av=set(bpy.context.scene.collection.objects);champi(h,r,c)
+        for o in set(bpy.context.scene.collection.objects)-av:o.location.x+=x;o.location.y+=y
+def corail(c,n,k=1):
+    g=np.random.default_rng(n)
+    for i in range(6):
+        a=-1.1+.44*i+g.uniform(-.1,.1);L=k*g.uniform(.6,1.05);b=(L*math.sin(a)*.8,g.uniform(-.15,.15),L*math.cos(a));tube([(0,0,0),(b[0]*.45,b[1],b[2]*.55),b],[.13*k,.11*k,.09*k],clay(c))
+        for s in(-1,1):m=(b[0]*.55,b[1],b[2]*.62);tube([m,(m[0]+s*.16*k,m[1]-.03,m[2]+.12*k),(m[0]+s*.2*k,m[1]-.03,m[2]+.32*k)],[.08*k,.07*k,.06*k],clay(c))
+def coquille(c):
+    for i in range(7):a=-1.05+.35*i;tube([(0,0,.05),(.24*math.sin(a),-.05,.05+.22*math.cos(a)),(.42*math.sin(a),0,.05+.4*math.cos(a))],[.05,.1,.07],clay([c,'#fff3e0'][i%2]))
+def palmier():
+    tube([(0,0,0),(.12,0,.8),(.35,0,1.6),(.7,0,2.3)],[.2,.16,.14,.13],clay('#a8744a'))
+    for i in range(7):torus(.17-.006*i,.03,clay('#8a5a3a'),loc=(.02+.012*i*i,0,.3+.27*i))
+    for i in range(7):
+        a=i*.9;x,y=math.cos(a),math.sin(a);tube([(.7,0,2.3),(.7+.6*x,.6*y,2.62),(.7+1.15*x,1.15*y,2.35),(.7+1.4*x,1.4*y,1.85)],[.07,.19,.16,.02],clay(['#2fa58f','#4fbf9c'][i%2]))
+    for i in range(3):ball(clay('#7a4a30'),lambda d:d*.17,loc=(.7+.2*math.cos(i*2.1),.2*math.sin(i*2.1)-.05,2.15),nu=24,nv=14)
+def nuage(n,k=1):
+    g=np.random.default_rng(n)
+    for i in range(6):q=k*g.uniform(.3,.5);ball(clay(['#ffffff','#f3e6f6'][i%2]),lambda d:d*[q*1.15,q*.9,q*.8],loc=((i-2.5)*.34*k,g.uniform(-.15,.15)*k,q*.55),nu=40,nv=26)
+def portique():
+    for s in(-1,1):lathe([(.17,0),(.13,.2),(.12,2.0)],clay('#e2587a'),loc=(s*.72,0,0));lathe([(.24,0),(.22,.16),(0,.18)],clay('#ffd45e'),loc=(s*.72,0,0))
+    tube([(-1.25,0,2.22),(-.6,0,2.04),(.6,0,2.04),(1.25,0,2.22)],[.13,.15,.15,.13],clay('#e2587a'));tube([(-1.3,0,2.4),(-.6,0,2.2),(.6,0,2.2),(1.3,0,2.4)],[.07,.09,.09,.07],clay('#ffd45e'));box(1.6,.16,.16,.04,clay('#e2587a'),loc=(0,0,1.6));ball(clay('#ffd45e'),lambda d:d*[.18,.08,.18],loc=(0,-.1,1.83))
 def bruit(x,y,s,o=0):return MN.noise(Vector((x*s+o,y*s-o,o*1.7)))
 def touche(w,x,y,dessus):
     """Couleur et relief au couteau : le motif revient à l'identique après une période."""
@@ -190,8 +230,8 @@ def rendre(path,W,H,cx,cv,larg):
     l=bpy.data.lights.new('s','SUN');l.energy=2.9;l.angle=R(16);l.color=lin('#ffe9c9');q=bpy.data.objects.new('s',l);s.collection.objects.link(q);q.rotation_euler=Vector((.36,.42,-1.0)).to_track_quat('-Z','Y').to_euler()
     s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB';s.render.filepath=path;bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
-    a=sys.argv[1];L=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else range(7)
+    a=sys.argv[1];L=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else range(10)
     for i in L:
-        if a=='sol' and i<6:sol(i)
-        if a=='bam' and i<6:
-            for s in(1,2,3):reset();(bambou(MONDES[i],s) if i<5 else cristal(s,1.3));prend(f'tree{i}_{s}',.1,1.42,3.0,units=100 if i<5 else 82,pitch=20,res=1.0)
+        if a=='sol' and i!=6:sol(i)
+        if a=='bam' and i!=6:
+            for s in(1,2,3):reset();(bambou(MONDES[i],s) if i!=5 else cristal(s,1.3));prend(f'tree{i}_{s}',.1,1.42,3.0,units=100 if i!=5 else 82,pitch=20,res=1.0)

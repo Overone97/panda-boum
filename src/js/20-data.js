@@ -4,7 +4,10 @@ const WORLDS=[
  {n:'Marché de nuit',boss:'singe',bam:['#5a9e8f','#93d9c4','#3c7568','#58b28c'],ex:lamp,ground:'#7b6bb5',tuft:'#9a8ad6',far:'#40356f',bank:'#2f2755',cliff:'#3c3168',low:'#584a8f'},
  {n:'Montagne enneigée',boss:'yeti',bam:['#7fc4c9','#c9f3f2','#4f97a3','#8bd0c4'],ex:snow,ground:'#e6f3fb',tuft:'#b9d6e8',far:'#a7cbe4',bank:'#7ba6c9',cliff:'#6d8fb3',low:'#a9c4dd'},
  {n:'Temple oublié',boss:'lion',bam:['#d9a441','#ffe08a','#a8742a','#8fae4a'],ex:seal,ground:'#e8cf9b',tuft:'#c9a868',far:'#7f9a62',bank:'#5c7a4c',cliff:'#8d7a66',low:'#bca88b'},
- {n:'Volcan',boss:'lave',bam:['#5c4450','#8f6f7c','#3b2b35','#e8623a'],ex:ember,ground:'#c96f6a',tuft:'#a34f52',far:'#6b2f3a',bank:'#4a222d',cliff:'#3a2230',low:'#6e3540'}];
+ {n:'Volcan',boss:'lave',bam:['#5c4450','#8f6f7c','#3b2b35','#e8623a'],ex:ember,ground:'#c96f6a',tuft:'#a34f52',far:'#6b2f3a',bank:'#4a222d',cliff:'#3a2230',low:'#6e3540'},
+ {n:'Marais aux champignons',boss:'crapaud',bam:['#a56bb5','#d9a6e6','#7a4a8c','#e8893a'],ex:'',ground:'#5f9284',tuft:'#6fae92',far:'#3a3f5c',bank:'#2d3049',cliff:'#553a5c',low:'#6a4a6c'},
+ {n:'Lagon de corail',boss:'kraken',bam:['#f0806a','#ffc0a4','#c85a50','#2fa58f'],ex:'',ground:'#f0dcae',tuft:'#5fbfa8',far:'#2f9aa8',bank:'#25859a',cliff:'#d9786c',low:'#f0a58a'},
+ {n:'Cité des nuages',boss:'phenix',bam:['#8f7fe0','#c4b8ff','#6a5abf','#ff9ec0'],ex:'',ground:'#fbeaf2',tuft:'#c9a4dc',far:'#8a9ee0',bank:'#7488d0',cliff:'#b8a8e0',low:'#d8c4ec'}];
 // La mine : une grotte à cristaux, hors des mondes de l'aventure
 const CAVE={n:'Mine de jade',bam:['#45e0a2','#dcfff0','#109a66','#2fc98a'],ground:'#5d5a86',tuft:'#7f7bb0',far:'#2b2748',bank:'#221e3b',cliff:'#3a3560',low:'#191630'};
 const PAGODA={n:'Pagode des 100 étages',ex:'',bam:['#b3152b','#ff7a6b','#7a0f1f','#f2b632'],ground:'#c98d56',tuft:'#a86d3c',far:'#2d2140',bank:'#1c1430',cliff:'#7a1f2b',low:'#140d22'};

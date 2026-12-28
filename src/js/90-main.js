@@ -18,12 +18,13 @@ function pointer(){
   // iPhone : le son ne démarre qu'à la fin d'un toucher ; bloque aussi le zoom
   document.addEventListener('touchend',audioOn,{passive:true});
   // iPhone : plusieurs doigts à la fois ouvrent la barre « annuler, copier, coller ». On retient ces touchers avant le système.
-  // Un doigt seul sur un bouton reste normal ; à plusieurs doigts, le bouton touché est pressé par le jeu
+  // Sur l'écran de jeu, tous les touchers sont retenus dès le premier doigt, et le bouton touché est pressé par le jeu.
+  // Dans un panneau, un doigt seul reste normal, pour défiler
   const libre=t=>t.closest&&t.closest('input,textarea,a,[contenteditable]'),doigts=new Map(),stop={passive:false};
   document.addEventListener('touchstart',e=>{
     const t=e.target;if(libre(t))return;const b=t.closest&&t.closest('button,[data-a],[data-i]');
     if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!b)document.activeElement.blur();
-    if(e.touches.length<2&&(b||t.closest('.body,#sheet,#modal')))return;
+    if(e.touches.length<2&&t.closest('#sheet,#modal'))return;
     if(b)for(const f of e.changedTouches)doigts.set(f.identifier,b);if(e.cancelable)e.preventDefault()},stop);
   document.addEventListener('touchend',e=>{let n=0;for(const f of e.changedTouches){const b=doigts.get(f.identifier);if(!b)continue;n=1;doigts.delete(f.identifier);const x=document.elementFromPoint(f.clientX,f.clientY);if(x&&b.contains(x))b.click()}if((n||e.touches.length)&&e.cancelable&&!libre(e.target))e.preventDefault()},stop);
   document.addEventListener('touchcancel',e=>{for(const f of e.changedTouches)doigts.delete(f.identifier)});
@@ -86,5 +87,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

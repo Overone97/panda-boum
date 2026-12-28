@@ -60,7 +60,7 @@ function sfx(k,o){
 }
 // Durée exacte de chaque boucle. Le fichier déborde de 0,1 s des deux côtés : la reprise tombe au milieu du son
 const MUS=/*@@MUS@@*/{};
-const track=()=>G.duel||G.mode==='raid'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['aventure','clairiere','voyage'][wi()%3];
+const track=()=>G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['aventure','clairiere','voyage'][wi()%3];
 function loadMus(n){
   if(A.mbuf[n]!==undefined||location.protocol==='file:')return;A.mbuf[n]=null;
   fetch('mus/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(b=>{A.mbuf[n]=b}).catch(()=>{setTimeout(()=>{delete A.mbuf[n]},30000)});

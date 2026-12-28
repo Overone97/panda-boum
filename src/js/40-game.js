@@ -24,7 +24,7 @@ function startStage(){
   G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
     G.total=1;G.timer=RULES.bossTime;G.throwIn=3;
-    addTree(G.cam+440,20,RULES.bossHp(S.s),{boss:world().boss,r:95});emit('boss',{});
+    addTree(G.cam+440,20,RULES.bossHp(S.s),{boss:world().boss,nuit:nightLap(),r:95});emit('boss',{});
   }else{
     // Étapes déjà écrasées : deux fois moins de bambous, pour revenir vite après une renaissance
     const easy=G.pandas.length&&wMult(wpn(eqOf(G.pandas[0].i)||'sarbacane_0').r)*hitDamage()*speedMult()>RULES.hp(S.s)*4;G.total=easy?6:RULES.trees;
@@ -208,7 +208,7 @@ function target(p){
   return best;
 }
 // Raid et chasse : seule la puissance permanente compte
-const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode';
+const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode'||G.mode==='eveil';
 function fire(p,extra){
   let t=eqOf(p.i)&&target(p);if(!t||p.stun>0)return false;
   const w=wpn(eqOf(p.i));
@@ -246,6 +246,7 @@ function kill(t){
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
+    if(G.mode==='eveil'){eveilWon(t);return}
     if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid){if(S.raid%5===0)giveBox();S.raid++}G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
     // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
@@ -313,14 +314,14 @@ function step(dt){
   G.trees=G.trees.filter(t=>t.hp>0||G.time-t.dead<.5);
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);
-  if(b&&inRange(b)){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
+  if(b&&inRange(b)){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'||G.mode==='eveil'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
   for(const c of G.throws){c.q+=dt/1.7;c.u=c.su+(c.tu-c.su)*c.q;c.v=c.sv+(c.tv-c.sv)*c.q-Math.sin(c.q*Math.PI)*90;if(c.q>=1&&!c.gone){c.gone=true;const a=pandaAt(c.p);if(Math.hypot(a.u-c.tu,a.v-40-c.tv)<75){c.p.stun=2.2;emit('stun',{p:c.p.i})}else emit('dodge',{u:c.tu,v:c.tv})}}
   G.throws=G.throws.filter(c=>!c.gone);
   if(G.mode==='stage'&&!isBoss()){
     if(G.thief){const m=G.thief;m.hurt=Math.max(0,m.hurt-dt*5);m.u=G.cam+m.off;m.off-=dt*115;if(m.off<-520)G.thief=null}
     else if((G.thiefIn-=dt)<=0){G.thiefIn=rand(35,60);G.thief={u:G.cam+720,off:720,v:rand(190,250),hp:3,hurt:0};emit('thiefIn',{})}
   }else G.thief=null;
-  if(G.nextIn>0&&(G.mode==='raid'||G.mode==='pagode')&&(G.nextIn-=dt)<=0){G.mode==='raid'?raidBoss():pagFloor();return}
+  if(G.nextIn>0&&(G.mode==='raid'||G.mode==='pagode'||G.mode==='eveil')&&(G.nextIn-=dt)<=0){G.mode==='raid'?raidBoss():G.mode==='eveil'?eveilBoss():pagFloor();return}
   if(G.timer>0&&L.length){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
@@ -328,6 +329,7 @@ function step(dt){
       if(G.mode==='pagode'){G.over={kind:'pagode',win:false,lvl:G.lvl,hard:G.hard,won:G.won,gain:G.gain};return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){raidEnd();return}
+      if(G.mode==='eveil'){eveilEnd();return}
       emit('fail',{});S.farm=true;S.s--;startStage();return;
     }
   }

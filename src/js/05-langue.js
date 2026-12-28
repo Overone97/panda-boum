@@ -467,6 +467,27 @@ Marché de nuit|Night market
 Montagne enneigée|Snowy mountain
 Temple oublié|Forgotten temple
 Volcan|Volcano
+Version #|Version #
+Marais aux champignons|Mushroom Marsh
+Lagon de corail|Coral Lagoon
+Cité des nuages|City of Clouds
+Crapaud des marais|Marsh Toad
+Kraken des profondeurs|Kraken of the Deep
+Phénix de l'orage|Storm Phoenix
+Boss éveillés|Awakened bosses
+Les boss éveillés|Awakened bosses
+Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.|Bosses you have beaten return stronger, in Raids. Each level won makes your crew stronger forever.
+Dragon|Dragon
+Éveil #|Awakening #
+Éveils vaincus : #|Awakenings beaten: #
+Éveils vaincus : #/#|Awakenings beaten: #/#
+Dégâts de toute la bande|Whole crew damage
+Bats-le à l'étape #-#|Beat it at stage #-#
+Vaincu pour de bon !|Beaten for good!
+Défier|Challenge
+Il résiste encore…|It still holds out…
+Il lui reste #% de sa vie. Étoiles, skins, cuisine et renaissances t'aideront à passer.|It has #% health left. Stars, skins, cooking and rebirths will help you through.
+Autant d'essais que tu veux, # secondes par niveau. Chaque niveau gagné paie une seule fois et ajoute # de dégâts pour toujours. Comme en raid, les améliorations en bambou ne comptent pas.|Try as often as you like, # seconds per level. Each level won pays once and adds # damage forever. As in raids, bamboo upgrades do not count.
 Bambou|Bamboo
 Pierre|Stone
 Bronze|Bronze

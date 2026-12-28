@@ -38,10 +38,10 @@ await p.evaluate(()=>{T.G.throws=[];const q=T.G.pandas[0];q.stun=0;const a={u:q.
 const loin=await p.evaluate(()=>T.G.pandas[0].v>30);await p.mouse.move(150,loin?300:480);await p.mouse.down();await p.waitForTimeout(2000);info.esquive=await p.evaluate(()=>T.G.pandas[0].stun===0);await p.mouse.up();
 // Anglais : ouvre tout et relève les textes non traduits
 await p.evaluate(()=>{T.closeSheet();T.openSheet('reglages');document.querySelector('[data-v=en]').click();T.closeSheet();Object.assign(T.S,{max:60,seeds:1e6,seal:900,jade:9000,skins:['classique','glouton','chef']});T.S.dc=[];T.S.farm=true;T.startStage()});
-for(const k of ['armes','skins','synergie','cuisine','amis','raid','arene','mine','chasse','pagode','rang','renaissance','missions','boost','passe','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(250);
- if(['armes','skins','cuisine','raid','passe','reglages'].includes(k))await shot('en-'+k);
+for(const k of ['armes','skins','synergie','cuisine','amis','raid','arene','mine','chasse','pagode','eveil','rang','renaissance','missions','boost','passe','reglages']){await p.evaluate(k=>{T.closeSheet();T.startStage();T.openSheet(k)},k);await p.waitForTimeout(250);
+ if(['armes','skins','cuisine','raid','eveil','passe','reglages'].includes(k))await shot('en-'+k);
  const acts=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#sheet [data-a]')].map(e=>e.dataset.a))]);
- for(const a of acts){if(['lang','hunt','raid','arena','mine','climb'].includes(a))continue;await p.evaluate(([k,a])=>{const M=document.querySelector('#modal');for(let i=0;i<6&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click();if(T.UI.sheet!==k)T.openSheet(k);const e=document.querySelector(`#sheet [data-a="${a}"]`);if(e)e.click()},[k,a]);await p.waitForTimeout(40)}
+ for(const a of acts){if(['lang','hunt','raid','arena','mine','climb','eveil','rtab'].includes(a))continue;await p.evaluate(([k,a])=>{const M=document.querySelector('#modal');for(let i=0;i<6&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click();if(T.UI.sheet!==k)T.openSheet(k);const e=document.querySelector(`#sheet [data-a="${a}"]`);if(e)e.click()},[k,a]);await p.waitForTimeout(40)}
  await p.evaluate(()=>{const M=document.querySelector('#modal');for(let i=0;i<8&&M.classList.contains('on');i++)M.querySelector('.btn:last-child').click()})}
 await p.evaluate(()=>{T.closeSheet();T.startStage()});await p.waitForTimeout(500);await shot('en-jeu');
 info.manquants=await p.evaluate(()=>[...T.MISS]);

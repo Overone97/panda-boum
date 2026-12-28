@@ -16,7 +16,8 @@ const NEWS=[
  ['renaissance',15,15,'#b-renaissance','La renaissance','renaissance','Quand tu bloques, repars de l\'étape 1-1 beaucoup plus fort. Tes armes, tes skins et ton jade restent.'],
  ['rang',16,7,'#b-rang','Les amis et la guilde','rang','Ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['passe',17,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
- ['fete',18,2,'#b-fete']];
+ ['fete',18,2,'#b-fete'],
+ ['eveil',25,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const isOpen=k=>!NEWS.some(n=>n[0]===k)||S.open.includes(k);
 // Une partie commencée avant la v0.18 garde tout ce qu'elle avait déjà ouvert
 const keepOpen=()=>{S.open=S.max?NEWS.filter(n=>S.max>=n[2]).map(n=>n[0]):[]};
@@ -35,7 +36,7 @@ function news(){
   }
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
-    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete')$(n[3]).style.display=isOpen(n[0])?'':'none';
+    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil')$(n[3]).style.display=isOpen(n[0])?'':'none';
     const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
     const x=nextNews(),b=$('#b-next');show('#b-next',x);if(x)b.innerHTML=trHTML(`${icon(x[5])}<span class="o">${stageName(x[1])}</span>`);
   }
