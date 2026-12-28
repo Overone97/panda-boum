@@ -5,7 +5,7 @@
 // Sans vraie puce graphique (vieil ordinateur), le navigateur la simule très lentement : on refuse, sauf si « force » le demande
 function moteurGL(cv,force){
   const o={alpha:false,antialias:true,depth:false,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force},g=cv.getContext('webgl2',o);if(!g)return null;
-  let prog,buf,vao,blanc,MAXV=1<<15,F=new Float32Array(MAXV*5),U=new Uint32Array(F.buffer),n=0,L=[],tex=new Map(),perdu=false;
+  let prog,buf,vao,blanc,ur,MAXV=1<<15,F=new Float32Array(MAXV*5),U=new Uint32Array(F.buffer),n=0,L=[],tex=new Map(),perdu=false;
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x};
   function init(){
     prog=g.createProgram();
@@ -14,7 +14,7 @@ function moteurGL(cv,force){
     ['p','t','c'].forEach((a,i)=>g.bindAttribLocation(prog,i,a));g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))return false;
     vao=g.createVertexArray();buf=g.createBuffer();g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,buf);
     [[2,g.FLOAT,false,0],[2,g.FLOAT,false,8],[4,g.UNSIGNED_BYTE,true,16]].forEach((a,i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,a[0],a[1],a[2],20,a[3])});
-    g.useProgram(prog);g.uniform1i(g.getUniformLocation(prog,'s'),0);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+    g.useProgram(prog);ur=g.getUniformLocation(prog,'r');g.uniform1i(g.getUniformLocation(prog,'s'),0);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
     blanc=g.createTexture();g.bindTexture(g.TEXTURE_2D,blanc);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
     return true;
   }
@@ -85,7 +85,8 @@ function moteurGL(cv,force){
     oublie(c){if(!c)return;if(c.t){g.deleteTexture(c.t);c.width=0}else{const t=tex.get(c);if(t){g.deleteTexture(t);tex.delete(c)}}},
     fin(){
       pile.length=0;cut=null;P=[];cur=null;o2.globalAlpha=1;o2.nb=[L.length,n];if(perdu||!n){L=[];n=0;return}
-      const W=cv.width,H=cv.height;g.viewport(0,0,W,H);g.uniform2f(g.getUniformLocation(prog,'r'),2/W,2/H);g.disable(g.SCISSOR_TEST);
+      const W=cv.width,H=cv.height;g.viewport(0,0,W,H);// Ne jamais interroger la puce graphique ici (getUniformLocation, getError...) : Safari attendrait qu'elle ait tout fini, à chaque image
+      g.uniform2f(ur,2/W,2/H);g.disable(g.SCISSOR_TEST);
       g.bufferData(g.ARRAY_BUFFER,F.subarray(0,n*5),g.STREAM_DRAW);let q=null;
       for(let i=0;i<L.length;i++){const l=L[i],m=(i+1<L.length?L[i+1].i:n)-l.i;if(!m)continue;
         if(l.cut!==q){q=l.cut;if(q){g.enable(g.SCISSOR_TEST);g.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1])}else g.disable(g.SCISSOR_TEST)}
