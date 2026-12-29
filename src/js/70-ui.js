@@ -152,7 +152,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='avis')fillAvis();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
@@ -252,6 +252,7 @@ const SHEETS={
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
+  ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
   <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div><button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button></div>`]}
 };

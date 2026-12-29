@@ -400,7 +400,8 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .ppic{display:block;margin:0 auto}.neuf{display:flex;justify-content:center;align-items:flex-end;gap:calc(10*var(--k))}.neuf .ppic{margin:0}.row .ppic{flex:none;margin:0 calc(10*var(--k)) 0 0}.sq .ppic{margin:calc(-2*var(--k)) auto 0}
 .pb2{display:block;height:calc(20*var(--k));margin:calc(6*var(--k)) 0;border-radius:99px;background:#5a3420;overflow:hidden}.pb2 i{display:block;height:100%;background:#8fbf45;border-radius:99px}
 #fleche.bas{rotate:180deg}
-</style><script>window.BUILD='5228109277'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+.avis.neuve{box-shadow:inset calc(7*var(--k)) 0 0 #8fbf45}.avis .puces{margin:calc(8*var(--k)) 0 0}
+</style><script>window.BUILD='714c171b5f'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -433,7 +434,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.41';                                 // affichée en bas des réglages
+const VERSION='0.42';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -3603,7 +3604,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='avis')fillAvis();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
@@ -3703,6 +3704,7 @@ const SHEETS={
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
+  ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
   <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div><button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button></div>`]}
 };
@@ -4691,6 +4693,7 @@ async function inbox(){
   if(GOD.on||!NET.sb||!NET.user)return null;ADM.at=Date.now();
   const r=await rpc('inbox').catch(()=>null);if(!r)return null;
   if(NET.adm!==!!r.adm){NET.adm=!!r.adm;$('#b-admin').style.display=NET.adm?'':'none';groups()}
+  if(r.adm){AVIS.neuf=r.avis||0;cls($('#b-admin'),'dot',AVIS.neuf>0)}
   if(r.ban||box.get('ban')){box.set('ban',r.ban||null);suspendu()}
   return r;
 }
@@ -4753,6 +4756,7 @@ const vu=p=>p.live?'<em class="live">En ligne</em>':`Déconnecté, vu ${ilya(p.s
 function admListe(){
   const d=ADM.d,t=d&&d.tot,n=d?Math.ceil(d.n/30):0,pg=ADM.off/30;
   return `<div class="adm">${t?`<div class="nums"><div><b>${t.live}</b>En ligne</div><div><b>${t.day}</b>24 heures</div><div><b>${t.week}</b>7 jours</div><div><b>${t.all}</b>Joueurs</div></div>`:''}
+  <button class="btn ${AVIS.neuf?'g':''}" data-a="avopen">Avis des joueurs${AVIS.neuf?` (${AVIS.neuf} nouveau${AVIS.neuf>1?'x':''})`:''}</button>
   <div class="cherche"><input class="field libre" id="aq" maxlength="14" placeholder="Chercher un nom" autocomplete="off"><button class="btn g" data-a="admq">Chercher</button></div>
   <div class="puces">${AFIL.map(([k,l])=>`<button class="btn ${ADM.f===k?'g':''}" data-a="admf" data-v="${k}">${l}</button>`).join('')}</div>
   ${ADM.err?'<p>Connexion impossible, réessaie plus tard</p>':!d?'<p>Connexion…</p>':d.l.length?d.l.map((p,i)=>`<button class="row jo ${p.live?'on':''}" data-a="admo" data-v="${p.id}"><div><b id="an${i}"></b><span>${vu(p)}</span></div><div class="dr"><span>Étape ${stageName(p.stage)}</span><span>${p.guest?'Invité':'Relié'}</span></div>${etat(p)?`<div class="ets">${etat(p)}</div>`:''}</button>`).join(''):'<p>Aucun joueur ici.</p>'}
@@ -4802,6 +4806,41 @@ Object.assign(ACT,{
 });
 Object.assign(EN,{'Passe premium offert !':'Premium pass unlocked!','Les récompenses de la voie premium t\'attendent dans le passe.':'The premium track rewards are waiting for you in the pass.','Super !':'Great!','Un cadeau de l\'équipe !':'A gift from the team!','Ton étape a changé':'Your stage has changed','L\'équipe du jeu t\'a placé à l\'étape #-#.':'The game team moved you to stage #-#.','D\'accord':'OK','Message de l\'équipe':'Message from the team','J\'ai compris':'Got it',
  'Compte suspendu':'Account suspended','Jusqu\'au':'Until','Sans date de fin':'No end date','Raison':'Reason','Tu penses que c\'est une erreur ?':'Think this is a mistake?','Écris à l\'équipe':'Contact the team','Confirmer la suppression':'Confirm deletion','Concepteur':'Creator'});
+
+// ── 83-avis.js
+// « Donner mon avis » (migration 021) : le joueur écrit à l'équipe depuis les Réglages, le concepteur lit dans son panneau.
+const AVIS={txt:'',d:null,off:0,neuf:0};
+const AVISNON={vide:'Écris d\'abord ton message',long:'500 caractères au maximum',trop:'5 messages par jour au maximum. À demain !',banni:'Compte suspendu'};
+function avisModal(){
+  sfx('ui');modal(`<h2>Ton avis nous aide</h2><p>Une idée, un bug, quelque chose qui te plaît ou t'énerve ? L'équipe lit tout.</p><textarea class="field libre" id="avt" maxlength="500" rows="5" aria-label="Ton message"></textarea><p><small>Ton nom de panda, ton étape et la version du jeu partent avec. N'écris rien de personnel.${NET.state==='ok'?'':' Un compte invité est créé pour l\'envoyer.'}</small></p>`,[['Plus tard',''],['Envoyer','g',avisEnvoie]]);
+  const e=$('#avt');if(e){e.value=AVIS.txt;e.addEventListener('input',()=>{AVIS.txt=e.value})}
+}
+async function avisEnvoie(){
+  const t=AVIS.txt.trim();if(t.length<3){sfx('no');toast(AVISNON.vide);return}
+  if(AVIS.busy)return;AVIS.busy=true;
+  try{
+    if(NET.state!=='ok'&&!await connect(true))throw 0;
+    const r=await rpc('avis_send',{p_t:t,p_stage:S.max,p_ver:VERSION});
+    if(r==='ok'){AVIS.txt='';sfx('win');toast('Message envoyé, merci !')}else{sfx('no');toast(AVISNON[r]||'Connexion impossible, réessaie plus tard')}
+  }catch(e){sfx('no');toast('Connexion impossible, ton message est gardé : réessaie plus tard')}
+  AVIS.busy=false;
+}
+// ── Côté concepteur ──
+async function avisListe(){try{AVIS.d=await rpc('adm_avis',{p_off:AVIS.off});AVIS.err=false}catch(e){AVIS.err=true}if(UI.sheet==='avis')drawSheet()}
+SHEETS.avis=()=>{const d=AVIS.d,n=d?Math.ceil(d.n/20):0,pg=AVIS.off/20;return ['Avis des joueurs',`<div class="body">${!NET.adm?'<p>Réservé à l\'équipe du jeu.</p>':`<div class="adm"><button class="btn" data-a="avback">← Tous les joueurs</button>
+ ${AVIS.err?'<p>Connexion impossible, réessaie plus tard</p>':!d?'<p>Connexion…</p>':!d.l.length?'<p>Aucun message pour le moment.</p>':`${d.neuf?`<button class="btn g" data-a="avlus">Tout marquer comme lu</button>`:''}${d.l.map((a,i)=>`<div class="stat hist avis ${a.lu?'':'neuve'}"><b id="avn${i}"></b> ${ilya(a.at)}, étape ${stageName(a.stage)}, version ${String(a.ver||'?').replace(/[^\w.]/g,'')}<span id="avx${i}"></span><div class="puces"><button class="btn" data-a="avvoir" data-v="${a.u}">Voir le joueur</button><button class="btn r" data-a="aveff" data-v="${a.id}">Effacer</button></div></div>`).join('')}`}
+ ${n>1?`<div class="pages"><button class="btn ${pg?'':'no'}" data-a="avpage" data-v="-1">Avant</button><span>${pg+1} / ${n}</span><button class="btn ${pg<n-1?'':'no'}" data-a="avpage" data-v="1">Après</button></div>`:''}</div>`}</div>`]};
+function fillAvis(){if(AVIS.d)AVIS.d.l.forEach((a,i)=>{pose('avn'+i,a.name||'Sans nom');pose('avx'+i,a.t)})}
+Object.assign(ACT,{
+ avis(){avisModal()},
+ avopen(){AVIS.off=0;openSheet('avis');avisListe()},
+ avback(){openSheet('admin')},
+ async avlus(){sfx('ui');const l=AVIS.d.l.filter(a=>!a.lu).map(a=>a.id);await rpc('adm_avis_do',{p_ids:l,p_act:'lu'}).catch(oops);await avisListe();inbox()},
+ aveff(id){sure('Effacer ce message ?','Il disparaît pour de bon.','Effacer',async()=>{await rpc('adm_avis_do',{p_ids:[+id],p_act:'efface'}).catch(oops);avisListe();inbox()})},
+ avpage(v){const n=AVIS.off+v*20;if(n<0||!AVIS.d||n>=AVIS.d.n)return;AVIS.off=n;sfx('ui');avisListe()},
+ avvoir(id){openSheet('admin');ACT.admo(id)}
+});
+Object.assign(EN,{'Donner mon avis':'Give feedback','Une idée ou un problème ? L\'équipe lit tout':'An idea or a problem? The team reads everything','Écrire':'Write','Ton avis nous aide':'Your feedback helps','Une idée, un bug, quelque chose qui te plaît ou t\'énerve ? L\'équipe lit tout.':'An idea, a bug, something you love or hate? The team reads everything.','Ton nom de panda, ton étape et la version du jeu partent avec. N\'écris rien de personnel.':'Your panda name, stage and game version are sent with it. Don\'t write anything personal.','Ton nom de panda, ton étape et la version du jeu partent avec. N\'écris rien de personnel. Un compte invité est créé pour l\'envoyer.':'Your panda name, stage and game version are sent with it. Don\'t write anything personal. A guest account is created to send it.','Envoyer':'Send','Écris d\'abord ton message':'Write your message first','# caractères au maximum':'# characters at most','# messages par jour au maximum. À demain !':'# messages a day at most. See you tomorrow!','Message envoyé, merci !':'Message sent, thank you!','Connexion impossible, ton message est gardé : réessaie plus tard':'Can\'t connect, your message is kept: try again later'});
 
 // ── 85-dieu.js
 // ══ GOD MODE, PROVISOIRE ══ Mesure des performances sur un vrai téléphone (demande d'Alan, 2026-12-28).

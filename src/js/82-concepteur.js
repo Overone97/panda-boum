@@ -8,6 +8,7 @@ async function inbox(){
   if(GOD.on||!NET.sb||!NET.user)return null;ADM.at=Date.now();
   const r=await rpc('inbox').catch(()=>null);if(!r)return null;
   if(NET.adm!==!!r.adm){NET.adm=!!r.adm;$('#b-admin').style.display=NET.adm?'':'none';groups()}
+  if(r.adm){AVIS.neuf=r.avis||0;cls($('#b-admin'),'dot',AVIS.neuf>0)}
   if(r.ban||box.get('ban')){box.set('ban',r.ban||null);suspendu()}
   return r;
 }
@@ -70,6 +71,7 @@ const vu=p=>p.live?'<em class="live">En ligne</em>':`Déconnecté, vu ${ilya(p.s
 function admListe(){
   const d=ADM.d,t=d&&d.tot,n=d?Math.ceil(d.n/30):0,pg=ADM.off/30;
   return `<div class="adm">${t?`<div class="nums"><div><b>${t.live}</b>En ligne</div><div><b>${t.day}</b>24 heures</div><div><b>${t.week}</b>7 jours</div><div><b>${t.all}</b>Joueurs</div></div>`:''}
+  <button class="btn ${AVIS.neuf?'g':''}" data-a="avopen">Avis des joueurs${AVIS.neuf?` (${AVIS.neuf} nouveau${AVIS.neuf>1?'x':''})`:''}</button>
   <div class="cherche"><input class="field libre" id="aq" maxlength="14" placeholder="Chercher un nom" autocomplete="off"><button class="btn g" data-a="admq">Chercher</button></div>
   <div class="puces">${AFIL.map(([k,l])=>`<button class="btn ${ADM.f===k?'g':''}" data-a="admf" data-v="${k}">${l}</button>`).join('')}</div>
   ${ADM.err?'<p>Connexion impossible, réessaie plus tard</p>':!d?'<p>Connexion…</p>':d.l.length?d.l.map((p,i)=>`<button class="row jo ${p.live?'on':''}" data-a="admo" data-v="${p.id}"><div><b id="an${i}"></b><span>${vu(p)}</span></div><div class="dr"><span>Étape ${stageName(p.stage)}</span><span>${p.guest?'Invité':'Relié'}</span></div>${etat(p)?`<div class="ets">${etat(p)}</div>`:''}</button>`).join(''):'<p>Aucun joueur ici.</p>'}
