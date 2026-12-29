@@ -25,6 +25,7 @@ jobs:
         working-directory: appli
         run: |
           mv android android-src
+          npm pkg delete dependencies
           npm install --no-audit --no-fund @capacitor/core@8.7.2 @capacitor/android@8.7.2 @capacitor/cli@8.7.2
           npx cap add android
           node android-src/prepare.mjs
