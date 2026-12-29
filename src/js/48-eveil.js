@@ -2,7 +2,7 @@
 // Contenu de fin de partie : essais illimités, aucune chance, chaque niveau paie une seule fois et renforce la bande pour toujours.
 const EV={top:10,time:45,from:25,bonus:.03,next:1.6,
  // Même échelle que les raids : un boss éveillé de niveau l vaut un dragon de niveau « rang »
- rank:(i,l)=>13+i*2.5+(l-1)*5.5,hp:(i,l)=>1100*Math.pow(1.6,EV.rank(i,l)-1),
+ rank:(i,l)=>13+i*2.5+(l-1)*5.5,hp:(i,l)=>935*Math.pow(1.6,EV.rank(i,l)-1),
  jade:(i,l)=>8+i+2*l,seal:(i,l)=>l%5?0:6+i+2*l};
 const evLv=i=>(S.ev||[])[i]||0;
 const evOpen=i=>S.max>=i*5+5;

@@ -1,5 +1,5 @@
 # Les boss en mouvement : le modèle est sculpté une fois, puis plié doucement pour chacune des douze images de sa boucle.
-# python boss_anim.py [sanglier,singe,...,gyin,gyang,dg0..dg5] [eveil] [essai]   donne b_<nom>[_n]_0..11 et dg_<forme>_0..11
+# python boss_anim.py [sanglier,singe,...,gyin,gyang,dg0..dg5] [eveil] [essai]   donne b_<nom>[_n]_0..11 et dg_<forme>_0..11 ; avec « attaque » : dg_<forme>a_0..11
 from boss import *
 import lib,boss,boss2,json
 from boss2 import NEUFS,nuit
@@ -71,6 +71,15 @@ def dragon(o):
     h=ss(4.9,5.7,z);o.tourne(h,(0,-.3,5.1),ax=6*S(.3),az=10*S(.1),ay=4*S(.4));o.va(ss(-2.2,-2.6,y)*ss(5,5.4,z)*ss(.6,2.6,abs(x)),z=.3*np.sin(4*math.pi*P-abs(x)*1.8))
     o.va(ss(-.8,-1.4,x)*ss(-.7,-1.3,y)*ss(2.6,3.1,z)*ss(5.0,4.4,z),z=.3*S(.4),y=-.15*S(.2));o.va(ss(1.3,1.8,x)*ss(-.9,-1.5,y)*ss(.4,.7,z)*ss(1.9,1.5,z),z=.25*max(0,S(.1)),y=-.15*S(.1))
     o.va(ss(1.6,2.6,x)*ss(2.0,2.4,y)*ss(1.6,1.0,z),x=.15*S(.3),z=.3*(.5+.5*S(.1)))
+# Attaque d'un dragon de raid : images 0 à 7, il se cabre et lève sa perle ; 8 à 11, il la lance, gueule ouverte
+CH=[.12,.38,.66,.86,.97,1,1,.98,.35,0,0,.03];LA=[0,0,0,0,0,0,0,0,.6,1,.82,.36]
+def attaque(o):
+    x,y,z=o.x,o.y,o.z;n=round(P*NF);c,l=CH[n],LA[n];w=ss(1.9,4.6,z);h=ss(4.9,5.7,z)
+    j=ss(5.75,5.5,z)*ss(-.85,-1.25,y)*ss(.95,.7,abs(x))*ss(3.6,4.2,z);o.tourne(j,(0,-1.2,5.6),ax=12*c+30*l)
+    o.tourne(h,(0,-.3,5.1),ax=15*c-7*l,ay=3*c*S(0,2));o.tourne(w,(0,.4,2.2),ax=-15*c+15*l);o.va(w,z=.28*c-.25*l,y=.25*c-.7*l)
+    g=np.exp(-(((z-3.9)/1.0)**2))*ss(1.6,1.0,y);r=.13*c-.07*l;o.d+=np.stack([x*g*r,(y-1.0)*g*r,0*z],1)
+    m=ss(-.8,-1.4,x)*ss(-.7,-1.3,y)*np.where(y<-1.7,ss(2.1,2.6,z),ss(2.6,3.1,z))*ss(5.0,4.4,z);o.va(m,z=1.5*c+.5*l,y=-.1*c-1.0*l,x=-.35*c)
+    o.va(ss(-2.2,-2.6,y)*ss(5,5.4,z)*ss(.6,2.6,abs(x)),z=.5*c-.2*l,y=.5*l);o.va(ss(1.6,2.6,x)*ss(2.0,2.4,y)*ss(1.6,1.0,z),z=.7*c,x=.2*c)
 PLIS=dict(sanglier=sanglier,singe=singe,yeti=yeti,lion=lion,lave=lave,crapaud=crapaud,kraken=kraken,phenix=phenix,gyin=lion,gyang=lion,dragon=dragon)
 def modeles():
     T={k:(ALL[k][0],ALL[k][1],ALL[k][2],TAILLE[k],ALL[k][4]) for k in ALL if k!='dragon'};T.update(NEUFS)
@@ -78,15 +87,15 @@ def modeles():
     for n,m in enumerate(FORMES):T[f'dg{n}']=(variante(boss.dragon,m),ALL['dragon'][1],ALL['dragon'][2],TAILLE['dragon'],ALL['dragon'][4])
     return T
 if __name__=='__main__':
-    a=[x for x in sys.argv[1:] if x not in('eveil','essai')];E='essai' in sys.argv;N='eveil' in sys.argv;T=modeles();q=a[0].split(',') if a else list(T)
+    a=[x for x in sys.argv[1:] if x not in('eveil','essai','attaque')];E='essai' in sys.argv;N='eveil' in sys.argv;AT='attaque' in sys.argv;T=modeles();q=a[0].split(',') if a else list(T)
     if N:
         c0=lib.clay;c1=lambda h,*a,**k:c0(h if k.get('attr') or (a and a[0] is True) else nuit(h),*a,**k);lib.clay=boss.clay=boss2.clay=c1
     for k in q:
-        f,wd,cz,un,cx=T[k];lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R(-30 if k=='phenix' else -42)));f(root);L=cuit(root);nom='dg_'+k[2:] if k[:2]=='dg' else 'b_'+k+('_n' if N else '')
+        f,wd,cz,un,cx=T[k];lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R(-30 if k=='phenix' else -42)));f(root);L=cuit(root);nom='dg_'+k[2:] if k[:2]=='dg' else 'b_'+k+('_n' if N else '');nom+='a' if AT else ''
         s=None
         for n in range(NF):
             P=n/NF
             for o,p,I in L:
-                d=Pli(p);PLIS['dragon' if k[:2]=='dg' else k](d);v=p+d.d;o.data.vertices.foreach_set('co',(v@I[:3,:3].T+I[:3,3]).astype('f').ravel());o.data.update()
+                d=Pli(p);(attaque if AT else PLIS['dragon' if k[:2]=='dg' else k])(d);v=p+d.d;o.data.vertices.foreach_set('co',(v@I[:3,:3].T+I[:3,3]).astype('f').ravel());o.data.update()
             if s is None:prend(f'{nom}_{n}',cx+.2,cz-.1,wd*1.22,units=un,res=.6 if E else 1.1,samples=10 if E else 26);s=bpy.context.scene;s.render.use_persistent_data=True;J=json.load(open(RAW+f'{nom}_0.json'))
             else:s.render.filepath=RAW+f'{nom}_{n}.png';bpy.ops.render.render(write_still=True);json.dump(J,open(RAW+f'{nom}_{n}.json','w'));print(f'{nom}_{n}',flush=True)

@@ -144,6 +144,7 @@ function hurtText(e,x,y){
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
+  if(atkFx(e))return;
   const x=e.u===undefined?0:toX(e.u),y=e.u===undefined?0:toY(e.u,e.v);
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
@@ -216,9 +217,10 @@ function scene(dt){
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
-  L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
+  drawMarques();L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
+  drawAttaque();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
   if(G.ally>0&&G.mode==='stage')drawAlly();
   drawParts(dt);drawLoot(dt);
@@ -238,7 +240,7 @@ function drawTree(t,i){
   const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
   if(t.boss){
     const s=allure(t.lvl?'dg_'+dragonForm(t.lvl):'b_'+t.boss+(t.nuit?'_n':'')),b=Math.sin(G.time*3.2)*(s&&s.vb[5]?.35:1),inn=Math.min(1,age*2.2),z=1-dead;
-    if(s)drawBoss(s,G.time*(t.hp<t.max*.3?1.25:.9),x+sh,y,1.24*z*(1-b*.012+mou(t,.05)),1.24*z*(1+b*.016-mou(t,.05))*inn,(s.vb[5]?0:Math.sin(G.time*1.7)*.015)+dead*.9);
+    if(!dragonAtk(t,x,y,1.24*(1-b*.004),inn)&&s)drawBoss(s,G.time*(t.hp<t.max*.3?1.25:.9),x+sh,y,1.24*z*(1-b*.012+mou(t,.05)),1.24*z*(1+b*.016-mou(t,.05))*inn,(s.vb[5]?0:Math.sin(G.time*1.7)*.015)+dead*.9);
     if(!dead){const w=300,X=Math.min(x,WW-170),Y=Math.max(300/Z,y-(s?-(PATE[t.lvl?'dg_'+dragonForm(t.lvl):'b_'+t.boss]||s.vb)[1]:330)*1.24-34);bar(X-w/2,Y,w,30,t.hp/t.max,'#d9493c');ecrit(Math.ceil(t.hp/t.max*100)+' %',X,Y+25,31,'#ffffff')}
     return;
   }
@@ -299,15 +301,17 @@ function drawPanda(p,a){
   const s=pandaSprite(p.i);let x=toX(a.u),y=toY(a.u,a.v);if(!s)return;
   p.wk=(p.wk||0)+((p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
   const T0=p.tgt&&p.tgt.hp>0?targetXY(p.tgt)[0]-x:p.run?p.vu:0;if(!p.face)p.face=1;if(T0*p.face<-24)p.face=-p.face;const F=p.face;
-  decoUnder(p,x,y,R.dt);const dn=danceOf(p);
-  cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);if(dn){cx.translate(0,-62-dn.y);cx.rotate(dn.r);cx.scale(dn.sx,1);cx.translate(0,62)}
+  if(p.ko&&cloche(p)){drawKo(p,x,y);return}const dodo=p.ko&&p.ko.k===3?Math.min(1,koAge(p)*3.5):0;
+  decoUnder(p,x,y,R.dt);const dn=p.ko?null:danceOf(p);
+  cx.save();cx.translate(x,y-hop);cx.rotate(dodo?-1.32*dodo*F:p.stun>0?Math.sin(G.time*4)*.08:0);if(dodo)cx.translate(14*dodo*F,0);if(dn){cx.translate(0,-62-dn.y);cx.rotate(dn.r);cx.scale(dn.sx,1);cx.translate(0,62)}
   const f=G.frenzy>0?1.12:1;cx.scale(f*born*F,f*born);cx.drawImage(s.c,...s.vb.slice(0,4));cx.restore();
   // Arme : vise en douceur, recule dans son axe
   if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
-  if(g&&!dn){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
+  if(g&&!dn&&!dodo){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
   if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
-  if(p.stun>0)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
+  if(p.ko)drawKo(p,x,y);
+  if(p.stun>0&&!p.ko)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
 // Pastille de famille en combat de guilde : éclair, flèche ou explosion
 const CLSC=['#3fa9f5','#a35cf0','#ff7a2e'];

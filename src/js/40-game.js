@@ -146,7 +146,7 @@ function moveSquad(dt){
   const m=G.mid={u:P.reduce((a,p)=>a+p.u,0)/P.length,v:P.reduce((a,p)=>a+p.v,0)/P.length};
   P.forEach((p,n)=>{
     p.hold=Math.max(0,(p.hold||0)-dt);p.think=(p.think||0)-dt;
-    let gu,gv,fast=205;
+    let gu,gv,fast=205;if(p.ko&&p.ko.k!==1){p.vu=p.vv=0;p.run=false;return}
     if(st){
       // Le chef suit le doigt, la tribu l'entoure
       const c=P[0];if(!n){gu=G.cam+st.u;gv=st.v}else{gu=c.u+(POS[p.i][0]-POS[0][0])*.95;gv=c.v+(POS[p.i][1]-POS[0][1])*.95}
@@ -172,6 +172,8 @@ function moveSquad(dt){
       const lu=gu-m.u,lv=gv-m.v,l=Math.hypot(lu,lv);if(t&&l>LEASH&&P.length>1&&G.mode!=='hunt'){gu=m.u+lu/l*LEASH;gv=m.v+lv/l*LEASH}
     }
     if(!G.round){gu=clamp(gu,G.cam-330,G.cam+520);gv=clamp(gv,VMIN,VMAX)}
+    // Il a mangé le piment : il court en rond, sans tirer
+    if(p.ko){const a=G.time*4.2+p.i*1.6;gu=m.u+Math.cos(a)*150;gv=clamp(m.v+Math.sin(a)*110,VMIN,VMAX);fast=430}
     // Écart entre pandas et contournement des bambous
     let pu=0,pv=0;
     for(const o of P)if(o!==p){const du=p.u-o.u,dv=p.v-o.v,d=Math.hypot(du,dv)||1;if(d<172){const k=(172-d)/172;pu+=du/d*k*430;pv+=(dv/d||(n%2?1:-1))*k*430}}
@@ -210,7 +212,7 @@ function target(p){
 // Raid et chasse : seule la puissance permanente compte
 const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode'||G.mode==='eveil';
 function fire(p,extra){
-  let t=eqOf(p.i)&&target(p);if(!t||p.stun>0)return false;
+  let t=eqOf(p.i)&&target(p);if(!t||p.stun>0||p.ko)return false;
   const w=wpn(eqOf(p.i));
   if(w.t==='fusee'&&G.aimT<=0&&!flatMode()){const c=n=>alive().filter(x=>Math.hypot(x.u-n.u,x.v-n.v)<170).length;t=alive().filter(inRange).sort((a,b)=>c(b)-c(a))[0]}
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
@@ -232,7 +234,7 @@ function fire(p,extra){
 }
 function hit(t,d,crit){
   if(t.hp<=0)return;
-  if(t.mob)d=encaisse(t,d);t.hp-=d;t.shake=1;if(G.time-(t.ht===undefined?-9:t.ht)>.5)t.ht=G.time;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
+  if(t.mob)d=encaisse(t,d);if(t.boss&&G.atk&&G.atk.st==='sonne')d*=ATKR.mult;t.hp-=d;t.shake=1;if(G.time-(t.ht===undefined?-9:t.ht)>.5)t.ht=G.time;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
   if(t.hp<=0)kill(t);
 }
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
@@ -277,6 +279,7 @@ function land(s){
 let tapWin=[];
 function tap(u,v){
   if(G.over)return;if(G.duel){G.duel.fast=3;return}
+  if(atkTap(u,v))return;
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
@@ -314,7 +317,8 @@ function step(dt){
   G.trees=G.trees.filter(t=>t.hp>0||G.time-t.dead<.5);
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);
-  if(b&&inRange(b)){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'||G.mode==='eveil'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
+  atkStep(dt,b&&inRange(b)?b:null);
+  if(b&&inRange(b)&&(!G.atk||G.atk.st==='attend')){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'||G.mode==='eveil'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
   for(const c of G.throws){c.q+=dt/1.7;c.u=c.su+(c.tu-c.su)*c.q;c.v=c.sv+(c.tv-c.sv)*c.q-Math.sin(c.q*Math.PI)*90;if(c.q>=1&&!c.gone){c.gone=true;const a=pandaAt(c.p);if(Math.hypot(a.u-c.tu,a.v-40-c.tv)<75){c.p.stun=2.2;emit('stun',{p:c.p.i})}else emit('dodge',{u:c.tu,v:c.tv})}}
   G.throws=G.throws.filter(c=>!c.gone);
   if(G.mode==='stage'&&!isBoss()){

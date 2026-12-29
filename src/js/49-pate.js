@@ -28,7 +28,7 @@ function pret(L,f){
 // Les images des combats sont rangées à l'avance dans l'appareil, une par une, quand rien ne presse
 async function provision(){
   if(location.protocol==='file:'||navigator.connection&&navigator.connection.saveData)return;
-  const L=[...WORLDS.flatMap((w,i)=>S.max>=i*5?['b_'+w.boss,...(evOpen(i)?['b_'+w.boss+'_n','b_'+w.boss+'_n_p']:[]),'b_'+w.boss+'_p','sol'+LANDS.indexOf(w),'rond'+LANDS.indexOf(w)]:[]),...[0,1,2,3,4,5].map(n=>'dg_'+n),...(S.max>=9?[0,1,2,3,4,5].filter(n=>n<=dragonForm(S.raid)).map(n=>'dg_'+n+'_p'):[]),'etabli','castle','b_gyin','b_gyang',...foePics()];
+  const L=[...WORLDS.flatMap((w,i)=>S.max>=i*5?['b_'+w.boss,...(evOpen(i)?['b_'+w.boss+'_n','b_'+w.boss+'_n_p']:[]),'b_'+w.boss+'_p','sol'+LANDS.indexOf(w),'rond'+LANDS.indexOf(w)]:[]),...[0,1,2,3,4,5].map(n=>'dg_'+n),...(S.max>=9?[0,1,2,3,4,5].filter(n=>n<=dragonForm(S.raid)).flatMap(n=>['dg_'+n+'_p','dg_'+n+'a_p',...ATKPICS(n)]):[]),'etabli','castle','b_gyin','b_gyang',...foePics()];
   for(const k of new Set(L)){if(!PATE[k]||R.sp[k])continue;while(document.hidden)await new Promise(r=>setTimeout(r,3000));try{await (await fetch(pateUrl(k))).arrayBuffer()}catch(e){return}await new Promise(r=>setTimeout(r,250))}
 }
 // La planche animée d'un personnage si elle existe, sinon son image fixe

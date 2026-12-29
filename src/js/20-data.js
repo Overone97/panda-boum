@@ -93,7 +93,8 @@ const RULES={
  firstJade:s=>s%5===4?10+2*Math.floor(s/5):s%5===3?5:0,squadAt:[0,3,8,15],baseRate:1.7,maxRate:6,frenzyTime:8,frenzyMult:3,
  hp:s=>HP(s),gold:s=>7*Math.pow(1.27,s),bossHp:s=>HP(s)*22,bossGold:s=>7*Math.pow(1.27,s)*60,
  // Un raid repart quelques dragons avant le record ; un dragon déjà battu ne rend qu'une petite part
- raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>4+Math.floor(n/5),raidOld:.25,raidBack:3,raidNext:1.3,
+ // Points de vie baissés de 15 % depuis que les boss attaquent : un joueur qui laisse faire garde le même niveau qu'avant
+ raidHp:n=>1275*Math.pow(1.6,n-1),raidSeal:n=>4+Math.floor(n/5),raidOld:.25,raidBack:3,raidNext:1.3,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
  // Part de toutes les graines déjà gagnées qu'un Renaître rapporte au moins, au record. Chaque étape en dessous du record la divise par 1,2

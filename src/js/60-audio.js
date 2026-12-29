@@ -54,6 +54,13 @@ function sfx(k,o){
     case 'ally':hear('drone',.22,1.3);hear('j_arrive',.4,1.05,.35);break;
     case 'parry':hear('metal',.28,.85*r);hear('bois4',.4,.8);break;
     case 'stun':hear('ressort',.25,.8);break;
+    // Attaques des boss : un son grave qui monte, puis un son propre à chaque matière
+    case 'charge':hear('gong1',.32,.62);hear('rugit',.34,.72,.1);hear('magie',.2,.55,.5);break;
+    case 'lance':hear('rugit',.42,1.12);hear('fusee',.2,.7);break;
+    case 'fissure':hear(o===2||o===3?'tissu':'metal',.2,1.25*r);hear('bois4',.26,1.2*r);break;
+    case 'contre':hear('boum2',.4,.9);hear('metal',.34,.7);hear('j_arrive',.34,1.2,.1);break;
+    case 'pris':if(o===1)hear('feu',.3,.9);else if(o===2){hear('gong2',.36,1.1);hear('boum3',.3,1.1)}else if(o===3)hear('magie',.34,.7);else if(o===4)hear('gong1',.4,1.5);else{hear('jade2',.34,.8);hear('craque1',.3,.7)}break;
+    case 'libre':hear('craque2',.34,1.1);hear('pop1',.3,1.1,.05);break;
     case 'thief':hear('j_voleur',.36,1.15);hear('tissu',.3);break;
     case 'chest':hear('coffre',.5);hear('pieces',.3,1,.16);hear('j_grand',.4,1.08,.22);break;
   }
