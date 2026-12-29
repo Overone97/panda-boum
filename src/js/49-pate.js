@@ -5,7 +5,7 @@ const FILE=[];
 function file(f){FILE.push(f);if(FILE.length>1)return;const va=()=>{const t0=performance.now();do{const f=FILE[0];try{f()}finally{FILE.shift()}}while(FILE.length&&performance.now()-t0<4);if(FILE.length)setTimeout(va,document.querySelector('#boot')||document.hidden?0:16)};va()}
 function pate(k){
   let s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}k=cousin(k);s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}const b=PATE[k];if(!b)return null;
-  s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400)menage();const img=new Image();img.decoding='async';
+  s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400||b[5]===12)menage();const img=new Image();img.decoding='async';
   // Le décodage se fait à l'écart, puis une seule grande image par affichage entre dans la puce graphique : pas d'à-coup en plein jeu
   img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),p=b[5]?4:1,w=p*Math.max(1,Math.min(Math.round(img.naturalWidth/p),Math.ceil(b[2]*q))),h=p===4?b[5]/4*Math.max(1,Math.round(w/4*b[3]/b[2])):Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard
@@ -17,7 +17,7 @@ function drawCase(s,n,x,y,sx,sy,rot){
 }
 // Les grandes images (terrains, boss, arènes) pèsent lourd : on garde les huit dernières utilisées
 function menage(){
-  const l=Object.keys(R.sp).filter(k=>R.sp[k].c&&R.sp[k].vb[2]>400).sort((a,b)=>(R.sp[b].at||0)-(R.sp[a].at||0));
+  const l=Object.keys(R.sp).filter(k=>R.sp[k].c&&(R.sp[k].vb[2]>400||R.sp[k].vb[5]===12)).sort((a,b)=>(R.sp[b].at||0)-(R.sp[a].at||0));
   for(const k of l.slice(7)){const s=R.sp[k];if(G.time-(s.at||0)<2)continue;delete R.sp[k];for(const c of [s.c,s.penche&&s.penche.c])if(c){if(cx.oublie)cx.oublie(c);else c.width=c.height=0}}
 }
 // Un combat commence quand ses images sont là, une seconde et demie au plus : le chrono ne tourne pas dans le vide
