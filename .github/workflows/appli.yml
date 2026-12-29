@@ -8,7 +8,12 @@ permissions: { contents: read }
 concurrency: { group: appli, cancel-in-progress: true }
 jobs:
   iphone:
-    runs-on: xcode-27
+    # Deux Mac possibles : Xcode 27 (Capacitor 9) est parfois saturé, macOS 26 (Capacitor 8) sert de secours
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ mac: xcode-27, cap: 9.2.1 }, { mac: macos-26, cap: 8.7.2 }]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +28,7 @@ jobs:
         working-directory: appli
         run: |
           mv ios ios-src
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund @capacitor/core@${{ matrix.cap }} @capacitor/ios@${{ matrix.cap }} @capacitor/cli@${{ matrix.cap }}
           npx cap add ios
           node ios-src/prepare.mjs
       - name: Appli pour iPhone simulé
@@ -52,4 +57,4 @@ jobs:
           zip -qry "$GITHUB_WORKSPACE/sortie/BambooBrigade.ipa" Payload && ls -la "$GITHUB_WORKSPACE/sortie"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: appli-iphone, path: sortie, retention-days: 14 }
+        with: { name: 'appli-iphone-${{ matrix.mac }}', path: sortie, retention-days: 14 }
