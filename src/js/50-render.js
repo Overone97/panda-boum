@@ -157,6 +157,7 @@ function onEvent(e){
     case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
     case 'duelWon':startDance();R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'fail2':sfx('fail');break;
+    case 'ultra':modal(`<div class="big">${icon('renaissance',130)}</div><h2>Ultra Renaître gagné !</h2><p>Bravo, tu as fini tes quêtes ${RULES.ultraJours} jours cette semaine. Ta prochaine renaissance peut donner ${RULES.ultraX} fois plus de graines. Il reste à toi jusqu'à ce que tu l'utilises.</p>`,[['Voir','v',()=>openSheetSafe('renaissance')],['Plus tard','']]);sfx('win');break;
     case 'box':toast(`${icon('coffre',30)}Coffre gagné !`);sfx('chest');break;
     case 'guestEnd':banner('À demain !','Le panda de ton ami rentre chez lui','#8fe8ff');break;
     case 'floor':(e.king?(...a)=>entree('b_'+e.king,...a):banner)(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;

@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[]});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:''});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -20,11 +20,14 @@ const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-
 function newDay(){
   newSeason();newPagoda();newFete();
   if(S.day!==today()){S.day=today();S.gT={};S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
-  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0}
+  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0;S.qj=0}
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox()}return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
+// Cinq jours de quêtes finis dans la semaine (pas forcément d'affilée) : un Ultra Renaître offert, gardé jusqu'à son usage
+function jourFini(){if(S.qjJ===today())return;S.qjJ=today();if(++S.qj===RULES.ultraJours){S.ultra++;emit('ultra',{})}}
+const superPret=()=>S.superJ!==today();
 const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
 function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
@@ -84,8 +87,10 @@ function upCount(k,mode){
 function buyUp(k,mode){const n=upCount(k,mode),c=upCost(k,n);if(S.gold<c)return 0;S.gold=Math.max(0,S.gold-c);S.lv[k]+=n;return n}
 const rbCost=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],S.rb[k]));
 function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]++;return true}
-function rebirth(){
-  const g=RULES.seeds(S.s);if(!g)return 0;
+// k : 0 normal, 1 Super (une fois par jour), 2 Ultra (gagné avec les quêtes). Seules les graines sont multipliées
+function rebirth(k=0){
+  if(k===1&&!superPret()||k===2&&S.ultra<1)return 0;
+  const g=RULES.seeds(S.s)*[1,RULES.superX,RULES.ultraX][k];if(!g)return 0;if(k===1)S.superJ=today();if(k===2)S.ultra--;
   S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
 }
 

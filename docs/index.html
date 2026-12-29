@@ -380,7 +380,10 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .pages{display:flex;align-items:center;justify-content:center;gap:calc(16*var(--k));margin:calc(10*var(--k)) 0}.adm .hist{text-align:left}.adm .hist b{font-weight:400}.adm .hist span{display:block;overflow-wrap:anywhere}.adm .stat{overflow-wrap:anywhere}.adm .both{display:flex}
 .amsg{font-size:calc(31*var(--k));line-height:1.3;overflow-wrap:anywhere;color:#8c2119}
 #ban{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:20px;background:#2a1610;touch-action:auto}#ban .box{max-height:100%;overflow:auto;text-align:center}#ban #banw{overflow-wrap:anywhere;font-size:calc(29*var(--k))}
-</style><script>window.BUILD='da6afc01ef'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+/* Trois renaissances côte à côte */
+.ren{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(10*var(--k));margin-bottom:calc(14*var(--k))}.ren .card{font:inherit;color:inherit;gap:calc(4*var(--k));padding:calc(12*var(--k)) calc(6*var(--k));justify-content:flex-start;background:#f3e4ff}.ren b{font-weight:400;font-size:calc(25*var(--k));line-height:1.05;min-height:2.1em;display:grid;place-items:center}.ren i{font-style:normal;font-size:calc(54*var(--k));line-height:1;color:#6b3fc0}.ren span{display:flex;align-items:center;gap:calc(4*var(--k));font-size:calc(25*var(--k))}.ren small{font-size:calc(20*var(--k));line-height:1.1;margin-top:auto}.ren .ren1{background:#ffe08a}.ren .ren1 i{color:#c25a12}.ren .ren2{background:#ffc2d6}.ren .ren2 i{color:#c2185b}.ren .off{filter:saturate(.35);opacity:.75}
+.jours i{display:inline-block;width:calc(30*var(--k));height:calc(30*var(--k));border-radius:50%;margin:0 calc(5*var(--k));background:#d8c8a4}.jours i.on{background:#7a5cc0}
+</style><script>window.BUILD='c6a196e1ff'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -413,7 +416,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.31';                                 // affichée en bas des réglages
+const VERSION='0.32';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -1486,6 +1489,7 @@ const RULES={
  raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>4+Math.floor(n/5),raidOld:.25,raidBack:3,raidNext:1.3,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
+ superX:4,ultraX:10,ultraJours:5,
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};
 
 // ── 25-passe.js
@@ -1589,7 +1593,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[]});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:''});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1606,11 +1610,14 @@ const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-
 function newDay(){
   newSeason();newPagoda();newFete();
   if(S.day!==today()){S.day=today();S.gT={};S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
-  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0}
+  if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0;S.qj=0}
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox()}return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
+// Cinq jours de quêtes finis dans la semaine (pas forcément d'affilée) : un Ultra Renaître offert, gardé jusqu'à son usage
+function jourFini(){if(S.qjJ===today())return;S.qjJ=today();if(++S.qj===RULES.ultraJours){S.ultra++;emit('ultra',{})}}
+const superPret=()=>S.superJ!==today();
 const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
 function claimWeek(i){if(!weekReady(i))return 0;S.weekC.push(i);S.seal+=WEEKLY[i][2];return WEEKLY[i][2]}
@@ -1670,8 +1677,10 @@ function upCount(k,mode){
 function buyUp(k,mode){const n=upCount(k,mode),c=upCost(k,n);if(S.gold<c)return 0;S.gold=Math.max(0,S.gold-c);S.lv[k]+=n;return n}
 const rbCost=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],S.rb[k]));
 function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]++;return true}
-function rebirth(){
-  const g=RULES.seeds(S.s);if(!g)return 0;
+// k : 0 normal, 1 Super (une fois par jour), 2 Ultra (gagné avec les quêtes). Seules les graines sont multipliées
+function rebirth(k=0){
+  if(k===1&&!superPret()||k===2&&S.ultra<1)return 0;
+  const g=RULES.seeds(S.s)*[1,RULES.superX,RULES.ultraX][k];if(!g)return 0;if(k===1)S.superJ=today();if(k===2)S.ultra--;
   S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
 }
 
@@ -2839,6 +2848,7 @@ function onEvent(e){
     case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
     case 'duelWon':startDance();R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'fail2':sfx('fail');break;
+    case 'ultra':modal(`<div class="big">${icon('renaissance',130)}</div><h2>Ultra Renaître gagné !</h2><p>Bravo, tu as fini tes quêtes ${RULES.ultraJours} jours cette semaine. Ta prochaine renaissance peut donner ${RULES.ultraX} fois plus de graines. Il reste à toi jusqu'à ce que tu l'utilises.</p>`,[['Voir','v',()=>openSheetSafe('renaissance')],['Plus tard','']]);sfx('win');break;
     case 'box':toast(`${icon('coffre',30)}Coffre gagné !`);sfx('chest');break;
     case 'guestEnd':banner('À demain !','Le panda de ton ami rentre chez lui','#8fe8ff');break;
     case 'floor':(e.king?(...a)=>entree('b_'+e.king,...a):banner)(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
@@ -3121,6 +3131,10 @@ function objectif(){
 }
 for(const [f,e] of Object.values(LEB))Object.assign(EN,{[`Bats ${f} !`]:`Beat ${e}!`,[`Bats ${f}`]:`Beat ${e}`,[`Tu es assez fort pour ${f}`]:`You are strong enough for ${e}`,[`Force contre ${f}`]:`Strength against ${e}`,[`Encore # étapes avant ${f}`]:`# stages until ${e}`,[`Encore # étape avant ${f}`]:`# stage until ${e}`});
 Object.assign(EN,{'Touche pour passer':'Tap to skip','Prends un Boost, puis retente le boss':'Grab a Boost, then try the boss again','Un chef arrive !':'A chief is coming!'});
+Object.assign(EN,{'Super Renaître':'Super Rebirth','Ultra Renaître':'Ultra Rebirth','Super Renaître ?':'Super Rebirth?','Ultra Renaître ?':'Ultra Rebirth?','Autant de fois que tu veux':'As often as you like','Prêt ! Une fois par jour':'Ready! Once a day','Reviens demain':'Come back tomorrow','Tu en as #':'You have #','Quêtes : # jours sur #':'Quests: # days of #','Quêtes':'Quests','# jours sur #':'# days of #',
+ 'Finis tes # quêtes du jour pendant # jours dans la semaine : un Ultra Renaître offert.':'Finish your # daily quests on # days in a week: one free Ultra Rebirth.','À l\'unité : # €, bientôt.':'Single purchase: €#, coming soon.','Ton prochain Super Renaître arrive demain':'Your next Super Rebirth arrives tomorrow','Finis tes quêtes # jours dans la semaine pour en gagner un':'Finish your quests on # days this week to earn one',
+ 'Ton Super Renaître du jour est prêt : il donnerait # graines.':'Today\'s Super Rebirth is ready: it would give # seeds.','Ultra Renaître de la semaine gagné !':'This week\'s Ultra Rebirth earned!','# jours sur # : un Ultra Renaître offert au bout':'# days of #: a free Ultra Rebirth at the end','Ultra Renaître gagné !':'Ultra Rebirth earned!','Voir':'See',
+ 'Bravo, tu as fini tes quêtes # jours cette semaine. Ta prochaine renaissance peut donner # fois plus de graines. Il reste à toi jusqu\'à ce que tu l\'utilises.':'Well done, you finished your quests on # days this week. Your next rebirth can give # times more seeds. It\'s yours until you use it.'});
 
 // ── 60-audio.js
 // Bruitages et musiques : enregistrements CC0 (src/snd/LICENCE.md), préparés par tools/sons.py.
@@ -3280,7 +3294,7 @@ function buildHud(){
     if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
     startStage();hud(true)});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
-  $('#b-admin').style.display='none';
+  $('#b-admin').style.display=NET.adm?'':'none';
   on($('#gear'),()=>openSheet('reglages'));
   on($('#b-coupe'),openCup);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
@@ -3332,7 +3346,7 @@ function hud(force){
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
   cls($('#b-raid'),'dot',S.max>=9&&(S.raidN<RULES.raidDay||WEEKLY.some((_,i)=>weekReady(i)))&&!flat);cls($('#b-arene'),'dot',arenaReady()&&!flat);
-  cls($('#b-renaissance'),'dot',Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.farm&&S.s>=RULES.rebirthAt);
+  cls($('#b-renaissance'),'dot',Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0));
   news();groups();tuto();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
@@ -3476,7 +3490,7 @@ const SHEETS={
   <div class="foot"><button class="btn no" data-a="premium">${icon('cadenas')}Premium : bientôt</button></div>`]},
  missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3>${loyal()?`<div class="stat">Bonus de fidélité : +${Math.round(loyal()*100)}\u00a0%</div>`:'<div class="stat">Chaque semaine terminée ajoute 10\u00a0% aux cadeaux. Un jour raté ne fait rien perdre.</div>'}<div class="gifts">${GIFTS.map((_,i)=>[giftAt(i),i]).map(([x,i])=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
-  ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div></div>`]},
+  ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div><div class="stat jours">${Array.from({length:RULES.ultraJours},(_,i)=>`<i class="${i<S.qj?'on':''}"></i>`).join('')}<br>${S.qj>=RULES.ultraJours?'Ultra Renaître de la semaine gagné !':`${S.qj} jours sur ${RULES.ultraJours} : un Ultra Renaître offert au bout`}</div></div>`]},
  mine(){const left=RULES.mineDay-S.mineN,n=mineStart();return ['Mine de jade',`<div class="body"><div class="hero" style="background:linear-gradient(${CAVE.far},${CAVE.ground})"><svg viewBox="${PATE.tree5_2.slice(0,4).join(' ')}">${pateImg('tree5_2')}</svg><b class="o">Avec ta force actuelle : galerie ${n}</b><span class="o">Record : galerie ${S.mine}</span></div>
   <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>${RULES.mineStep} de plus à chaque galerie nettoyée</div></div>
   <div class="row">${icon('bambou')}<div><b>Beaucoup de bambou doré</b>chaque galerie en donne plus que la précédente</div></div>
@@ -3487,7 +3501,9 @@ const SHEETS={
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
   ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer l'arène ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>`:''}</div>`]},
- renaissance(){const g=RULES.seeds(S.s),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}</div><button class="btn ${g?'v':'no'}" data-a="reborn">Renaître</button></div>
+ renaissance(){const g=RULES.seeds(S.s),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}</div></div>
+  <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
+  <div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.<br>À l'unité : 1 €, bientôt.</div>
   <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
   ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k)*RULES.rb[k][2])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
  reglages(){return ['Réglages',`<div class="body"><div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
@@ -3543,8 +3559,12 @@ const ACT={
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
- reborn(){const g=RULES.seeds(S.s);if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
-  modal(`<h2>Renaître ?</h2><div class="big">${icon('graine')}+${fmt(g)}</div><p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>`,[['Renaître','v',()=>{rebirth();startStage();syncSquad();R.flash=1;sfx('win');save();openSheetSafe('renaissance')}],['Pas encore','']])},
+ reborn(k){k=+k||0;const g=RULES.seeds(S.s),x=[1,RULES.superX,RULES.ultraX][k],n=['Renaître','Super Renaître','Ultra Renaître'][k];if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
+  if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
+  if(k===2&&!S.ultra){sfx('no');toast('Finis tes quêtes 5 jours dans la semaine pour en gagner un');return}
+  const va=k=>{rebirth(k);startStage();syncSquad();R.flash=1;sfx('win');save();openSheetSafe('renaissance')};
+  // Un renaître normal rappelle que le Super du jour est encore là : personne ne le perd par oubli
+  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div><p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour est prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}`,[...(k===0&&superPret()?[['Super Renaître','g',()=>va(1)]]:[]),[n,'v',()=>va(k)],['Pas encore','']])},
  lang(l){setLang(l);sfx('ui');buildHud();drawSheet();hud(true)},
  opt(k){S.opt[k]=!S.opt[k];volumes();sfx('ui');drawSheet()},
  wipe(){modal('<h2>Tout effacer ?</h2><p>Tu perdras tes skins, tes armes et ta progression. C\'est définitif.</p>',[['Garder ma partie','g'],['Effacer','r',()=>{store.clear();loadState();G.pandas=[];G.time=0;closeSheet();syncSquad();startStage();save()}]])}
@@ -4600,7 +4620,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

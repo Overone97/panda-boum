@@ -6,9 +6,10 @@ const mins=+process.argv[2]||120,cps=+(process.argv[3]??3);
 let code=fs.readdirSync(dir).filter(f=>f<'50').sort().map(f=>f.slice(0,-3)).map(f=>fs.readFileSync(`${dir}/${f}.js`,'utf8')).join('\n');
 for(const m of (process.env.SET||'').split(';').filter(Boolean)){const [a,b]=m.split('=>>');code=code.replaceAll(a,b)}
 const run=`
-const process_sans=${process.env.SANS?1:0};loadState();syncSquad();startStage();const out=[];let t=0,clock0=Date.now(),tapAcc=0,fails=0,lastStage=-1;const seen={};
+const process_ren=${+process.env.REN||0},process_sans=${process.env.SANS?1:0};loadState();syncSquad();startStage();const out=[];let t=0,clock0=Date.now(),tapAcc=0,fails=0,lastStage=-1;const seen={};
 let gap=0;Date.now=()=>clock0+(t+gap)*1000;
 // EPARGNE=1 : il met son jade de côté pour le prochain skin.
+// REN=1 : utilise le Super Renaître du jour, REN=2 : aussi l'Ultra.
 // SEMAINE=1 : un joueur normal. 2 h d'affilée, 1 h le soir, puis 3 fois 20 minutes par jour. Compte tout le jade gagné
 const WK=${process.env.SEMAINE?1:0},marks={120:'2 heures',180:'1 jour',540:'1 semaine'};let earned=0,amb=0,sea=0,next=120,ns=0;
 if(WK){clock0=new Date(2026,0,5,9).getTime();newDay();for(const [k,f] of [['jade',v=>earned+=v],['amber',v=>amb+=v],['seal',v=>sea+=v]]){let val=S[k];Object.defineProperty(S,k,{get:()=>val,set(v){if(v>val)f(v-val);val=v}})}}
@@ -28,7 +29,7 @@ function manage(){
   if(G.mode==='stage'&&S.max>=2&&t-(S._ar??-99)>180)startArena();else if(G.mode==='stage'&&S.arena>1&&S.arenaN<RULES.arenaDay)startArena(S.arena-1);else if(G.mode==='stage'&&S.max>=4&&S.mineN<RULES.mineDay&&t/60>20+S.mineN*200)startMine();else if(G.mode==='stage'&&S.max>=7&&t-(S._h??-9999)>900){S._h=t;startHunt()}else if(G.mode==='stage'&&S.max>=PAG.from&&pagDone(0)<100&&t-(S._p??-9999)>900&&!${process.env.SANSPAG?1:0}){S._p=t;startPagode(0)}else if(G.mode==='stage'&&S.max>=EV.from&&t-(S._e??-9999)>900){S._e=t;const c=WORLDS.map((_,i)=>i).filter(i=>evOpen(i)&&evLv(i)<EV.top).sort((a,b)=>EV.hp(a,evLv(a)+1)-EV.hp(b,evLv(b)+1))[0];if(c!==undefined)startEveil(c)}else if(G.mode==='stage'&&S.max>=9&&S.raidN<RULES.raidDay)startRaid();
   if(isBoss()&&G.mode==='stage'&&!process_sans)callAlly();
   if(S.farm&&t-(S._f||0)>45){S._f=t;challengeBoss()}
-  if(G.mode==='stage'&&S.s>=RULES.rebirthAt+4&&t-(S._adv||0)>300){log('renaissance +'+rebirth());S._adv=t;S._pk=0;startStage()}
+  if(G.mode==='stage'&&S.s>=RULES.rebirthAt+4&&t-(S._adv||0)>300){log('renaissance +'+rebirth(process_ren>1&&S.ultra?2:process_ren&&superPret()?1:0));S._adv=t;S._pk=0;startStage()}
   for(let i=0;i<99;i++){const k=['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0];if(!buyRb(k))break}
 }
 function log(x){out.push((t/60).toFixed(1).padStart(6)+' min  '+stageName().padEnd(6)+' '+x+'  | jade '+S.jade+' sceaux '+S.seal+' skins '+S.skins.length+' perma x'+fmt(perma())+' or '+fmt(S.gold))}
