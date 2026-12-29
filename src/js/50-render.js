@@ -187,8 +187,17 @@ function onEvent(e){
 const banner=(a,b,c)=>{R.banner={a:tr(a),b:tr(b),c,t:0}};
 function loot(x,y,k){if(R.loot.length<45)R.loot.push({k,x,y,vx:rand(-190,190),vy:rand(-460,-160),fl:y+rand(20,90),r:Math.random()*6,t:-rand(0,.35),s:rand(.95,1.35)})}
 
+// Une erreur dans un dessin ne doit jamais figer l'écran : on saute l'élément fautif, on finit l'image, et on note l'erreur pour les Réglages
+const faute=e=>{R.nf=(R.nf||0)+1;R.err=((e&&e.message||e)+'').replace(/[<>&]/g,'').slice(0,90)};
 function render(dt){
-  if(cx.perdu&&cx.perdu())return;
+  if(cx.perdu&&cx.perdu())return;const n=R.nf||0;let fini=false;
+  try{scene(dt);fini=true}catch(e){faute(e)}
+  if(cx.fin)try{cx.fin()}catch(e){faute(e);fini=false}
+  if((R.nf||0)>n){if(!cx.gl)for(let i=0;i<40;i++)cx.restore();cx.globalAlpha=1}
+  // La puce graphique échoue image après image : l'ancien dessin prend le relais
+  R.rate=fini?0:(R.rate||0)+1;if(R.rate>60&&cx.gl){R.rate=0;moteur('2d');resize()}
+}
+function scene(dt){
   R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
@@ -203,7 +212,7 @@ function render(dt){
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
-  L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
+  L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
@@ -219,7 +228,6 @@ function render(dt){
   cx.setTransform(q,0,0,q,0,0);
   if(R.flash>0){cx.fillStyle=`rgba(255,250,220,${R.flash})`;cx.fillRect(0,0,660,R.H)}
   if(R.banner)drawBanner(dt);
-  if(cx.fin)cx.fin();
 }
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
@@ -290,7 +298,7 @@ function drawPanda(p,a){
   cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);if(dn){cx.translate(0,-62-dn.y);cx.rotate(dn.r);cx.scale(dn.sx,1);cx.translate(0,62)}
   const f=G.frenzy>0?1.12:1;cx.scale(f*born*F,f*born);cx.drawImage(s.c,...s.vb.slice(0,4));cx.restore();
   // Arme : vise en douceur, recule dans son axe
-  if(p.i===4)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
+  if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g&&!dn){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
   if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}

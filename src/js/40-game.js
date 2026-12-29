@@ -15,7 +15,7 @@ function syncSquad(){
     if(S.eq[i]&&j<0){G.pandas.push({i,cd:Math.random()*.4,kick:0,stun:0,born:G.time});if(i&&G.time)emit('recruit',{i})}
     if(!S.eq[i]&&j>=0)G.pandas.splice(j,1);
   }
-  if(S.guest&&!G.guest||G.guest&&!G.pandas.some(p=>p.i===4))joinGuest();
+  if(S.guest&&!G.guest||!G.guest!==!G.pandas.some(p=>p.i===4))joinGuest();
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){

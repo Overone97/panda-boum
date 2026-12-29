@@ -396,7 +396,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.29.2';                                 // affichée en bas des réglages
+const VERSION='0.29.3';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -1785,7 +1785,7 @@ function syncSquad(){
     if(S.eq[i]&&j<0){G.pandas.push({i,cd:Math.random()*.4,kick:0,stun:0,born:G.time});if(i&&G.time)emit('recruit',{i})}
     if(!S.eq[i]&&j>=0)G.pandas.splice(j,1);
   }
-  if(S.guest&&!G.guest||G.guest&&!G.pandas.some(p=>p.i===4))joinGuest();
+  if(S.guest&&!G.guest||!G.guest!==!G.pandas.some(p=>p.i===4))joinGuest();
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){
@@ -2847,8 +2847,17 @@ function onEvent(e){
 const banner=(a,b,c)=>{R.banner={a:tr(a),b:tr(b),c,t:0}};
 function loot(x,y,k){if(R.loot.length<45)R.loot.push({k,x,y,vx:rand(-190,190),vy:rand(-460,-160),fl:y+rand(20,90),r:Math.random()*6,t:-rand(0,.35),s:rand(.95,1.35)})}
 
+// Une erreur dans un dessin ne doit jamais figer l'écran : on saute l'élément fautif, on finit l'image, et on note l'erreur pour les Réglages
+const faute=e=>{R.nf=(R.nf||0)+1;R.err=((e&&e.message||e)+'').replace(/[<>&]/g,'').slice(0,90)};
 function render(dt){
-  if(cx.perdu&&cx.perdu())return;
+  if(cx.perdu&&cx.perdu())return;const n=R.nf||0;let fini=false;
+  try{scene(dt);fini=true}catch(e){faute(e)}
+  if(cx.fin)try{cx.fin()}catch(e){faute(e);fini=false}
+  if((R.nf||0)>n){if(!cx.gl)for(let i=0;i<40;i++)cx.restore();cx.globalAlpha=1}
+  // La puce graphique échoue image après image : l'ancien dessin prend le relais
+  R.rate=fini?0:(R.rate||0)+1;if(R.rate>60&&cx.gl){R.rate=0;moteur('2d');resize()}
+}
+function scene(dt){
   R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
@@ -2863,7 +2872,7 @@ function render(dt){
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
-  L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
+  L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
@@ -2879,7 +2888,6 @@ function render(dt){
   cx.setTransform(q,0,0,q,0,0);
   if(R.flash>0){cx.fillStyle=`rgba(255,250,220,${R.flash})`;cx.fillRect(0,0,660,R.H)}
   if(R.banner)drawBanner(dt);
-  if(cx.fin)cx.fin();
 }
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
@@ -2950,7 +2958,7 @@ function drawPanda(p,a){
   cx.save();cx.translate(x,y-hop);cx.rotate(p.stun>0?Math.sin(G.time*4)*.08:0);if(dn){cx.translate(0,-62-dn.y);cx.rotate(dn.r);cx.scale(dn.sx,1);cx.translate(0,62)}
   const f=G.frenzy>0?1.12:1;cx.scale(f*born*F,f*born);cx.drawImage(s.c,...s.vb.slice(0,4));cx.restore();
   // Arme : vise en douceur, recule dans son axe
-  if(p.i===4)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
+  if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g&&!dn){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
   if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
@@ -3397,7 +3405,7 @@ const SHEETS={
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}</small></div><button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button></div>`]}
+  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div><button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button></div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -4214,7 +4222,7 @@ async function dieu(){
   S=JSON.parse(JSON.stringify(S));Object.assign(S,{s:38,max:42,farm:true,tuto:99,taps:99,guest:null,gold:1e12,jade:99999,seal:9999,autoUp:false,autoMerge:false,allyOn:false,allyS:3,hunt:29,huntW:29,ev:[]});
   S.opt={...S.opt,fx:true,eco:false,veille:0};S.lv={p:150,v:150,r:150};S.eq=['patate_9','jaderay_9','fusee_9','dragon_9'];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;
   const top=SKINS.slice(-4).map(s=>s.id);S.skins=[...new Set([...S.skins,...top])];S.wear=top;S.pets={0:1,1:1,2:1};S.petEq=[0,1,2];S.open=NEWS.map(n=>n[0]);for(const k of STEPS)S.tu[k[0]]=1;
-  Q.lock=true;R.low=0;resize();G.guest=null;
+  Q.lock=true;R.low=0;resize();G.guest=null;G.pandas=G.pandas.filter(p=>p.i<4);
   const pas=step,peint=render;
   // Les cibles tiennent assez longtemps pour que l'écran reste chargé comme dans une vraie partie avancée
   const solide=()=>{for(const t of G.trees)if(!t.god){t.god=1;t.hp=t.max=G.mode==='stage'?hitDamage()*rand(600,1500):1e60}};
@@ -4235,7 +4243,7 @@ function gScene(k){
   else if(k==='eveil'){S.ev=[];startEveil(4)}else if(k==='raid')startRaid();
   else{startStage();if(k==='renfort'){S.allyOn=true;S.allyS=3;callAlly()}}
 }
-const gMoteur=k=>{moteur(k);resize();preload();GOD.f=[];try{localStorage.setItem('panda-boum.dessin',JSON.stringify(k))}catch(e){}};
+const gMoteur=k=>{moteur(k);resize();preload();GOD.f=[]};
 const gMoy=l=>{if(!l.length)return {fps:0,js:0,pire:0};const n=l.length;return {fps:Math.min(60,1000*n/l.reduce((a,x)=>a+x[0],0)),js:l.reduce((a,x)=>a+x[1],0)/n,pire:Math.max(...l.map(x=>x[0]))}};
 function gLive(){const e=$('#godl');if(!e)return;const m=gMoy(GOD.f);e.textContent=Math.round(m.fps)+' images/s';$('#godd').textContent=`calcul ${m.js.toFixed(1)} ms · pire ${Math.round(m.pire)} ms`}
 function gPanel(){
@@ -4254,15 +4262,16 @@ async function essai(){
   for(const m of ['gl','2d']){
     if(R.moteur!==m){gMoteur(m)}if(R.moteur!==m)continue;
     for(let i=0;i<100&&!needNow().every(k=>pate(k)||!PATE[k]);i++)await at(50);await at(1200);
-    for(const [n,f] of COU){$('#gods').textContent=`${m==='gl'?'Nouveau':'Ancien'} dessin : ${n}`;f();await at(500);GOD.m=[];await at(2000);const l=GOD.m;GOD.m=null;net();let r=T.find(x=>x.n===n);if(!r)T.push(r={n});r[m]=gMoy(l)}
+    for(const [n,f] of COU){$('#gods').textContent=`${m==='gl'?'Nouveau':'Ancien'} dessin : ${n}`;f();await at(500);const e0=R.nf||0;GOD.m=[];await at(2000);const l=GOD.m;GOD.m=null;net();let r=T.find(x=>x.n===n);if(!r)T.push(r={n});r[m]=gMoy(l);if((R.nf||0)>e0)r[m].err=R.err;else if(l.length<5)r[m].err='aucune image'}
   }
-  // Le plus rapide des deux reste choisi sur cet appareil
-  const a=T[0].gl,b=T[0]['2d'],best=a&&(!b||a.fps>=b.fps-2)?'gl':'2d';gMoteur(best);const c=x=>x?`${Math.round(x.fps)}<small>${x.js.toFixed(1)} ms</small>`:'-';
-  const S2={};for(const k of ['eveil','chasse']){$('#gods').textContent=GSC[k];gScene(k);await at(2500);GOD.m=[];await at(2000);S2[k]=gMoy(GOD.m);GOD.m=null}
+  // Le plus rapide des deux reste choisi sur cet appareil, seulement si les deux mesures sont bonnes. Sinon rien ne change
+  const a=T[0].gl,b=T[0]['2d'],bon=T.every(r=>['gl','2d'].every(m=>r[m]&&!r[m].err)),best=!bon?depart:a.fps>=b.fps-2?'gl':'2d';if(bon)try{localStorage.setItem('panda-boum.moteur',JSON.stringify(best))}catch(e){}gMoteur(best);const c=x=>x&&x.err?'erreur':x?`${Math.round(x.fps)}<small>${x.js.toFixed(1)} ms</small>`:'-';
+  const S2={};for(const k of ['eveil','chasse']){$('#gods').textContent=GSC[k];gScene(k);await at(2500);const e0=R.nf||0;GOD.m=[];await at(2000);S2[k]=gMoy(GOD.m);if((R.nf||0)>e0||GOD.m.length<5)S2[k].err=R.err||'aucune image';GOD.m=null}
+  const mal=[...T.flatMap(r=>[r.gl,r['2d']]),...Object.values(S2)].find(x=>x&&x.err);
   GOD.res={T,S2,best,depart};GOD.run=false;gScene('farm');
   // L'écran vide dit ce que le téléphone permet : s'il est lui-même à 30, ce n'est pas le dessin qui freine
-  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=(best==='gl'?a:b).fps,dit=vide<45?`Ton téléphone bloque lui-même à ${Math.round(vide)} images, même écran vide`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
-  GOD.out=`<b>${Math.round(fps)} images/s</b>${dit}<br>Dessin gardé : ${best==='gl'?'nouveau':'ancien'}<table><tr><th>Images par seconde</th><th>Nouveau</th><th>Ancien</th></tr>${T.map(r=>`<tr><td>${r.n}</td><td>${c(r.gl)}</td><td>${c(r['2d'])}</td></tr>`).join('')}${Object.keys(S2).map(k=>`<tr><td>${GSC[k]}</td><td colspan="2" style="text-align:center">${Math.round(S2[k].fps)}</td></tr>`).join('')}</table><small>Économie de batterie du jeu : ${GOD.eco?'OUI, donc 30 au plus en partie normale':'non'}</small><small>v${VERSION} · ${mesures()}</small><small>Fais une capture de cet écran</small>`;gPanel();
+  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=((best==='gl'?a:b)||a||b).fps,dit=mal?'Le test a raté, rien n\'a été changé : '+mal.err:vide<45?`Ton téléphone bloque lui-même à ${Math.round(vide)} images, même écran vide`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
+  GOD.out=`<b>${mal?'Erreur':Math.round(fps)+' images/s'}</b>${dit}<br>${bon?'Dessin gardé':'Dessin inchangé'} : ${best==='gl'?'nouveau':'ancien'}<table><tr><th>Images par seconde</th><th>Nouveau</th><th>Ancien</th></tr>${T.map(r=>`<tr><td>${r.n}</td><td>${c(r.gl)}</td><td>${c(r['2d'])}</td></tr>`).join('')}${Object.keys(S2).map(k=>`<tr><td>${GSC[k]}</td><td colspan="2" style="text-align:center">${S2[k].err?'erreur':Math.round(S2[k].fps)}</td></tr>`).join('')}</table><small>Économie de batterie du jeu : ${GOD.eco?'OUI, donc 30 au plus en partie normale':'non'}</small><small>v${VERSION} · ${mesures()}</small><small>Fais une capture de cet écran</small>`;gPanel();
 }
 Object.assign(EN,{'God mode':'God mode','Sauvegarde en cours, réessaie':'Saving, try again'});
 
@@ -4322,8 +4331,8 @@ function frame(t){
   const fige=$('#modal').classList.contains('on');
   if(t-last<(fige?95:S.opt.eco||UI.sheet?30:10))return;
   const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(!$('#modal').classList.contains('on'))step(dt);
-  for(const e of G.events){onEvent(e);uiEvent(e)}G.events.length=0;
+  if(!$('#modal').classList.contains('on'))try{step(dt)}catch(e){faute(e)}
+  for(const e of G.events.splice(0))try{onEvent(e);uiEvent(e)}catch(x){faute(x)}
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
   // La puce graphique ne revient pas : on repasse à l'ancien dessin plutôt que de rester sur une image figée
@@ -4362,7 +4371,7 @@ async function neuf(){
     if(v&&v!==window.BUILD&&G.mode==='stage'&&!UI.sheet&&!$('#modal').classList.contains('on')&&mine()&&box.get('maj')!==v){box.set('maj',v);save();location.reload()}}catch(e){}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
-  moteur(box.get('dessin'));qualite();NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
+  box.set('dessin',null);moteur(box.get('moteur'));qualite();NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
   syncSquad();G.events.length=0;startStage();buildHud();pointer();veillePointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}

@@ -14,7 +14,7 @@ async function dieu(){
   S=JSON.parse(JSON.stringify(S));Object.assign(S,{s:38,max:42,farm:true,tuto:99,taps:99,guest:null,gold:1e12,jade:99999,seal:9999,autoUp:false,autoMerge:false,allyOn:false,allyS:3,hunt:29,huntW:29,ev:[]});
   S.opt={...S.opt,fx:true,eco:false,veille:0};S.lv={p:150,v:150,r:150};S.eq=['patate_9','jaderay_9','fusee_9','dragon_9'];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;
   const top=SKINS.slice(-4).map(s=>s.id);S.skins=[...new Set([...S.skins,...top])];S.wear=top;S.pets={0:1,1:1,2:1};S.petEq=[0,1,2];S.open=NEWS.map(n=>n[0]);for(const k of STEPS)S.tu[k[0]]=1;
-  Q.lock=true;R.low=0;resize();G.guest=null;
+  Q.lock=true;R.low=0;resize();G.guest=null;G.pandas=G.pandas.filter(p=>p.i<4);
   const pas=step,peint=render;
   // Les cibles tiennent assez longtemps pour que l'écran reste chargé comme dans une vraie partie avancée
   const solide=()=>{for(const t of G.trees)if(!t.god){t.god=1;t.hp=t.max=G.mode==='stage'?hitDamage()*rand(600,1500):1e60}};
@@ -35,7 +35,7 @@ function gScene(k){
   else if(k==='eveil'){S.ev=[];startEveil(4)}else if(k==='raid')startRaid();
   else{startStage();if(k==='renfort'){S.allyOn=true;S.allyS=3;callAlly()}}
 }
-const gMoteur=k=>{moteur(k);resize();preload();GOD.f=[];try{localStorage.setItem('panda-boum.dessin',JSON.stringify(k))}catch(e){}};
+const gMoteur=k=>{moteur(k);resize();preload();GOD.f=[]};
 const gMoy=l=>{if(!l.length)return {fps:0,js:0,pire:0};const n=l.length;return {fps:Math.min(60,1000*n/l.reduce((a,x)=>a+x[0],0)),js:l.reduce((a,x)=>a+x[1],0)/n,pire:Math.max(...l.map(x=>x[0]))}};
 function gLive(){const e=$('#godl');if(!e)return;const m=gMoy(GOD.f);e.textContent=Math.round(m.fps)+' images/s';$('#godd').textContent=`calcul ${m.js.toFixed(1)} ms · pire ${Math.round(m.pire)} ms`}
 function gPanel(){
@@ -54,14 +54,15 @@ async function essai(){
   for(const m of ['gl','2d']){
     if(R.moteur!==m){gMoteur(m)}if(R.moteur!==m)continue;
     for(let i=0;i<100&&!needNow().every(k=>pate(k)||!PATE[k]);i++)await at(50);await at(1200);
-    for(const [n,f] of COU){$('#gods').textContent=`${m==='gl'?'Nouveau':'Ancien'} dessin : ${n}`;f();await at(500);GOD.m=[];await at(2000);const l=GOD.m;GOD.m=null;net();let r=T.find(x=>x.n===n);if(!r)T.push(r={n});r[m]=gMoy(l)}
+    for(const [n,f] of COU){$('#gods').textContent=`${m==='gl'?'Nouveau':'Ancien'} dessin : ${n}`;f();await at(500);const e0=R.nf||0;GOD.m=[];await at(2000);const l=GOD.m;GOD.m=null;net();let r=T.find(x=>x.n===n);if(!r)T.push(r={n});r[m]=gMoy(l);if((R.nf||0)>e0)r[m].err=R.err;else if(l.length<5)r[m].err='aucune image'}
   }
-  // Le plus rapide des deux reste choisi sur cet appareil
-  const a=T[0].gl,b=T[0]['2d'],best=a&&(!b||a.fps>=b.fps-2)?'gl':'2d';gMoteur(best);const c=x=>x?`${Math.round(x.fps)}<small>${x.js.toFixed(1)} ms</small>`:'-';
-  const S2={};for(const k of ['eveil','chasse']){$('#gods').textContent=GSC[k];gScene(k);await at(2500);GOD.m=[];await at(2000);S2[k]=gMoy(GOD.m);GOD.m=null}
+  // Le plus rapide des deux reste choisi sur cet appareil, seulement si les deux mesures sont bonnes. Sinon rien ne change
+  const a=T[0].gl,b=T[0]['2d'],bon=T.every(r=>['gl','2d'].every(m=>r[m]&&!r[m].err)),best=!bon?depart:a.fps>=b.fps-2?'gl':'2d';if(bon)try{localStorage.setItem('panda-boum.moteur',JSON.stringify(best))}catch(e){}gMoteur(best);const c=x=>x&&x.err?'erreur':x?`${Math.round(x.fps)}<small>${x.js.toFixed(1)} ms</small>`:'-';
+  const S2={};for(const k of ['eveil','chasse']){$('#gods').textContent=GSC[k];gScene(k);await at(2500);const e0=R.nf||0;GOD.m=[];await at(2000);S2[k]=gMoy(GOD.m);if((R.nf||0)>e0||GOD.m.length<5)S2[k].err=R.err||'aucune image';GOD.m=null}
+  const mal=[...T.flatMap(r=>[r.gl,r['2d']]),...Object.values(S2)].find(x=>x&&x.err);
   GOD.res={T,S2,best,depart};GOD.run=false;gScene('farm');
   // L'écran vide dit ce que le téléphone permet : s'il est lui-même à 30, ce n'est pas le dessin qui freine
-  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=(best==='gl'?a:b).fps,dit=vide<45?`Ton téléphone bloque lui-même à ${Math.round(vide)} images, même écran vide`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
-  GOD.out=`<b>${Math.round(fps)} images/s</b>${dit}<br>Dessin gardé : ${best==='gl'?'nouveau':'ancien'}<table><tr><th>Images par seconde</th><th>Nouveau</th><th>Ancien</th></tr>${T.map(r=>`<tr><td>${r.n}</td><td>${c(r.gl)}</td><td>${c(r['2d'])}</td></tr>`).join('')}${Object.keys(S2).map(k=>`<tr><td>${GSC[k]}</td><td colspan="2" style="text-align:center">${Math.round(S2[k].fps)}</td></tr>`).join('')}</table><small>Économie de batterie du jeu : ${GOD.eco?'OUI, donc 30 au plus en partie normale':'non'}</small><small>v${VERSION} · ${mesures()}</small><small>Fais une capture de cet écran</small>`;gPanel();
+  const vide=Math.max(...['gl','2d'].map(m=>T[5][m]?T[5][m].fps:0)),fps=((best==='gl'?a:b)||a||b).fps,dit=mal?'Le test a raté, rien n\'a été changé : '+mal.err:vide<45?`Ton téléphone bloque lui-même à ${Math.round(vide)} images, même écran vide`:fps>54?'Fluide':'C\'est le dessin du jeu qui freine';GOD.res.dit=dit;
+  GOD.out=`<b>${mal?'Erreur':Math.round(fps)+' images/s'}</b>${dit}<br>${bon?'Dessin gardé':'Dessin inchangé'} : ${best==='gl'?'nouveau':'ancien'}<table><tr><th>Images par seconde</th><th>Nouveau</th><th>Ancien</th></tr>${T.map(r=>`<tr><td>${r.n}</td><td>${c(r.gl)}</td><td>${c(r['2d'])}</td></tr>`).join('')}${Object.keys(S2).map(k=>`<tr><td>${GSC[k]}</td><td colspan="2" style="text-align:center">${S2[k].err?'erreur':Math.round(S2[k].fps)}</td></tr>`).join('')}</table><small>Économie de batterie du jeu : ${GOD.eco?'OUI, donc 30 au plus en partie normale':'non'}</small><small>v${VERSION} · ${mesures()}</small><small>Fais une capture de cet écran</small>`;gPanel();
 }
 Object.assign(EN,{'God mode':'God mode','Sauvegarde en cours, réessaie':'Saving, try again'});
