@@ -413,7 +413,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.34';                                 // affichée en bas des réglages
+const VERSION='0.34.1';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -2944,8 +2944,9 @@ function drawTree(t,i){
 // De quel côté du centre il se trouve : il ne se retourne qu'une fois franchement passé, sinon un zigzag le ferait pivoter sans cesse
 const cote=t=>{const d=t.u-G.cu;if(!t.cote||Math.abs(d)>70)t.cote=d<0?1:-1;return t.cote};
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
+// Le décalage d'un balancement est tiré une fois pour toutes (t.dec) : pris sur sa position, il change à chaque pas et le dragon tremble
 function drawEnnemi(t,x,y,age){
-  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=mou(t,t.abri?.06:.2),mort=t.hp<=0?Math.min(1,(G.time-t.dead)/.11):0,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  if(t.dec===undefined)t.dec=Math.random()*9;const T=G.time+1e3+t.dec,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=mou(t,t.abri?.06:.2),mort=t.hp<=0?Math.min(1,(G.time-t.dead)/.11):0,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
   if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;rot=(t.saut-.5)*.16*f}
   else switch(t.foe){
     case 'bambou':if(t.elan===-1){sx=1.06;sy=.92;rot=.1*f}else if(t.elan){rot=-.16*f;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}break;
@@ -2959,7 +2960,7 @@ function drawEnnemi(t,x,y,age){
     const q=1-t.fond;cx.fillStyle='#2f9aa8';cx.globalAlpha=.55*t.fond;cx.beginPath();cx.ellipse(x,y-2,58,19,0,0,7);cx.fill();cx.lineWidth=4;cx.strokeStyle='#d8f5f0';for(const e of [(T*1.2)%1,(T*1.2+.5)%1]){cx.globalAlpha=t.fond*(1-e);cx.beginPath();cx.ellipse(x,y-2,26+e*48,9+e*16,0,0,7);cx.stroke()}cx.globalAlpha=1;
     if(q>.05&&s){cx.save();cx.beginPath();cx.rect(x-110,y-200,220,206);cx.clip();pose(x,y+t.fond*150,f*1.14,1.14,rot);cx.restore()}return;
   }
-  pose(x,y+dy,f*sx*pop*1.14*(1+k)*(1+mort*.5),sy*pop*1.14*(1-k)*(1-mort*.8),rot);if(mort)return;
+  t.py=y+dy;t.px=x;pose(x,y+dy,f*sx*pop*1.14*(1+k)*(1+mort*.5),sy*pop*1.14*(1-k)*(1-mort*.8),rot);if(mort)return;
   if(t.gele>0){cx.globalAlpha=t.gele;ecrit('+',x,y-(s?-s.vb[1]:110)-26-(1-t.gele)*22,46,'#7be08a');cx.globalAlpha=1}
   if(t.hp<t.max)bar(x-34,y+Math.min(dy,0)-(s?-s.vb[1]*1.14:110)-12,68,11,t.hp/t.max,t.abri?'#9aa3a8':'#d9493c');
 }
