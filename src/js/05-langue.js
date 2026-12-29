@@ -362,6 +362,10 @@ pour les skins et les coffres d'armes|for skins and weapon chests
 Chaque tir retire # point, quelle que soit ta puissance. Le secret : tape l'écran le plus vite possible !|Each shot removes # point, whatever your power. The secret: tap as fast as you can!
 Renaissance|Rebirth
 # graines|# seeds
+À ton étape record : #|At your best stage: #
+De quoi acheter # niveaux|Enough for # levels
+De quoi acheter # niveau|Enough for # level
+Dégâts par seconde|Damage per second
 Renaître maintenant en donne #|Being reborn now gives #
 Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :|You restart from stage # with no bamboo or upgrades. You keep your weapons, skins, dishes, companions, jade, seals and these permanent bonuses:
 Niveau #, puis #|Level #, then #

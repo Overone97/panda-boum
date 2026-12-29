@@ -87,10 +87,18 @@ function upCount(k,mode){
 function buyUp(k,mode){const n=upCount(k,mode),c=upCost(k,n);if(S.gold<c)return 0;S.gold=Math.max(0,S.gold-c);S.lv[k]+=n;return n}
 const rbCost=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],S.rb[k]));
 function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]++;return true}
+// Graines gagnées depuis le début : celles en poche et celles déjà dépensées en niveaux
+const seedsTot=()=>Object.keys(S.rb).reduce((n,k)=>{const [a,b]=RULES.rb[k];return n+a*(Math.pow(b,S.rb[k])-1)/(b-1)},S.seeds);
+// Ce que rapporte un Renaître ici. Les niveaux coûtent toujours plus cher : sans la part du total, recommencer finissait par payer un seul niveau
+const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor(Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
+// Ce que ces graines permettront d'acheter, en prenant toujours le niveau le moins cher : [niveaux, dégâts par seconde, récolte]
+function seedsBuy(g){const l={...S.rb},c=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],l[k]));let r=S.seeds+g,n=0;
+  for(;n<200;n++){const k=['p','v','r'].sort((a,b)=>c(a)-c(b))[0];if(c(k)>r)break;r-=c(k);l[k]++}
+  const m=k=>Math.pow(RULES.rb[k][2],l[k]-S.rb[k]);return [n,m('p')*m('v'),m('r')]}
 // k : 0 normal, 1 Super (une fois par jour), 2 Ultra (gagné avec les quêtes). Seules les graines sont multipliées
 function rebirth(k=0){
   if(k===1&&!superPret()||k===2&&S.ultra<1)return 0;
-  const g=RULES.seeds(S.s)*[1,RULES.superX,RULES.ultraX][k];if(!g)return 0;if(k===1)S.superJ=today();if(k===2)S.ultra--;
+  const g=seedsNow()*[1,RULES.superX,RULES.ultraX][k];if(!g)return 0;if(k===1)S.superJ=today();if(k===2)S.ultra--;
   S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
 }
 

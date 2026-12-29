@@ -235,7 +235,7 @@ const SHEETS={
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
   ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer l'arène ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>`:''}</div>`]},
- renaissance(){const g=RULES.seeds(S.s),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}</div></div>
+ renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}</div></div>${g?bilan(g):''}
   <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
   <div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.<br>À l'unité : 1 €, bientôt.</div>
   <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
@@ -252,6 +252,8 @@ const SHEETS={
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
 const mission=(n,a,b,c,v,ready,done,act,i)=>`<div class="row ${done?'done':''}" data-m="${act+i}"><div><b>${n}</b>${cur(c,v)}<span class="pb"><i style="width:${a/b*100}%"></i><em>${a}/${b}</em></span></div>${done?'<span>Reçu ✓</span>':`<button class="btn ${ready?'g':'no'}" data-a="${act}" data-v="${i}">Prendre</button>`}</div>`;
+// Ce qu'un Renaître va changer, avant de se décider
+const bilan=g=>{const [n,d,r]=seedsBuy(g);return n?`<p class="bilan"><b>De quoi acheter ${n} niveau${n>1?'x':''}</b><br><span>Dégâts par seconde ×${fmtX(d)}</span> <span>Récolte ×${fmtX(r)}</span></p>`:''};
 const fmtX=x=>x<100?x.toFixed(2).replace('.',','):fmt(x);
 // L'arme invoquée tombe directement dans une case du sac
 function pull(free){
@@ -293,12 +295,12 @@ const ACT={
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
- reborn(k){k=+k||0;const g=RULES.seeds(S.s),x=[1,RULES.superX,RULES.ultraX][k],n=['Renaître','Super Renaître','Ultra Renaître'][k];if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
+ reborn(k){k=+k||0;const g=seedsNow(),x=[1,RULES.superX,RULES.ultraX][k],n=['Renaître','Super Renaître','Ultra Renaître'][k];if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
   if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
   if(k===2&&!S.ultra){sfx('no');toast('Finis tes quêtes 5 jours dans la semaine pour en gagner un');return}
   const va=k=>{rebirth(k);startStage();syncSquad();R.flash=1;sfx('win');save();openSheetSafe('renaissance')};
   // Un renaître normal rappelle que le Super du jour est encore là : personne ne le perd par oubli
-  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div><p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour est prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}`,[...(k===0&&superPret()?[['Super Renaître','g',()=>va(1)]]:[]),[n,'v',()=>va(k)],['Pas encore','']])},
+  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div>${bilan(g*x)}<p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour est prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}`,[...(k===0&&superPret()?[['Super Renaître','g',()=>va(1)]]:[]),[n,'v',()=>va(k)],['Pas encore','']])},
  lang(l){setLang(l);sfx('ui');buildHud();drawSheet();hud(true)},
  opt(k){S.opt[k]=!S.opt[k];volumes();sfx('ui');drawSheet()},
  wipe(){modal('<h2>Tout effacer ?</h2><p>Tu perdras tes skins, tes armes et ta progression. C\'est définitif.</p>',[['Garder ma partie','g'],['Effacer','r',()=>{store.clear();loadState();G.pandas=[];G.time=0;closeSheet();syncSquad();startStage();save()}]])}

@@ -96,5 +96,7 @@ const RULES={
  raidHp:n=>1500*Math.pow(1.6,n-1),raidSeal:n=>4+Math.floor(n/5),raidOld:.25,raidBack:3,raidNext:1.3,
  up:{p:[12,1.145,1.075],v:[18,1.145,1.036],r:[15,1.145,1.04]},
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
+ // Part de toutes les graines déjà gagnées qu'un Renaître rapporte au moins, au record. Chaque étape en dessous du record la divise par 1,2
+ rbPart:.65,
  superX:4,ultraX:10,ultraJours:5,
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};
