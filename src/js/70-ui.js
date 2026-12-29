@@ -123,11 +123,12 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
-const openPanel=k=>k==='veille'?startVeille():openSheet(k);
+const openPanel=k=>k!=='veille'?openSheet(k):G.mode==='stage'?startVeille():(sfx('no'),toast('Termine d\'abord ton défi'));
 const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none');
-function showGroup(k){if(UI.grp===k)return;UI.grp=k;for(const g of ['combats','menu']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
+function showGroup(k){if(UI.grp===k)return;UI.grp=k;UI.grpM=G.mode;for(const g of ['combats','menu']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
 // Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
-function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';cls(b,'dot',l.some(e=>e.classList.contains('dot')))}if(UI.grp&&(G.mode!=='stage'||UI.sheet))showGroup(null)}
+function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';cls(b,'dot',l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
+  if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
   if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}

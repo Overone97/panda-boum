@@ -20,4 +20,4 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.38';                                 // affichée en bas des réglages
+const VERSION='0.38.1';                                 // affichée en bas des réglages
