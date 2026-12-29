@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{ mac: xcode-27, cap: 9.2.1 }, { mac: macos-26, cap: 8.7.2 }]
+        include: [{ mac: xcode-27, cap: 9.2.1 }, { mac: macos-26, cap: 8.7.2 }, { mac: macos-26-intel, cap: 8.7.2 }]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
