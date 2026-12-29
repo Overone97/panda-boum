@@ -11,7 +11,7 @@ const mk=(google,via='google')=>{const id=`00000000-0000-4000-8000-${String(seq+
 const sess=u=>({access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:u.id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})}.c2ln`,token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,refresh_token:'r-'+u.id,user:u});
 const classement=p=>p.evaluate(()=>{T.UI.ftab=1;T.closeSheet();T.openSheet('rang')});
 const uidOf=q=>{try{return JSON.parse(Buffer.from(q.headers().authorization.split(' ')[1].split('.')[1],'base64url')).sub}catch{return null}};
-export const N={offline:false,demande:'',gUser:null,known:false,discord:false,via:''};// compte Google de l'essai ; N.known : déjà utilisé dans un autre jeu
+export const N={regles:true,offline:false,demande:'',gUser:null,known:false,discord:false,via:''};// compte Google de l'essai ; N.known : déjà utilisé dans un autre jeu
 async function api(rt){
   const q=rt.request(),u=new URL(q.url()),m=q.method(),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
   const json=(b,s=200)=>rt.fulfill({status:s,contentType:'application/json',headers:H,body:b===undefined?'':JSON.stringify(b)}),go=l=>rt.fulfill({contentType:'text/html',body:`<script>location.replace(${JSON.stringify(l)})</script>`});
@@ -34,6 +34,7 @@ async function api(rt){
 }
 const errs=[],br=await chromium.launch();
 const phone=async(save)=>{const c=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:'fr-BE'});await c.route(SB+'/**',api);
+  if(N.regles)await c.addInitScript(()=>localStorage.setItem('panda-boum.regles','1'));
   if(save)await c.addInitScript(s=>{if(location.hostname==='localhost'&&!localStorage.getItem('panda-boum.save'))localStorage.setItem('panda-boum.save',JSON.stringify(s))},save);
   c.setDefaultTimeout(9000);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Bamboo Brigade en ligne/.test(m.text()))errs.push(m.text())});return p};
 const ready=async p=>{await p.waitForFunction(()=>window.T&&!document.querySelector('#boot')&&T.NET.cfg&&T.NET.state!=='attente',null,{timeout:20000});await p.evaluate(()=>{for(const n of T.NEWS)if(T.S.max>=n[1]&&!T.S.open.includes(n[0]))T.S.open.push(n[0]);const m=document.querySelector('#modal');if(m.querySelector('.neuf'))m.classList.remove('on')});await p.waitForTimeout(300)};

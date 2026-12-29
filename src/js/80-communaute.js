@@ -13,7 +13,7 @@ async function openProfile(pid){
   if(!p.me&&t.length)b.push(['Duel amical','r',()=>attackModal({spar:{pid:p.pid,name:p.name},team:t,hp:duelHp(t)})]);
   if(!p.me&&!p.friend)b.push([p.asks?'Accepter en ami':p.asked?'Demande envoyée':'Demander en ami',p.asked?'no':'g',()=>{if(!p.asked)askFriend(p.pid)}]);
   if(p.friend){const i=NET.board.findIndex(r=>r.pid===p.pid);if(i>=0)b.push(['Retirer cet ami','',()=>ACT.unfriend(i)])}
-  if(p.friend&&!p.bot)b.push(['Message','g',()=>openChat(p.code,p.name)]);
+  if(p.friend&&!p.bot)b.push(['Message','g',()=>regles(()=>openChat(p.code,p.name))]);
   if(!p.me&&!p.bot)b.push(['Signaler ou bloquer','',()=>reportMenu(p)]);
   modal(`<div class="prof">${ok?leadPic(p.lead):''}<div><h2 id="pname"></h2>${p.bot?BOT:p.on?'<em class="live">En ligne</em>':''}${titleOf(p.lead)}</div></div>
    ${p.bot?'<p>Panda animé par le jeu, le temps que la communauté grandisse.</p>':''}

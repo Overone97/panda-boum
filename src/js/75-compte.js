@@ -121,7 +121,8 @@ async function addFriend(c){
 }
 const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" value="${v}">`;
 const okName=n=>n.length>1&&n.length<15&&!/[<>&"@/\\]/.test(n);
-function joinModal(){
+function joinModal(){regles(joinForm)}
+function joinForm(){
   const r=myRow();
   modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Les autres joueurs verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
     const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
@@ -171,7 +172,7 @@ function accountHtml(){
   if(NET.state==='erreur')return '<p>Connexion impossible. Ta partie reste gardée sur cet appareil.</p><button class="btn" data-a="retry">Réessayer</button>';
   askDiscord();const v=vias(),b=k=>viaOn(k)?`<button class="btn ${k==='google'?'g':'v'}" data-a="${k}">${v.length?'Ajouter':'Continuer avec'} ${VIA[k]}</button>`:'',g=Object.keys(VIA).filter(k=>!v.includes(k)).map(b).join('');
   if(NET.state!=='ok')return `<p>${viaOn('discord')?'Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.'}</p>${wait()}${g}`;
-  return `<p>${v.length>1?'Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':v.length?`Ta partie est sauvée sur ton compte ${VIA[v[0]]}.`:'Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.'}</p>${v.length?`<b class="mail" id="mail"></b>${g}<button class="btn g" data-a="switch">Changer de compte</button><button class="btn" data-a="logout">Se déconnecter</button>`:g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
+  return `<p>${v.length>1?'Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':v.length?`Ta partie est sauvée sur ton compte ${VIA[v[0]]}.`:'Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.'}</p>${v.length?`<b class="mail" id="mail"></b>${g}<button class="btn g" data-a="switch">Changer de compte</button><button class="btn" data-a="logout">Se déconnecter</button>`:g}<button class="btn" data-a="forget">Supprimer mon compte</button>`;
 }
 Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet();if(+v===1)loadLadder()},
@@ -189,9 +190,7 @@ Object.assign(ACT,{
   const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Bamboo Brigade !');
   try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
  unfriend(i){const r=NET.board[+i];sfx('ui');modal('<h2>Retirer cet ami ?</h2><p>Vous ne verrez plus vos scores.</p>',[['Garder','g'],['Retirer','r',async()=>{try{await rpc('remove',{p_code:r.code});NET.board=await rpc('board')}catch(e){}redrawNet()}]])},
- async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null,adm:false});$('#b-admin').style.display='none';box.set('compte',null);box.set('sync',null);redrawNet()},
- forget(){modal('<h2>Supprimer mes données en ligne ?</h2><p>Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.</p>',[['Garder','g'],['Supprimer','r',async()=>{
-  try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
+ async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null,adm:false});$('#b-admin').style.display='none';box.set('compte',null);box.set('sync',null);redrawNet()}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
 function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&(NET.user.email||(NET.user.user_metadata||{}).full_name)||'';if(UI.sheet!=='rang')return;fillPeople();if(UI.ftab===2){fillGuild();return}const l=NET.board||[];$('#sheet').querySelectorAll('b[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}

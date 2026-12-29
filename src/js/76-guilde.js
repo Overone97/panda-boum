@@ -124,7 +124,7 @@ Object.assign(ACT,{
  trialoff(){sfx('ui');UI.trial=false;drawSheet()},
  wside(v){UI.wside=+v;sfx('ui');drawSheet()},
  wzone(z){zoneModal(+z)},
- gnew(){sfx('ui');guildForm()},
+ gnew(){sfx('ui');regles(guildForm)},
  gcode(){sfx('ui');modal(`<h2>Code de la guilde</h2>${field('gcod','','6 caractères',6)}`,[['Rejoindre','g',()=>guildDo('guild_join',{p_code:$('#gcod').value.trim()},'Bienvenue dans la guilde !')],['Fermer','']])},
  gjoin(c){guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')},
  gwar(c){guildDo('war_start',{p_code:c||null},'La guerre commence !')},

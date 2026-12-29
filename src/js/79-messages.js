@@ -58,8 +58,8 @@ async function sendMsg(){
 }
 Object.assign(SHEETS,{chat(){return ['Messages',`<div class="body chat" id="msgs"></div><form class="say"><button type="button" class="btn" data-a="chatback">Retour</button><input class="field" id="say" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="${tr('Ton message')}"><button type="button" class="btn g" data-a="saymsg">Envoyer</button></form>`]}});
 Object.assign(ACT,{
- chat(c){const f=(NET.board||[]).find(r=>r.code===c);if(f)openChat(c,f.name)},
- gchat(){if(GU&&GU.guild)openChat(null,GU.guild.name)},
+ chat(c){const f=(NET.board||[]).find(r=>r.code===c);if(f)regles(()=>openChat(c,f.name))},
+ gchat(){if(GU&&GU.guild)regles(()=>openChat(null,GU.guild.name))},
  chatback(){openSheet('rang');loadTalks()},
  saymsg(){sendMsg()},
  async blocked(){
