@@ -2,7 +2,14 @@
 // La bibliothèque Supabase n'est chargée qu'à ce moment-là. Hors de la page web du jeu, tout ceci reste éteint.
 const NET={state:'off',cfg:null,sb:null,user:null,board:null,sig0:null,busy:false,pushAt:0};// off | absent | attente | ok | erreur
 const box={get(k){try{return JSON.parse(localStorage.getItem('panda-boum.'+k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('panda-boum.'+k):localStorage.setItem('panda-boum.'+k,JSON.stringify(v))}catch(e){}}};
-const isGoogle=()=>!!NET.user&&(NET.user.identities||[]).some(i=>i.provider==='google');
+const VIA={google:'Google',discord:'Discord'};
+const vias=()=>Object.keys(VIA).filter(k=>NET.user&&(NET.user.identities||[]).some(i=>i.provider===k)),isLinked=()=>vias().length>0;
+// Discord n'apparaît que si le serveur l'accepte : on lui demande à l'ouverture des réglages, et la réponse est retenue
+const viaOn=k=>!!NET.cfg&&(NET.cfg[k]===true||k==='discord'&&box.get('discord')===1);
+async function askDiscord(){
+  if(!NET.cfg||NET.cfg.discord===true||NET.askD)return;NET.askD=true;
+  try{const r=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key}});if(!r.ok)return;const o=(await r.json()).external,on=!!(o&&o.discord)?1:null,old=box.get('discord');box.set('discord',on);if(old!==on)redrawNet()}catch(e){}
+}
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
 const pageUrl=()=>location.origin+location.pathname;
 const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages')drawSheet();hud(true)};
@@ -27,9 +34,13 @@ async function startNet(){
   if(!NET.cfg){NET.state='absent';return}
   if(err)history.replaceState(null,'',location.pathname);
   if(box.get('compte')||back)await connect(false);
-  // Ce compte Google existe déjà (autre appareil, autre jeu du studio) : on s'y connecte en emportant la fiche d'invité
-  if(err&&err[1]==='identity_already_exists'&&NET.state==='ok')return signGoogle(false);
-  if(err)toast('La connexion Google n\'a pas abouti');
+  // Ce compte existe déjà (autre appareil, autre jeu du studio) : un invité s'y connecte en emportant sa fiche.
+  // Un joueur déjà relié reste chez lui : sa partie ne quitte jamais son compte sans qu'il le demande
+  const via=VIA[box.get('via')]?box.get('via'):'google';
+  if(err&&err[1]==='identity_already_exists'&&NET.state==='ok'){
+    if(!isLinked())return signVia(via,false);
+    return modal(`<h2>Ce compte ${VIA[via]} a déjà sa partie</h2><p>Rien n'a changé : tu restes sur ta partie actuelle. Pour ouvrir l'autre, déconnecte-toi, puis connecte-toi avec ${VIA[via]}.</p>`,[['OK','g']])}
+  if(err)toast(`La connexion ${VIA[via]} n'a pas abouti`);
   if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
   else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la conquête du territoire avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
 }
@@ -56,13 +67,14 @@ async function connect(guest){
   }catch(e){console.warn('Bamboo Brigade en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
-async function signGoogle(link){
+// link : ajoute ce compte à celui déjà ouvert (invité ou relié) ; sinon on change de compte en emportant sa fiche
+async function signVia(via,link){
   try{
-    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:pageUrl(),queryParams:{prompt:'select_account'}};save();// Google redemande toujours quel compte utiliser
-    if(session&&link){const r=await NET.sb.auth.linkIdentity({provider:'google',options});if(!r.error)return}
+    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:pageUrl(),...(via==='google'?{queryParams:{prompt:'select_account'}}:{})};save();box.set('via',via);// Google redemande toujours quel compte utiliser
+    if(session&&link){const r=await NET.sb.auth.linkIdentity({provider:via,options});if(!r.error)return;if(isLinked())throw r.error}
     if(session)box.set('move',await rpc('move_out').catch(()=>null));
-    box.set('compte',1);const r=await NET.sb.auth.signInWithOAuth({provider:'google',options});if(r.error)throw r.error;
-  }catch(e){sfx('no');toast('Connexion Google impossible pour le moment')}
+    box.set('compte',1);const r=await NET.sb.auth.signInWithOAuth({provider:via,options});if(r.error)throw r.error;
+  }catch(e){sfx('no');toast(`Connexion ${VIA[via]} impossible pour le moment`)}
 }
 
 // ── Sauvegarde ──
@@ -157,9 +169,9 @@ Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Communauté',`<div clas
 function accountHtml(){
   if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
   if(NET.state==='erreur')return '<p>Connexion impossible. Ta partie reste gardée sur cet appareil.</p><button class="btn" data-a="retry">Réessayer</button>';
-  const g=NET.cfg&&NET.cfg.google?'<button class="btn g" data-a="google">Continuer avec Google</button>':'';
-  if(NET.state!=='ok')return `<p>Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.</p>${wait()}${g}`;
-  return `<p>${isGoogle()?'Ta partie est sauvée sur ton compte Google.':'Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.'}</p>${isGoogle()?'<b class="mail" id="mail"></b><button class="btn g" data-a="switch">Changer de compte Google</button><button class="btn" data-a="logout">Se déconnecter</button>':g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
+  askDiscord();const v=vias(),b=k=>viaOn(k)?`<button class="btn ${k==='google'?'g':'v'}" data-a="${k}">${v.length?'Ajouter':'Continuer avec'} ${VIA[k]}</button>`:'',g=Object.keys(VIA).filter(k=>!v.includes(k)).map(b).join('');
+  if(NET.state!=='ok')return `<p>${viaOn('discord')?'Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.'}</p>${wait()}${g}`;
+  return `<p>${v.length>1?'Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':v.length?`Ta partie est sauvée sur ton compte ${VIA[v[0]]}.`:'Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.'}</p>${v.length?`<b class="mail" id="mail"></b>${g}<button class="btn g" data-a="switch">Changer de compte</button><button class="btn" data-a="logout">Se déconnecter</button>`:g}<button class="btn" data-a="forget">Supprimer mes données en ligne</button>`;
 }
 Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet();if(+v===1)loadLadder()},
@@ -167,8 +179,9 @@ Object.assign(ACT,{
  sendback(){dropGuest();sfx('ui');save();drawSheet()},
  setlead(v){S.lead=+v;sfx('buy');save();autoPush();drawSheet()},
  join(){sfx('ui');joinModal()},
- google(){sfx('ui');signGoogle(true)},
- switch(){sfx('ui');modal('<h2>Changer de compte Google ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien. Google va te demander quel compte utiliser.</p>',[['Choisir un compte','g',async()=>{await autoPush();signGoogle(false)}],['Annuler','']])},
+ google(){sfx('ui');signVia('google',true)},
+ discord(){sfx('ui');signVia('discord',true)},
+ switch(){sfx('ui');const go=k=>async()=>{await autoPush();signVia(k,false)};modal('<h2>Changer de compte ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.</p>',[...Object.keys(VIA).filter(viaOn).map(k=>['Compte '+VIA[k],k==='google'?'g':'v',go(k)]),['Annuler','']])},
  copie(){const c=box.get('copie');if(!c)return;sfx('ui');modal('<h2>Reprendre cette partie ?</h2><p>Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.</p>',[['Reprendre','g',async()=>{keepCopy(S,'ici');useSave(c.d);sfx('win');await autoPush();drawSheet()}],['Annuler','']])},
  async retry(){sfx('ui');await connect(false)},
  addcode(){sfx('ui');modal(`<h2>Code de ton ami</h2>${field('cod','','6 caractères',6)}`,[['Ajouter','g',()=>addFriend($('#cod').value.trim())],['Fermer','']])},
@@ -181,15 +194,15 @@ Object.assign(ACT,{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });
 // Les noms des joueurs sont posés comme du texte, après le dessin et la traduction du panneau
-function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&NET.user.email||'';if(UI.sheet!=='rang')return;fillPeople();if(UI.ftab===2){fillGuild();return}const l=NET.board||[];$('#sheet').querySelectorAll('b[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
+function fillNames(){const m=$('#mail');if(m)m.textContent=NET.user&&(NET.user.email||(NET.user.user_metadata||{}).full_name)||'';if(UI.sheet!=='rang')return;fillPeople();if(UI.ftab===2){fillGuild();return}const l=NET.board||[];$('#sheet').querySelectorAll('b[data-n]').forEach(e=>{e.textContent=l.find(r=>r.code===e.dataset.n).name});const c=$('#code');if(c)c.textContent=myRow().code}
 Object.assign(EN,{
  'Communauté':'Community','Amis':'Friends','Atteins l\'étape #-# pour retrouver tes amis':'Reach stage #-# to meet your friends','Pandas':'Pandas','Classement':'Leaderboard','En renfort':'Extra panda',
  'Renvoyer':'Send back','Appeler':'Call','Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.':'Its strength stays close to your best panda, even if your friend is far ahead.','Ton panda leader':'Your leader panda','C\'est lui que tes amis peuvent appeler.':'This is the one your friends can call.','Amis : # sur #':'Friends: # of #',
  'À demain !':'See you tomorrow!','Le panda de ton ami rentre chez lui':'Your friend\'s panda is going home','Classement entre amis':'Friends leaderboard','La meilleure vague au château, du lundi au dimanche.':'Best castle wave, Monday to Sunday.','Tout le monde repart de zéro chaque semaine.':'Everyone starts over each week.',
  'Le classement marche sur la page web du jeu, pas dans cet aperçu.':'The leaderboard works on the game\'s web page, not in this preview.','Choisis un nom, partage ton code, et compare-toi à tes amis.':'Pick a name, share your code and see who goes furthest.','Rejoindre':'Join','Connexion…':'Connecting…',
  'Pas encore joué':'Not played yet','Invite tes amis : ils apparaîtront ici.':'Invite your friends: they will show up here.','Ton code':'Your code','Inviter':'Invite','Entrer un code':'Enter a code','Changer de nom':'Change name',
- 'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
- 'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie Google pour ne jamais la perdre.':'Your game is saved online with a guest account. Link Google so you never lose it.','Se déconnecter':'Sign out','Changer de compte Google':'Switch Google account','Changer de compte Google ?':'Switch Google account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien. Google va te demander quel compte utiliser.':'Your game, name and friends move to the new account and leave the old one. Google will ask which account to use.','Choisir un compte':'Choose an account','Supprimer mes données en ligne':'Delete my online data',
+ 'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Ajouter Google':'Add Google','Ajouter Discord':'Add Discord','Compte Google':'Google account','Compte Discord':'Discord account','Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google or Discord account, you get it back on all your devices.','Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':'Your game is saved. Google and Discord both open this account.','Ta partie est sauvée sur ton compte Discord.':'Your game is saved to your Discord account.','Ce compte Google a déjà sa partie':'This Google account already has a game','Ce compte Discord a déjà sa partie':'This Discord account already has a game','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Google.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Google.','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Discord.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Discord.','La connexion Discord n\'a pas abouti':'Discord sign-in didn\'t finish','Connexion Discord impossible pour le moment':'Discord sign-in isn\'t available right now','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
+ 'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.':'Your game is saved online with a guest account. Link an account so you never lose it.','Se déconnecter':'Sign out','Changer de compte':'Switch account','Changer de compte ?':'Switch account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.':'Your game, name and friends move to the new account and leave the old one.','Supprimer mes données en ligne':'Delete my online data',
  'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
  'Ton nom de panda':'Your panda name','Les autres joueurs verront ce nom. N\'écris pas ton vrai nom complet.':'Other players will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',

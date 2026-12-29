@@ -72,14 +72,14 @@ function admListe(){
   return `<div class="adm">${t?`<div class="nums"><div><b>${t.live}</b>En ligne</div><div><b>${t.day}</b>24 heures</div><div><b>${t.week}</b>7 jours</div><div><b>${t.all}</b>Joueurs</div></div>`:''}
   <div class="cherche"><input class="field libre" id="aq" maxlength="14" placeholder="Chercher un nom" autocomplete="off"><button class="btn g" data-a="admq">Chercher</button></div>
   <div class="puces">${AFIL.map(([k,l])=>`<button class="btn ${ADM.f===k?'g':''}" data-a="admf" data-v="${k}">${l}</button>`).join('')}</div>
-  ${ADM.err?'<p>Connexion impossible, réessaie plus tard</p>':!d?'<p>Connexion…</p>':d.l.length?d.l.map((p,i)=>`<button class="row jo ${p.live?'on':''}" data-a="admo" data-v="${p.id}"><div><b id="an${i}"></b><span>${vu(p)}</span></div><div class="dr"><span>Étape ${stageName(p.stage)}</span><span>${p.guest?'Invité':'Google'}</span></div>${etat(p)?`<div class="ets">${etat(p)}</div>`:''}</button>`).join(''):'<p>Aucun joueur ici.</p>'}
+  ${ADM.err?'<p>Connexion impossible, réessaie plus tard</p>':!d?'<p>Connexion…</p>':d.l.length?d.l.map((p,i)=>`<button class="row jo ${p.live?'on':''}" data-a="admo" data-v="${p.id}"><div><b id="an${i}"></b><span>${vu(p)}</span></div><div class="dr"><span>Étape ${stageName(p.stage)}</span><span>${p.guest?'Invité':'Relié'}</span></div>${etat(p)?`<div class="ets">${etat(p)}</div>`:''}</button>`).join(''):'<p>Aucun joueur ici.</p>'}
   ${n>1?`<div class="pages"><button class="btn ${pg?'':'no'}" data-a="admp" data-v="-1">Avant</button><span>${pg+1} / ${n}</span><button class="btn ${pg<n-1?'':'no'}" data-a="admp" data-v="1">Après</button></div>`:''}
-  <p>Un joueur apparaît ici dès qu'il crée un compte en ligne, invité ou Google. Ceux qui jouent sans compte restent sur leur téléphone.</p></div>`;
+  <p>Un joueur apparaît ici dès qu'il crée un compte en ligne, invité ou relié à Google ou Discord. Ceux qui jouent sans compte restent sur leur téléphone.</p></div>`;
 }
 const AACT={stage:'Étape',gold:'Bambou (heures)',jade:'Jade',seal:'Sceaux',amber:'Ambre',warn:'Avertissement',premium:'Premium',ban:'Banni',unban:'Débanni'};
 function admFiche(){
   const p=ADM.p,R=[['jade','Jade'],['seal','Sceaux'],['amber','Ambre'],['gold','Bambou']],D=[[1,'1 jour'],[7,'7 jours'],[30,'30 jours'],[0,'Définitif']];
-  const tete=`<button class="btn" data-a="admb">← Tous les joueurs</button><div class="row tet"><div><b id="apn"></b><span>${vu(p)}</span><span>Compte ${p.guest?'invité':'Google'}, créé ${ilya(p.since)}</span><span id="apg"></span></div><div class="ets">${etat(p)}</div></div>
+  const tete=`<button class="btn" data-a="admb">← Tous les joueurs</button><div class="row tet"><div><b id="apn"></b><span>${vu(p)}</span><span>Compte ${p.guest?'invité':'relié'}, créé ${ilya(p.since)}</span><span id="apg"></span></div><div class="ets">${etat(p)}</div></div>
    <div class="nums"><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.rebirths}</b>Renaiss.</div><div><b>${p.best}</b>Vague</div><div><b>${p.skins}</b>Skins</div></div>`;
   if(p.bot)return `<div class="adm">${tete}<p>Joueur fictif, animé par le jeu : aucune action possible.</p></div>`;
   return `<div class="adm">${tete}

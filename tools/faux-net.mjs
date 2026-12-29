@@ -7,11 +7,11 @@ await new Promise(r=>srv.on('listening',r));const HOME=`http://localhost:${srv.a
 const lit=v=>Array.isArray(v)?`'{${v}}'`:v===null||v===undefined?'null':`'${(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")}'`;
 const sql=(uid,q)=>{const s=`${uid?`set role authenticated;select set_config('request.jwt.claim.sub','${uid}',false) \\g /dev/null\n`:''}${q}`;return execFileSync('su',['postgres','-c',`psql -q -d ${process.env.BASE||'panda'} -tA -v ON_ERROR_STOP=1`],{input:s,stdio:['pipe','pipe','pipe']}).toString().trim()};
 const users={},b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');let seq=1;const calls=[];
-const mk=(google)=>{const id=`00000000-0000-4000-8000-${String(seq++).padStart(12,'0')}`;users[id]={id,aud:'authenticated',role:'authenticated',is_anonymous:!google,identities:google?[{id:'1',provider:'google',identity_data:{}}]:[],app_metadata:{},user_metadata:{},created_at:new Date().toISOString()};sql(null,`insert into auth.users values('${id}',${!google});`);return users[id]};
+const mk=(google,via='google')=>{const id=`00000000-0000-4000-8000-${String(seq++).padStart(12,'0')}`;users[id]={id,aud:'authenticated',role:'authenticated',is_anonymous:!google,identities:google?[{id:'1',provider:via,identity_data:{}}]:[],app_metadata:{},user_metadata:{},created_at:new Date().toISOString()};sql(null,`insert into auth.users values('${id}',${!google});`);return users[id]};
 const sess=u=>({access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:u.id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})}.c2ln`,token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,refresh_token:'r-'+u.id,user:u});
 const classement=p=>p.evaluate(()=>{T.UI.ftab=1;T.closeSheet();T.openSheet('rang')});
 const uidOf=q=>{try{return JSON.parse(Buffer.from(q.headers().authorization.split(' ')[1].split('.')[1],'base64url')).sub}catch{return null}};
-export const N={offline:false,demande:'',gUser:null,known:false};// compte Google de l'essai ; N.known : déjà utilisé dans un autre jeu
+export const N={offline:false,demande:'',gUser:null,known:false,discord:false,via:''};// compte Google de l'essai ; N.known : déjà utilisé dans un autre jeu
 async function api(rt){
   const q=rt.request(),u=new URL(q.url()),m=q.method(),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
   const json=(b,s=200)=>rt.fulfill({status:s,contentType:'application/json',headers:H,body:b===undefined?'':JSON.stringify(b)}),go=l=>rt.fulfill({contentType:'text/html',body:`<script>location.replace(${JSON.stringify(l)})</script>`});
@@ -21,10 +21,11 @@ async function api(rt){
   if(u.pathname==='/auth/v1/user')return users[uid]?json(users[uid]):json({msg:'non'},401);
   if(u.pathname==='/auth/v1/logout')return json(undefined,204);
   if(u.pathname==='/auth/v1/token')return json(sess(users[body.refresh_token.slice(2)]));
-  if(u.pathname==='/auth/v1/user/identities/authorize')return json({url:SB+'/lien?u='+uid+'&redirect_to='+encodeURIComponent(u.searchParams.get('redirect_to'))});
+  if(u.pathname==='/auth/v1/user/identities/authorize')return json({url:SB+'/lien?u='+uid+'&via='+u.searchParams.get('provider')+'&redirect_to='+encodeURIComponent(u.searchParams.get('redirect_to'))});
   if(u.pathname==='/lien'){const back=u.searchParams.get('redirect_to');if(N.known)return go(back+'#error=server_error&error_code=identity_already_exists&error_description=x');
-    const x=users[u.searchParams.get('u')];x.is_anonymous=false;x.identities=[{id:'1',provider:'google',identity_data:{}}];N.gUser=x;const s=sess(x);return go(`${back}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
-  if(u.pathname==='/auth/v1/authorize'){N.demande=u.searchParams.get('prompt');const s=sess(N.gUser=N.gUser||mk(true));return go(`${u.searchParams.get('redirect_to')}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
+    const x=users[u.searchParams.get('u')];x.is_anonymous=false;x.identities=[...x.identities,{id:'1',provider:N.via=u.searchParams.get('via'),identity_data:{}}];N.gUser=x;const s=sess(x);return go(`${back}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
+  if(u.pathname==='/auth/v1/settings')return json({external:{google:true,discord:N.discord}});
+  if(u.pathname==='/auth/v1/authorize'){N.via=u.searchParams.get('provider');N.demande=u.searchParams.get('prompt');const s=sess(N.gUser=N.gUser||mk(true,N.via));return go(`${u.searchParams.get('redirect_to')}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
   try{
     if(u.pathname.startsWith('/rest/v1/rpc/')){const f=u.pathname.slice(13);calls.push(f);const r=sql(uid,`select to_jsonb(${f}(${Object.entries(body).map(([k,v])=>`${k}=>${lit(v)}`).join(',')}));`);return json(r===''?null:JSON.parse(r))}
     if(u.pathname==='/rest/v1/panda_saves'){const r=sql(uid,`select coalesce(jsonb_agg(jsonb_build_object('data',data,'rev',rev,'updated_at',updated_at)),'[]') from panda_saves where user_id='${u.searchParams.get('user_id').slice(3)}';`);return json(JSON.parse(r))}
