@@ -17,7 +17,7 @@ function buildHud(){
    <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
   <button id="b-coupe" aria-label="Classement">${icon('coupe')}<span class="o"></span></button>
   <button id="b-boost" aria-label="Boosts">${icon('boost')}<span class="o"></span></button>
-  <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
+  <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><div class="o" id="but"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}</div>
   <div class="side r"><button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats',sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
@@ -61,7 +61,7 @@ function hud(force){
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
   set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='guerre'?(G.duel&&G.duel.r.spar?'Duel amical':'Guerre de territoire'):G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
-  cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
+  {const o=objectif();set($('#but'),o);$('#but').style.display=o?'':'none'}cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
   const vals={p:fmt(hitDamage()),v:speedMult()<100?'×'+speedMult().toFixed(2):'×'+fmt(speedMult()),r:'×'+(goldMult()<100?goldMult().toFixed(2):fmt(goldMult()))};
   document.querySelectorAll('.up').forEach(b=>{const k=b.dataset.k,n=upCount(k,UI.mode),c=upCost(k,n);set(b.querySelector('small'),UPN[k][0]+' '+S.lv[k]);set(b.querySelector('b'),vals[k]);set(b.querySelector('u span'),fmt(c));cls(b,'ok',S.gold>=c)});
@@ -74,7 +74,7 @@ function hud(force){
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',!S.allyOn&&n>0&&!shut&&!flat);set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Stock '+n:'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);cls($('#auto'),'no',!S.autoUp);cls($('#auto'),'g',S.autoUp);cls($('#b-boost'),'on',boostAll());
-  cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(boostOn);cls(b,'dot',!l.length);cls(b,'actif',l.length>0);cls(b,'or',l.length>2);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
+  cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',S.max>=7&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(boostOn);cls(b,'dot',!l.length);cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
@@ -282,10 +282,10 @@ const ACT={
  automerge(){if(!autoMergeOpen()){sfx('no');return}S.autoMerge=!S.autoMerge;sfx('ui');toast(S.autoMerge?'Tes armes du sac fusionnent toutes seules':'Fusion à la main');save();drawSheet()},
  free(){pull(true)},crate(){pull(false)},
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
- raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();pret([0,1,2].map(n=>'dg_'+dragonForm(raidStart()+n)),startRaid)},
+ raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();pret([...new Set([0,1].map(n=>anim('dg_'+dragonForm(raidStart()+n))))],startRaid)},
  pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
  rtab(v){openSheet(v)},
- eveil(v){closeSheet();const w=WORLDS[+v];pret(['b_'+w.boss+'_n','sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
+ eveil(v){closeSheet();const w=WORLDS[+v];pret([anim('b_'+w.boss+'_n'),'sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},

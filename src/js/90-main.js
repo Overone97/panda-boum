@@ -11,7 +11,7 @@ function pointer(){
   let down=new Set();
   // Toucher : tir et fringale. Doigt gardé ou glissé : dirige la bande, qui repart seule au relâchement
   let hold=0,at=null,sx=0,sy=0;const steer=()=>{if(at&&!UI.sheet)G.steer={u:at.u-G.cam,v:at.v}};
-  R.brancher=cv=>{cv.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();if(UI.sheet){closeSheet();return}if(UI.grp){showGroup(null);return}down.add(e.pointerId);const p=at=go(e);sx=e.clientX;sy=e.clientY;tap(p.u,p.v);clearTimeout(hold);hold=setTimeout(()=>{if(down.size)steer()},180)});
+  R.brancher=cv=>{cv.addEventListener('pointerdown',e=>{if(e.button)return;audioOn();if(passe())return;if(UI.sheet){closeSheet();return}if(UI.grp){showGroup(null);return}down.add(e.pointerId);const p=at=go(e);sx=e.clientX;sy=e.clientY;tap(p.u,p.v);clearTimeout(hold);hold=setTimeout(()=>{if(down.size)steer()},180)});
   cv.addEventListener('pointermove',e=>{if(down.has(e.pointerId)){at=go(e);if(G.steer||Math.hypot(e.clientX-sx,e.clientY-sy)>10)steer()}})};R.brancher(cv);
   for(const t of ['pointerup','pointercancel'])window.addEventListener(t,e=>{down.delete(e.pointerId);if(!down.size){clearTimeout(hold);G.steer=null}});
   addEventListener('keydown',e=>{if(e.code==='Space'&&!UI.sheet&&document.activeElement===document.body&&!e.repeat){audioOn();const t=alive()[0];if(t)tap(t.u,t.v)}if(e.key==='Escape')UI.sheet?closeSheet():showGroup(null)});
@@ -53,7 +53,7 @@ function frame(t){
   const fige=$('#modal').classList.contains('on');
   if(t-last<(fige?95:S.opt.eco||UI.sheet?30:10))return;
   const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(!$('#modal').classList.contains('on'))try{step(dt)}catch(e){faute(e)}
+  if(!$('#modal').classList.contains('on')&&!R.intro)try{step(dt)}catch(e){faute(e)}
   for(const e of G.events.splice(0))try{onEvent(e);uiEvent(e)}catch(x){faute(x)}
   if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
@@ -105,5 +105,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

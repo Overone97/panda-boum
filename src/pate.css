@@ -91,6 +91,12 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 #hud #b-boost{position:absolute;left:calc(17*var(--k));top:calc(194*var(--k) + var(--st));width:calc(78*var(--k));height:calc(88*var(--k));padding:0;border:0;background:none;box-shadow:none;border-radius:0}
 #b-boost:active{transform:scale(.94)}#b-boost svg{position:absolute;left:50%;top:0;width:calc(64*var(--k));height:calc(64*var(--k));margin-left:calc(-32*var(--k))}
 #b-boost .o{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:calc(66*var(--k));padding:0 calc(8*var(--k)) calc(2*var(--k));box-sizing:border-box;border-radius:calc(14*var(--k));background:#6a3f26;font-size:calc(20*var(--k));line-height:calc(27*var(--k));white-space:nowrap;text-align:center}#b-boost.actif .o{background:#2f8a4e}#b-boost.or .o{background:#c9781a}
+/* Aucun boost en route : la fusée se dandine de temps en temps, plus souvent après un boss raté */
+#b-boost.appel svg{animation:fusee 6s infinite}#b-boost.fort svg{animation-duration:2.4s}#b-boost.fort .o{background:#c4472f}
+@keyframes fusee{0%,72%,100%{transform:none}78%{transform:scale(1.12,.86)}85%{transform:translateY(-9%) scale(.95,1.1) rotate(-6deg)}92%{transform:translateY(-3%) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){#b-boost svg{animation:none!important}}
+/* Objectif, sous la barre de l'étape */
+#but{white-space:nowrap;font-size:calc(21*var(--k));line-height:calc(28*var(--k));margin-top:calc(3*var(--k));color:#fff3d6}
 /* Podium des trois premiers */
 .tabs.deux button{height:calc(56*var(--k));font-size:calc(22*var(--k))}
 .marches{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:calc(6*var(--k));margin:calc(6*var(--k)) calc(6*var(--k)) calc(16*var(--k))}

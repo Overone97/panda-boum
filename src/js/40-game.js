@@ -232,13 +232,13 @@ function fire(p,extra){
 }
 function hit(t,d,crit){
   if(t.hp<=0)return;
-  if(t.mob)d=encaisse(t,d);t.hp-=d;t.shake=1;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
+  if(t.mob)d=encaisse(t,d);t.hp-=d;t.shake=1;if(G.time-(t.ht===undefined?-9:t.ht)>.5)t.ht=G.time;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
   if(t.hp<=0)kill(t);
 }
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
-  if(t.mob){scission(t);emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
+  if(t.mob){scission(t);emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1,foe:t.foe});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
     if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
@@ -247,10 +247,10 @@ function kill(t){
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
   if(t.boss){
     if(G.mode==='eveil'){eveilWon(t);return}
-    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid){if(S.raid%5===0)giveBox();S.raid++}G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v});emit('seal',{u:t.u,v:t.v,n});return}
+    if(G.mode==='raid'){const n=raidPay(G.lvl);S.seal+=n;G.seal+=n;if(!G.won++)passXp(PASS.raid);if(G.lvl===S.raid){if(S.raid%5===0)giveBox();S.raid++}G.lvl++;G.nextIn=RULES.raidNext;G.throws=[];emit('bossdead',{u:t.u,v:t.v,foe:'dragon'});emit('seal',{u:t.u,v:t.v,n});return}
     // Du bambou doré à chaque victoire ; le jade ne vient qu'à la première (voir firstJade)
     gain(RULES.bossGold(S.s)*goldMult(),t.u,t.v,34);S.cut+=20;daily('boss');
-    emit('bossdead',{u:t.u,v:t.v});return;
+    emit('bossdead',{u:t.u,v:t.v,foe:t.boss});return;
   }
   S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,5);emit('cut',{u:t.u,v:t.v});
 }

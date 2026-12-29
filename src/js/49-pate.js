@@ -7,13 +7,13 @@ function pate(k){
   let s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}k=cousin(k);s=R.sp[k];if(s){s.at=G.time;return s.c?s:null}const b=PATE[k];if(!b)return null;
   s=R.sp[k]={vb:b,scale:1,c:null,at:G.time};if(b[2]>400)menage();const img=new Image();img.decoding='async';
   // Le décodage se fait à l'écart, puis une seule grande image par affichage entre dans la puce graphique : pas d'à-coup en plein jeu
-  img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),p=b[5]?4:1,w=p*Math.max(1,Math.min(Math.round(img.naturalWidth/p),Math.ceil(b[2]*q))),h=p===4?2*Math.max(1,Math.round(w/4*b[3]/b[2])):Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
+  img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[k]!==s)return;const q=R.k*R.dpr*Z*(b[2]>400?1:1.12),p=b[5]?4:1,w=p*Math.max(1,Math.min(Math.round(img.naturalWidth/p),Math.ceil(b[2]*q))),h=p===4?b[5]/4*Math.max(1,Math.round(w/4*b[3]/b[2])):Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);s.c=garde(c)}));
   // Une image qui n'arrive pas (réseau coupé) est redemandée un peu plus tard
   img.onerror=()=>{s.ko=1;setTimeout(()=>{if(R.sp[k]===s)delete R.sp[k]},4000)};img.src=pateUrl(k);return null;
 }
-// Une planche de démarche (4 x 2 images, même cadre) : on n'en pose qu'une case
+// Une planche de mouvement (4 colonnes, 8 ou 12 images, même cadre) : on n'en pose qu'une case
 function drawCase(s,n,x,y,sx,sy,rot){
-  const c=s.c,w=c.width/4,h=c.height/2;cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(sx,sy);cx.drawImage(c,n%4*w,(n>>2)*h,w,h,s.vb[0],s.vb[1],s.vb[2],s.vb[3]);cx.restore();
+  const c=s.c,w=c.width/4,h=c.height/(s.vb[5]/4);cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(sx,sy);cx.drawImage(c,n%4*w,(n>>2)*h,w,h,s.vb[0],s.vb[1],s.vb[2],s.vb[3]);cx.restore();
 }
 // Les grandes images (terrains, boss, arènes) pèsent lourd : on garde les huit dernières utilisées
 function menage(){
@@ -28,11 +28,15 @@ function pret(L,f){
 // Les images des combats sont rangées à l'avance dans l'appareil, une par une, quand rien ne presse
 async function provision(){
   if(location.protocol==='file:'||navigator.connection&&navigator.connection.saveData)return;
-  const L=[...WORLDS.flatMap((w,i)=>S.max>=i*5?['b_'+w.boss,...(evOpen(i)?['b_'+w.boss+'_n']:[]),'sol'+LANDS.indexOf(w),'rond'+LANDS.indexOf(w)]:[]),...[0,1,2,3,4,5].map(n=>'dg_'+n),'etabli','castle','b_gyin','b_gyang',...foePics()];
+  const L=[...WORLDS.flatMap((w,i)=>S.max>=i*5?['b_'+w.boss,...(evOpen(i)?['b_'+w.boss+'_n','b_'+w.boss+'_n_p']:[]),'b_'+w.boss+'_p','sol'+LANDS.indexOf(w),'rond'+LANDS.indexOf(w)]:[]),...[0,1,2,3,4,5].map(n=>'dg_'+n),...(S.max>=9?[0,1,2,3,4,5].filter(n=>n<=dragonForm(S.raid)).map(n=>'dg_'+n+'_p'):[]),'etabli','castle','b_gyin','b_gyang',...foePics()];
   for(const k of new Set(L)){if(!PATE[k]||R.sp[k])continue;while(document.hidden)await new Promise(r=>setTimeout(r,3000));try{await (await fetch(pateUrl(k))).arrayBuffer()}catch(e){return}await new Promise(r=>setTimeout(r,250))}
 }
+// La planche animée d'un personnage si elle existe, sinon son image fixe
+const anim=k=>PATE[k+'_p']?k+'_p':k;
 // En aventure, le boss du monde et le terrain suivant sont prêts avant d'arriver
-function avance(){if(G.mode!=='stage')return;pate('b_'+world().boss+(nightLap()?'_n':''));if(!S.farm&&S.s%5>2)pate('sol'+LANDS.indexOf(world(S.s+5)))}
+function avance(){
+  if(G.mode==='hunt'&&G.wave%10>6)pate(anim('b_'+CHEFS[(Math.ceil(G.wave/10)-1)%CHEFS.length]));if(G.mode==='pagode'&&G.lvl%10>6)pate(anim((G.lvl+9)%20<10?'b_gyang':'b_gyin'));if(G.mode!=='stage')return;
+  const b='b_'+world().boss+(nightLap()?'_n':'');pate(S.s%5>1&&!S.farm?anim(b):b);if(!S.farm&&S.s%5>2)pate('sol'+LANDS.indexOf(world(S.s+5)))}
 const BROWN='#3a2418';
 // Un dessin fait une fois pour toutes, puis posé comme une image. L'origine est au centre
 const once=(k,w,h,f)=>R.sp[k]||(R.sp[k]=(()=>{const c=document.createElement('canvas'),q=1.3;c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d');g.scale(q,q);g.translate(w/2,h/2);f(g);return {vb:[-w/2,-h/2,w,h],scale:1,c}})());
@@ -175,6 +179,7 @@ function drawParts(dt){
     if(p.fl!==undefined&&p.y>p.fl&&p.vy>0){p.y=p.fl;p.vy*=-.38;p.vx*=.5;p.vr*=.4}
     const f=a>.75?(1-a)*4:1;
     switch(p.k){
+      case 'bout':drawBout(p,f);break;
       case 'deco':drawBit(p,a);break;
       case 'dot':case 'spark':drawBead(p.x,p.y,p.s*(p.k==='dot'?1:.9)*f,p.c);break;
       case 'onde':{const q=p.s*(.25+.75*Math.sqrt(a));cx.globalAlpha=1-a;draw(lueur(p.c),p.x,p.y,q/36);cx.lineWidth=7*(1-a)+1;cx.strokeStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,q,0,7);cx.stroke();cx.lineWidth=3*(1-a)+.5;cx.strokeStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,q,0,7);cx.stroke();cx.globalAlpha=1;break}

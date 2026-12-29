@@ -45,6 +45,9 @@ const dragonSprite=n=>pate('dg_'+dragonForm(n));
 const bossSprite=(b,nuit)=>nuit&&pate('b_'+b+'_n')||pate('b_'+b);
 // Le voleur de l'aventure est le petit dragon du monde où l'on se trouve
 const thiefSprite=()=>pate('m_'+FOES[WORLDS.indexOf(world())][0]);
+// Un boss dans sa boucle de mouvement (douze images) ; l'image fixe en attendant que la planche soit chargée
+const allure=k=>PATE[k+'_p']&&pate(k+'_p')||(k.startsWith('b_')?bossSprite(k.slice(2).replace('_n',''),k.endsWith('_n')):pate(k));
+const drawBoss=(s,t,x,y,sx,sy,r,o=1)=>{if(s.vb[5]){cx.globalAlpha=o;drawCase(s,Math.floor(t*s.vb[5])%s.vb[5],x,y,sx,sy,r);cx.globalAlpha=1}else draw(s,x,y,sx,sy,r,o)};
 const castleSprite=()=>pate('castle');
 const allySprite=()=>pate('ally');
 const lootSprite=()=>pate('i_bambou');
@@ -145,7 +148,7 @@ function onEvent(e){
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
     case 'burn':{const Y=y-(e.big?120:70);blast(x,Y,e.r,'jaderay');sfx('beam');break}
-    case 'hit':{if(e.tr)e.tr.vu=G.time;hurtText(e,x,y);if(Math.random()<.3)miettes(x,y-(e.boss?120:70),1,LANDS[wi()].bam.slice(0,2),200,.8);break}
+    case 'hit':{if(e.tr)e.tr.vu=G.time;hurtText(e,x,y);if(Math.random()<.3)miettes(x,y-(e.boss?120:70),1,e.tr&&(e.tr.mob||e.tr.boss)?palette(e.tr.foe||e.tr.boss):LANDS[wi()].bam.slice(0,2),200,.8);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<6;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-160,220),vy:rand(-420,-120),g:1150,vr:rand(-9,9),r:Math.random()*3,s:rand(14,24),fl:y+rand(-10,46),c:c[i%2?0:2],life:.85});miettes(x,y-60,4,[c[0],c[3],'#c98a52'],330,1.1);puff(x,y-14,17,0,.6);boumFx(x,y);sfx('cut');break}
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
@@ -156,7 +159,7 @@ function onEvent(e){
     case 'fail2':sfx('fail');break;
     case 'box':toast(`${icon('coffre',30)}Coffre gagné !`);sfx('chest');break;
     case 'guestEnd':banner('À demain !','Le panda de ton ami rentre chez lui','#8fe8ff');break;
-    case 'floor':banner(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
+    case 'floor':(e.king?(...a)=>entree('b_'+e.king,...a):banner)(e.king?BOSS[e.king][0]:'Étage '+e.n,'Faiblesse : '+WTYPES[pagWeak(e.n)].f,e.king==='gyin'?'#b48aff':'#ffd75e');if(e.king)sfx('boss');break;
     case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
@@ -167,21 +170,21 @@ function onEvent(e){
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
-    case 'boss':R.bossIn=1;G.mode==='raid'?banner(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.mode==='eveil'?banner(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):banner(BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a');sfx('boss');break;
-    case 'bossdead':startDance();R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,46,CONF,760,{life:1.3,s:9});sfx('win');break;
+    case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
+    case 'bossdead':startDance();if(e.foe)morceaux(e.foe,x,y-120,true);R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,26,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
-    case 'fail':banner('Trop costaud !','Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
+    case 'fail':banner('Trop costaud !',isOpen('boost')&&!Object.keys(BOOST).some(boostOn)?'Prends un Boost, puis retente le boss':'Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
     case 'world':banner(world().n,'Nouveau monde !','#ffe066');break;
     case 'recruit':banner('Nouveau panda !','Une arme de plus = un panda de plus','#7be08a');sfx('win');break;
     case 'frenzy':R.flash=.5;banner('FRINGALE !','Tir ×3 pendant 8 secondes','#ffe066');sfx('frenzy');break;
-    case 'wave':if(e.king){banner('Vague '+e.n,'Un chef arrive, protège le château !','#ff6b5a');sfx('boss')}else if(e.neuf){const n=FOEN[e.neuf[0]];banner(n[0],n[1],'#ffd257');sfx('win')}else banner('Vague '+e.n,'Aucun ennemi ne doit toucher le château !','#ffb36b');break;
+    case 'wave':if(e.king){const k=(G.trees.find(t=>t.king)||{}).foe;if(!k)break;entree('b_'+k,BOSS[k][0],'Un chef arrive, protège le château !','#ff6b5a');sfx('boss')}else if(e.neuf){const n=FOEN[e.neuf[0]];banner(n[0],n[1],'#ffd257');sfx('win')}else banner('Vague '+e.n,'Aucun ennemi ne doit toucher le château !','#ffb36b');break;
     case 'coque':part({k:'ring',x,y:y-40,s:80,c:'#c9d2d8',life:.35});miettes(x,y-40,4,['#8f9486','#7fae4a'],240);sfx('cut');break;
     case 'scission':burst(x,y-40,14,['#ff7a1e','#ffc83a','#4a2f3a'],360);part({k:'ring',x,y:y-40,s:100,c:'#ff9a3a',life:.35});break;
     case 'soin':part({k:'ring',x,y:y-50,s:190,c:'#7be08a',life:.55});sfx('jade');break;
     case 'shield':R.flash=.35;part({k:'ring',x:toX(G.cu),y:toY(G.cu,0)-60,s:430,c:'#8fd8ff',life:.5,w:22});text(toX(G.cu),toY(G.cu,0)-220,'Bouclier !','#8fd8ff',44);sfx('parry');break;
     case 'breach':burst(x,y-40,26,['#d8d0de','#a99fb4','#ff8a2a'],520);part({k:'ring',x,y:y-40,s:150,c:'#ff8f80',life:.4});sfx('fail');break;
     case 'thiefIn':sfx('thief');break;
-    case 'thief':burst(x,y-30,20,['#ffd84a','#ffe9a0'],480);if(!e.mob)text(x,y-90,'Butin repris !','#ffe066',38);sfx(e.mob?'cut':'jade');break;
+    case 'thief':if(!e.mob)burst(x,y-30,20,['#ffd84a','#ffe9a0'],480);morceaux(e.foe||FOES[WORLDS.indexOf(world())][0],x,y-46);if(!e.mob)text(x,y-90,'Butin repris !','#ffe066',38);sfx(e.mob?'cut':'jade');break;
   }
 }
 const banner=(a,b,c)=>{R.banner={a:tr(a),b:tr(b),c,t:0}};
@@ -227,23 +230,23 @@ function scene(dt){
   if(G.frenzy>0)drawFrenzy();
   cx.setTransform(q,0,0,q,0,0);
   if(R.flash>0){cx.fillStyle=`rgba(255,250,220,${R.flash})`;cx.fillRect(0,0,660,R.H)}
-  if(R.banner)drawBanner(dt);
+  if(R.intro)drawIntro(dt);else if(R.banner)drawBanner(dt);
 }
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
   const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
   if(t.boss){
-    const s=t.lvl?dragonSprite(t.lvl):bossSprite(t.boss,t.nuit),b=Math.sin(G.time*3.2),inn=Math.min(1,age*2.2),z=1-dead;
-    if(s)draw(s,x+sh,y,1.24*z*(1-b*.012+t.shake*.02),1.24*z*(1+b*.016-t.shake*.03)*inn,Math.sin(G.time*1.7)*.015+dead*.9);
-    if(!dead){const w=300,X=Math.min(x,WW-170),Y=Math.max(300/Z,y-(s?-s.vb[1]:330)*1.24-34);bar(X-w/2,Y,w,30,t.hp/t.max,'#d9493c');ecrit(Math.ceil(t.hp/t.max*100)+' %',X,Y+25,31,'#ffffff')}
+    const s=allure(t.lvl?'dg_'+dragonForm(t.lvl):'b_'+t.boss+(t.nuit?'_n':'')),b=Math.sin(G.time*3.2)*(s&&s.vb[5]?.35:1),inn=Math.min(1,age*2.2),z=1-dead;
+    if(s)drawBoss(s,G.time*(t.hp<t.max*.3?1.25:.9),x+sh,y,1.24*z*(1-b*.012+mou(t,.05)),1.24*z*(1+b*.016-mou(t,.05))*inn,(s.vb[5]?0:Math.sin(G.time*1.7)*.015)+dead*.9);
+    if(!dead){const w=300,X=Math.min(x,WW-170),Y=Math.max(300/Z,y-(s?-(PATE[t.lvl?'dg_'+dragonForm(t.lvl):'b_'+t.boss]||s.vb)[1]:330)*1.24-34);bar(X-w/2,Y,w,30,t.hp/t.max,'#d9493c');ecrit(Math.ceil(t.hp/t.max*100)+' %',X,Y+25,31,'#ffffff')}
     return;
   }
-  if(dead)return;
+  if(dead&&!(t.mob&&!t.king&&dead<.22))return;
   if(t.mob&&!t.king&&FOEN[t.foe.replace('2','')]){drawEnnemi(t,x,y,age);return}
   if(t.mob){
     // Un chef est lourd : il passe d'une patte sur l'autre, s'étire en montant et se tasse à chaque appui
-    const m=G.time*3.4+t.sp,b=Math.abs(Math.sin(m)),q=Math.cos(m*2)*.022,f=cote(t),H=260,s=bossSprite(t.foe);
-    if(s){const z=H/-s.vb[1];draw(s,x+Math.sin(m)*5,y-b*9,-z*f*(1+q+t.shake*.02),z*(1-q-t.shake*.03),Math.sin(m)*.055)}
+    const m=G.time*3.4+t.sp,b=Math.abs(Math.sin(m)),q=Math.cos(m*2)*.022,f=cote(t),H=260,s=allure('b_'+t.foe);
+    if(s){const e=s.vb[5]?0:1,z=H/-PATE['b_'+t.foe][1];drawBoss(s,G.time*.8,x+Math.sin(m)*5*e,y-b*9*e,-z*f*(1+q*e+mou(t,.07)),z*(1-q*e-mou(t,.07)),Math.sin(m)*.055*e)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
@@ -253,7 +256,7 @@ function drawTree(t,i){
 const cote=t=>{const d=t.u-G.cu;if(!t.cote||Math.abs(d)>70)t.cote=d<0?1:-1;return t.cote};
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
 function drawEnnemi(t,x,y,age){
-  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=0,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=mou(t,t.abri?.06:.2),mort=t.hp<=0?Math.min(1,(G.time-t.dead)/.11):0,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
   if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;rot=(t.saut-.5)*.16*f}
   else switch(t.foe){
     case 'bambou':if(t.elan===-1){sx=1.06;sy=.92;rot=.1*f}else if(t.elan){rot=-.16*f;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}break;
@@ -267,7 +270,7 @@ function drawEnnemi(t,x,y,age){
     const q=1-t.fond;cx.fillStyle='#2f9aa8';cx.globalAlpha=.55*t.fond;cx.beginPath();cx.ellipse(x,y-2,58,19,0,0,7);cx.fill();cx.lineWidth=4;cx.strokeStyle='#d8f5f0';for(const e of [(T*1.2)%1,(T*1.2+.5)%1]){cx.globalAlpha=t.fond*(1-e);cx.beginPath();cx.ellipse(x,y-2,26+e*48,9+e*16,0,0,7);cx.stroke()}cx.globalAlpha=1;
     if(q>.05&&s){cx.save();cx.beginPath();cx.rect(x-110,y-200,220,206);cx.clip();pose(x,y+t.fond*150,f*1.14,1.14,rot);cx.restore()}return;
   }
-  pose(x,y+dy,f*sx*pop*1.14*(1+k*.03),sy*pop*1.14*(1-k*.04),rot);
+  pose(x,y+dy,f*sx*pop*1.14*(1+k)*(1+mort*.5),sy*pop*1.14*(1-k)*(1-mort*.8),rot);if(mort)return;
   if(t.gele>0){cx.globalAlpha=t.gele;ecrit('+',x,y-(s?-s.vb[1]:110)-26-(1-t.gele)*22,46,'#7be08a');cx.globalAlpha=1}
   if(t.hp<t.max)bar(x-34,y+Math.min(dy,0)-(s?-s.vb[1]*1.14:110)-12,68,11,t.hp/t.max,t.abri?'#9aa3a8':'#d9493c');
 }
@@ -324,12 +327,15 @@ function drawFrenzy(){
 }
 function drawBanner(dt){
   const b=R.banner;b.t+=dt;const T=1.9;if(b.t>T){R.banner=null;return}
-  const i=Math.min(1,b.t*6),o=b.t>T-.25?(T-b.t)/.25:1,y=462,h=112*i*o,e=1-Math.pow(1-i,3);
+  const i=Math.min(1,b.t*6),o=b.t>T-.25?(T-b.t)/.25:1,y=462;planche(y,112*i*o,b.a,b.b,b.c,1-Math.pow(1-i,3),b.t);
+}
+// Une planche de bois cousue : titre et sous-titre glissent chacun d'un côté
+function planche(y,h,a,b,c,e,t){
   cx.save();cx.fillStyle='#5f3c27';cx.fillRect(0,y-h/2-6,660,h+12);
   const p=once('planche',660,112,g=>{g.fillStyle='#8a5a3a';g.fillRect(-330,-56,660,112);g.strokeStyle='rgba(70,38,20,.35)';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(-330,-40+k*21);g.bezierCurveTo(-130,-48+k*21,90,-30+k*21,330,-42+k*22);g.stroke()}});
   cx.beginPath();cx.rect(0,y-h/2,660,h);cx.clip();draw(p,330,y);
-  cx.fillStyle='#d0382f';for(const d of [-h/2+9,h/2-9])for(let X=-(b.t*50)%29;X<660;X+=29)rr(X-2.5,y+d-2.5,21,5,2.5);
-  draw(titre(0,b.a,b.a.length>18?42:52,b.c),330+(1-e)*-420,y-10);draw(titre(1,b.b,24,'#ffffff'),330+(1-e)*420,y+31);cx.restore();
+  cx.fillStyle='#d0382f';for(const d of [-h/2+9,h/2-9])for(let X=-(t*50)%29;X<660;X+=29)rr(X-2.5,y+d-2.5,21,5,2.5);
+  draw(titre(0,a,a.length>18?42:52,c),330+(1-e)*-420,y-10);draw(titre(1,b,24,'#ffffff'),330+(1-e)*420,y+31);cx.restore();
 }
 // Les deux lignes d'une annonce, peintes une fois
 function titre(n,s,z,c){

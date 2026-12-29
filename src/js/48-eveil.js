@@ -21,7 +21,7 @@ function eveilWon(t){
   const i=G.evb,l=G.lvl,g={jade:EV.jade(i,l),seal:EV.seal(i,l)};
   S.ev=WORLDS.map((_,k)=>evLv(k));S.ev[i]=l;G.won++;G.throws=[];G.keep=true;passXp(PASS.arena);if(l%5===0)giveBox();
   for(const k in g)if(g[k]){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}
-  emit('bossdead',{u:t.u,v:t.v});emit('jade',{u:t.u,v:t.v,n:4});
+  emit('bossdead',{u:t.u,v:t.v,foe:t.boss});emit('jade',{u:t.u,v:t.v,n:4});
   if(l>=EV.top)eveilEnd();else{G.lvl++;G.nextIn=EV.next}
 }
 function eveilEnd(){const b=G.trees.find(t=>t.boss);G.over={kind:'eveil',win:G.lvl>=EV.top&&evLv(G.evb)>=EV.top,i:G.evb,lvl:G.lvl,won:G.won,gain:G.gain,left:b?clamp(b.hp/b.max,0,1):1}}
