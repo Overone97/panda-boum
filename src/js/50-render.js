@@ -234,16 +234,18 @@ function drawTree(t,i){
   if(t.mob&&!t.king&&FOEN[t.foe.replace('2','')]){drawEnnemi(t,x,y,age);return}
   if(t.mob){
     // Un chef est lourd : il passe d'une patte sur l'autre, s'étire en montant et se tasse à chaque appui
-    const m=G.time*3.4+t.sp,b=Math.abs(Math.sin(m)),q=Math.cos(m*2)*.022,f=t.u<G.cu?1:-1,H=260,s=bossSprite(t.foe);
+    const m=G.time*3.4+t.sp,b=Math.abs(Math.sin(m)),q=Math.cos(m*2)*.022,f=cote(t),H=260,s=bossSprite(t.foe);
     if(s){const z=H/-s.vb[1];draw(s,x+Math.sin(m)*5,y-b*9,-z*f*(1+q+t.shake*.02),z*(1-q-t.shake*.03),Math.sin(m)*.055)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
   draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
   if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
 }
+// De quel côté du centre il se trouve : il ne se retourne qu'une fois franchement passé, sinon un zigzag le ferait pivoter sans cesse
+const cote=t=>{const d=t.u-G.cu;if(!t.cote||Math.abs(d)>70)t.cote=d<0?1:-1;return t.cote};
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
 function drawEnnemi(t,x,y,age){
-  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=t.u<G.cu?-1:1,k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
   if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;rot=(t.saut-.5)*.16*f}
   else switch(t.foe){
     case 'bambou':if(t.elan===-1){sx=1.06;sy=.92;rot=.1*f}else if(t.elan){rot=-.16*f;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}break;

@@ -15,7 +15,7 @@ def un(f):
     o=OUT+k+'.webp';I.save(o,quality=84,method=6,alpha_quality=88);h=hashlib.sha1(open(o,'rb').read()).hexdigest()[:6];r=lambda v:round(v,1);return k,[r(b['x']+x0*q),r(b['y']+y0*q),r((x1-x0)*q),r((y1-y0)*q),h]
 # Une démarche : ses huit images dans une seule planche de 4 x 2, même cadre pour toutes (6e valeur de la carte : le nombre d'images)
 def pas(n):
-    L=[net(RAW+n+'_%d.json'%i) for i in range(8)];b,W=L[0][1:3];x0,x1,y0,y1=[f(l[4][i] for l in L) for i,f in enumerate((min,max,min,max))];w,h=x1-x0,y1-y0;I=Image.new('RGBA',(w*4,h*2))
+    L=[net(RAW+n+'_%d.json'%i) for i in range(8)];b,W=L[0][1:3];assert len({(l[2],l[3].shape,l[1]['x'],l[1]['w']) for l in L})==1,n+' : images de tailles différentes, rendu pas fini ?';x0,x1,y0,y1=[f(l[4][i] for l in L) for i,f in enumerate((min,max,min,max))];w,h=x1-x0,y1-y0;I=Image.new('RGBA',(w*4,h*2))
     for i,l in enumerate(L):I.paste(Image.fromarray(l[3][y0:y1,x0:x1]),(i%4*w,i//4*h))
     k=n+'_p';o=OUT+k+'.webp';I.save(o,quality=80,method=6,alpha_quality=85);q=b['w']/W;r=lambda v:round(v,1);return k,[r(b['x']+x0*q),r(b['y']+y0*q),r(w*q),r(h*q),hashlib.sha1(open(o,'rb').read()).hexdigest()[:6],8]
 if __name__=='__main__':
