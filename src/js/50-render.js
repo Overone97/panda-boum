@@ -245,14 +245,14 @@ function drawTree(t,i){
 const cote=t=>{const d=t.u-G.cu;if(!t.cote||Math.abs(d)>70)t.cote=d<0?1:-1;return t.cote};
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
 function drawEnnemi(t,x,y,age){
-  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=0,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
   if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;rot=(t.saut-.5)*.16*f}
   else switch(t.foe){
     case 'bambou':if(t.elan===-1){sx=1.06;sy=.92;rot=.1*f}else if(t.elan){rot=-.16*f;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}break;
-    case 'lanterne':dy=-16+Math.sin(T*3.4)*9;rot=Math.sin(T*3.4+1)*.08;break;
+    case 'lanterne':dy=-16+Math.sin(T*1.7)*6;break;
     case 'givre':rot=-.05*f*(t.el||1);if((t.el||0)>1&&Math.random()<.3)part({k:'dot',x:x+f*40,y:y-6,vx:f*rand(30,120),vy:-rand(30,110),g:500,c:'#f2f8fd',s:rand(3,6),life:.4});break;
-    case 'corail':rot=Math.sin(T*4)*.03;break;
-    case 'nuage':dy=-14+Math.sin(T*2.6)*8;if(t.soin>2.8)rot=Math.sin(T*26)*.07;break;
+    case 'corail':break;
+    case 'nuage':dy=-14+Math.sin(T*1.8)*6;break;
   }
   if(t.foe==='corail'&&t.fond>0){
     // Sous l'eau : il ne reste qu'un remous

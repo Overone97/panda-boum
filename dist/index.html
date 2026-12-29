@@ -396,7 +396,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.29.1';                                 // affichée en bas des réglages
+const VERSION='0.29.2';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -2124,14 +2124,14 @@ function challengeBoss(){if(S.farm&&G.mode==='stage'){S.farm=false;S.s=S.s-S.s%5
 const FOES=[['bambou',1,54,1],['lanterne',.8,68,3],['givre',2,42,6],['pierre',1.35,50,10],['braise',1.35,64,14],['spore',1.4,64,18],['corail',1.15,66,23],['nuage',1.15,66,28]];
 const FOEN={bambou:['Croque-Pousse','Il prend son élan, puis fonce'],lanterne:['Lampion Farceur','Il zigzague en volant'],givre:['Grêlin','Il glisse de plus en plus vite. Chaque coup le ralentit'],pierre:['Galet Têtu','Blessé, il rentre dans sa carapace'],braise:['Double-Tison','Il se sépare en deux quand il tombe'],spore:['Bondichampi','Il avance par grands bonds'],corail:['Pince-Vague','Il plonge et devient intouchable un instant'],nuage:['Nuagin','Sa clochette soigne ses voisins']};
 // Démarche : longueur d'un cycle de huit images, en unités du jeu, pour que les pieds suivent le sol. Négatif : cycles par seconde (ailes, onde)
-const ALLURE={bambou:66,givre:105,pierre:58,braise:54,braise2:40,lanterne:-1.9,corail:-1,nuage:-1.3};
+const ALLURE={bambou:66,givre:105,pierre:58,braise:54,braise2:40,lanterne:-1.3,corail:-1,nuage:-1.3};
 // Images à préparer avant un combat : les dragons déjà apparus à la vague w
 const foePics=(w=S.hunt+1)=>FOES.filter(f=>w>=f[3]).flatMap(f=>f[0]==='braise'?['m_braise_p','m_braise2_p']:f[0]==='pierre'?['m_pierre_p','m_pierre2']:['m_'+f[0]+'_p']);
 // Case de la planche à montrer maintenant
 function foulee(t,dt){
   if(t.foe==='spore'){const s=t.saut||0,c=(t.age||0)%1.15;return s?s<.12?3:s<.42?4:s<.64?5:s<.9?6:7:c<.09?7:c>.34?2:t.age*3.4&1}
   const a=ALLURE[t.foe],d=t.pu===undefined?0:Math.hypot(t.u-t.pu,t.v-t.pv);t.pu=t.u;t.pv=t.v;if(t.ph===undefined)t.ph=hash(t.v+t.u);
-  if(a<0)t.ph+=dt*-a*(t.foe==='nuage'&&t.soin>2.7?2:1);
+  if(a<0)t.ph+=dt*-a*1;
   // Croque-Pousse gratte le sol avant de foncer. À l'arrêt, chacun finit son pas et se pose
   else if(t.elan===-1)t.ph+=dt*3;
   else if(d>dt*5)t.ph+=Math.min(d,60)/a;
@@ -2145,7 +2145,7 @@ function geste(t,dt,d){
   const a=t.age=(t.age===undefined?Math.random()*3:t.age)+dt;t.cache=t.abri=0;
   switch(t.foe){
     case 'bambou':{const c=a%2.6;t.elan=c>1.7?c<2.05?-1:1:0;return [c<1.7?.72:c<2.05?-.15:2.6,0]}
-    case 'lanterne':return [.92,Math.cos(a*3.4)*1.7*Math.min(1,d/260)];
+    case 'lanterne':return [.92,Math.cos(a*1.5)*.85*Math.min(1,d/260)*Math.min(1,68/t.sp)];
     case 'givre':t.el=Math.min(1.7,(t.el===undefined?.55:t.el)+dt*.17);return [t.el,0];
     case 'pierre':if(!t.coq&&t.hp<t.max*.7||t.coq===1&&t.hp<t.max*.35){t.coq=(t.coq||0)+1;t.coqT=1.5;emit('coque',{u:t.u,v:t.v})}
       if(t.coqT>0){t.coqT-=dt;t.abri=1;return [0,0]}return [1,0];
@@ -2905,14 +2905,14 @@ function drawTree(t,i){
 const cote=t=>{const d=t.u-G.cu;if(!t.cote||Math.abs(d)>70)t.cote=d<0?1:-1;return t.cote};
 // Un petit dragon, animé selon son geste : élan, vol, glissade, carapace, bond, plongeon
 function drawEnnemi(t,x,y,age){
-  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=t.shake,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
+  const T=G.time+1e3+t.v,w=t.abri?null:pate('m_'+t.foe+'_p'),s=w||pate('m_'+(t.abri?'pierre2':t.foe)),n=t.abri?0:foulee(t,R.dt),pose=w?(X,Y,sx,sy,r)=>drawCase(w,n,X,Y,sx,sy,r):(X,Y,sx,sy,r)=>{if(s)draw(s,X,Y,sx,sy,r)},f=-cote(t),k=0,pop=Math.min(1,.4+age*3);let sx=1,sy=1,dy=0,rot=0;t.gele=t.vert>0?(t.vert-=R.dt*1.6):0;
   if(t.saut){const h=Math.sin(t.saut*Math.PI);cx.globalAlpha=.24;cx.fillStyle=BROWN;cx.beginPath();cx.ellipse(x,y+4,40-h*12,12-h*4,0,0,7);cx.fill();cx.globalAlpha=1;dy=-h*92;rot=(t.saut-.5)*.16*f}
   else switch(t.foe){
     case 'bambou':if(t.elan===-1){sx=1.06;sy=.92;rot=.1*f}else if(t.elan){rot=-.16*f;if(Math.random()<.35)part({k:'puff',x:x+f*42,y:y-8,vx:f*60,vy:-20,s:11,life:.4})}break;
-    case 'lanterne':dy=-16+Math.sin(T*3.4)*9;rot=Math.sin(T*3.4+1)*.08;break;
+    case 'lanterne':dy=-16+Math.sin(T*1.7)*6;break;
     case 'givre':rot=-.05*f*(t.el||1);if((t.el||0)>1&&Math.random()<.3)part({k:'dot',x:x+f*40,y:y-6,vx:f*rand(30,120),vy:-rand(30,110),g:500,c:'#f2f8fd',s:rand(3,6),life:.4});break;
-    case 'corail':rot=Math.sin(T*4)*.03;break;
-    case 'nuage':dy=-14+Math.sin(T*2.6)*8;if(t.soin>2.8)rot=Math.sin(T*26)*.07;break;
+    case 'corail':break;
+    case 'nuage':dy=-14+Math.sin(T*1.8)*6;break;
   }
   if(t.foe==='corail'&&t.fond>0){
     // Sous l'eau : il ne reste qu'un remous
