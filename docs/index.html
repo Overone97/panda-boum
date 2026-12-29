@@ -401,7 +401,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .pb2{display:block;height:calc(20*var(--k));margin:calc(6*var(--k)) 0;border-radius:99px;background:#5a3420;overflow:hidden}.pb2 i{display:block;height:100%;background:#8fbf45;border-radius:99px}
 #fleche.bas{rotate:180deg}
 .avis.neuve{box-shadow:inset calc(7*var(--k)) 0 0 #8fbf45}.avis .puces{margin:calc(8*var(--k)) 0 0}
-</style><script>window.BUILD='4127379c5a'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='d6339ce86d'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -4870,6 +4870,8 @@ Object.assign(EN,{
 // Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. Google refuse aussi
 // la connexion dans une page embarquée : ses boutons y restent cachés (viaOn) tant que la connexion native n'existe pas.
 if(APPLI)addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lien');if(a){e.preventDefault();window.open(SITE+a.getAttribute('href').replace(/^.*\//,''),'_blank')}},true);
+// Bouton « retour » d'Android (appli/android) : ferme le panneau ouvert ; sur l'écran de jeu, le téléphone met l'appli de côté.
+if(APPLI)window.retour=()=>{if($('#modal').classList.contains('on'))return true;if(UI.sheet){sfx('ui');closeSheet();return true}return false};
 
 // ── 85-dieu.js
 // ══ GOD MODE, PROVISOIRE ══ Mesure des performances sur un vrai téléphone (demande d'Alan, 2026-12-28).
@@ -5058,4 +5060,4 @@ function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [[
 if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
-})();</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
+})();</script><script>if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

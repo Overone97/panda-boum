@@ -3,7 +3,7 @@ name: Appli iPhone (essai)
 on:
   push:
     branches: [pate]
-    paths: ['appli/**', '.github/workflows/appli.yml']
+    paths: ['appli/ios/**', '.github/workflows/appli.yml']
 permissions: { contents: read }
 concurrency: { group: appli, cancel-in-progress: true }
 jobs:

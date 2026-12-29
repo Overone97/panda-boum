@@ -23,3 +23,5 @@ Object.assign(EN,{
 // Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. Google refuse aussi
 // la connexion dans une page embarquée : ses boutons y restent cachés (viaOn) tant que la connexion native n'existe pas.
 if(APPLI)addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lien');if(a){e.preventDefault();window.open(SITE+a.getAttribute('href').replace(/^.*\//,''),'_blank')}},true);
+// Bouton « retour » d'Android (appli/android) : ferme le panneau ouvert ; sur l'écran de jeu, le téléphone met l'appli de côté.
+if(APPLI)window.retour=()=>{if($('#modal').classList.contains('on'))return true;if(UI.sheet){sfx('ui');closeSheet();return true}return false};
