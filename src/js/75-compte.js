@@ -5,19 +5,19 @@ const box={get(k){try{return JSON.parse(localStorage.getItem('panda-boum.'+k))}c
 const VIA={google:'Google',discord:'Discord'};
 const vias=()=>Object.keys(VIA).filter(k=>NET.user&&(NET.user.identities||[]).some(i=>i.provider===k)),isLinked=()=>vias().length>0;
 // Discord n'apparaît que si le serveur l'accepte : on lui demande à l'ouverture des réglages, et la réponse est retenue
-const viaOn=k=>!!NET.cfg&&(NET.cfg[k]===true||k==='discord'&&box.get('discord')===1);
+const viaOn=k=>!APPLI&&!!NET.cfg&&(NET.cfg[k]===true||k==='discord'&&box.get('discord')===1);
 async function askDiscord(){
   if(!NET.cfg||NET.cfg.discord===true||NET.askD)return;NET.askD=true;
   try{const r=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key}});if(!r.ok)return;const o=(await r.json()).external,on=!!(o&&o.discord)?1:null,old=box.get('discord');box.set('discord',on);if(old!==on)redrawNet()}catch(e){}
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
-const pageUrl=()=>location.origin+location.pathname;
+const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
 const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages')drawSheet();hud(true)};
 
 async function netConfig(){
   const q=new URLSearchParams(location.search);
   if(q.get('api')&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return {url:q.get('api'),key:'test',google:true};
-  if(!/^http/.test(location.protocol))return null;
+  if(!APPLI&&!/^http/.test(location.protocol))return null;
   try{const r=await fetch('online-config.json',{cache:'no-store'}),c=r.ok?await r.json():null;return c&&/^https:\/\/[^/]+$/.test(c.url)&&c.key?c:null}catch(e){return null}
 }
 const loadLib=()=>window.supabase?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/supabase.js';s.onload=ok;s.onerror=()=>ko(new Error('bibliothèque'));document.head.append(s)});

@@ -433,6 +433,8 @@ const store={
 };
 const VERSION='0.43';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
+const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
+const SITE='https://overone97.github.io/panda-boum/';
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -4019,19 +4021,19 @@ const box={get(k){try{return JSON.parse(localStorage.getItem('panda-boum.'+k))}c
 const VIA={google:'Google',discord:'Discord'};
 const vias=()=>Object.keys(VIA).filter(k=>NET.user&&(NET.user.identities||[]).some(i=>i.provider===k)),isLinked=()=>vias().length>0;
 // Discord n'apparaît que si le serveur l'accepte : on lui demande à l'ouverture des réglages, et la réponse est retenue
-const viaOn=k=>!!NET.cfg&&(NET.cfg[k]===true||k==='discord'&&box.get('discord')===1);
+const viaOn=k=>!APPLI&&!!NET.cfg&&(NET.cfg[k]===true||k==='discord'&&box.get('discord')===1);
 async function askDiscord(){
   if(!NET.cfg||NET.cfg.discord===true||NET.askD)return;NET.askD=true;
   try{const r=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key}});if(!r.ok)return;const o=(await r.json()).external,on=!!(o&&o.discord)?1:null,old=box.get('discord');box.set('discord',on);if(old!==on)redrawNet()}catch(e){}
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
-const pageUrl=()=>location.origin+location.pathname;
+const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
 const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages')drawSheet();hud(true)};
 
 async function netConfig(){
   const q=new URLSearchParams(location.search);
   if(q.get('api')&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return {url:q.get('api'),key:'test',google:true};
-  if(!/^http/.test(location.protocol))return null;
+  if(!APPLI&&!/^http/.test(location.protocol))return null;
   try{const r=await fetch('online-config.json',{cache:'no-store'}),c=r.ok?await r.json():null;return c&&/^https:\/\/[^/]+$/.test(c.url)&&c.key?c:null}catch(e){return null}
 }
 const loadLib=()=>window.supabase?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/supabase.js';s.onload=ok;s.onerror=()=>ko(new Error('bibliothèque'));document.head.append(s)});
@@ -4862,6 +4864,9 @@ Object.assign(EN,{
  'Supprimer mon compte':'Delete my account','Supprimer mon compte ?':'Delete my account?','Ta sauvegarde en ligne, ton nom, tes amis, tes messages et ton compte de connexion seront effacés pour de bon. Ta partie reste sur cet appareil.':'Your online save, name, friends, messages and sign-in account will be erased for good. Your game stays on this device.',
  'Compte et données supprimés':'Account and data deleted','Données supprimées. Ton compte de connexion sert encore à un autre jeu du studio':'Data deleted. Your sign-in account is still used by another of the studio\'s games','Données supprimées. La suspension reste enregistrée':'Data deleted. The suspension stays on record'
 });
+// Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. Google refuse aussi
+// la connexion dans une page embarquée : ses boutons y restent cachés (viaOn) tant que la connexion native n'existe pas.
+if(APPLI)addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lien');if(a){e.preventDefault();window.open(SITE+a.getAttribute('href').replace(/^.*\//,''),'_blank')}},true);
 
 // ── 85-dieu.js
 // ══ GOD MODE, PROVISOIRE ══ Mesure des performances sur un vrai téléphone (demande d'Alan, 2026-12-28).

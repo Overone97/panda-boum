@@ -1,0 +1,55 @@
+# Construit l'appli iPhone d'essai, sans compte Apple ni signature, et la lance sur un iPhone simulé.
+name: Appli iPhone (essai)
+on:
+  push:
+    branches: [pate]
+    paths: ['appli/**', '.github/workflows/appli.yml']
+permissions: { contents: read }
+concurrency: { group: appli, cancel-in-progress: true }
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Jeu dans l'appli
+        run: |
+          node tools/build.mjs
+          mkdir -p appli/www && SORTIE=1 OUT="$PWD/appli/www" node tools/site.mjs
+          cp -R docs/vendor docs/online-config.json appli/www/
+      - name: Projet iPhone
+        working-directory: appli
+        run: |
+          mv ios ios-src
+          npm install --no-audit --no-fund
+          npx cap add ios
+          node ios-src/prepare.mjs
+      - name: Appli pour iPhone simulé
+        working-directory: appli/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Lancer et photographier
+        run: |
+          mkdir -p sortie
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(x['name'],x['udid']) for r in d.values() for x in r if 'iPhone' in x['name']];l.sort(key=lambda x:('17 Pro Max' in x[0],'Pro Max' in x[0]));print(l[-1][0],file=sys.stderr);print(l[-1][1])")
+          xcrun simctl boot "$U" && xcrun simctl bootstatus "$U" -b >/dev/null
+          xcrun simctl install "$U" appli/ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch --terminate-running-process "$U" io.github.overone97.bamboobrigade
+          for s in 15 30 45; do sleep 15; xcrun simctl io "$U" screenshot "sortie/$s.png"; done
+          xcrun simctl spawn "$U" launchctl list | grep bamboobrigade
+          xcrun simctl spawn "$U" log show --last 2m --predicate 'process == "App"' --style compact | grep -i "error\|⚡" | tail -40 > sortie/journal.txt || true
+          cat sortie/journal.txt
+      - name: Appli pour vrai iPhone, sans signature
+        working-directory: appli/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/sortie/BambooBrigade.ipa" Payload && ls -la "$GITHUB_WORKSPACE/sortie"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: appli-iphone, path: sortie, retention-days: 14 }
