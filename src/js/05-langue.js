@@ -45,7 +45,7 @@ Ajoute tes amis, emprunte leur panda et rejoins une guilde.|Add your friends, bo
 Le passe|The pass
 Tout ce que tu fais le remplit. Chaque niveau donne une récompense.|Everything you do fills it. Each level gives a reward.
 La renaissance|Rebirth
-Quand tu bloques, repars de l'étape #-# beaucoup plus fort. Tes armes, tes skins et ton jade restent.|When you're stuck, restart from stage #-# much stronger. You keep your weapons, skins and jade.
+Quand tu bloques, repars de l'étape # beaucoup plus fort. Tes armes, tes skins et ton jade restent.|When you're stuck, restart from stage # much stronger. You keep your weapons, skins and jade.
 Quitter le raid ?|Leave the raid?
 Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes # du jour.|You keep the seals you've earned. This raid counts toward your # for today.
 Quitter|Leave
@@ -233,7 +233,7 @@ Rebondit d'un ennemi à l'autre. Son palier suit toujours ta meilleure arme.|Bou
 Éclate en grande lumière. Son palier suit toujours ta meilleure arme.|Bursts into bright light. Its tier always follows your best weapon.
 Tes perles : #|Your pearls: #
 Chaque niveau : dégâts #|Each level: damage #
-Atteins l'étape #-# pour ouvrir la Pagode|Reach stage #-# to open the Pagoda
+Atteins l'étape # pour ouvrir la Pagode|Reach stage # to open the Pagoda
 Atteins l'étage # pour ouvrir le mode difficile|Reach floor # to open hard mode
 Sommet atteint ! Reviens le mois prochain|Top reached! Come back next month
 Pas assez de perles : bats les gardiens de la Pagode|Not enough pearls: beat the Pagoda guardians
@@ -489,7 +489,7 @@ Dragon|Dragon
 Éveils vaincus : #|Awakenings beaten: #
 Éveils vaincus : #/#|Awakenings beaten: #/#
 Dégâts de toute la bande|Whole crew damage
-Bats-le à l'étape #-#|Beat it at stage #-#
+Bats-le à l'étape #|Beat it at stage #
 Vaincu pour de bon !|Beaten for good!
 Défier|Challenge
 Il résiste encore…|It still holds out…

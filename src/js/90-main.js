@@ -107,7 +107,10 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   preload();const N=needNow(),all=()=>N.filter(k=>R.sp[k]&&(R.sp[k].c||R.sp[k].ko)).length/N.length,t0=performance.now();
   while(all()<1&&performance.now()-t0<9000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
   $('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),360);
-  setTimeout(preloadNext,1500);setTimeout(provision,9000);place();welcome();document.addEventListener('visibilitychange',visibility);addEventListener('pagehide',save);
+  setTimeout(preloadNext,1500);setTimeout(provision,9000);place();welcome();document.addEventListener('visibilitychange',visibility);
+  // Jeu installé : demande au téléphone de ne pas effacer la partie quand il manque de place
+  if(APPLI||matchMedia('(display-mode: standalone)').matches||navigator.standalone)try{navigator.storage.persist().catch(()=>{})}catch(e){}
+  addEventListener('pagehide',save);
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
