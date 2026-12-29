@@ -24,7 +24,7 @@ function dragonAtk(t,x,y,z,inn){
 function drawMarques(){
   const a=G.atk;if(!a||a.st!=='charge'&&a.st!=='vol')return;const c=ATK[a.k][4],q=a.st==='charge'?Math.min(1,(a.dur-a.t)*2.5):1;
   const L=a.st==='vol'?a.pts:a.cible.filter(p=>G.pandas.includes(p)).map(p=>pandaAt(p));
-  for(const m of L){const x=toX(m.u),y=toY(m.u,m.v)+2,r=(a.st==='vol'?80:62+12*(1-q))*(.7+.3*q);cx.globalAlpha=.3*q;cx.fillStyle=c[0];cx.beginPath();cx.ellipse(x,y,r,r*.42,0,0,7);cx.fill();cx.globalAlpha=q;cx.strokeStyle='#fff4d8';cx.lineWidth=6;cx.lineCap='round';for(let i=0;i<9;i++){const t=G.time*.8+i*.698;cx.beginPath();cx.ellipse(x,y,r,r*.42,0,t%6.283,t%6.283+.38);cx.stroke()}}
+  for(const m of L){const x=toX(m.u),y=toY(m.u,m.v)+2,r=(a.st==='vol'?66:62+12*(1-q))*(.7+.3*q);cx.globalAlpha=.3*q;cx.fillStyle=c[0];cx.beginPath();cx.ellipse(x,y,r,r*.42,0,0,7);cx.fill();cx.globalAlpha=q;cx.strokeStyle='#fff4d8';cx.lineWidth=6;cx.lineCap='round';for(let i=0;i<9;i++){const t=G.time*.8+i*.698;cx.beginPath();cx.ellipse(x,y,r,r*.42,0,t%6.283,t%6.283+.38);cx.stroke()}}
   cx.globalAlpha=1;
 }
 function drawAttaque(){
