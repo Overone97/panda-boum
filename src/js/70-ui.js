@@ -21,13 +21,14 @@ function buildHud(){
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}</div>
   <div class="side r"><button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats',sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',sq('missions','Missions')+sq('passe','Passe')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+sq('veille','Veille'))}
+  ${grp('menu',sq('missions','Missions')+sq('passe','Passe')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+sq('veille','Veille')+`<button class="sq" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
     if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
     startStage();hud(true)});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
+  $('#b-admin').style.display='none';
   on($('#gear'),()=>openSheet('reglages'));
   on($('#b-coupe'),openCup);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
@@ -130,7 +131,7 @@ function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-
 function openSheet(k){
   if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -146,7 +147,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
@@ -300,7 +301,7 @@ const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
 function modal(html,btns){
   if($('#modal').classList.contains('on')){modalQ.push([html,btns]);return}
-  $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').classList.add('on');
+  $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');

@@ -5,15 +5,16 @@ const p=await (await b.newContext({viewport:{width:440,height:894},hasTouch:true
 await p.goto('file://'+join(dirname(fileURLToPath(import.meta.url)),'../dist/index.html')+'?test=1');await p.waitForSelector('#boot',{state:'detached',timeout:30000});
 const ok=(n,v)=>{R[n]=v;if(!v)errs.push('raté : '+n)},pic=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:85});
 await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:33,max:34,farm:true,tuto:99,taps:99,don:1,hunt:10,huntW:10,crateAt:Date.now()+1e7});S.opt.veille=0;S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;S.eq=['patate_4','riz_4'];for(const k of S.eq)S.inv[k]=1;T.syncSquad();T.RULES.bossHp=()=>1e9;T.RULES.raidHp=()=>1e9;T.startStage();document.querySelector('#modal').classList.remove('on')});
-await p.waitForTimeout(900);ok('force',/^Force contre le Kraken : \d+ %$/.test(await p.textContent('#but')));ok('fusee',await p.evaluate(()=>document.querySelector('#b-boost').classList.contains('fort')));
+await p.evaluate(()=>{T.S.bossVus=[]});await p.waitForTimeout(900);ok('force',/^Force contre le Kraken : \d+ %$/.test(await p.textContent('#but')));ok('fusee',await p.evaluate(()=>document.querySelector('#b-boost').classList.contains('fort')));
 await p.evaluate(()=>{T.S.boost.p=Date.now()+1e5;T.hud(true)});ok('fuseeCalme',await p.evaluate(()=>!document.querySelector('#b-boost').classList.contains('appel')));
 // L'entrée arrête le combat, puis le rend intact
 await p.click('#bossbtn');await p.waitForTimeout(1300);await pic('entree');const a=await p.evaluate(()=>[!!T.R.intro,T.G.timer,T.G.trees[0].hp===T.G.trees[0].max]);ok('entree',a[0]&&a[1]>29.8&&a[2]);await p.waitForTimeout(1600);ok('entreeFinie',await p.evaluate(()=>!T.R.intro));
 // Toucher passe la scène, sans compter comme un tir
-await p.evaluate(()=>T.startStage());await p.waitForTimeout(700);const taps=await p.evaluate(()=>T.S.taps);await p.touchscreen.tap(220,560);await p.waitForTimeout(450);ok('passer',await p.evaluate(n=>!T.R.intro&&T.S.taps===n,taps));
-// Un boss déjà battu entre plus vite
-await p.evaluate(()=>{T.S.s=29;T.startStage()});await p.waitForTimeout(200);ok('courte',await p.evaluate(()=>T.R.intro&&T.R.intro.d<1.5));
-for(const [k,f] of [['raid',"T.startRaid()"],['eveil',"T.startEveil(2)"],['chasse',"T.startHunt()"],['pagode',"T.S.pag.n=19;T.startPagode(0)"]]){await p.evaluate(f=>{T.R.intro=null;(0,eval)(f)},f);await p.waitForTimeout(1200);ok('entree_'+k,await p.evaluate(()=>!!T.R.intro));await pic(k)}
+await p.evaluate(()=>{T.S.bossVus=[];T.R.banner=null;T.startStage()});await p.waitForTimeout(700);const taps=await p.evaluate(()=>T.S.taps);await p.touchscreen.tap(220,560);await p.waitForTimeout(450);ok('passer',await p.evaluate(n=>!T.R.intro&&T.S.taps===n,taps));
+// Une seule fois par boss ; un joueur avancé ne revoit pas ceux qu'il a déjà battus
+await p.evaluate(()=>{T.R.banner=null;T.startStage()});await p.waitForTimeout(300);ok('uneFois',await p.evaluate(()=>!T.R.intro&&!T.R.banner));
+ok('dejaVus',await p.evaluate(async()=>{delete T.S.bossVus;T.S.s=29;T.S.farm=false;T.startStage();await new Promise(r=>setTimeout(r,300));return !T.R.intro&&T.S.bossVus.length>=6&&!T.S.bossVus.includes('b_kraken')}));
+for(const [k,f] of [['raid',"T.startRaid()"],['eveil',"T.startEveil(2)"],['chasse',"T.startHunt()"],['pagode',"T.S.pag.n=19;T.startPagode(0)"]]){await p.evaluate(f=>{T.S.bossVus=[];T.R.intro=null;(0,eval)(f)},f);await p.waitForTimeout(1200);ok('entree_'+k,await p.evaluate(()=>!!T.R.intro));await pic(k)}
 await p.evaluate(()=>{T.R.intro=null;T.startStage();T.openSheet('skins')});await p.waitForTimeout(300);ok('panneauOuvert',await p.evaluate(()=>!T.R.intro));await p.evaluate(()=>T.closeSheet());
 // Écrasement : au plus deux par seconde sous un tir continu ; morceaux à la mort
 ok('gelee',await p.evaluate(()=>{T.startHunt();const G=T.G;G.trees.length=0;const t=T.addTree(G.cu+400,0,1e9,{mob:true,foe:'bambou',sp:0}),s=new Set();T.addTree(G.cu+4000,0,1e9,{mob:true,foe:'bambou',sp:0});for(let i=0;i<120;i++){T.hit(t,1);s.add(t.ht);T.step(1/60)}return s.size<=5&&s.size>=4}));

@@ -25,7 +25,11 @@ function morceaux(k,x,y,grand){
 const mou=(t,a)=>{const w=t.ht===undefined?1:(G.time-t.ht)/.36;return w>=1||w<0?0:Math.sin(w*6.2832)*(1-w)*a};
 // Entrée d'un boss : tout s'arrête, il arrive, prend la pose, son nom s'affiche. Toucher l'écran passe la scène
 function entree(im,a,b,c,d=2.1){
-  if(UI.sheet||VEI.on||document.hidden||GOD.run){banner(a,b,c);return}
+  // Une seule fois par boss, à sa découverte (demande d'Alan). Ensuite le combat démarre tout de suite, la ligne d'objectif suffit
+  if(!S.bossVus){S.bossVus=WORLDS.map((w,i)=>i).filter(i=>S.max>i*5+4).map(i=>'b_'+WORLDS[i].boss);if(S.max>WORLDS.length*5)WORLDS.forEach((w,i)=>{if(S.max>(i+WORLDS.length)*5+4)S.bossVus.push('b_'+w.boss+'_n')});for(let n=1;n<Math.min(S.raid,25);n++)S.bossVus.push('dg_'+dragonForm(n))}
+  const vus=S.bossVus;if(GOD.on)return;if(vus.includes(im)){if(G.mode==='pagode'||G.mode==='hunt')banner(a,b,c);return}
+  if(UI.sheet||VEI.on||document.hidden){banner(a,b,c);return}
+  vus.push(im);
   R.banner=null;R.intro={im,a:tr(a),b:tr(b),c,d,t:0};
 }
 const passe=()=>{const I=R.intro;if(!I)return false;if(I.t>.4)I.t=Math.max(I.t,I.d-.22);return true};

@@ -17,6 +17,7 @@ const loadLib=()=>window.supabase?Promise.resolve():new Promise((ok,ko)=>{const 
 async function rpc(f,a){const {data,error}=await NET.sb.rpc('panda_'+f,a);if(error)throw error;return data}
 
 async function startNet(){
+  if(box.get('ban'))suspendu();
   // Lien d'invitation : le code attend que le joueur ait choisi un nom
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
@@ -50,7 +51,8 @@ async function connect(guest){
     if(!session){NET.user=null;NET.state='off';box.set('compte',null);redrawNet();return false}
     NET.user=session.user;box.set('compte',1);
     const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
-    await syncSave();NET.board=await rpc('board');NET.state='ok';await addPending();await joinPending();loadTalks();
+    const env=await inbox();if(env&&env.ban){NET.state='erreur';return false}
+    await syncSave();NET.board=await rpc('board');NET.state='ok';await appliquer(env);await addPending();await joinPending();loadTalks();
   }catch(e){console.warn('Bamboo Brigade en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
@@ -95,7 +97,7 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks()}chatTick();ladderTick()};
+const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks()}inboxTick();chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
@@ -174,7 +176,7 @@ Object.assign(ACT,{
   const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Bamboo Brigade !');
   try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
  unfriend(i){const r=NET.board[+i];sfx('ui');modal('<h2>Retirer cet ami ?</h2><p>Vous ne verrez plus vos scores.</p>',[['Garder','g'],['Retirer','r',async()=>{try{await rpc('remove',{p_code:r.code});NET.board=await rpc('board')}catch(e){}redrawNet()}]])},
- async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);box.set('sync',null);redrawNet()},
+ async logout(){sfx('ui');await autoPush();await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null,adm:false});$('#b-admin').style.display='none';box.set('compte',null);box.set('sync',null);redrawNet()},
  forget(){modal('<h2>Supprimer mes données en ligne ?</h2><p>Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.</p>',[['Garder','g'],['Supprimer','r',async()=>{
   try{await rpc('forget');box.set('sync',null);await NET.sb.auth.signOut({scope:'local'}).catch(()=>{});Object.assign(NET,{state:'off',user:null,board:null});box.set('compte',null);toast('Données en ligne supprimées')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}]])}
 });

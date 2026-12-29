@@ -116,3 +116,11 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .nuit,.nuit body{background:#000}
 /* Les petits dragons, dans le panneau du château */
 .foes svg{width:calc(112*var(--k));height:calc(104*var(--k));flex:none}.foes .off svg{filter:brightness(0) opacity(.28)}
+/* Panneau du concepteur, messages de l'équipe, compte suspendu */
+.adm{display:block}.adm .nums{text-align:center}.adm .puces{display:flex;flex-wrap:wrap;gap:calc(8*var(--k));margin:calc(6*var(--k)) 0 calc(12*var(--k))}.adm .puces .btn{font-size:calc(23*var(--k));padding:calc(9*var(--k)) calc(15*var(--k)) calc(12*var(--k));margin:0}
+.cherche{display:flex;gap:calc(10*var(--k));align-items:center;margin-bottom:calc(10*var(--k))}.cherche .field{flex:1;min-width:0;margin:0}.field.libre{text-transform:none;text-align:left;font-size:max(16px,calc(27*var(--k)))}textarea.field{resize:none;display:block;line-height:1.25}
+.row.jo{width:100%;color:inherit;font:inherit;font-size:calc(23*var(--k));text-align:left;flex-wrap:wrap;gap:calc(4*var(--k)) calc(12*var(--k))}.row.jo.on{box-shadow:var(--rel),var(--omb),inset calc(8*var(--k)) 0 0 #35c26b}.jo>.dr{flex:none;text-align:right}.jo span,.tet span{display:block}.row.jo>.ets,.row.tet>.ets{flex:1 0 100%}.row.tet{flex-wrap:wrap}
+.eti{display:inline-block;font-style:normal;font-size:calc(19*var(--k));padding:calc(1*var(--k)) calc(10*var(--k));margin-right:calc(6*var(--k));border-radius:calc(10*var(--k));background:#6b7391;color:#fff}.eti.r{background:#b8382f}.eti.v{background:#7a5cc0}.eti.g{background:#4c8a2c}.eti.o{background:#b86a12}
+.pages{display:flex;align-items:center;justify-content:center;gap:calc(16*var(--k));margin:calc(10*var(--k)) 0}.adm .hist{text-align:left}.adm .hist b{font-weight:400}.adm .hist span{display:block;overflow-wrap:anywhere}.adm .stat{overflow-wrap:anywhere}.adm .both{display:flex}
+.amsg{font-size:calc(31*var(--k));line-height:1.3;overflow-wrap:anywhere;color:#8c2119}
+#ban{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:20px;background:#2a1610;touch-action:auto}#ban .box{max-height:100%;overflow:auto;text-align:center}#ban #banw{overflow-wrap:anywhere;font-size:calc(29*var(--k))}
