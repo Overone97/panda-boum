@@ -31,6 +31,12 @@ function pointer(){
   document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},stop);
   document.addEventListener('selectstart',e=>{if(!libre(e.target.nodeType===1?e.target:e.target.parentElement||document.body))e.preventDefault()});
   document.addEventListener('beforeinput',e=>{if(/^history/.test(e.inputType)&&!libre(e.target))e.preventDefault()});
+  // Le geste à trois doigts d'iOS ne passe pas par la page : aucune retenue ne l'arrête. Mais sa barre s'ouvre sur l'historique des textes tapés
+  // (pseudo, recherche, message). WebKit vide cet historique quand un cadre se ferme : on en ouvre un, vide, et on le ferme dès qu'un texte est fini
+  let saisi=true,vide=0;const oubli=f=>{if(!saisi&&!f||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))return;const c=document.createElement('iframe');c.style.display='none';document.body.append(c);c.remove();saisi=false;vide=performance.now()};
+  document.addEventListener('input',()=>{saisi=true},true);document.addEventListener('beforeinput',e=>{if(/^history/.test(e.inputType)){saisi=true;setTimeout(oubli,50)}},true);
+  document.addEventListener('focusout',()=>setTimeout(oubli,80));document.addEventListener('visibilitychange',()=>{if(!document.hidden)oubli(1)});oubli(1);
+  document.addEventListener('touchstart',e=>{if(e.touches.length>1&&performance.now()-vide>5000)oubli(1)},{passive:true});
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){

@@ -383,7 +383,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 /* Trois renaissances côte à côte */
 .ren{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(10*var(--k));margin-bottom:calc(14*var(--k))}.ren .card{font:inherit;color:inherit;gap:calc(4*var(--k));padding:calc(12*var(--k)) calc(6*var(--k));justify-content:flex-start;background:#f3e4ff}.ren b{font-weight:400;font-size:calc(25*var(--k));line-height:1.05;min-height:2.1em;display:grid;place-items:center}.ren i{font-style:normal;font-size:calc(54*var(--k));line-height:1;color:#6b3fc0}.ren span{display:flex;align-items:center;gap:calc(4*var(--k));font-size:calc(25*var(--k))}.ren small{font-size:calc(20*var(--k));line-height:1.1;margin-top:auto}.ren .ren1{background:#ffe08a}.ren .ren1 i{color:#c25a12}.ren .ren2{background:#ffc2d6}.ren .ren2 i{color:#c2185b}.ren .off{filter:saturate(.35);opacity:.75}
 .jours i{display:inline-block;width:calc(30*var(--k));height:calc(30*var(--k));border-radius:50%;margin:0 calc(5*var(--k));background:#d8c8a4}.jours i.on{background:#7a5cc0}
-</style><script>window.BUILD='a3b7d9772a'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='2d43d63820'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -416,7 +416,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.33';                                 // affichée en bas des réglages
+const VERSION='0.34';                                 // affichée en bas des réglages
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
@@ -4546,6 +4546,12 @@ function pointer(){
   document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},stop);
   document.addEventListener('selectstart',e=>{if(!libre(e.target.nodeType===1?e.target:e.target.parentElement||document.body))e.preventDefault()});
   document.addEventListener('beforeinput',e=>{if(/^history/.test(e.inputType)&&!libre(e.target))e.preventDefault()});
+  // Le geste à trois doigts d'iOS ne passe pas par la page : aucune retenue ne l'arrête. Mais sa barre s'ouvre sur l'historique des textes tapés
+  // (pseudo, recherche, message). WebKit vide cet historique quand un cadre se ferme : on en ouvre un, vide, et on le ferme dès qu'un texte est fini
+  let saisi=true,vide=0;const oubli=f=>{if(!saisi&&!f||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))return;const c=document.createElement('iframe');c.style.display='none';document.body.append(c);c.remove();saisi=false;vide=performance.now()};
+  document.addEventListener('input',()=>{saisi=true},true);document.addEventListener('beforeinput',e=>{if(/^history/.test(e.inputType)){saisi=true;setTimeout(oubli,50)}},true);
+  document.addEventListener('focusout',()=>setTimeout(oubli,80));document.addEventListener('visibilitychange',()=>{if(!document.hidden)oubli(1)});oubli(1);
+  document.addEventListener('touchstart',e=>{if(e.touches.length>1&&performance.now()-vide>5000)oubli(1)},{passive:true});
   document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 }
 function uiEvent(e){
