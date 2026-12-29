@@ -13,7 +13,6 @@ class JeuViewController: CAPBridgeViewController {
         JeuWebView(frame: frame, configuration: configuration)
     }
     override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
 }
 `);
 ed('Info.plist',s=>s.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/,'$1<string>UIInterfaceOrientationPortrait</string>$2').replace(/<dict>/,'<dict>\n\t<key>ITSAppUsesNonExemptEncryption</key><false/>\n\t<key>UIRequiresFullScreen</key><true/>'));
