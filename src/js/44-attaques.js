@@ -18,7 +18,7 @@ function atkStep(dt,b){
   for(const p of P)if(p.ko&&(p.ko.t-=dt)<=0)libre(p);
   if(a.b!==b){for(const p of P)p.ko=null;G.atk={st:'attend',t:ATKR.first,b};return}
   // Seul un joueur qui dirige sa bande esquive : sans lui, l'attaque suit le panda qu'elle vise
-  if(a.st==='vol'){if(G.steer)a.esq=true;else if(!a.esq)for(const m of a.pts){const q=pandaAt(m.p);m.u=q.u;m.v=q.v}}
+  if(a.st==='vol'){if(G.steer){a.esq=true;for(const m of a.pts)m.l=(m.l||0)+Math.hypot(m.p.vu,m.p.vv)*dt}else if(!a.esq)for(const m of a.pts){const q=pandaAt(m.p);m.u=q.u;m.v=q.v}}
   if((a.t-=dt)>0)return;
   const lv=b.lvl||EV.rank(G.evb,G.lvl),tour=Math.floor((lv-1)/24);
   if(a.st==='attend'){
@@ -30,7 +30,7 @@ function atkStep(dt,b){
   }else if(a.st==='vol'){
     const A=ATK[a.k];
     for(const m of a.pts){const q=pandaAt(m.p);if(!P.includes(m.p))continue;
-      if(A[2]!==9&&Math.hypot(q.u-m.u,q.v-m.v)>65){emit('dodge',{u:m.u,v:m.v});continue}
+      if(A[2]!==9&&a.esq&&(Math.hypot(q.u-m.u,q.v-m.v)>55||m.l>120)){emit('dodge',{u:m.u,v:m.v});continue}
       m.p.ko={k:a.k,t:A[1],d:A[1],n:A[3],at:G.time};m.p.vu=m.p.vv=0;m.p.beam=null;emit('pris',{p:m.p.i,k:a.k,u:q.u,v:q.v})}
     a.st='attend';a.t=ATKR.every;a.fin=G.time;
   }else{a.st='attend';a.t=ATKR.every}
