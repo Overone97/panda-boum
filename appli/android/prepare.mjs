@@ -9,3 +9,6 @@ C(S+'MainActivity.java',A+'src/main/java/io/github/overone97/bamboobrigade/MainA
 ed(A+'build.gradle',s=>s.replace(/versionCode 1\s+versionName "1.0"/,`versionCode ${process.env.GITHUB_RUN_NUMBER||1}\n        versionName "essai ${process.env.GITHUB_RUN_NUMBER||1}"`).replace('buildTypes {',`signingConfigs { essai { storeFile file('essai.p12'); storePassword 'essai-public'; keyAlias 'essai'; keyPassword 'essai-public' } }
     buildTypes {
         essai { initWith debug; debuggable false; applicationIdSuffix ".essai"; signingConfig signingConfigs.essai; matchingFallbacks = ['release'] }`));
+// Barres du téléphone : sombres et assorties au bois du jeu quand Android ne laisse pas la page passer dessous
+ed(res+'values/styles.xml',s=>s.replace(/(<style name="AppTheme.NoActionBar"[^>]*>)/,'$1\n        <item name="android:windowBackground">@color/fond</item>'));
+W(res+'values/fond.xml','<resources><color name="fond">#3a2418</color></resources>\n');
