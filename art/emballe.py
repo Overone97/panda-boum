@@ -20,8 +20,11 @@ def pas(n):
     for i,l in enumerate(L):I.paste(Image.fromarray(l[3][y0:y1,x0:x1]),(i%4*w,i//4*h))
     k=n+'_p';o=OUT+k+'.webp';I.save(o,quality=80,method=6,alpha_quality=85);q=b['w']/W;r=lambda v:round(v,1);return k,[r(b['x']+x0*q),r(b['y']+y0*q),r(w*q),r(h*q),hashlib.sha1(open(o,'rb').read()).hexdigest()[:6],N]
 if __name__=='__main__':
-    os.makedirs(OUT,exist_ok=True);F=[f for f in sorted(glob.glob(RAW+'*.json')) if OK.match(os.path.basename(f)) and not re.search(r'^(m|b|dg)_.*_\d+\.',os.path.basename(f)) and os.path.exists(f[:-5]+'.png')]
-    with Pool(3) as p:M=dict(p.map(un,F));M.update(p.map(pas,sorted({os.path.basename(f)[:-7] for q in('m','b','dg') for f in glob.glob(RAW+q+'_*_7.json') if q=='m' or os.path.exists(f[:-6]+'11.json')})))
+    os.makedirs(OUT,exist_ok=True);F=[f for f in sorted(glob.glob(RAW+'*.json')) if OK.match(os.path.basename(f)) and not re.search(r'^(m|b|dg|guide)_.*_\d+\.',os.path.basename(f)) and os.path.exists(f[:-5]+'.png')]
+    with Pool(3) as p:M=dict(p.map(un,F));M.update(p.map(pas,sorted({os.path.basename(f)[:-7] for q in('m','b','dg','guide') for f in glob.glob(RAW+q+'_*_7.json') if q=='m' or os.path.exists(f[:-6]+'11.json')})))
+    # Portrait de Pousse, une seule image
+    if os.path.exists(RAW+'guide_salut_11.json'):
+        k,b,W,A,(x0,x1,y0,y1)=net(RAW+'guide_salut_0.json');I=Image.fromarray(A[y0:y1,x0:x1]);q=b['w']/W;o=OUT+'guide_pic.webp';I.save(o,quality=84,method=6,alpha_quality=88);r=lambda v:round(v,1);M['guide_pic']=[r(b['x']+x0*q),r(b['y']+y0*q),r((x1-x0)*q),r((y1-y0)*q),hashlib.sha1(open(o,'rb').read()).hexdigest()[:6]]
     for f in sorted(glob.glob(RAW+'sol?.png'))+[RAW+'etabli.png']:
         if not os.path.exists(f):continue
         k=os.path.basename(f)[:-4];o=OUT+k+'.webp';Image.open(f).convert('RGB').save(o,quality=80,method=6);h=hashlib.sha1(open(o,'rb').read()).hexdigest()[:6]

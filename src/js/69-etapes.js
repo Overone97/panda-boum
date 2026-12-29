@@ -32,7 +32,7 @@ function news(){
     if(!n[4]){S.open.push(n[0]);continue}
     if(G.mode!=='stage'||isBoss()||UI.sheet||G.steer||$('#modal').classList.contains('on')||!$('#hud').childElementCount||$('#boot'))break;
     S.open.push(n[0]);save();sfx('win');
-    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']]);break;
+    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}${gOn()?pousseImg(.9):''}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']]);break;
   }
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){

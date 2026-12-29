@@ -13,7 +13,7 @@ async function wake(){
 function startVeille(){
   if(VEI.on||G.mode!=='stage'||parti)return;
   if(UI.sheet)closeSheet();showGroup(null);G.steer=null;
-  Object.assign(VEI,{on:true,at:Date.now(),last:performance.now(),from:S.max,cut:S.cut,got:{gold:0,jade:0,seal:0},title:document.title,rest:0,slow:0});
+  deja('veille');Object.assign(VEI,{on:true,at:Date.now(),last:performance.now(),from:S.max,cut:S.cut,got:{gold:0,jade:0,seal:0},title:document.title,rest:0,slow:0});
   document.title=tr('Veille');$('#veille').className='on';document.documentElement.classList.add('nuit');
   if(A.ctx)A.ctx.suspend().catch(()=>{});
   $('#veille span').textContent=tr('Glisse le doigt pour revenir');veilleText();wake();clearInterval(VEI.timer);VEI.timer=setInterval(veilleTick,250);
