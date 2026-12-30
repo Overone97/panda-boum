@@ -100,10 +100,10 @@ async function frappe(){
   try{
     if(!S.eq.some(Boolean)){sfx('no');toast(GMSG.equipe);return}
     if(!await push())await syncSave();const r=await rpc('titan_go');if(r.no){sfx('no');toast(GMSG[r.no]);loadGuild();return}
-    w.used=r.try;w.best=r.best;closeSheet();toast('Le Titan se réveille…');pret(TOUT_TITAN,()=>{deja('titan');startTitan(w);hud(true)});
+    w.used=r.try;w.best=r.best;closeSheet();toast('Le Titan se réveille…');if(A.ctx&&S.opt.mus)loadMus('antre');pret(TOUT_TITAN,()=>{deja('titan');startTitan(w);hud(true)});
   }catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}finally{frappe.on=false}
 }
-function essaiTitan(){sfx('ui');if(!S.eq.some(Boolean)){toast(GMSG.equipe);return}closeSheet();toast('Le Titan se réveille…');pret(TOUT_TITAN,()=>{deja('titan');startTitan();hud(true)})}
+function essaiTitan(){sfx('ui');if(!S.eq.some(Boolean)){toast(GMSG.equipe);return}closeSheet();toast('Le Titan se réveille…');if(A.ctx&&S.opt.mus)loadMus('antre');pret(TOUT_TITAN,()=>{deja('titan');startTitan();hud(true)})}
 const versGuilde=()=>{startStage();hud(true);UI.ftab=2;openSheet('rang')};
 async function titanOver(o){
   const w=o.w,s=o.stats,bilan=`<div class="tbil"><span><b>${s.rune}</b>Runes</span><span><b>${s.esquive}</b>Esquives</span><span><b>${s.boule}</b>Boules cassées</span><span><b>×${vir((1+o.elan/TITAN.elan).toFixed(1))}</b>Élan max</span></div>`;S.titN=(S.titN||0)+1;if(!o.stop){passXp(PASS.arena);daily('arena')}save();

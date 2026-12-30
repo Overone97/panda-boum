@@ -15,7 +15,7 @@ function audioOn(){
 }
 // Forme à rappels : la seule que connaissent les vieux Safari
 const decode=b=>new Promise((ok,ko)=>A.ctx.decodeAudioData(b,ok,ko));
-function volumes(){if(!A.ctx)return;A.sfx.gain.value=S.opt.snd?.8:0;A.mus.gain.value=S.opt.mus?.6:0}
+function volumes(){if(!A.ctx)return;A.mus.gain.cancelScheduledValues(0);A.sfx.gain.value=S.opt.snd?.8:0;A.mus.gain.value=S.opt.mus?.6:0}
 // Joue un fichier : volume, vitesse (1 = normale), retard en secondes
 function hear(n,v=1,rate=1,at=0){
   const b=A.buf[n];if(!b)return;const c=A.ctx,s=c.createBufferSource(),g=c.createGain();
@@ -54,6 +54,9 @@ function sfx(k,o){
     case 'ally':hear('drone',.22,1.3);hear('j_arrive',.4,1.05,.35);break;
     case 'parry':hear('metal',.28,.85*r);hear('bois4',.4,.8);break;
     case 'stun':hear('ressort',.25,.8);break;
+    // La voix du Titan : 0 grogne, 1 s'énerve, 2 hurle. La musique s'efface un instant derrière lui
+    case 'hurle':if(t<(A.hu||0)&&!(o>(A.ho||0)))break;A.hu=t+[1,1.5,2.4][o];A.ho=o;hear(['grogne','hurle2','hurle1'][o],[.6,.85,.95][o],rand(.95,1.03));
+      if(S.opt.mus){const g=A.mus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.6*(o?.3:.55),t,.06);g.setTargetAtTime(.6,t+[.8,1.4,2.3][o],.35)}break;
     // Attaques des boss : un son grave qui monte, puis un son propre à chaque matière
     case 'charge':hear('gong1',.32,.62);hear('rugit',.34,.72,.1);hear('magie',.2,.55,.5);break;
     case 'lance':hear('rugit',.42,1.12);hear('fusee',.2,.7);break;
@@ -67,7 +70,7 @@ function sfx(k,o){
 }
 // Durée exacte de chaque boucle. Le fichier déborde de 0,1 s des deux côtés : la reprise tombe au milieu du son
 const MUS=/*@@MUS@@*/{};
-const track=()=>G.duel||G.mode==='titan'||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['aventure','clairiere','voyage'][wi()%3];
+const track=()=>G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['aventure','clairiere','voyage'][wi()%3];
 function loadMus(n){
   if(A.mbuf[n]!==undefined||location.protocol==='file:')return;A.mbuf[n]=null;
   fetch('mus/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(b=>{A.mbuf[n]=b}).catch(()=>{setTimeout(()=>{delete A.mbuf[n]},30000)});

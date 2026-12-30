@@ -41,7 +41,7 @@ function titanHumeur(T,b){
   const H=T.hum=T.hum||{souffle:0,look:0,vers:0,rage:0,cri:0,criT:0,abat:0,haut:0,leve:0,impat:3,vap:1.5},d=Math.min(.05,R.dt),v=k=>Math.min(1,d*k),a=G.atk,son=a&&a.st==='sonne';
   const fin=G.over?0:G.timer<8?.25:0,rage=Math.min(1,T.p/6*.8+fin);H.rage+=(rage-H.rage)*v(1.5);
   H.souffle+=d*(2.1+2.4*H.rage);H.look+=((son||!G.mid?0:clamp((G.mid.u-G.cu)/260,-1,1))-H.look)*v(3.5);
-  if(!H.vu&&G.time-b.born>.95){H.vu=true;H.criT=1.15;sfx('charge',1)}
+  if(!H.vu&&G.time-b.born>.95){H.vu=true;H.criT=2.1;sfx('hurle',2)}
   H.criT-=d;H.cri+=((H.criT>0&&!son?1:0)-H.cri)*v(H.criT>0?11:5);H.abat+=(0-H.abat)*v(5);
   const p=T.poings.find(p=>p.st==='leve'),e=p?1-p.t/p.d:0;if(p)H.leve=p.s;H.haut+=((p&&e<.86?doux(e*1.7):0)-H.haut)*v(p?9:14);H.vers+=((p?(e<.86?-.6:1)*p.s:0)-H.vers)*v(e>.86?16:5);
   // Le rugissement part de la bouche, en anneaux
@@ -97,9 +97,9 @@ function titanFx(e){
     case 'titan':banner('Le Titan des Guildes','Faiblesse : '+TFAIBLE[G.ti.w.weak].map(t=>WTYPES[t].f).join(', '),'#ffd257');sfx('boss');return true;
     case 'rune':sfx('ui');return true;
     case 'runeOk':burst(x,y,24,e.gros?['#ffb02e','#fff0b0']:['#35c9a0','#c9ffe9','#ffffff'],560,{s:9});part({k:'ring',x,y,s:150,c:e.gros?'#ffe08a':'#c9ffe9',life:.35,w:14});sfx('jade');return true;
-    case 'leve':if(e.moitie&&G.ti.hum)G.ti.hum.criT=.55;sfx('charge',e.moitie?1:2);return true;
-    case 'ecrase':if(G.ti.hum){G.ti.hum.abat=e.moitie?1:.6;if(e.n)G.ti.hum.criT=.8}if(e.moitie){for(let i=0;i<14;i++)puff(x+rand(-170,170),y+rand(-150,150),40,'#8d82a8',.9);part({k:'ring',x,y,s:520,c:'#ffb27a',life:.5,w:22})}burst(x,y-10,34,['#8a97a8','#66718a','#cfc4ff','#e8a838'],760,{s:12,life:.8});for(let i=0;i<9;i++)puff(x+rand(-150,150),y+rand(-20,30),34,'#8d82a8',.8);for(let i=0;i<2;i++)part({k:'ring',x,y,s:230+i*120,c:i?'#ffd9a0':'#fff',life:.35+i*.12,w:16});sfx('boom',9);sfx('stun');return true;
-    case 'piece':{const [,n]=TPIECES.find(p=>p[0]===e.k),P=TCHUTE[e.k];if(G.ti.hum)G.ti.hum.criT=1.1;burst(X+P[0],Y+P[1],46,['#ffd873','#e8a838','#fff6d8','#66718a'],820,{s:12,life:1});part({k:'ring',x:X+P[0],y:Y+P[1],s:260,c:'#ffe08a',life:.5,w:20});banner(n+(/^[ÉC]/.test(n)?' brisée !':' brisé !'),G.ti.w.trial?'En vraie chasse : un cadeau pour toute la guilde':'Un cadeau pour toute la guilde !','#ffd257');sfx('contre',0);sfx('win');return true}
+    case 'leve':if(e.moitie&&G.ti.hum)G.ti.hum.criT=.55;sfx('charge');sfx('hurle',0);return true;
+    case 'ecrase':if(G.ti.hum){G.ti.hum.abat=e.moitie?1:.6;if(e.n){G.ti.hum.criT=.8;sfx('hurle',0)}}if(e.moitie){for(let i=0;i<14;i++)puff(x+rand(-170,170),y+rand(-150,150),40,'#8d82a8',.9);part({k:'ring',x,y,s:520,c:'#ffb27a',life:.5,w:22})}burst(x,y-10,34,['#8a97a8','#66718a','#cfc4ff','#e8a838'],760,{s:12,life:.8});for(let i=0;i<9;i++)puff(x+rand(-150,150),y+rand(-20,30),34,'#8d82a8',.8);for(let i=0;i<2;i++)part({k:'ring',x,y,s:230+i*120,c:i?'#ffd9a0':'#fff',life:.35+i*.12,w:16});sfx('boom',9);sfx('stun');return true;
+    case 'piece':{const [,n]=TPIECES.find(p=>p[0]===e.k),P=TCHUTE[e.k];if(G.ti.hum)G.ti.hum.criT=e.n===6?2.1:1.4;sfx('hurle',e.n===6?2:1);burst(X+P[0],Y+P[1],46,['#ffd873','#e8a838','#fff6d8','#66718a'],820,{s:12,life:1});part({k:'ring',x:X+P[0],y:Y+P[1],s:260,c:'#ffe08a',life:.5,w:20});banner(n+(/^[ÉC]/.test(n)?' brisée !':' brisé !'),G.ti.w.trial?'En vraie chasse : un cadeau pour toute la guilde':'Un cadeau pour toute la guilde !','#ffd257');sfx('contre',0);sfx('win');return true}
     case 'titanFin':sfx('win');startDance();return true;
   }
   return false;

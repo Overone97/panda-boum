@@ -9,6 +9,7 @@ Licence relue sur chaque page le 27 décembre 2026. Adresse : `https://opengamea
 - voyage : `medieval-the-bards-tale`, RandomMind
 - action : `krakatoa`, Kistol
 - combat : `determined-pursuit-epic-orchestra-loop`, Emma_MA
+- antre (Titan des Guildes) : `stupid-epic`, iamoneabe
 - boss : `cinematic-percussion-loop`, Marwan Antonios
 - pagode : `the-forest-of-no-memory`, Tsorthan Grove
 
@@ -16,5 +17,6 @@ Licence relue sur chaque page le 27 décembre 2026. Adresse : `https://opengamea
 - Kenney : `85-short-music-jingles`, `interface-sounds`, `54-casino-sound-effects-cards-dice-chips`, `50-rpg-sound-effects`, `sci-fi-sounds`
 - rubberduck : `100-cc0-sfx`, `100-cc0-metal-and-wood-sfx`, `75-cc0-breaking-falling-hit-sfx`, `80-cc0-rpg-sfx`, `25-cc0-bang-firework-sfx`
 - qubodup : `swish-bamboo-stick-weapon-swhoshes` (vrais bâtons de bambou) ; cogitollc : `pop-sounds`
+- Voix du Titan (`hurle1`, `hurle2`, `grogne`) : `big-scary-troll-sounds`, Darsycho, et `cc0-deep-monster-roar`, trazzz123 ; mélangés et ralentis par `tools/sons-titan.py`. Licences relues le 30 décembre 2026.
 
-Le fichier choisi pour chaque son est dans `tools/sons.py`.
+Le fichier choisi pour chaque son est dans `tools/sons.py` et `tools/sons-titan.py`.
