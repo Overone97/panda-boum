@@ -435,7 +435,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
 .tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}
 .tpic{position:relative;aspect-ratio:104/86;margin:0 auto calc(12*var(--k));border-radius:calc(26*var(--k));border:calc(3*var(--k)) solid var(--ed);overflow:hidden;background:#2b1f45 center 34%/118% url(pate/salle.webp?v=3d99a1)}
-</style><script>window.BUILD='0344811acd'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='b6b33e3465'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -473,7 +473,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.55.1';                                 // affichée en bas des réglages
+const VERSION='0.55.2';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -2147,15 +2147,16 @@ function moveSquad(dt){
   if(G.mode==='titan'){G.cam=G.cu-MIDU;G.cv=0}else if(G.round){
     const e=G.mode==='hunt'?0:Math.max(0,G.rad-210);
     vise('cam',G.cu-MIDU+clamp(m.u-G.cu,-e,e)*.9,dt);vise('cv',clamp(m.v,-e,e)*.9,dt);
-  }else vise('cam',m.u+22,dt);
+  }else vise('cam',m.u+22,dt,1);
 }
-// La caméra attend que la bande s'éloigne vraiment, puis part, freine et s'arrête net. Elle ne traîne jamais au ralenti :
-// un décor qui rampe d'un point à la fois donne l'impression de trembler
-function vise(k,w,dt){
-  const c=G.vis[k]=G.vis[k]||{to:G[k],v:0};if(Math.abs(c.at-G[k])>.01){c.to=G[k];c.v=0}
-  const e=w-c.to;if(Math.abs(e)>46)c.to=w-Math.sign(e)*30;
-  const d=c.to-G[k],l=Math.abs(d),but=Math.sign(d)*Math.sqrt(2*230*l)*.92,A=620*dt;
-  c.v+=clamp(but-c.v,-A,A);if(l<.25&&Math.abs(c.v)<24){G[k]=c.to;c.v=0}else G[k]+=c.v*dt;c.at=G[k];
+// La caméra glisse comme sur un rail : elle part, accélère et s'arrête toujours en douceur, sans à-coup d'une étape à l'autre.
+// Sur le chemin (avant = 1), elle ne revient en arrière que si la bande recule franchement
+function vise(k,w,dt,avant){
+  const c=G.vis[k]=G.vis[k]||{to:G[k],v:0},O=1.9;if(Math.abs(c.at-G[k])>.01){c.to=G[k];c.v=0}
+  if(w>c.to+14)c.to=w-14;else if(w<c.to-(avant?150:14))c.to=w+(avant?150:14);
+  const d=c.to-G[k];c.v+=(d*O*O-2*O*c.v)*dt;
+  // Presque arrivée : elle s'arrête là, au lieu de ramper d'un point à la fois
+  if(Math.abs(c.v)<3&&Math.abs(d)<4)c.v=0;else G[k]+=c.v*dt;c.at=G[k];
 }
 const inRange=t=>t.cache?false:t.titan?true:G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
 function target(p){
@@ -2274,8 +2275,7 @@ function step(dt){
   if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
-  // Un bambou touché ploie une seule fois, en douceur, et se redresse quand les tirs cessent : il ne sursaute jamais à chaque balle
-  for(const t of G.trees){t.shake=Math.max(0,t.shake-dt*2.6);t.pli=(t.pli||0)+((t.shake>0?1:0)-(t.pli||0))*Math.min(1,dt*5)}
+  for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);
   G.trees=G.trees.filter(t=>t.hp>0||G.time-t.dead<.5);
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);
@@ -2772,6 +2772,12 @@ function moteurGL(cv,force){
       v(ax,ay,u,t,k);v(bx,by,u2,t,k);v(dx,dy,u,t2,k);v(dx,dy,u,t2,k);v(bx,by,u2,t,k);v(ex,ey,u2,t2,k);
     },
     fillRect(x,y,w,h){lot(null);const k=encre(o2.fillStyle),X2=x+w,Y2=y+h;tri(X(x,y),Y(x,y),X(X2,y),Y(X2,y),X(x,Y2),Y(x,Y2),k);tri(X(x,Y2),Y(x,Y2),X(X2,y),Y(X2,y),X(X2,Y2),Y(X2,Y2),k)},
+    // Une image qui se répète sans raccord en largeur : de x0 à x1, période w
+    bande(i,x0,x1,y,h,w){
+      if(!i||!i.width||perdu)return;const t=texDe(i);if(t.rep!==w){t.rep=w;g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT)}
+      const k=0xffffffff,Y2=y+h,a=x0/w,b=x1/w,p=[X(x0,y),Y(x0,y)],q=[X(x1,y),Y(x1,y)],r=[X(x0,Y2),Y(x0,Y2)],s=[X(x1,Y2),Y(x1,Y2)];lot(t);
+      v(...p,a,0,k);v(...q,b,0,k);v(...r,a,1,k);v(...r,a,1,k);v(...q,b,0,k);v(...s,b,1,k);
+    },
     // Couleur du fond : la puce graphique commence l'image par là, sans rien repeindre par-dessus
     aplat(c){fond=lis(c)},
     beginPath(){P=[];cur=null},closePath(){if(cur){cur.z=true;cur=null}},
@@ -3035,11 +3041,8 @@ function vider(){if(cx.oublie)for(const k in R.sp)cx.oublie(R.sp[k].c);R.sp={}}
 const garde=c=>{if(!cx.garde)return c;try{return cx.garde(c)}catch(e){setTimeout(()=>{if(cx.gl){moteur('2d');resize()}});return c}};
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
-// px, py : sans puce graphique, tout l'écran se cale sur un point entier, sol et bambous ensemble (cale)
-let px=0,py=0;
-const toX=u=>(u-G.cam)*VX+OX+px;
-const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv+py;
-function cale(){px=py=0;if(cx.gl)return;const q=R.k*R.dpr*Z,x=toX(0)*q,y=toY(0,0)*q;px=(Math.round(x)-x)/q;py=(Math.round(y)-y)/q}
+const toX=u=>(u-G.cam)*VX+OX;
+const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv;
 const fromXY=(x,y)=>{const u=(x/Z-OX)/VX+G.cam;return {u,v:y/Z-R.cy+(u-G.cam)*VY+G.cv}};
 
 // Une image SVG est convertie une seule fois en petit canvas
@@ -3112,18 +3115,22 @@ function pace(ms){
 }
 const PAS=1200,PLAIN=['#6f9045','#5a5090','#c9d9e6','#c6a771','#73393e','#4f4a74','#2d2140','#4f7f78','#f0dcae','#f3dbe8'];
 const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
-// Le couloir : une bande modelée qui se répète. L'image est droite : elle est penchée une seule fois, à la taille exacte de l'écran,
-// puis posée telle quelle. La pencher à chaque image coûtait la moitié du temps de dessin
+// Le couloir : une bande modelée qui se répète sans fin. La puce graphique la pose d'un seul morceau, sans raccord (bande).
+// Sans elle, l'image est penchée une seule fois, à la taille de l'écran, avec un peu du morceau suivant au bout : deux morceaux se
+// chevauchent sur le même dessin. Sol et bambous suivent la caméra au même point près, jamais arrondis chacun de son côté : sinon ils
+// glissent l'un sur l'autre et le décor tremblote comme des pages mal collées
+const SUR=6;
 function penche(s){
-  const q=R.k*R.dpr*Z,m=s.penche;if(m&&m.q===q)return m;const [,y,w,h]=s.vb,dy=PAS*VY,c=m?m.c:document.createElement('canvas');
-  c.width=Math.ceil(PAS*VX*q)+1;c.height=Math.ceil((h+dy)*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q);g.drawImage(s.c,0,y,w+2/q,h);return s.penche={c,q,top:(y-dy)*q};
+  const q=R.k*R.dpr*Z,m=s.penche;if(m&&m.q===q)return m;const [,y,w,h]=s.vb,dy=PAS*VY,l=PAS*VX,c=m?m.c:document.createElement('canvas');
+  c.width=Math.ceil(l*q)+SUR;c.height=Math.ceil((h+dy)*q)+SUR;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q+SUR);g.drawImage(s.c,l,y,w,h);g.drawImage(s.c,0,y,w+.5/q,h);return s.penche={c,q,top:(y-dy)*q-SUR};
 }
 function ground(i){
   const s=pate('sol'+i);if(cx.aplat)cx.aplat(PLAIN[i]);else{cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)}if(!s)return;
-  if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb;cx.save();for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){cx.setTransform(q,-VY/VX*q,0,q,toX(n*PAS)*q,toY(n*PAS,0)*q);cx.drawImage(s.c,0,y,w+2/q,h)}cx.restore();return}
+  const n0=Math.floor((G.cam-OX/VX)/PAS);
+  if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb,x=toX(n0*PAS);cx.save();cx.setTransform(q,-VY/VX*q,0,q,x*q,toY(n0*PAS,0)*q);cx.bande(s.c,-x,WW-x,y,h,w);cx.restore();return}
   const m=penche(s),q=m.q;
   cx.save();cx.setTransform(1,0,0,1,0,0);
-  for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){const X=Math.round(toX(n*PAS)*q),Y=Math.round(toY(n*PAS,0)*q+m.top),x0=Math.max(0,-X),y0=Math.max(0,-Y),w=Math.min(m.c.width-x0,cv.width-X-x0),h=Math.min(m.c.height-y0,cv.height-Y-y0);if(w>0&&h>0)cx.drawImage(m.c,x0,y0,w,h,X+x0,Y+y0,w,h)}
+  for(let n=n0;toX(n*PAS)<WW;n++)cx.drawImage(m.c,toX(n*PAS)*q,toY(n*PAS,0)*q+m.top);
   cx.restore();
 }
 // Arène, château, guerre, Pagode : une galette ronde posée sur l'établi
@@ -3226,7 +3233,7 @@ function render(dt){
   R.rate=fini?0:(R.rate||0)+1;if(R.rate>60&&cx.gl){R.rate=0;moteur('2d');resize()}
 }
 function scene(dt){
-  R.dt=dt;cale();R.dance=Math.max(0,(R.dance||0)-dt);
+  R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
@@ -3281,7 +3288,7 @@ function drawTree(t,i){
     if(s){const e=s.vb[5]?0:1,z=H/-PATE['b_'+t.foe][1];drawBoss(s,G.time*.8,x+Math.sin(m)*5*e,y-b*9*e,-z*f*(1+q*e+mou(t,.07)),z*(1-q*e-mou(t,.07)),Math.sin(m)*.055*e)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
-  const pl=t.pli||0;draw(s,x,y,z*(pop+pl*.02),z*(pop-pl*.025),t.rock?0:Math.sin(G.time*1.1+t.u)*.012+pl*.05);
+  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
   if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
 }
 // De quel côté du centre il se trouve : il ne se retourne qu'une fois franchement passé, sinon un zigzag le ferait pivoter sans cesse

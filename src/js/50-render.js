@@ -16,11 +16,8 @@ function vider(){if(cx.oublie)for(const k in R.sp)cx.oublie(R.sp[k].c);R.sp={}}
 const garde=c=>{if(!cx.garde)return c;try{return cx.garde(c)}catch(e){setTimeout(()=>{if(cx.gl){moteur('2d');resize()}});return c}};
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
-// px, py : sans puce graphique, tout l'écran se cale sur un point entier, sol et bambous ensemble (cale)
-let px=0,py=0;
-const toX=u=>(u-G.cam)*VX+OX+px;
-const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv+py;
-function cale(){px=py=0;if(cx.gl)return;const q=R.k*R.dpr*Z,x=toX(0)*q,y=toY(0,0)*q;px=(Math.round(x)-x)/q;py=(Math.round(y)-y)/q}
+const toX=u=>(u-G.cam)*VX+OX;
+const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv;
 const fromXY=(x,y)=>{const u=(x/Z-OX)/VX+G.cam;return {u,v:y/Z-R.cy+(u-G.cam)*VY+G.cv}};
 
 // Une image SVG est convertie une seule fois en petit canvas
@@ -93,18 +90,22 @@ function pace(ms){
 }
 const PAS=1200,PLAIN=['#6f9045','#5a5090','#c9d9e6','#c6a771','#73393e','#4f4a74','#2d2140','#4f7f78','#f0dcae','#f3dbe8'];
 const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
-// Le couloir : une bande modelée qui se répète. L'image est droite : elle est penchée une seule fois, à la taille exacte de l'écran,
-// puis posée telle quelle. La pencher à chaque image coûtait la moitié du temps de dessin
+// Le couloir : une bande modelée qui se répète sans fin. La puce graphique la pose d'un seul morceau, sans raccord (bande).
+// Sans elle, l'image est penchée une seule fois, à la taille de l'écran, avec un peu du morceau suivant au bout : deux morceaux se
+// chevauchent sur le même dessin. Sol et bambous suivent la caméra au même point près, jamais arrondis chacun de son côté : sinon ils
+// glissent l'un sur l'autre et le décor tremblote comme des pages mal collées
+const SUR=6;
 function penche(s){
-  const q=R.k*R.dpr*Z,m=s.penche;if(m&&m.q===q)return m;const [,y,w,h]=s.vb,dy=PAS*VY,c=m?m.c:document.createElement('canvas');
-  c.width=Math.ceil(PAS*VX*q)+1;c.height=Math.ceil((h+dy)*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q);g.drawImage(s.c,0,y,w+2/q,h);return s.penche={c,q,top:(y-dy)*q};
+  const q=R.k*R.dpr*Z,m=s.penche;if(m&&m.q===q)return m;const [,y,w,h]=s.vb,dy=PAS*VY,l=PAS*VX,c=m?m.c:document.createElement('canvas');
+  c.width=Math.ceil(l*q)+SUR;c.height=Math.ceil((h+dy)*q)+SUR;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.setTransform(q,-VY/VX*q,0,q,0,(dy-y)*q+SUR);g.drawImage(s.c,l,y,w,h);g.drawImage(s.c,0,y,w+.5/q,h);return s.penche={c,q,top:(y-dy)*q-SUR};
 }
 function ground(i){
   const s=pate('sol'+i);if(cx.aplat)cx.aplat(PLAIN[i]);else{cx.fillStyle=PLAIN[i];cx.fillRect(0,0,WW,R.WH)}if(!s)return;
-  if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb;cx.save();for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){cx.setTransform(q,-VY/VX*q,0,q,toX(n*PAS)*q,toY(n*PAS,0)*q);cx.drawImage(s.c,0,y,w+2/q,h)}cx.restore();return}
+  const n0=Math.floor((G.cam-OX/VX)/PAS);
+  if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb,x=toX(n0*PAS);cx.save();cx.setTransform(q,-VY/VX*q,0,q,x*q,toY(n0*PAS,0)*q);cx.bande(s.c,-x,WW-x,y,h,w);cx.restore();return}
   const m=penche(s),q=m.q;
   cx.save();cx.setTransform(1,0,0,1,0,0);
-  for(let n=Math.floor((G.cam-OX/VX)/PAS);toX(n*PAS)<WW;n++){const X=Math.round(toX(n*PAS)*q),Y=Math.round(toY(n*PAS,0)*q+m.top),x0=Math.max(0,-X),y0=Math.max(0,-Y),w=Math.min(m.c.width-x0,cv.width-X-x0),h=Math.min(m.c.height-y0,cv.height-Y-y0);if(w>0&&h>0)cx.drawImage(m.c,x0,y0,w,h,X+x0,Y+y0,w,h)}
+  for(let n=n0;toX(n*PAS)<WW;n++)cx.drawImage(m.c,toX(n*PAS)*q,toY(n*PAS,0)*q+m.top);
   cx.restore();
 }
 // Arène, château, guerre, Pagode : une galette ronde posée sur l'établi
@@ -207,7 +208,7 @@ function render(dt){
   R.rate=fini?0:(R.rate||0)+1;if(R.rate>60&&cx.gl){R.rate=0;moteur('2d');resize()}
 }
 function scene(dt){
-  R.dt=dt;cale();R.dance=Math.max(0,(R.dance||0)-dt);
+  R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
@@ -262,7 +263,7 @@ function drawTree(t,i){
     if(s){const e=s.vb[5]?0:1,z=H/-PATE['b_'+t.foe][1];drawBoss(s,G.time*.8,x+Math.sin(m)*5*e,y-b*9*e,-z*f*(1+q*e+mou(t,.07)),z*(1-q*e-mou(t,.07)),Math.sin(m)*.055*e)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
-  const pl=t.pli||0;draw(s,x,y,z*(pop+pl*.02),z*(pop-pl*.025),t.rock?0:Math.sin(G.time*1.1+t.u)*.012+pl*.05);
+  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
   if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
 }
 // De quel côté du centre il se trouve : il ne se retourne qu'une fois franchement passé, sinon un zigzag le ferait pivoter sans cesse

@@ -74,6 +74,12 @@ function moteurGL(cv,force){
       v(ax,ay,u,t,k);v(bx,by,u2,t,k);v(dx,dy,u,t2,k);v(dx,dy,u,t2,k);v(bx,by,u2,t,k);v(ex,ey,u2,t2,k);
     },
     fillRect(x,y,w,h){lot(null);const k=encre(o2.fillStyle),X2=x+w,Y2=y+h;tri(X(x,y),Y(x,y),X(X2,y),Y(X2,y),X(x,Y2),Y(x,Y2),k);tri(X(x,Y2),Y(x,Y2),X(X2,y),Y(X2,y),X(X2,Y2),Y(X2,Y2),k)},
+    // Une image qui se répète sans raccord en largeur : de x0 à x1, période w
+    bande(i,x0,x1,y,h,w){
+      if(!i||!i.width||perdu)return;const t=texDe(i);if(t.rep!==w){t.rep=w;g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT)}
+      const k=0xffffffff,Y2=y+h,a=x0/w,b=x1/w,p=[X(x0,y),Y(x0,y)],q=[X(x1,y),Y(x1,y)],r=[X(x0,Y2),Y(x0,Y2)],s=[X(x1,Y2),Y(x1,Y2)];lot(t);
+      v(...p,a,0,k);v(...q,b,0,k);v(...r,a,1,k);v(...r,a,1,k);v(...q,b,0,k);v(...s,b,1,k);
+    },
     // Couleur du fond : la puce graphique commence l'image par là, sans rien repeindre par-dessus
     aplat(c){fond=lis(c)},
     beginPath(){P=[];cur=null},closePath(){if(cur){cur.z=true;cur=null}},
