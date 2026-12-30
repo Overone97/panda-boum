@@ -107,7 +107,12 @@ function ground(i){
   if(cx.gl){const q=R.k*R.dpr*Z,[,y,w,h]=s.vb,x=toX(n0*PAS);cx.save();cx.setTransform(q,-VY/VX*q,0,q,x*q,toY(n0*PAS,0)*q);cx.bande(s.c,-x,WW-x,y,h,w);cx.restore();return}
   const m=penche(s),q=m.q;
   cx.save();cx.setTransform(1,0,0,1,0,0);
-  for(let n=n0;toX(n*PAS)<WW;n++)cx.drawImage(m.c,toX(n*PAS)*q,toY(n*PAS,0)*q+m.top);
+  // Safari arrondit au point entier la place donnée à drawImage, jamais celle donnée à translate : passée à drawImage, chaque morceau
+  // avançait par sauts, et pas en même temps que son voisin (vidéo d'Alan, 30 décembre 2026). Un seul translate les porte donc tous,
+  // et l'écart entre deux morceaux est un nombre entier qui ne change jamais
+  const L=n=>Math.round(n*PAS*VX*q),M=n=>Math.round(-n*PAS*VY*q);
+  cx.translate(toX(n0*PAS)*q-n0*PAS*VX*q+L(n0),toY(n0*PAS,0)*q+n0*PAS*VY*q+M(n0));
+  for(let n=n0;toX(n*PAS)<WW;n++)cx.drawImage(m.c,L(n)-L(n0),M(n)-M(n0)+Math.round(m.top));
   cx.restore();
 }
 // Arène, château, guerre, Pagode : une galette ronde posée sur l'établi

@@ -295,3 +295,13 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .cpal span{height:calc(170*var(--k));display:flex;align-items:flex-end}.cpal img{max-width:100%;max-height:100%}
 .cpal div:not(.ok) img{filter:grayscale(.8) brightness(.75);opacity:.75}
 @media (prefers-reduced-motion:reduce){.crays{animation:none}}
+/* Ouverture */
+#ouv{position:absolute;inset:0;z-index:70;will-change:transform;touch-action:manipulation}
+#ouv canvas{position:absolute;inset:0;width:100%;height:100%}
+.obas{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 5.5%);display:flex;flex-direction:column;align-items:center;gap:calc(16*var(--k));opacity:0;transform:translateY(calc(40*var(--k)));pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.2,1.3,.4,1)}
+.obas.la{opacity:1;transform:none;pointer-events:auto}
+.obas .btn{min-width:62%;font-size:calc(40*var(--k));padding:calc(20*var(--k)) calc(30*var(--k));margin:0}
+.obas .play{font-size:calc(58*var(--k))}
+.obas p{margin:0;font-size:calc(31*var(--k));color:#fff;-webkit-text-stroke:calc(8*var(--k)) #3a2114;paint-order:stroke fill;text-align:center}
+.opasse{position:absolute;right:calc(20*var(--k));top:calc(var(--st) + 20*var(--k));border:0;border-radius:99px;background:#2a203599;color:#fff;font:inherit;font-size:calc(30*var(--k));padding:calc(14*var(--k)) calc(30*var(--k));z-index:2}
+.oband{position:absolute;inset:0;pointer-events:none;z-index:-1}.oband img{position:absolute;width:86%}

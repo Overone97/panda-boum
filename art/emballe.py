@@ -3,10 +3,10 @@ import json,glob,os,hashlib,re;import numpy as np
 from PIL import Image
 from multiprocessing import Pool
 RAW='/home/user/raw/';D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/');OUT=D+'pate/'
-OK=re.compile(r'^(p_|w_|s_|e_|g_|o_|b_|dg_|tree|i_|pet|d\d|dc_|steamer|castle|ally|cook|rond|ui_|m_|at_|cite_)')
+OK=re.compile(r'^(p_|w_|s_|e_|g_|o_|b_|dg_|tree|i_|pet|d\d|dc_|steamer|castle|ally|cook|rond|ui_|m_|at_|cite_|ov_)')
 def net(f):
     k=os.path.basename(f)[:-5];b=json.load(open(f));I=Image.open(RAW+k+'.png').convert('RGBA');A=np.asarray(I).copy();a=A[...,3].astype('f');H,W=a.shape
-    if k[:4]!='cite' and (k[0] in 'pbdtcarm' or k=='steamer'):
+    if k[:4]!='cite' and k[:3]!='ov_' and (k[0] in 'pbdtcarm' or k=='steamer'):
         # Le sol d'ombre laisse un voile : on l'enlève, et l'ombre s'éteint avant le bord
         v=np.percentile(np.r_[a[0],a[-1],a[:,0],a[:,-1]],60)+3;a=np.clip((a-v)/(255-v)*255,0,255);y,x=np.mgrid[0:H,0:W];e=np.minimum.reduce([x,y,W-1-x,H-1-y])/(.07*W);so=(A[...,:3].max(-1)<40)&(a<215);a=np.where(so,a*np.clip(e,0,1)*.85,a)
     a[a<4]=0;A[...,3]=a.astype('u1');ys,xs=np.where(a>0);x0,x1,y0,y1=max(0,xs.min()-1),min(W,xs.max()+2),max(0,ys.min()-1),min(H,ys.max()+2);return k,b,W,A,(x0,x1,y0,y1)
@@ -21,7 +21,7 @@ def pas(n):
     k=n+'_p';o=OUT+k+'.webp';I.save(o,quality=80,method=6,alpha_quality=85);q=b['w']/W;r=lambda v:round(v,1);return k,[r(b['x']+x0*q),r(b['y']+y0*q),r(w*q),r(h*q),hashlib.sha1(open(o,'rb').read()).hexdigest()[:6],N]
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True);F=[f for f in sorted(glob.glob(RAW+'*.json')) if OK.match(os.path.basename(f)) and not re.search(r'^((m|b|dg|guide)_.*|pet\d+)_\d+\.',os.path.basename(f)) and os.path.exists(f[:-5]+'.png')]
-    with Pool(3) as p:M=dict(p.map(un,F));M.update(p.map(pas,sorted({os.path.basename(f)[:-7] for q in('m_','b_','dg_','guide_','pet') for f in glob.glob(RAW+q+'*_7.json') if q in('m_','pet') or os.path.exists(f[:-6]+'11.json')})))
+    with Pool(3) as p:M=dict(p.map(un,F));M.update(p.map(pas,sorted({os.path.basename(f)[:-7] for q in('m_','b_','dg_','guide_','pet','ov_pilote') for f in glob.glob(RAW+q+'*_7.json') if q in('m_','pet') or os.path.exists(f[:-6]+'11.json')})))
     # Portrait de Pousse, une seule image
     if os.path.exists(RAW+'guide_salut_11.json'):
         k,b,W,A,(x0,x1,y0,y1)=net(RAW+'guide_salut_0.json');I=Image.fromarray(A[y0:y1,x0:x1]);q=b['w']/W;o=OUT+'guide_pic.webp';I.save(o,quality=84,method=6,alpha_quality=88);r=lambda v:round(v,1);M['guide_pic']=[r(b['x']+x0*q),r(b['y']+y0*q),r((x1-x0)*q),r((y1-y0)*q),hashlib.sha1(open(o,'rb').read()).hexdigest()[:6]]
