@@ -23,7 +23,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.46.1';                                 // affichée en bas des réglages
+const VERSION='0.47';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';

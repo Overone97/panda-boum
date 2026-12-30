@@ -61,7 +61,7 @@ function frame(t){
   const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on')&&!R.intro)try{step(dt)}catch(e){faute(e)}
   for(const e of G.events.splice(0))try{onEvent(e);uiEvent(e)}catch(x){faute(x)}
-  if(S.autoUp&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
+  if(S.autoUp&&autoUpOpen()&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
   // La puce graphique ne revient pas : on repasse à l'ancien dessin plutôt que de rester sur une image figée
   if(cx.perdu&&cx.perdu()){if((R.noir=(R.noir||0)+dt)>2){R.noir=0;moteur('2d');resize()}}else R.noir=0;
@@ -73,8 +73,14 @@ function frame(t){
 function welcome(){
   // La mine a pu perdre du jade avant la v0.20 (deux fenêtres ou deux appareils) : un geste, une seule fois
   if(!S.don){S.don=1;if(S.mine>0){S.jade+=200;save();modal(`<h2>Jade retrouvé !</h2><p>Un bug pouvait faire perdre le jade gagné à la mine. Il est corrigé, et voici de quoi te rattraper.</p><div class="big">${icon('jade')}+200</div>`,[['Merci !','g',()=>sfx('jade')]])}}
-  const g=offlineGain();if(!g)return;S.gold+=g.gold;
-  modal(`<h2>Pendant ton absence</h2><p>Tes pandas ont récolté pendant ${clock(g.dt)}</p><div class="big">${icon('bambou')}+${fmt(g.gold)}</div>`,[...(pubLibre('hors')?[[pubMot('Doubler'),'v',()=>pub('hors','Gains doublés',()=>{S.gold+=g.gold})]]:[]),['Miam !','g',()=>sfx('win')]]);
+  const g=offlineGain();if(!g)return;S.gold+=g.gold;retour(g,true);
+}
+// Le retour : le gain, puis ce qu'il permet d'améliorer, avant et après
+function retour(g,neuf){
+  const n=niveauxPossibles(),l=['p','v','r'].filter(k=>n[k]>S.lv[k]),auto=S.autoUp&&autoUpOpen();
+  modal(`${pousseImg(.8)}<h2>Bon retour !</h2><p>Tes pandas ont récolté pendant ${clock(g.dt)}${g.dt>=RULES.offlineMax?', le maximum':''}</p><div class="big">${icon('bambou')}+${fmt(g.gold)}</div>${l.length?`<div class="retour">${l.map(k=>`<div>${icon(UPN[k][1])}<span>${UPN[k][0]}</span><b>${S.lv[k]}</b><i>▸</i><b class="ap">${n[k]}</b></div>`).join('')}</div>`:''}`,
+   [...(neuf&&pubLibre('hors')?[[pubMot('Doubler'),'v',()=>pub('hors','Gains doublés',()=>{S.gold+=g.gold;retour({...g,gold:g.gold*2})},()=>retour(g))]]:[]),
+    ...(l.length&&!auto?[['Tout améliorer','g',()=>{for(let i=0;i<400&&autoUpgrade();i++);sfx('win');save();hud(true)}],['Garder','']]:[['Miam !','g',()=>sfx('win')]])]);
 }
 function visibility(){
   G.steer=null;
@@ -112,5 +118,5 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={BOU,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={BOU,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();

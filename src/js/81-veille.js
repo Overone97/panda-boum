@@ -27,7 +27,7 @@ function veilleTick(){
   // Appareil endormi un moment : le reste compte comme une absence
   if(dt>10){const g=S.gps*Math.min(dt-10,RULES.offlineMax)*RULES.offlineRate||0;S.gold+=g;VEI.got.gold+=g;dt=10}
   VEI.rest+=dt;while(VEI.rest>=VSTEP){VEI.rest-=VSTEP;veilleStep(VSTEP);if(G.over)break}
-  VEI.slow+=dt;if(VEI.slow>.5){VEI.slow=0;if(S.autoUp)autoUpgrade();if(S.autoMerge&&autoMergeOpen()&&autoMergeStep())syncSquad()}
+  VEI.slow+=dt;if(VEI.slow>.5){VEI.slow=0;if(S.autoUp&&autoUpOpen())autoUpgrade();if(S.autoMerge&&autoMergeOpen()&&autoMergeStep())syncSquad()}
   if(G.keep){G.keep=false;save()}
   if((savT+=dt)>5){savT=0;save();netTick();wake()}
   if(now-VEI.drawn>5000)veilleText();

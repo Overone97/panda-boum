@@ -47,6 +47,21 @@ def pub(w):
         ball(n,lambda q:q*[.34,.2,.34],parent=w,loc=(s*.72,.08,.74));ball(n,lambda q:q*[.2,.16,.13],parent=w,loc=(s*.5,0,-.84))
     box(2.2,.62,1.6,.3,c,parent=w,loc=(0,0,-.02));box(1.72,.2,1.14,.2,n,parent=w,loc=(0,-.3,-.02))
     plate([(-.3,.4),(.42,0),(-.3,-.4)],.05,.09,v,parent=w,loc=(0,-.46,-.02))
+def barre(w):
+    # La télé panda derrière un panneau d'interdiction
+    pub(w);r=clay('#e0402f');torus(1.12,.15,r,parent=w,loc=(0,-.75,0),rot=(R(90),0,0));tube([(-.76,-.78,.76),(.76,-.78,-.76)],.15,r,parent=w,smooth=False)
+def zero(w):
+    barre(w);g=clay('#f6bf2f')
+    for k in range(5):
+        a=k*2*math.pi/5+math.pi/2;ball(g,lambda q:q*[.3,.14,.17],parent=w,loc=(.84+math.cos(a)*.2,-1.0,-.78+math.sin(a)*.2),rot=(0,-a,0))
+    ball(g,lambda q:q*[.22,.16,.22],parent=w,loc=(.84,-1.02,-.78))
+def autom(w):
+    # Rouage en pâte, flèche vert bambou qui monte
+    o=clay('#f0a02e');v=clay('#6fae3c')
+    for k in range(8):
+        a=k*math.pi/4;box(.42,.42,.42,.12,o,parent=w,loc=(math.cos(a)*.92,0,math.sin(a)*.92),rot=(0,-a,0))
+    torus(.68,.3,o,parent=w,rot=(R(90),0,0));ball(clay('#7a4a28'),lambda q:q*[.62,.12,.62],parent=w)
+    plate([(0,.74),(.56,.1),(.22,.1),(.22,-.6),(-.22,-.6),(-.22,.1),(-.56,.1)],.06,.08,v,parent=w,loc=(0,-.42,0))
 def veille(w):
     # Croissant de lune endormi, et deux étoiles
     n=28;V=[];ang=np.linspace(-2.15,2.15,n)
@@ -57,7 +72,7 @@ def veille(w):
             a=k*2*math.pi/5+math.pi/2;ball(clay('#fbf3e2'),lambda q:q*[r*.62,r*.5,r*.34],parent=w,loc=(x+math.cos(a)*r*.62,-.1,z+math.sin(a)*r*.62),rot=(0,-a,0))
         ball(clay('#fbf3e2'),lambda q:q*r*.55,parent=w,loc=(x,-.12,z))
 if __name__=='__main__':
-    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique),('pub',pub)):
+    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique),('pub',pub),('barre',barre),('zero',zero),('auto',autom)):
         if len(sys.argv)>1 and k not in sys.argv[1].split(','):continue
         reset();r=empty((0,0,0),(0,0,0));f(r);prend('i_'+k,0,.1,3.0,3.0,units=25,pitch=10,res=3.4,samples=40,ground=False)
-        json.dump(dict(x=-38,y=-38,w=76,h=76),open(RAW+f'i_{k}.json','w'))
+        q=68 if k in('barre','zero') else 76;json.dump(dict(x=-q/2,y=-q/2,w=q,h=q),open(RAW+f'i_{k}.json','w'))

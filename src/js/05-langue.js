@@ -448,7 +448,11 @@ Le prochain sera plus coriace : niveau #.|The next one will be tougher: level #.
 Le dragon s'envole…|The dragon flies away…
 Il lui restait # de vie.|It had # health left.
 Fusionne tes armes et achète des skins pour le battre.|Merge weapons and buy skins to beat it.
-Pendant ton absence|While you were away
+Puissance|Power
+Bon retour !|Welcome back!
+Tout améliorer|Upgrade all
+Garder|Keep it
+, le maximum|, the maximum
 Tes pandas ont récolté pendant #|Your pandas harvested for #
 Miam !|Yum!
 CRIT #|CRIT #

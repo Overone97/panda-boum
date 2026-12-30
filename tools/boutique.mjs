@@ -10,7 +10,7 @@ let avant=await st(()=>localStorage.getItem('panda-boum.save'));
 R.cachee=await st(()=>getComputedStyle(document.querySelector('#b-boutique')).display==='none'&&T.autoMergeOpen());
 await st(()=>T.openSheet('reglages'));await p.waitForTimeout(300);R.entree=await p.locator('[data-a=essaibou]').count()===1;await clic('[data-a=essaibou]');await p.waitForTimeout(600);
 // La partie est rangée à l'entrée, puis plus rien n'y est écrit
-avant=await st(()=>localStorage.getItem('panda-boum.save'));await vue('1-retour');const or=await st(()=>T.S.gold);await btn(0);R.fausse=(await p.locator('#pubn').count())===1;await vue('2-pub');await p.waitForTimeout(5600);R.double=await st(or=>T.S.gold>or*1.0001,or);R.uneFois=await st(()=>T.S.bou.pub.join()==='hors');
+avant=await st(()=>localStorage.getItem('panda-boum.save'));await vue('1-retour');const or=await st(()=>T.S.gold);R.niveaux=await p.locator('.retour div').count()>0;await btn(0);R.fausse=(await p.locator('#pubn').count())===1;await vue('2-pub');await p.waitForTimeout(5600);await vue('2b-double');await btn(1);R.double=await st(or=>T.S.gold>or*1.0001,or);R.uneFois=await st(()=>T.S.bou.pub.join()==='hors');
 await p.waitForTimeout(300);R.ouverte=await st(()=>T.UI.sheet==='boutique');await vue('3-legendes');
 // Un skin acheté se porte, son bonus dort, puis s'allume à son étape
 const b0=await st(()=>T.skinBonus());await clic('[data-a=btab][data-v="4"]');await vue('4-legendes');await clic('[data-a=bskin][data-v=celeste]');await vue('5-achat');await btn(0);await vue('6-merci');await btn(0);
@@ -30,7 +30,13 @@ R.double={};for(const [k,o,c] of [['arena',{win:true,jade:53,n:1,first:true},{ja
   await st(([k,o])=>T.overModal({kind:k,...o}),[k,o]);await p.waitForTimeout(150);const une=await p.locator('#modal button.v').count()===0;R.double[k]=d&&une;await st(()=>{document.querySelector('#modal').classList.remove('on');T.startStage()});
 }
 R.double=JSON.stringify(R.double)==='{"arena":true,"mine":true,"raid":true,"hunt":true}'||R.double;await st(()=>T.openSheet('boutique'));await p.waitForTimeout(300);
-R.fusionFermee=await st(()=>!T.autoMergeOpen());await clic('[data-a=bconf]');await btn(0);await btn(0);R.confort=await st(()=>T.autoMergeOpen());
+R.fusionFermee=await st(()=>!T.autoMergeOpen());await vue('8-packs');
+// Chaque pack : prix annoncé, effet réel, une seule fois. « Zéro pub » coûte moins cher après « Sans pub forcée »
+const achatPack=async k=>{await clic(`[data-a=bpack][data-v=${k}]`);await vue('pack-'+k);await btn(0);await btn(0)};
+R.autoFermee=await st(()=>!T.autoUpOpen());await st(()=>T.openSheet('auto'));await vue('19-auto');await clic('[data-a=pub][data-v=auto]');await p.waitForTimeout(5600);R.autoPub=await st(()=>T.autoUpOpen()&&T.S.autoUp);await st(()=>{T.S.bou.autoT=0;T.openSheet('boutique')});
+R.prixZero=(await p.locator('[data-a=bpack][data-v=conf]').innerText()).includes('9');await achatPack('force');R.force=await st(()=>{T.S.bou.parties=9;return !T.pubDue()});R.prixSuite=(await p.locator('[data-a=bpack][data-v=conf]').innerText()).replace(',','.').includes('6.99');
+await st(()=>{T.S.bou.x4=0});R.x4avant=await st(()=>!T.x4On());await achatPack('x4p');R.x4p=await st(()=>T.x4On()&&T.S.bou.x4===0);await achatPack('autop');R.autop=await st(()=>T.autoUpOpen()&&T.autoMergeOpen());await achatPack('conf');R.zero=await p.locator('[data-a=bpack]').count()===0;
+
 await clic('[data-a=bultra]');await btn(0);await btn(0);R.ultra=await st(()=>T.S.ultra===1);R.unParSemaine=await p.locator('[data-a=bultra]').count()===0;
 await clic('[data-a=bpasse]');await btn(0);await btn(0);R.passe=await st(()=>T.S.pass.pay);await vue('9-packs-achetes');
 R.sansJade=await st(()=>!T.PASSP.some(([t])=>['jade','ambre','sceau'].includes(t)));
