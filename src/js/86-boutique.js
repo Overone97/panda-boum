@@ -52,12 +52,20 @@ const PACKS={
 const packPrix=k=>k==='conf'&&S.bou.force?'suite':PACKS[k][3],packPris=k=>S.bou[k]||k==='force'&&S.bou.conf;
 const packRow=k=>{const [i,n,d]=PACKS[k];return `<div class="row pack">${icon(i,64)}<div><b>${n}</b>${d}</div>${packPris(k)?'<span>Actif ✓</span>':`<button class="btn g" data-a="bpack" data-v="${k}">${prix(packPrix(k))}</button>`}</div>`};
 SHEETS.auto=()=>['Améliorations automatiques',`<div class="body"><div class="row">${icon('auto',64)}<div><b>Pendant 30 minutes</b><span id="bta"></span></div>${pubLibre('auto')&&!S.bou.autop?`<button class="btn v pub" data-a="pub" data-v="auto">${pubMot()}</button>`:'<span>Actif ✓</span>'}</div><p>Dégâts, vitesse et récolte s'améliorent tout seuls. À la main, c'est toujours gratuit.</p>${packRow('autop')}</div>`];
+// Choisir la famille de ses prochaines armes. Deux familles changent d'arme en montant : on l'annonce avant l'achat
+const suiteFam=t=>{const n=NEXTFAM[t];if(!n)return '';let r=0;while(fams(r).includes(t))r++;return `<br>Au palier ${r+1} : ${WTYPES[n].n}`};
+const choixFamille=()=>['Choisis ton arme',`<div class="body">${fams(0).map(t=>`<div class="row fml">${weaponPic(t+'_0',19)}<div><b>${WTYPES[t].n}</b>${WTYPES[t].d}${suiteFam(t)}</div>${t===famChoisie()?'<span>Choisie ✓</span>':`<button class="btn g" data-a="fam" data-v="${t}">Choisir</button>`}</div>`).join('')}<p>Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l'arme que tu déplaces.</p><p>Un palier complet dans la Collection donne un bonus de dégâts : varier paie aussi.</p></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
+// Le jade : un seul, gagné ou acheté, car plus rien ne se tire au hasard avec
+const JADES=[['j1','1,99',250],['j2','4,99',700],['j3','9,99',1500],['j4','19,99',3300]];
+for(const [k,e] of JADES)PRIX[k]=e;
+const milliers=n=>String(n).replace(/(\d)(?=(\d{3})$)/,'$1\u00a0');
+const jadeRows=()=>`<div class="grid jd">${JADES.map(([k,e,n])=>`<button class="card" data-a="bjade" data-v="${k}">${icon('jade',70)}<span>${milliers(n)}</span><span class="eur">${prix(k)}</span></button>`).join('')}</div><div class="stat">Le jade se gagne aussi en jouant. Il ne paie aucun tirage au hasard.</div>`;
 const PUBS={auto:['Améliorations automatiques pendant 30 minutes',prendAuto],x4:['Tout ×4 pendant 30 minutes',prendX4],mine:['1 descente de plus',()=>{S.mineN--}],arene:['1 partie de plus',()=>{S.arenaN--}],raid:['1 raid de plus',()=>{S.raidN--}]};
 const pubBtn=k=>pubLibre(k)?`<button class="btn v pub" data-a="pub" data-v="${k}">${pubMot(PUBS[k][0])}</button>`:'';
 SHEETS.boutique=()=>{
   const t=UI.bt??3,packs=t===0,row=(i,n,d,k,a,fait)=>`<div class="row pack">${i}<div><b>${n}</b>${d}</div>${fait?`<span>${fait}</span>`:`<button class="btn g" data-a="${a}">${prix(k)}</button>`}</div>`;
-  return ['Boutique',`<div class="tabs">${[2,3,4].map(i=>`<button data-a="btab" data-v="${i}" class="${t===i?'on':''}">${TIERS[i-1]}</button>`).join('')}<button data-a="btab" data-v="0" class="${packs?'on':''}">Packs</button></div>
-  <div class="body">${panier}${packs?
+  return ['Boutique',`<div class="tabs cinq">${[2,3,4].map(i=>`<button data-a="btab" data-v="${i}" class="${t===i?'on':''}">${TIERS[i-1]}</button>`).join('')}<button data-a="btab" data-v="0" class="${packs?'on':''}">Packs</button><button data-a="btab" data-v="1" class="${t===1?'on':''}">Jade</button></div>
+  <div class="body">${panier}${t===1?jadeRows():packs?
    row(icon('passe',64),'Passe Premium','La voie Premium de la saison : 30 récompenses visibles d\'avance. Pas de renouvellement automatique.','passe','bpasse',S.pass.pay?'Actif ✓':'')+
    Object.keys(PACKS).map(packRow).join('')+
    row(icon('graine',64),'Ultra Renaître',`Graines ×${RULES.ultraX}. Un achat par semaine au plus. Il se gagne aussi avec ${RULES.ultraJours} jours de quêtes.`,'ultra','bultra',ultraLibre()?'':'Déjà pris cette semaine')
@@ -69,10 +77,14 @@ Object.assign(ACT,{
  bskin(id){if(S.skins.includes(id)){sfx('ui');skinModal(id)}else achatSkin(id)},
  bpasse(){achat('Passe Premium','passe',`${icon('passe',110)}<p>30 récompenses en plus, à prendre au fil de la saison. Il reste ${seasonLeft()} j.</p>`,achetePasse,()=>`<div class="big">${icon('passe',120)}</div><h2>Voie Premium ouverte !</h2><p>Tes récompenses t'attendent dans le passe.</p>`)},
  bpack(k){const [i,n,d]=PACKS[k];achat(n,packPrix(k),`${icon(i,110)}<p>${d}</p><p>Un seul achat, pour toujours.</p>`,()=>achetePack(k),()=>`<h2>${n}</h2>${icon(i,110)}<p>C'est actif, pour toujours.</p>`)},
+ bjade(k){const [,,n]=JADES.find(j=>j[0]===k);achat(`${milliers(n)} jades`,k,icon('jade',120),()=>{S.jade+=n;return true},()=>`<h2>Merci !</h2><div class="big">${icon('jade')}+${milliers(n)}</div>`)},
  bultra(){achat('Ultra Renaître','ultra',`${icon('graine',110)}<p>Ton prochain Ultra Renaître donne ×${RULES.ultraX} graines. Un achat par semaine au plus.</p>`,acheteUltra,()=>`<h2>Ultra Renaître prêt !</h2><p>Utilise-le quand tu veux, dans Renaître.</p>`)},
  pub(k){pub(k,...PUBS[k])}
 });
 Object.assign(EN,{
+ 'Prochaine arme':'Next weapon','Au palier #':'At tier #','Changer':'Change','Choisis ton arme':'Choose your weapon','Choisie ✓':'Chosen ✓','Choisir':'Choose','Avec l\'ambre':'With amber',
+ 'Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l\'arme que tu déplaces.':'Two identical weapons keep their family when merged. Two different weapons of the same tier take the family of the one you drag.',
+ 'Un palier complet dans la Collection donne un bonus de dégâts':'A full tier in the Collection gives a damage bonus','varier paie aussi.':'variety pays too.','Le jade se gagne aussi en jouant. Il ne paie aucun tirage au hasard.':'Jade can also be earned by playing. It never pays for anything random.','# jades':'# jade','Merci !':'Thank you!',
  'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
  'Tu le portes tout de suite.':'You can wear it right away.','Son bonus de dégâts # s\'allume à l\'étape #.':'Its # damage bonus switches on at stage #.','Son bonus de dégâts # compte tout de suite.':'Its # damage bonus counts right away.','Son bonus de dégâts s\'allume à l\'étape #.':'Its damage bonus switches on at stage #.',
  'Déjà pris aujourd\'hui':'Already taken today','Ici, une pub de # à # secondes':'A #-to-# second ad goes here','Récompense':'Reward','# descente de plus':'# more dig','# partie de plus':'# more round','# raid de plus':'# more raid','Fermer sans récompense':'Close without reward','Gains doublés':'Earnings doubled','Super Renaître':'Super Rebirth',

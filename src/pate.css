@@ -157,3 +157,5 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .stat.essai,.box p{text-wrap:balance}
 .x4{font-size:calc(46*var(--k));color:#c4472f;min-width:calc(72*var(--k));text-align:center}
 .retour{display:flex;flex-direction:column;gap:calc(8*var(--k));margin:calc(6*var(--k)) auto calc(18*var(--k));width:calc(420*var(--k))}.retour div{display:flex;align-items:center;gap:calc(12*var(--k));background:rgba(255,255,255,.55);border-radius:calc(20*var(--k));padding:calc(4*var(--k)) calc(18*var(--k));font-size:calc(27*var(--k))}.retour svg{width:calc(48*var(--k));height:calc(48*var(--k));flex:none}.retour span{flex:1;text-align:left}.retour i{font-style:normal;opacity:.6}.retour .ap{color:#3f8f2e}
+.fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
+.tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}

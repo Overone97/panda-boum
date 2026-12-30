@@ -413,6 +413,8 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .stat.essai,.box p{text-wrap:balance}
 .x4{font-size:calc(46*var(--k));color:#c4472f;min-width:calc(72*var(--k));text-align:center}
 .retour{display:flex;flex-direction:column;gap:calc(8*var(--k));margin:calc(6*var(--k)) auto calc(18*var(--k));width:calc(420*var(--k))}.retour div{display:flex;align-items:center;gap:calc(12*var(--k));background:rgba(255,255,255,.55);border-radius:calc(20*var(--k));padding:calc(4*var(--k)) calc(18*var(--k));font-size:calc(27*var(--k))}.retour svg{width:calc(48*var(--k));height:calc(48*var(--k));flex:none}.retour span{flex:1;text-align:left}.retour i{font-style:normal;opacity:.6}.retour .ap{color:#3f8f2e}
+.fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
+.tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="pousse"></div><div id="fleche" aria-hidden="true"></div><div id="modal"></div><div id="toast"></div><div id="mesure"></div>
@@ -446,7 +448,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.47';                                 // affichée en bas des réglages
+const VERSION='0.48';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -1515,13 +1517,13 @@ const RULES={
  allyEvery:600,allyTime:30,allyMax:3,allyFrom:4,allyRate:.25,
  // Fusion automatique : ouverte à tous pour l'instant. Passer à false la réserve aux joueurs qui l'ont débloquée (S.autoMergeOwned), sans autre changement
  autoMergeFree:true,mergeEvery:.6,
- dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,boostStep:300,boostMax:1800,
+ dishEvery:1800,dishMax:5,epicPrice:60,epicFixe:35,petFixe:30,petAmber:100,petPrice:40,boostStep:300,boostMax:1800,
  // Château : chaque vague ne paie qu'une fois, la première fois qu'on la repousse. Un chef toutes les 10 vagues.
  huntHp:n=>120*Math.pow(1.35,n-1),huntCount:n=>Math.min(18,5+Math.floor(n/2)),huntAmber:n=>n%10?8+2*n:40+8*n,huntJade:n=>n%10?0:20+2*n,huntBonus:30,kingHp:12,
  // Essai demandé par Alan : château à améliorer avec l'ambre. Passer castleUp à false l'enlève partout, sans toucher aux parties
  castleUp:true,
  trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:3,raidDay:3,
- arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
+ arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,sansHasard:false,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
  // Mine : deux descentes par jour. Chaque galerie a 6 cristaux aussi solides que les bambous de l'étape du même rang, et la suivante est plus dure.
  // Tout compte (améliorations, boosts, fringale) : plus la bande est forte à l'entrée, plus elle descend et plus elle gagne.
  mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>50+3*n,mineStep:5,mineGold:n=>7*Math.pow(1.27,n-1)*10,
@@ -1673,7 +1675,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'sarbacane',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1783,7 +1785,11 @@ function buySkin(id){
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
 // Une invocation donne toujours une arme du palier 1 : les paliers supérieurs viennent seulement des fusions
-const rollWeapon=()=>pick(fams(0))+'_0';
+// Sans hasard (essai de la boutique, demande d'Alan) : le joueur choisit la famille de l'arme qu'il achète, et aucun jade ne paie un tirage
+const sansHasard=()=>BOU.on||RULES.sansHasard;
+const famChoisie=()=>fams(0).includes(S.fam)?S.fam:fams(0)[0];
+const prixPlat=()=>sansHasard()?RULES.epicFixe:RULES.epicPrice,prixPet=()=>sansHasard()?RULES.petFixe:RULES.petPrice;
+const rollWeapon=()=>(sansHasard()?famChoisie():pick(fams(0)))+'_0';
 const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw*yyMult(w.t)};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+(i<0?0:starBonus(S.star[i])));
@@ -1826,12 +1832,12 @@ function tidy(bag,need){
 const syncBag=()=>S.bag=tidy(S.bag,Object.fromEntries(Object.keys(S.inv).sort((a,b)=>keyRank(b)-keyRank(a)).map(k=>[k,freeCount(k,-1)])));
 const syncPetBag=()=>S.petBag=tidy(S.petBag,Object.fromEntries(PETS.map((_,i)=>PETS.length-1-i).map(r=>['r'+r,petFree(r)])));
 const bagFull=()=>!syncBag().includes(null);
-// Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard
+// Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard, ou celle de la première arme sans hasard
 const sameTier=(a,b)=>!isYY(a)&&!isYY(b)&&wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
-  const w=wpn(k),n=b===k?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
+  const w=wpn(k),n=b===k||sansHasard()?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
 }
 const autoMergeOpen=()=>BOU.on?S.bou.autop||S.max>=FUSIONGRATUITE:RULES.autoMergeFree||S.autoMergeOwned;
 // Fusion automatique : une paire du sac à la fois, les paliers bas d'abord, les jumelles avant les autres. Les armes équipées ne bougent pas
@@ -1856,9 +1862,9 @@ const draw3=(odds,base,max)=>{const x=Math.random();return Math.min(max,base+(x<
 const freeDish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.dishEvery),0,RULES.dishMax);
 function drawDish(epic){
   if(S.fish.length>=PANS)return 'plein';
-  if(epic){if(S.jade<RULES.epicPrice)return 'jade';S.jade-=RULES.epicPrice}
+  if(epic){if(S.jade<prixPlat())return 'jade';S.jade-=prixPlat()}
   else{const n=freeDish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.dishMax*RULES.dishEvery*1000)+RULES.dishEvery*1000}
-  const r=draw3(ODDS,epic?1:0,DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
+  const r=epic&&sansHasard()?1:draw3(ODDS,epic?1:0,DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
 }
 function mergeDish(i,j){
   if(i===j||S.fish[i]===undefined||S.fish[i]!==S.fish[j]||S.fish[i]>=DISH.length-1)return null;
@@ -1869,8 +1875,8 @@ function mergeDish(i,j){
 const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
 function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
 function drawPet(cur){
-  const c=cur==='amber'?RULES.petAmber:RULES.petPrice;if(S[cur]<c)return null;S[cur]-=c;
-  const r=draw3(PODDS,0,PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
+  const c=cur==='amber'?RULES.petAmber:prixPet();if(S[cur]<c)return null;S[cur]-=c;
+  const r=cur==='jade'&&sansHasard()?0:draw3(PODDS,0,PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
 }
 function mergePet(r){if((S.pets[r]||0)<2||r>=PETS.length-1)return null;S.pets[r]-=2;S.pets[r+1]=(S.pets[r+1]||0)+1;S.petDisc[r+1]=1;fixPets();return r+1}
 function equipPet(i,r){if(!(S.pets[r]>0))return false;if(petFree(r,i)<=0){const j=S.petEq.findIndex((e,n)=>n!==i&&e===r);S.petEq[j]=S.petEq[i]}S.petEq[i]=r;fixPets();return true}
@@ -3677,6 +3683,7 @@ const SHEETS={
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
   <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''} ${canBuy(s)?'dot':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
  armes(){
+  if(UI.view==='fam')return choixFamille();
   if(UI.view==='col')return ['Collection',`<div class="body"><div class="stat">Découvre les 5 armes d'un palier : bonus de dégâts permanent</div>
    ${RAR.map((R,r)=>`<div class="row ${wSynDone(r)?'done':''}" style="display:block"><b>Palier ${r+1} · ${R[0]} : dégâts ${pct(wSyn(r))} ${wSynDone(r)?'✓':''}</b><div class="grid f">${fams(r).map(t=>`<div class="card wc arm ${S.disc[t+'_'+r]?'':'off'}" style="${rc(r)}">${weaponPic(t+'_'+r)}<span>${WTYPES[t].f}</span></div>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
   const n=slots(),l=syncBag(),full=!l.includes(null);
@@ -3685,20 +3692,20 @@ const SHEETS={
      k?`<div class="card slot arm" data-slot="${i}" data-k="${k}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k)}${wStats(k,i)}${squad()>1?`<button class="off1" data-a="unequip" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`:`<div class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</div>`}</div>`}).join('')}</div>
   <div class="hint two"><span>Glisse une arme en haut pour l'équiper.</span><button class="sw ${S.autoMerge?'on':''}" data-a="automerge">Fusion auto<i></i></button></div>
   <div class="body bag fix">${bagGrid(l,k=>`<div class="tile arm ${k===UI.pop?'pop':''}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</div>`)}</div>
-  <div class="hint">${full?'Le sac est plein : fusionne des armes.':'Deux armes du même palier = une arme du palier au-dessus.'}</div>
-  <div class="foot gacha"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn big1 ${S.jade<RULES.cratePrice||full?'no':''}" data-a="crate"><small>Invocation</small>${cur('jade',RULES.cratePrice)}</button><div><span class="price">${icon('jade')}${fmt(S.jade)}</span><button class="btn" data-a="view" data-v="col">Collection</button></div></div>`]},
+  ${sansHasard()&&!full?`<div class="fam"><span>Prochaine arme</span>${weaponPic(famChoisie()+'_0',12)}<b>${WTYPES[famChoisie()].n}</b><button class="btn" data-a="view" data-v="fam">Changer</button></div>`:`<div class="hint">${full?'Le sac est plein : fusionne des armes.':'Deux armes du même palier = une arme du palier au-dessus.'}</div>`}
+  <div class="foot gacha"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn big1 ${S.jade<RULES.cratePrice||full?'no':''}" data-a="crate"><small>${sansHasard()?'Acheter':'Invocation'}</small>${cur('jade',RULES.cratePrice)}</button><div><span class="price">${icon('jade')}${fmt(S.jade)}</span><button class="btn" data-a="view" data-v="col">Collection</button></div></div>`]},
  cuisine(){
-  if(UI.view==='col')return ['Livre de recettes',`<div class="body"><h3 style="margin-top:0">Chances de tirage</h3><div class="stat">${ODDS.map((o,i)=>`Gratuit : ${DISH[i]} ${o*100}\u00a0% · Épique : ${DISH[i+1]} ${o*100}\u00a0%`).join('<br>')}</div>
+  if(UI.view==='col')return ['Livre de recettes',`<div class="body"><h3 style="margin-top:0">Chances de tirage</h3><div class="stat">${ODDS.map((o,i)=>`Gratuit : ${DISH[i]} ${o*100}\u00a0%${sansHasard()?'':` · Épique : ${DISH[i+1]} ${o*100}\u00a0%`}`).join('<br>')}</div>
    <div class="grid w">${DISH.map((n,r)=>`<div class="card wc ${S.fishDisc[r]?'':'off'}" style="background:#ffe3bd">${dishPic(r)}<span>${S.fishDisc[r]?n:'?'}</span></div>`).join('')}</div></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la cuisine</button></div>`];
   return ['Cuisine',`<div class="body fix"><div class="tri"><div class="stat">Dégâts<br>${pct(dishPow())}</div><div class="stat">Chance critique<br>${Math.round(critRate()*100)}\u00a0%</div><div class="stat">Dégâts critiques<br>×${fmtX(critMult())}</div></div>
   <div id="kitchen"><div class="cook">${pandaPic('chef',100)}</div><b class="o">${S.fish.length}/${PANS}</b><div class="pans">${Array.from({length:PANS},(_,i)=>{const r=S.fish[i];return `<div class="pan">${STEAMER}${r===undefined?'':`<div class="dish" data-i="${i}" data-r="${r}">${dishPic(r,100)}</div><i class="tier">${r+1}</i>`}</div>`}).join('')}</div></div></div>
   <div class="hint">Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.</div>
-  <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<RULES.epicPrice?'no':''}" data-a="dish" data-v="1">Épique ${cur('jade',RULES.epicPrice)}</button><button class="btn" data-a="view" data-v="col">Recettes</button></div>`]},
+  <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<prixPlat()?'no':''}" data-a="dish" data-v="1">${sansHasard()?DISH[1]:'Épique'} ${cur('jade',prixPlat())}</button><button class="btn" data-a="view" data-v="col">Recettes</button></div>`]},
  amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" data-k="r${r}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
   <div class="hint">Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</div>
   <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
-  <div class="hint">${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
-  <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<RULES.petPrice?'no':'g'}" data-a="pet" data-v="jade">Invoquer ${cur('jade',RULES.petPrice)}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
+  <div class="hint">${sansHasard()?'Avec l\'ambre : ':''}${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
+  <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<prixPet()?'no':'g'}" data-a="pet" data-v="jade">${sansHasard()?PETS[0]:'Invoquer'} ${cur('jade',prixPet())}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
  chasse(){const w=S.hunt,nx=Math.ceil(w/10)*10;return ['Défendre le château',`<div class="body"><div class="hero keep"><svg viewBox="-150 -295 300 340">${pateImg('castle')}</svg><b class="o">Vague ${w}</b><span class="o">Meilleure vague de la semaine : ${S.huntW}</span></div>
   <div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn r play" data-a="hunt">Défendre</button></div>
   <p>Les ennemis arrivent de partout. Si un seul touche le château, c'est fini, et tu reprendras à la même vague. Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.</p>
@@ -3802,6 +3809,7 @@ const ACT={
  slot(v){const i=+v,k=S.eq[i];if(k)weaponModal(k,i);else toast('Glisse une arme du sac ici')},
  unequip(v){if(unequip(+v)){sfx('ui');syncSquad();drawSheet()}else sfx('no')},
  automerge(){if(!autoMergeOpen()){sfx('no');toast(`Gratuite à l'étape ${stageName(FUSIONGRATUITE)}, ou avec le pack automatique`);return}S.autoMerge=!S.autoMerge;sfx('ui');toast(S.autoMerge?'Tes armes du sac fusionnent toutes seules':'Fusion à la main');save();drawSheet()},
+ fam(t){S.fam=t;UI.view='inv';sfx('ui');save();drawSheet()},
  free(){pull(true)},crate(){pull(false)},
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();pret([...new Set([0,1].flatMap(n=>{const f=dragonForm(raidStart()+n);return [anim('dg_'+f),'dg_'+f+'a_p',...ATKPICS(f)]}))],startRaid)},
@@ -5058,12 +5066,20 @@ const PACKS={
 const packPrix=k=>k==='conf'&&S.bou.force?'suite':PACKS[k][3],packPris=k=>S.bou[k]||k==='force'&&S.bou.conf;
 const packRow=k=>{const [i,n,d]=PACKS[k];return `<div class="row pack">${icon(i,64)}<div><b>${n}</b>${d}</div>${packPris(k)?'<span>Actif ✓</span>':`<button class="btn g" data-a="bpack" data-v="${k}">${prix(packPrix(k))}</button>`}</div>`};
 SHEETS.auto=()=>['Améliorations automatiques',`<div class="body"><div class="row">${icon('auto',64)}<div><b>Pendant 30 minutes</b><span id="bta"></span></div>${pubLibre('auto')&&!S.bou.autop?`<button class="btn v pub" data-a="pub" data-v="auto">${pubMot()}</button>`:'<span>Actif ✓</span>'}</div><p>Dégâts, vitesse et récolte s'améliorent tout seuls. À la main, c'est toujours gratuit.</p>${packRow('autop')}</div>`];
+// Choisir la famille de ses prochaines armes. Deux familles changent d'arme en montant : on l'annonce avant l'achat
+const suiteFam=t=>{const n=NEXTFAM[t];if(!n)return '';let r=0;while(fams(r).includes(t))r++;return `<br>Au palier ${r+1} : ${WTYPES[n].n}`};
+const choixFamille=()=>['Choisis ton arme',`<div class="body">${fams(0).map(t=>`<div class="row fml">${weaponPic(t+'_0',19)}<div><b>${WTYPES[t].n}</b>${WTYPES[t].d}${suiteFam(t)}</div>${t===famChoisie()?'<span>Choisie ✓</span>':`<button class="btn g" data-a="fam" data-v="${t}">Choisir</button>`}</div>`).join('')}<p>Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l'arme que tu déplaces.</p><p>Un palier complet dans la Collection donne un bonus de dégâts : varier paie aussi.</p></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
+// Le jade : un seul, gagné ou acheté, car plus rien ne se tire au hasard avec
+const JADES=[['j1','1,99',250],['j2','4,99',700],['j3','9,99',1500],['j4','19,99',3300]];
+for(const [k,e] of JADES)PRIX[k]=e;
+const milliers=n=>String(n).replace(/(\d)(?=(\d{3})$)/,'$1\u00a0');
+const jadeRows=()=>`<div class="grid jd">${JADES.map(([k,e,n])=>`<button class="card" data-a="bjade" data-v="${k}">${icon('jade',70)}<span>${milliers(n)}</span><span class="eur">${prix(k)}</span></button>`).join('')}</div><div class="stat">Le jade se gagne aussi en jouant. Il ne paie aucun tirage au hasard.</div>`;
 const PUBS={auto:['Améliorations automatiques pendant 30 minutes',prendAuto],x4:['Tout ×4 pendant 30 minutes',prendX4],mine:['1 descente de plus',()=>{S.mineN--}],arene:['1 partie de plus',()=>{S.arenaN--}],raid:['1 raid de plus',()=>{S.raidN--}]};
 const pubBtn=k=>pubLibre(k)?`<button class="btn v pub" data-a="pub" data-v="${k}">${pubMot(PUBS[k][0])}</button>`:'';
 SHEETS.boutique=()=>{
   const t=UI.bt??3,packs=t===0,row=(i,n,d,k,a,fait)=>`<div class="row pack">${i}<div><b>${n}</b>${d}</div>${fait?`<span>${fait}</span>`:`<button class="btn g" data-a="${a}">${prix(k)}</button>`}</div>`;
-  return ['Boutique',`<div class="tabs">${[2,3,4].map(i=>`<button data-a="btab" data-v="${i}" class="${t===i?'on':''}">${TIERS[i-1]}</button>`).join('')}<button data-a="btab" data-v="0" class="${packs?'on':''}">Packs</button></div>
-  <div class="body">${panier}${packs?
+  return ['Boutique',`<div class="tabs cinq">${[2,3,4].map(i=>`<button data-a="btab" data-v="${i}" class="${t===i?'on':''}">${TIERS[i-1]}</button>`).join('')}<button data-a="btab" data-v="0" class="${packs?'on':''}">Packs</button><button data-a="btab" data-v="1" class="${t===1?'on':''}">Jade</button></div>
+  <div class="body">${panier}${t===1?jadeRows():packs?
    row(icon('passe',64),'Passe Premium','La voie Premium de la saison : 30 récompenses visibles d\'avance. Pas de renouvellement automatique.','passe','bpasse',S.pass.pay?'Actif ✓':'')+
    Object.keys(PACKS).map(packRow).join('')+
    row(icon('graine',64),'Ultra Renaître',`Graines ×${RULES.ultraX}. Un achat par semaine au plus. Il se gagne aussi avec ${RULES.ultraJours} jours de quêtes.`,'ultra','bultra',ultraLibre()?'':'Déjà pris cette semaine')
@@ -5075,10 +5091,14 @@ Object.assign(ACT,{
  bskin(id){if(S.skins.includes(id)){sfx('ui');skinModal(id)}else achatSkin(id)},
  bpasse(){achat('Passe Premium','passe',`${icon('passe',110)}<p>30 récompenses en plus, à prendre au fil de la saison. Il reste ${seasonLeft()} j.</p>`,achetePasse,()=>`<div class="big">${icon('passe',120)}</div><h2>Voie Premium ouverte !</h2><p>Tes récompenses t'attendent dans le passe.</p>`)},
  bpack(k){const [i,n,d]=PACKS[k];achat(n,packPrix(k),`${icon(i,110)}<p>${d}</p><p>Un seul achat, pour toujours.</p>`,()=>achetePack(k),()=>`<h2>${n}</h2>${icon(i,110)}<p>C'est actif, pour toujours.</p>`)},
+ bjade(k){const [,,n]=JADES.find(j=>j[0]===k);achat(`${milliers(n)} jades`,k,icon('jade',120),()=>{S.jade+=n;return true},()=>`<h2>Merci !</h2><div class="big">${icon('jade')}+${milliers(n)}</div>`)},
  bultra(){achat('Ultra Renaître','ultra',`${icon('graine',110)}<p>Ton prochain Ultra Renaître donne ×${RULES.ultraX} graines. Un achat par semaine au plus.</p>`,acheteUltra,()=>`<h2>Ultra Renaître prêt !</h2><p>Utilise-le quand tu veux, dans Renaître.</p>`)},
  pub(k){pub(k,...PUBS[k])}
 });
 Object.assign(EN,{
+ 'Prochaine arme':'Next weapon','Au palier #':'At tier #','Changer':'Change','Choisis ton arme':'Choose your weapon','Choisie ✓':'Chosen ✓','Choisir':'Choose','Avec l\'ambre':'With amber',
+ 'Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l\'arme que tu déplaces.':'Two identical weapons keep their family when merged. Two different weapons of the same tier take the family of the one you drag.',
+ 'Un palier complet dans la Collection donne un bonus de dégâts':'A full tier in the Collection gives a damage bonus','varier paie aussi.':'variety pays too.','Le jade se gagne aussi en jouant. Il ne paie aucun tirage au hasard.':'Jade can also be earned by playing. It never pays for anything random.','# jades':'# jade','Merci !':'Thank you!',
  'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
  'Tu le portes tout de suite.':'You can wear it right away.','Son bonus de dégâts # s\'allume à l\'étape #.':'Its # damage bonus switches on at stage #.','Son bonus de dégâts # compte tout de suite.':'Its # damage bonus counts right away.','Son bonus de dégâts s\'allume à l\'étape #.':'Its damage bonus switches on at stage #.',
  'Déjà pris aujourd\'hui':'Already taken today','Ici, une pub de # à # secondes':'A #-to-# second ad goes here','Récompense':'Reward','# descente de plus':'# more dig','# partie de plus':'# more round','# raid de plus':'# more raid','Fermer sans récompense':'Close without reward','Gains doublés':'Earnings doubled','Super Renaître':'Super Rebirth',
@@ -5216,7 +5236,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={BOU,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>

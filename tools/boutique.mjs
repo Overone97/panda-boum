@@ -7,7 +7,7 @@ const st=(f,a)=>p.evaluate(f,a),vue=async n=>{await p.waitForTimeout(350);await 
 const btn=i=>clic(`#modal [data-i="${i}"]`);
 await st(()=>{const S=T.S;Object.assign(S,{s:23,max:24,farm:true,tuto:99,taps:99,don:1,crateAt:Date.now()+1e7,gps:5e6,gold:1e9,jade:50,seal:3});S.g={...S.g,on:0};S.opt.veille=0;S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;T.syncSquad();T.startStage();T.save()});
 let avant=await st(()=>localStorage.getItem('panda-boum.save'));
-R.cachee=await st(()=>getComputedStyle(document.querySelector('#b-boutique')).display==='none'&&T.autoMergeOpen());
+R.cachee=await st(()=>getComputedStyle(document.querySelector('#b-boutique')).display==='none'&&T.autoMergeOpen()&&!T.sansHasard());
 await st(()=>T.openSheet('reglages'));await p.waitForTimeout(300);R.entree=await p.locator('[data-a=essaibou]').count()===1;await clic('[data-a=essaibou]');await p.waitForTimeout(600);
 // La partie est rangée à l'entrée, puis plus rien n'y est écrit
 avant=await st(()=>localStorage.getItem('panda-boum.save'));await vue('1-retour');const or=await st(()=>T.S.gold);R.niveaux=await p.locator('.retour div').count()>0;await btn(0);R.fausse=(await p.locator('#pubn').count())===1;await vue('2-pub');await p.waitForTimeout(5600);await vue('2b-double');await btn(1);R.double=await st(or=>T.S.gold>or*1.0001,or);R.uneFois=await st(()=>T.S.bou.pub.join()==='hors');
@@ -45,6 +45,12 @@ R.deco=await st(()=>{const n=T.S.deco.length+T.S.shard;const i=T.PASSP.findIndex
 for(const [k,c,max] of [['mine','mineN',2],['raid','raidN',3],['arene','arenaN',3]]){await st(([c,m])=>{T.S[c]=m;T.S.arena=4;T.S.bou.conf=false},[c,max]);await st(k=>T.openSheet(k),k);await vue('pub-'+k);
   await st(()=>{T.S.bou.conf=true});await st(k=>T.ACT.pub(k),k);R['pub_'+k]=await st(([c,m])=>T.S[c]===m-1,[c,max])&&await p.locator('[data-a=pub]').count()===0}
 await st(()=>{T.S.bou.conf=false;T.openSheet('renaissance')});await vue('11-renaitre');await st(()=>T.closeSheet());await vue('12-jeu');await st(()=>T.showGroup('menu'));await vue('13-menu');
+// Sans hasard : la famille choisie est celle reçue, la fusion garde la première, plats et compagnons en jade ont un palier fixe, le jade s'achète
+await st(()=>{T.S.jade=9999;T.S.fish=[];T.S.inv={sarbacane_0:1};T.S.bag=[];T.UI.view='inv';T.openSheet('armes')});await p.waitForTimeout(300);await vue('20-armes');await clic('[data-a=view][data-v=fam]');await vue('21-familles');await clic('[data-a=fam][data-v=riz]');
+R.choix=await st(()=>{let ok=true;for(let i=0;i<8;i++)ok=T.openCrate(false).k==='riz_0'&&ok;return ok&&T.S.inv.riz_0===8});
+R.fusion=await st(()=>{let ok=true;for(let i=0;i<4;i++){T.giveWeapon('patate_0');T.giveWeapon('riz_0');ok=T.merge('patate_0','riz_0')==='patate_1'&&ok}return ok});
+R.fixe=await st(()=>{let ok=true;for(let i=0;i<12;i++)ok=T.drawDish(true).r===1&&T.drawPet('jade').r===0&&ok;return ok});await vue('22-arme-choisie');
+await st(()=>{T.UI.bt=1;T.openSheet('boutique')});await vue('23-jade');const j0=await st(()=>T.S.jade);await clic('[data-a=bjade][data-v=j2]');await btn(0);await btn(0);R.jade=await st(j=>T.S.jade===j+700,j0);await st(()=>T.openSheet('cuisine'));await vue('24-cuisine');await st(()=>T.openSheet('amis'));await vue('25-compagnons');
 R.copie=await st(a=>localStorage.getItem('panda-boum.save')===a,avant);R.textes=(await st(()=>[...T.MISS])).join(' / ')||true;
 await clic('#bouq');await p.waitForTimeout(800);await p.waitForSelector('#boot',{state:'detached',timeout:30000});R.sortie=await st(()=>!T.S.skins.includes('celeste')&&!T.S.pass.pay&&!T.BOU.on);
 console.log(R,er);await b.close();process.exit(er.length||Object.values(R).some(v=>v!==true)?1:0);

@@ -79,13 +79,13 @@ const RULES={
  allyEvery:600,allyTime:30,allyMax:3,allyFrom:4,allyRate:.25,
  // Fusion automatique : ouverte à tous pour l'instant. Passer à false la réserve aux joueurs qui l'ont débloquée (S.autoMergeOwned), sans autre changement
  autoMergeFree:true,mergeEvery:.6,
- dishEvery:1800,dishMax:5,epicPrice:60,petAmber:100,petPrice:40,boostStep:300,boostMax:1800,
+ dishEvery:1800,dishMax:5,epicPrice:60,epicFixe:35,petFixe:30,petAmber:100,petPrice:40,boostStep:300,boostMax:1800,
  // Château : chaque vague ne paie qu'une fois, la première fois qu'on la repousse. Un chef toutes les 10 vagues.
  huntHp:n=>120*Math.pow(1.35,n-1),huntCount:n=>Math.min(18,5+Math.floor(n/2)),huntAmber:n=>n%10?8+2*n:40+8*n,huntJade:n=>n%10?0:20+2*n,huntBonus:30,kingHp:12,
  // Essai demandé par Alan : château à améliorer avec l'ambre. Passer castleUp à false l'enlève partout, sans toucher aux parties
  castleUp:true,
  trees:18,bossTime:30,raidTime:60,arenaTime:60,arenaTrees:n=>Math.min(44,20+2*n),arenaDay:3,raidDay:3,
- arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
+ arenaHp:n=>HP(1+4*(n-1))*1.3,arenaJade:n=>50+3*n,sansHasard:false,crateEvery:420,cratePrice:100,bag:16,rebirthAt:15,offlineMax:8*3600,offlineRate:.5,
  // Mine : deux descentes par jour. Chaque galerie a 6 cristaux aussi solides que les bambous de l'étape du même rang, et la suivante est plus dure.
  // Tout compte (améliorations, boosts, fringale) : plus la bande est forte à l'entrée, plus elle descend et plus elle gagne.
  mineDay:2,mineTime:60,mineRocks:6,mineHp:n=>HP(n-1)*3,mineJade:n=>50+3*n,mineStep:5,mineGold:n=>7*Math.pow(1.27,n-1)*10,
