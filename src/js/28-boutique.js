@@ -2,7 +2,7 @@
 // l'argent ne fait que gagner du temps, tout s'obtient aussi en jouant, et rien de payé ne passe par un tirage au hasard.
 // BOU.on ne s'allume que dans l'essai (86-boutique.js), qui joue sur une copie de la partie.
 const BOU={on:false};
-const PRIX={2:'2,99',3:'4,99',4:'9,99',passe:'4,99',force:'2,99',confort:'9,99',suite:'6,99',x4:'8,99',auto:'8,99',ultra:'0,99'};
+const PRIX={2:'2,99',3:'4,99',4:'9,99',passe:'4,99',force:'2,99',confort:'9,99',suite:'6,99',x4:'8,99',auto:'2,99',ultra:'0,99'};
 // Un skin acheté se porte tout de suite. Son bonus de dégâts dort jusqu'à l'étape où un joueur gratuit peut l'avoir
 const EVEILSKIN={2:50,3:100,4:150};
 const FUSIONGRATUITE=70;                       // étape 15-1 : fusion automatique offerte à tous
@@ -14,7 +14,9 @@ function achetePasse(){if(!BOU.on||S.pass.pay)return false;S.pass.pay=true;retur
 function achetePack(k){if(!BOU.on||S.bou[k])return false;S.bou[k]=true;if(k==='autop')S.autoUp=true;return true}
 const sansForce=()=>S.bou.conf||S.bou.force;
 // Améliorations automatiques : 30 minutes contre une pub, ou pour toujours avec le pack
-const autoLibre=()=>S.bou.autoT<Date.now()+60000,prendAuto=()=>{S.bou.autoT=Date.now()+18e5;S.autoUp=true};
+// Alan : 30 minutes, deux fois par jour au plus
+const AUTOJOUR=2,autoReste=()=>AUTOJOUR-(S.bou.jour===today()?S.bou.pub.filter(k=>k==='auto').length:0);
+const autoLibre=()=>S.bou.autoT<Date.now()+60000&&autoReste()>0,prendAuto=()=>{S.bou.autoT=Date.now()+18e5;S.autoUp=true};
 const autoUpOpen=()=>!BOU.on||S.bou.autop||S.bou.autoT>Date.now();
 const ultraLibre=()=>S.bou.sem!==weekKey();
 function acheteUltra(){if(!BOU.on||!ultraLibre())return false;S.bou.sem=weekKey();S.ultra++;return true}

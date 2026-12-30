@@ -448,7 +448,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.48';                                 // affichée en bas des réglages
+const VERSION='0.49';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -1640,7 +1640,7 @@ function claimFete(i){const f=feteNow();if(!f||!feteCan(i))return null;S.fete.g.
 // l'argent ne fait que gagner du temps, tout s'obtient aussi en jouant, et rien de payé ne passe par un tirage au hasard.
 // BOU.on ne s'allume que dans l'essai (86-boutique.js), qui joue sur une copie de la partie.
 const BOU={on:false};
-const PRIX={2:'2,99',3:'4,99',4:'9,99',passe:'4,99',force:'2,99',confort:'9,99',suite:'6,99',x4:'8,99',auto:'8,99',ultra:'0,99'};
+const PRIX={2:'2,99',3:'4,99',4:'9,99',passe:'4,99',force:'2,99',confort:'9,99',suite:'6,99',x4:'8,99',auto:'2,99',ultra:'0,99'};
 // Un skin acheté se porte tout de suite. Son bonus de dégâts dort jusqu'à l'étape où un joueur gratuit peut l'avoir
 const EVEILSKIN={2:50,3:100,4:150};
 const FUSIONGRATUITE=70;                       // étape 15-1 : fusion automatique offerte à tous
@@ -1652,7 +1652,9 @@ function achetePasse(){if(!BOU.on||S.pass.pay)return false;S.pass.pay=true;retur
 function achetePack(k){if(!BOU.on||S.bou[k])return false;S.bou[k]=true;if(k==='autop')S.autoUp=true;return true}
 const sansForce=()=>S.bou.conf||S.bou.force;
 // Améliorations automatiques : 30 minutes contre une pub, ou pour toujours avec le pack
-const autoLibre=()=>S.bou.autoT<Date.now()+60000,prendAuto=()=>{S.bou.autoT=Date.now()+18e5;S.autoUp=true};
+// Alan : 30 minutes, deux fois par jour au plus
+const AUTOJOUR=2,autoReste=()=>AUTOJOUR-(S.bou.jour===today()?S.bou.pub.filter(k=>k==='auto').length:0);
+const autoLibre=()=>S.bou.autoT<Date.now()+60000&&autoReste()>0,prendAuto=()=>{S.bou.autoT=Date.now()+18e5;S.autoUp=true};
 const autoUpOpen=()=>!BOU.on||S.bou.autop||S.bou.autoT>Date.now();
 const ultraLibre=()=>S.bou.sem!==weekKey();
 function acheteUltra(){if(!BOU.on||!ultraLibre())return false;S.bou.sem=weekKey();S.ultra++;return true}
@@ -1675,7 +1677,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'sarbacane',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1785,11 +1787,11 @@ function buySkin(id){
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
 // Une invocation donne toujours une arme du palier 1 : les paliers supérieurs viennent seulement des fusions
-// Sans hasard (essai de la boutique, demande d'Alan) : le joueur choisit la famille de l'arme qu'il achète, et aucun jade ne paie un tirage
+// Le joueur choisit la famille de l'arme qu'il achète, partout (demande d'Alan). Plats et compagnons en jade restent des tirages, sauf dans l'essai : à changer pour tous AVANT de vendre du jade
 const sansHasard=()=>BOU.on||RULES.sansHasard;
 const famChoisie=()=>fams(0).includes(S.fam)?S.fam:fams(0)[0];
 const prixPlat=()=>sansHasard()?RULES.epicFixe:RULES.epicPrice,prixPet=()=>sansHasard()?RULES.petFixe:RULES.petPrice;
-const rollWeapon=()=>(sansHasard()?famChoisie():pick(fams(0)))+'_0';
+const rollWeapon=()=>famChoisie()+'_0';
 const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw*yyMult(w.t)};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+(i<0?0:starBonus(S.star[i])));
@@ -1832,12 +1834,12 @@ function tidy(bag,need){
 const syncBag=()=>S.bag=tidy(S.bag,Object.fromEntries(Object.keys(S.inv).sort((a,b)=>keyRank(b)-keyRank(a)).map(k=>[k,freeCount(k,-1)])));
 const syncPetBag=()=>S.petBag=tidy(S.petBag,Object.fromEntries(PETS.map((_,i)=>PETS.length-1-i).map(r=>['r'+r,petFree(r)])));
 const bagFull=()=>!syncBag().includes(null);
-// Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard, ou celle de la première arme sans hasard
+// Deux armes du même palier en donnent une du palier au-dessus : la famille de la première est gardée, sans hasard (demande d'Alan)
 const sameTier=(a,b)=>!isYY(a)&&!isYY(b)&&wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
-  const w=wpn(k),n=b===k||sansHasard()?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
+  const w=wpn(k),n=upgraded(w.t,w.r);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
 }
 const autoMergeOpen=()=>BOU.on?S.bou.autop||S.max>=FUSIONGRATUITE:RULES.autoMergeFree||S.autoMergeOwned;
 // Fusion automatique : une paire du sac à la fois, les paliers bas d'abord, les jumelles avant les autres. Les armes équipées ne bougent pas
@@ -3692,8 +3694,8 @@ const SHEETS={
      k?`<div class="card slot arm" data-slot="${i}" data-k="${k}" data-a="slot" data-v="${i}" style="${rc(wpn(k).r)}">${wIn(k)}${wStats(k,i)}${squad()>1?`<button class="off1" data-a="unequip" data-v="${i}" aria-label="Retirer"></button>`:''}</div>`:`<div class="card slot empty" data-slot="${i}" data-a="slot" data-v="${i}">Pose une arme ici</div>`}</div>`}).join('')}</div>
   <div class="hint two"><span>Glisse une arme en haut pour l'équiper.</span><button class="sw ${S.autoMerge?'on':''}" data-a="automerge">Fusion auto<i></i></button></div>
   <div class="body bag fix">${bagGrid(l,k=>`<div class="tile arm ${k===UI.pop?'pop':''}" data-k="${k}" style="${rc(wpn(k).r)}">${wIn(k)}</div>`)}</div>
-  ${sansHasard()&&!full?`<div class="fam"><span>Prochaine arme</span>${weaponPic(famChoisie()+'_0',12)}<b>${WTYPES[famChoisie()].n}</b><button class="btn" data-a="view" data-v="fam">Changer</button></div>`:`<div class="hint">${full?'Le sac est plein : fusionne des armes.':'Deux armes du même palier = une arme du palier au-dessus.'}</div>`}
-  <div class="foot gacha"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn big1 ${S.jade<RULES.cratePrice||full?'no':''}" data-a="crate"><small>${sansHasard()?'Acheter':'Invocation'}</small>${cur('jade',RULES.cratePrice)}</button><div><span class="price">${icon('jade')}${fmt(S.jade)}</span><button class="btn" data-a="view" data-v="col">Collection</button></div></div>`]},
+  ${!full?`<div class="fam"><span>Prochaine arme</span>${weaponPic(famChoisie()+'_0',12)}<b>${WTYPES[famChoisie()].n}</b><button class="btn ${S.fam?'':'dot'}" data-a="view" data-v="fam">Changer</button></div>`:'<div class="hint">Le sac est plein : fusionne des armes.</div>'}
+  <div class="foot gacha"><button class="btn g" id="free" data-a="free">${icon('coffre')}<span>Gratuit !</span></button><button class="btn big1 ${S.jade<RULES.cratePrice||full?'no':''}" data-a="crate"><small>Acheter</small>${cur('jade',RULES.cratePrice)}</button><div><span class="price">${icon('jade')}${fmt(S.jade)}</span><button class="btn" data-a="view" data-v="col">Collection</button></div></div>`]},
  cuisine(){
   if(UI.view==='col')return ['Livre de recettes',`<div class="body"><h3 style="margin-top:0">Chances de tirage</h3><div class="stat">${ODDS.map((o,i)=>`Gratuit : ${DISH[i]} ${o*100}\u00a0%${sansHasard()?'':` · Épique : ${DISH[i+1]} ${o*100}\u00a0%`}`).join('<br>')}</div>
    <div class="grid w">${DISH.map((n,r)=>`<div class="card wc ${S.fishDisc[r]?'':'off'}" style="background:#ffe3bd">${dishPic(r)}<span>${S.fishDisc[r]?n:'?'}</span></div>`).join('')}</div></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la cuisine</button></div>`];
@@ -3985,7 +3987,7 @@ function guideVeut(n){
   if(S.allyOn!==null&&S.allyOn!==undefined&&(S.allyOn||S.allyN))deja('renfort');
   if(UI.sheet){
     PO.combat='';let k=UI.sheet==='rang'&&UI.ftab===1?'coupe':UI.sheet;
-    if(k==='armes'){const s=etape();return s&&/coffre|invoque|fusion/.test(s[0])?{k:'a_'+s[0],t:{coffre:'Ton coffre gratuit est prêt : touche-le !',invoque:'Le gros bouton échange 100 jade contre une arme au hasard.',fusion:'Glisse une arme sur une autre du même palier : elles n\'en font plus qu\'une, plus forte.'}[s[0]],pose:'montre',sh:1}:(deja(k),null)}
+    if(k==='armes'){const s=etape();return s&&/coffre|invoque|fusion/.test(s[0])?{k:'a_'+s[0],t:{coffre:'Ton coffre gratuit est prêt : touche-le !',invoque:'Le gros bouton échange 100 jade contre une arme. Touche « Changer » pour choisir laquelle.',fusion:'Glisse une arme sur une autre du même palier : elles n\'en font plus qu\'une, plus forte.'}[s[0]],pose:'montre',sh:1}:(deja(k),null)}
     if(PO.cours!==UI.sheet+k){PO.cours=UI.sheet+k;PO.dit=!g.v[k]&&!!COURS[k]?k:'';if(k!=='arene'&&k!=='mine'&&k!=='raid'&&k!=='chasse'&&k!=='pagode')deja(k);PO.coursAt=n}
     return PO.dit&&n-PO.coursAt<16000?{k:'c_'+PO.dit,t:COURS[PO.dit],pose:'parle',sh:1}:null;
   }
@@ -4079,7 +4081,7 @@ Object.assign(EN,{'Active le panda roux':'Switch on the red panda','il aide # se
  'Tes armes sont ici. Chaque arme équipée amène un panda':'Your weapons are here. Each equipped weapon brings a panda','Une minute pour tout nettoyer, et du jade à la clé':'One minute to clear everything, with jade to win','Un cadeau par jour t\'attend dans les missions':'A daily gift is waiting in the missions','Active le panda roux : il aide 30 secondes, toutes les 10 minutes':'Switch on the red panda: he helps for 30 seconds, every 10 minutes','Chaque skin rend toute la bande plus forte':'Every skin makes the whole crew stronger','Un plat gratuit t\'attend en cuisine':'A free dish is waiting in the kitchen','Défends le château, autant de fois que tu veux':'Defend the castle, as many times as you like','La mine donne beaucoup de jade, deux fois par jour':'The mine gives lots of jade, twice a day','Bats le dragon pour gagner des sceaux':'Beat the dragon to earn seals','Des bonus gratuits : lance les trois ensemble':'Free bonuses: start all three together','Grimpe la Pagode, des armes uniques t\'y attendent':'Climb the Pagoda, unique weapons await','Un petit compagnon peut te suivre et t\'aider':'A little companion can follow and help you','Le classement':'The leaderboard','Regarde ta place parmi les autres joueurs':'See where you stand among other players','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait':'Stuck? See what a rebirth would give you','Ajoute un ami : son panda viendra t\'aider':'Add a friend: their panda will come and help','La veille':'Sleep mode','La veille laisse tes pandas travailler, écran presque éteint':'Sleep mode keeps your pandas working with the screen almost off','Ton passe se remplit tout seul : prends tes récompenses':'Your pass fills up on its own: grab your rewards','Les réglages':'Settings','Le son, la batterie et la sauvegarde se règlent ici':'Sound, battery and saving are set here','Les armes':'Weapons','Le renfort':'Backup',
  [COURS.skins]:'Buy a skin even if you won\'t wear it: its bonus counts for the whole crew.',[COURS.cuisine]:'Drag a dish onto an identical one: it levels up and gives more.',[COURS.missions]:'Whatever is ready moves to the top. Tap "Claim".',[COURS.boost]:'Start them when you play or when a boss blocks you. They\'re free!',[COURS.amis]:'Use amber to adopt a buddy. Two identical ones merge, and three can follow you.',[COURS.renaissance]:'You start over, but with bonuses that last forever. Best time: when you can\'t go further.',[COURS.rang]:'Share your code with a friend. You can lend each other pandas and join a guild.',[COURS.coupe]:'See who goes furthest here. Tap a name to see their team.',[COURS.passe]:'Each level gives a gift. Just play, it fills up on its own.',
  [COMBAT.arena[1]]:'Clear everything before time runs out! Hold your finger down to lead your crew.',[COMBAT.mine[1]]:'Break the crystals: each finished gallery gives more jade.',[COMBAT.raid[1]]:'Tap fast to trigger the frenzy: your team hits much harder!',[COMBAT.hunt[1]]:'No enemy may touch the castle. Aim for the closest ones!',[COMBAT.pagode[1]]:'Beat every guardian on the floor before time runs out.',
- 'Salut, moi c\'est Pousse ! Tape l\'écran avec moi : ton panda tirera plus vite.':'Hi, I\'m Sprout! Tap the screen with me: your panda will shoot faster.','Ton coffre gratuit est prêt : touche-le !':'Your free chest is ready: tap it!','Le gros bouton échange 100 jade contre une arme au hasard.':'The big button swaps 100 jade for a random weapon.','Glisse une arme sur une autre du même palier : elles n\'en font plus qu\'une, plus forte.':'Drag a weapon onto another of the same tier: they become one stronger weapon.','Amuse-toi bien ! Si tu as besoin de moi, je suis dans les Réglages.':'Have fun! If you need me, I\'m in Settings.','Je connais déjà':'I know this already','Tu sais tout !':'You know it all!','Tu as tout essayé, le jeu est à toi. Merci de m\'avoir suivi !':'You\'ve tried everything, the game is yours. Thanks for following me!','Merci Pousse !':'Thanks Sprout!','Tu te débrouilles bien !':'You\'re doing great!','Tu veux continuer sans moi ?':'Want to carry on without me?','Oui, je connais':'Yes, I\'ve got it','Reste encore':'Stay a bit','Le carnet de Pousse':'Sprout\'s notebook','# sur # découvertes':'# of # discoveries','Essaie tout, et je te laisse le jeu avec un cadeau : # jade.':'Try everything and I\'ll leave you the game with a gift: # jade.','S\'ouvre à l\'étape #':'Opens at stage #','Y aller':'Go','Je me débrouille sans toi':'I\'m fine without you','Pousse':'Sprout','Le guide Pousse':'Sprout the guide','Revoir ses explications':'See his tips again','Rappeler':'Call back','Raté ? Améliore tes pandas, puis touche « Défier le boss »':'Failed? Upgrade your pandas, then tap "Challenge the boss"','« Auto » achète les améliorations à ta place':'"Auto" buys upgrades for you'});
+ 'Salut, moi c\'est Pousse ! Tape l\'écran avec moi : ton panda tirera plus vite.':'Hi, I\'m Sprout! Tap the screen with me: your panda will shoot faster.','Ton coffre gratuit est prêt : touche-le !':'Your free chest is ready: tap it!','Le gros bouton échange # jade contre une arme. Touche « Changer » pour choisir laquelle.':'The big button trades # jade for a weapon. Tap “Change” to choose which one.','Glisse une arme sur une autre du même palier : elles n\'en font plus qu\'une, plus forte.':'Drag a weapon onto another of the same tier: they become one stronger weapon.','Amuse-toi bien ! Si tu as besoin de moi, je suis dans les Réglages.':'Have fun! If you need me, I\'m in Settings.','Je connais déjà':'I know this already','Tu sais tout !':'You know it all!','Tu as tout essayé, le jeu est à toi. Merci de m\'avoir suivi !':'You\'ve tried everything, the game is yours. Thanks for following me!','Merci Pousse !':'Thanks Sprout!','Tu te débrouilles bien !':'You\'re doing great!','Tu veux continuer sans moi ?':'Want to carry on without me?','Oui, je connais':'Yes, I\'ve got it','Reste encore':'Stay a bit','Le carnet de Pousse':'Sprout\'s notebook','# sur # découvertes':'# of # discoveries','Essaie tout, et je te laisse le jeu avec un cadeau : # jade.':'Try everything and I\'ll leave you the game with a gift: # jade.','S\'ouvre à l\'étape #':'Opens at stage #','Y aller':'Go','Je me débrouille sans toi':'I\'m fine without you','Pousse':'Sprout','Le guide Pousse':'Sprout the guide','Revoir ses explications':'See his tips again','Rappeler':'Call back','Raté ? Améliore tes pandas, puis touche « Défier le boss »':'Failed? Upgrade your pandas, then tap "Challenge the boss"','« Auto » achète les améliorations à ta place':'"Auto" buys upgrades for you'});
 
 // ── 75-compte.js
 // Compte et classement entre amis. Sans compte, la partie reste sur l'appareil ; le joueur choisit lui-même d'en créer un.
@@ -5034,7 +5036,7 @@ function achatSkin(id){
 // La fausse pub : quelques secondes, puis la récompense annoncée. On peut la fermer sans rien recevoir
 function pub(k,quoi,go,non){
   if(!pubLibre(k)){sfx('no');toast('Déjà pris aujourd\'hui');return}
-  const fin=()=>{if(k!=='x4'&&k!=='auto')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
+  const fin=()=>{if(k!=='x4')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
   if(S.bou.conf){fin();sfx('win');return}
   let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true;non&&non()}]]);
   const t=setInterval(()=>{if(stop||!$('#pubn')){clearInterval(t);return}if(--n>0){$('#pubn').textContent=n;return}
@@ -5061,11 +5063,11 @@ const PACKS={
  force:['barre','Sans pub forcée','Plus aucune pub automatique. Celles que tu choisis restent là.','force'],
  conf:['zero','Zéro pub','Plus aucune pub du tout. Tu reçois leurs récompenses sans rien regarder.','confort'],
  x4p:['boost','Pack ×4','Dégâts, vitesse et récolte ×4 pour toujours. Il s\'obtient aussi 30 minutes contre une pub.','x4'],
- autop:['auto','Pack automatique',`Améliorations et fusion automatiques, pour toujours. Sinon, 30 minutes contre une pub, et fusion offerte à l'étape ${stageName(FUSIONGRATUITE)}.`,'auto']
+ autop:['auto','Pack automatique',`Améliorations et fusion automatiques, pour toujours. Sinon, une pub donne 30 minutes, 2 fois par jour, et fusion offerte à l'étape ${stageName(FUSIONGRATUITE)}.`,'auto']
 };
 const packPrix=k=>k==='conf'&&S.bou.force?'suite':PACKS[k][3],packPris=k=>S.bou[k]||k==='force'&&S.bou.conf;
 const packRow=k=>{const [i,n,d]=PACKS[k];return `<div class="row pack">${icon(i,64)}<div><b>${n}</b>${d}</div>${packPris(k)?'<span>Actif ✓</span>':`<button class="btn g" data-a="bpack" data-v="${k}">${prix(packPrix(k))}</button>`}</div>`};
-SHEETS.auto=()=>['Améliorations automatiques',`<div class="body"><div class="row">${icon('auto',64)}<div><b>Pendant 30 minutes</b><span id="bta"></span></div>${pubLibre('auto')&&!S.bou.autop?`<button class="btn v pub" data-a="pub" data-v="auto">${pubMot()}</button>`:'<span>Actif ✓</span>'}</div><p>Dégâts, vitesse et récolte s'améliorent tout seuls. À la main, c'est toujours gratuit.</p>${packRow('autop')}</div>`];
+SHEETS.auto=()=>['Améliorations automatiques',`<div class="body"><div class="row">${icon('auto',64)}<div><b>Pendant 30 minutes</b><span id="bta"></span></div>${pubLibre('auto')&&!S.bou.autop?`<button class="btn v pub" data-a="pub" data-v="auto">${pubMot()}</button>`:`<span>${autoUpOpen()?'Actif ✓':'Reviens demain'}</span>`}</div>${S.bou.autop?'':`<div class="stat">Il te reste ${autoReste()} fois aujourd'hui</div>`}<p>Dégâts, vitesse et récolte s'améliorent tout seuls. À la main, c'est toujours gratuit.</p>${packRow('autop')}</div>`];
 // Choisir la famille de ses prochaines armes. Deux familles changent d'arme en montant : on l'annonce avant l'achat
 const suiteFam=t=>{const n=NEXTFAM[t];if(!n)return '';let r=0;while(fams(r).includes(t))r++;return `<br>Au palier ${r+1} : ${WTYPES[n].n}`};
 const choixFamille=()=>['Choisis ton arme',`<div class="body">${fams(0).map(t=>`<div class="row fml">${weaponPic(t+'_0',19)}<div><b>${WTYPES[t].n}</b>${WTYPES[t].d}${suiteFam(t)}</div>${t===famChoisie()?'<span>Choisie ✓</span>':`<button class="btn g" data-a="fam" data-v="${t}">Choisir</button>`}</div>`).join('')}<p>Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l'arme que tu déplaces.</p><p>Un palier complet dans la Collection donne un bonus de dégâts : varier paie aussi.</p></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
@@ -5096,7 +5098,7 @@ Object.assign(ACT,{
  pub(k){pub(k,...PUBS[k])}
 });
 Object.assign(EN,{
- 'Prochaine arme':'Next weapon','Au palier #':'At tier #','Changer':'Change','Choisis ton arme':'Choose your weapon','Choisie ✓':'Chosen ✓','Choisir':'Choose','Avec l\'ambre':'With amber',
+ 'Il te reste # fois aujourd\'hui':'# left today','Prochaine arme':'Next weapon','Au palier #':'At tier #','Changer':'Change','Choisis ton arme':'Choose your weapon','Choisie ✓':'Chosen ✓','Choisir':'Choose','Avec l\'ambre':'With amber',
  'Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l\'arme que tu déplaces.':'Two identical weapons keep their family when merged. Two different weapons of the same tier take the family of the one you drag.',
  'Un palier complet dans la Collection donne un bonus de dégâts':'A full tier in the Collection gives a damage bonus','varier paie aussi.':'variety pays too.','Le jade se gagne aussi en jouant. Il ne paie aucun tirage au hasard.':'Jade can also be earned by playing. It never pays for anything random.','# jades':'# jade','Merci !':'Thank you!',
  'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
@@ -5108,7 +5110,7 @@ Object.assign(EN,{
  'Tous ces skins se gagnent aussi en jouant.':'All these skins can also be earned by playing.','Acheté, un skin se porte tout de suite. Son bonus de dégâts s\'allume à l\'étape #.':'Once bought, a skin can be worn right away. Its damage bonus switches on at stage #.',
  '# récompenses en plus, à prendre au fil de la saison. Il reste # j.':'# extra rewards to collect during the season. # d left.','Voie Premium ouverte !':'Premium track open!','Tes récompenses t\'attendent dans le passe.':'Your rewards are waiting in the pass.',
  'Sans pub forcée':'No forced ads','Plus aucune pub automatique. Celles que tu choisis restent là.':'No more automatic ads. The ones you choose stay.','Zéro pub':'Zero ads','Plus aucune pub du tout. Tu reçois leurs récompenses sans rien regarder.':'No ads at all. You get their rewards without watching anything.',
- 'Pack #':'# pack','Dégâts, vitesse et récolte # pour toujours. Il s\'obtient aussi # minutes contre une pub.':'Damage, speed and harvest # forever. You can also get it for # minutes with an ad.','Pack automatique':'Auto pack','Améliorations et fusion automatiques, pour toujours. Sinon, # minutes contre une pub, et fusion offerte à l\'étape #.':'Automatic upgrades and merging, forever. Otherwise, # minutes with an ad, and free merging at stage #.',
+ 'Pack #':'# pack','Dégâts, vitesse et récolte # pour toujours. Il s\'obtient aussi # minutes contre une pub.':'Damage, speed and harvest # forever. You can also get it for # minutes with an ad.','Pack automatique':'Auto pack','Améliorations et fusion automatiques, pour toujours. Sinon, une pub donne # minutes, # fois par jour, et fusion offerte à l\'étape #.':'Automatic upgrades and merging, forever. Otherwise, an ad gives # minutes, # times a day, and free merging at stage #.',
  'Améliorations automatiques pendant # minutes':'Automatic upgrades for # minutes','Pendant # minutes':'For # minutes','Dégâts, vitesse et récolte s\'améliorent tout seuls. À la main, c\'est toujours gratuit.':'Damage, speed and harvest upgrade on their own. By hand, it is always free.','Pour toujours':'Forever','Un seul achat, pour toujours.':'One purchase, forever.','C\'est actif, pour toujours.':'It is active, forever.',
  'Ton prochain Ultra Renaître donne # graines. Un achat par semaine au plus.':'Your next Ultra Rebirth gives # seeds. One purchase a week at most.','Ultra Renaître prêt !':'Ultra Rebirth ready!','Utilise-le quand tu veux, dans Renaître.':'Use it whenever you like, in Rebirth.',
  'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Regarder une pub':'Watch an ad','Récompense doublée':'Reward doubled','Une fois par jour':'Once a day','Gratuite à l\'étape #, ou avec le pack automatique':'Free at stage #, or with the auto pack',

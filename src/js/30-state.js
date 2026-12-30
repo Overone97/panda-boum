@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'sarbacane',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -113,11 +113,11 @@ function buySkin(id){
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
 // Une invocation donne toujours une arme du palier 1 : les paliers supérieurs viennent seulement des fusions
-// Sans hasard (essai de la boutique, demande d'Alan) : le joueur choisit la famille de l'arme qu'il achète, et aucun jade ne paie un tirage
+// Le joueur choisit la famille de l'arme qu'il achète, partout (demande d'Alan). Plats et compagnons en jade restent des tirages, sauf dans l'essai : à changer pour tous AVANT de vendre du jade
 const sansHasard=()=>BOU.on||RULES.sansHasard;
 const famChoisie=()=>fams(0).includes(S.fam)?S.fam:fams(0)[0];
 const prixPlat=()=>sansHasard()?RULES.epicFixe:RULES.epicPrice,prixPet=()=>sansHasard()?RULES.petFixe:RULES.petPrice;
-const rollWeapon=()=>(sansHasard()?famChoisie():pick(fams(0)))+'_0';
+const rollWeapon=()=>famChoisie()+'_0';
 const keyRank=k=>{const w=wpn(k);return WDPS[w.r]*WTYPES[w.t].pw*yyMult(w.t)};
 // Puissance d'une arme équipée, pour savoir si la bande est prête pour l'arène
 const weaponPower=(k,i)=>hitDamage()*speedMult()*RULES.baseRate*keyRank(k)*(1+(i<0?0:starBonus(S.star[i])));
@@ -160,12 +160,12 @@ function tidy(bag,need){
 const syncBag=()=>S.bag=tidy(S.bag,Object.fromEntries(Object.keys(S.inv).sort((a,b)=>keyRank(b)-keyRank(a)).map(k=>[k,freeCount(k,-1)])));
 const syncPetBag=()=>S.petBag=tidy(S.petBag,Object.fromEntries(PETS.map((_,i)=>PETS.length-1-i).map(r=>['r'+r,petFree(r)])));
 const bagFull=()=>!syncBag().includes(null);
-// Deux armes du même palier en donnent une du palier au-dessus : identiques, la famille est gardée ; différentes, elle est tirée au hasard, ou celle de la première arme sans hasard
+// Deux armes du même palier en donnent une du palier au-dessus : la famille de la première est gardée, sans hasard (demande d'Alan)
 const sameTier=(a,b)=>!isYY(a)&&!isYY(b)&&wpn(a).r===wpn(b).r&&wpn(a).r<RAR.length-1;
 const canMerge=k=>(S.inv[k]||0)>=2&&wpn(k).r<RAR.length-1;
 function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
-  const w=wpn(k),n=b===k||sansHasard()?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
+  const w=wpn(k),n=upgraded(w.t,w.r);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
 }
 const autoMergeOpen=()=>BOU.on?S.bou.autop||S.max>=FUSIONGRATUITE:RULES.autoMergeFree||S.autoMergeOwned;
 // Fusion automatique : une paire du sac à la fois, les paliers bas d'abord, les jumelles avant les autres. Les armes équipées ne bougent pas

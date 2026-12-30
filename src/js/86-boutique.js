@@ -20,7 +20,7 @@ function achatSkin(id){
 // La fausse pub : quelques secondes, puis la récompense annoncée. On peut la fermer sans rien recevoir
 function pub(k,quoi,go,non){
   if(!pubLibre(k)){sfx('no');toast('Déjà pris aujourd\'hui');return}
-  const fin=()=>{if(k!=='x4'&&k!=='auto')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
+  const fin=()=>{if(k!=='x4')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
   if(S.bou.conf){fin();sfx('win');return}
   let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true;non&&non()}]]);
   const t=setInterval(()=>{if(stop||!$('#pubn')){clearInterval(t);return}if(--n>0){$('#pubn').textContent=n;return}
@@ -47,11 +47,11 @@ const PACKS={
  force:['barre','Sans pub forcée','Plus aucune pub automatique. Celles que tu choisis restent là.','force'],
  conf:['zero','Zéro pub','Plus aucune pub du tout. Tu reçois leurs récompenses sans rien regarder.','confort'],
  x4p:['boost','Pack ×4','Dégâts, vitesse et récolte ×4 pour toujours. Il s\'obtient aussi 30 minutes contre une pub.','x4'],
- autop:['auto','Pack automatique',`Améliorations et fusion automatiques, pour toujours. Sinon, 30 minutes contre une pub, et fusion offerte à l'étape ${stageName(FUSIONGRATUITE)}.`,'auto']
+ autop:['auto','Pack automatique',`Améliorations et fusion automatiques, pour toujours. Sinon, une pub donne 30 minutes, 2 fois par jour, et fusion offerte à l'étape ${stageName(FUSIONGRATUITE)}.`,'auto']
 };
 const packPrix=k=>k==='conf'&&S.bou.force?'suite':PACKS[k][3],packPris=k=>S.bou[k]||k==='force'&&S.bou.conf;
 const packRow=k=>{const [i,n,d]=PACKS[k];return `<div class="row pack">${icon(i,64)}<div><b>${n}</b>${d}</div>${packPris(k)?'<span>Actif ✓</span>':`<button class="btn g" data-a="bpack" data-v="${k}">${prix(packPrix(k))}</button>`}</div>`};
-SHEETS.auto=()=>['Améliorations automatiques',`<div class="body"><div class="row">${icon('auto',64)}<div><b>Pendant 30 minutes</b><span id="bta"></span></div>${pubLibre('auto')&&!S.bou.autop?`<button class="btn v pub" data-a="pub" data-v="auto">${pubMot()}</button>`:'<span>Actif ✓</span>'}</div><p>Dégâts, vitesse et récolte s'améliorent tout seuls. À la main, c'est toujours gratuit.</p>${packRow('autop')}</div>`];
+SHEETS.auto=()=>['Améliorations automatiques',`<div class="body"><div class="row">${icon('auto',64)}<div><b>Pendant 30 minutes</b><span id="bta"></span></div>${pubLibre('auto')&&!S.bou.autop?`<button class="btn v pub" data-a="pub" data-v="auto">${pubMot()}</button>`:`<span>${autoUpOpen()?'Actif ✓':'Reviens demain'}</span>`}</div>${S.bou.autop?'':`<div class="stat">Il te reste ${autoReste()} fois aujourd'hui</div>`}<p>Dégâts, vitesse et récolte s'améliorent tout seuls. À la main, c'est toujours gratuit.</p>${packRow('autop')}</div>`];
 // Choisir la famille de ses prochaines armes. Deux familles changent d'arme en montant : on l'annonce avant l'achat
 const suiteFam=t=>{const n=NEXTFAM[t];if(!n)return '';let r=0;while(fams(r).includes(t))r++;return `<br>Au palier ${r+1} : ${WTYPES[n].n}`};
 const choixFamille=()=>['Choisis ton arme',`<div class="body">${fams(0).map(t=>`<div class="row fml">${weaponPic(t+'_0',19)}<div><b>${WTYPES[t].n}</b>${WTYPES[t].d}${suiteFam(t)}</div>${t===famChoisie()?'<span>Choisie ✓</span>':`<button class="btn g" data-a="fam" data-v="${t}">Choisir</button>`}</div>`).join('')}<p>Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l'arme que tu déplaces.</p><p>Un palier complet dans la Collection donne un bonus de dégâts : varier paie aussi.</p></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour aux armes</button></div>`];
@@ -82,7 +82,7 @@ Object.assign(ACT,{
  pub(k){pub(k,...PUBS[k])}
 });
 Object.assign(EN,{
- 'Prochaine arme':'Next weapon','Au palier #':'At tier #','Changer':'Change','Choisis ton arme':'Choose your weapon','Choisie ✓':'Chosen ✓','Choisir':'Choose','Avec l\'ambre':'With amber',
+ 'Il te reste # fois aujourd\'hui':'# left today','Prochaine arme':'Next weapon','Au palier #':'At tier #','Changer':'Change','Choisis ton arme':'Choose your weapon','Choisie ✓':'Chosen ✓','Choisir':'Choose','Avec l\'ambre':'With amber',
  'Deux armes identiques fusionnées gardent leur famille. Deux armes différentes du même palier prennent celle de l\'arme que tu déplaces.':'Two identical weapons keep their family when merged. Two different weapons of the same tier take the family of the one you drag.',
  'Un palier complet dans la Collection donne un bonus de dégâts':'A full tier in the Collection gives a damage bonus','varier paie aussi.':'variety pays too.','Le jade se gagne aussi en jouant. Il ne paie aucun tirage au hasard.':'Jade can also be earned by playing. It never pays for anything random.','# jades':'# jade','Merci !':'Thank you!',
  'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
@@ -94,7 +94,7 @@ Object.assign(EN,{
  'Tous ces skins se gagnent aussi en jouant.':'All these skins can also be earned by playing.','Acheté, un skin se porte tout de suite. Son bonus de dégâts s\'allume à l\'étape #.':'Once bought, a skin can be worn right away. Its damage bonus switches on at stage #.',
  '# récompenses en plus, à prendre au fil de la saison. Il reste # j.':'# extra rewards to collect during the season. # d left.','Voie Premium ouverte !':'Premium track open!','Tes récompenses t\'attendent dans le passe.':'Your rewards are waiting in the pass.',
  'Sans pub forcée':'No forced ads','Plus aucune pub automatique. Celles que tu choisis restent là.':'No more automatic ads. The ones you choose stay.','Zéro pub':'Zero ads','Plus aucune pub du tout. Tu reçois leurs récompenses sans rien regarder.':'No ads at all. You get their rewards without watching anything.',
- 'Pack #':'# pack','Dégâts, vitesse et récolte # pour toujours. Il s\'obtient aussi # minutes contre une pub.':'Damage, speed and harvest # forever. You can also get it for # minutes with an ad.','Pack automatique':'Auto pack','Améliorations et fusion automatiques, pour toujours. Sinon, # minutes contre une pub, et fusion offerte à l\'étape #.':'Automatic upgrades and merging, forever. Otherwise, # minutes with an ad, and free merging at stage #.',
+ 'Pack #':'# pack','Dégâts, vitesse et récolte # pour toujours. Il s\'obtient aussi # minutes contre une pub.':'Damage, speed and harvest # forever. You can also get it for # minutes with an ad.','Pack automatique':'Auto pack','Améliorations et fusion automatiques, pour toujours. Sinon, une pub donne # minutes, # fois par jour, et fusion offerte à l\'étape #.':'Automatic upgrades and merging, forever. Otherwise, an ad gives # minutes, # times a day, and free merging at stage #.',
  'Améliorations automatiques pendant # minutes':'Automatic upgrades for # minutes','Pendant # minutes':'For # minutes','Dégâts, vitesse et récolte s\'améliorent tout seuls. À la main, c\'est toujours gratuit.':'Damage, speed and harvest upgrade on their own. By hand, it is always free.','Pour toujours':'Forever','Un seul achat, pour toujours.':'One purchase, forever.','C\'est actif, pour toujours.':'It is active, forever.',
  'Ton prochain Ultra Renaître donne # graines. Un achat par semaine au plus.':'Your next Ultra Rebirth gives # seeds. One purchase a week at most.','Ultra Renaître prêt !':'Ultra Rebirth ready!','Utilise-le quand tu veux, dans Renaître.':'Use it whenever you like, in Rebirth.',
  'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Regarder une pub':'Watch an ad','Récompense doublée':'Reward doubled','Une fois par jour':'Once a day','Gratuite à l\'étape #, ou avec le pack automatique':'Free at stage #, or with the auto pack',
