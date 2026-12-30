@@ -13,6 +13,8 @@ const TPARTITION=[['runes',4],['main',1],['boule',7],['runes',4],['poing',2],['m
 // Endroits où une rune s'allume, en pixels depuis le pied du Titan
 const TRUNES=[[0,-335],[-242,-440],[242,-440],[0,-560],[-300,-150],[300,-150],[-110,-250],[110,-250],[0,-140],[-150,-520],[150,-520]];
 const TITANV=320;                                      // le centre du Titan est à 320 pixels au-dessus de son pied
+// Rien à toucher sous l'affichage du haut : sur un écran court, la boule et les runes descendent. haut est mesuré par le dessin
+const titanHaut=(y,r)=>Math.max(y,G.ti&&G.ti.haut!==undefined?G.ti.haut+r:-9999);
 const titanTeam=()=>myTeam().reduce((a,f)=>a+duelPow(f.l),0);
 // Ce que la bande ferait en une seconde, sans toucher l'écran : sert d'étalon
 const titanDps=()=>S.eq.reduce((a,k,i)=>{if(!k)return a;const w=wpn(k),T=WTYPES[w.t];return a+hitDamage(true)*wMult(w.r)*T.k*RULES.baseRate*T.rate*wRate(w.r)*(1+starBonus(S.star[i]))*yyMult(w.t)*(w.t==='riz'?5:1)},0)*(1+critRate()*(critMult()-1));
@@ -35,7 +37,7 @@ function titanBlesse(d,crit,u,v){
 // Un coup réussi du joueur : une part fixe de l'étalon
 const titanCoup=(q,u,v)=>titanBlesse(G.ti.ref*q,true,u,v);
 function runeNeuve(xy,t=1.35){
-  const T=G.ti,L=TRUNES.filter(r=>!T.runes.some(o=>o.x===r[0]&&o.y===r[1])&&(!T.last||r!==T.last)),r=xy||pick(L);T.last=r;T.runes.push({x:r[0],y:r[1],t,d:t,gros:!!xy});emit('rune',{});
+  const T=G.ti,L=TRUNES.filter(r=>titanHaut(r[1],80)===r[1]&&!T.runes.some(o=>o.x===r[0]&&o.y===r[1])&&(!T.last||r!==T.last)),r=xy||pick(L);T.last=r;T.runes.push({x:r[0],y:r[1],t,d:t,gros:!!xy});emit('rune',{});
 }
 function poingNeuf(){
   const T=G.ti,m=G.mid||{u:G.cu,v:330},c=T.poings.length?T.poings[T.poings.length-1].s*-1:m.u<G.cu?-1:1;

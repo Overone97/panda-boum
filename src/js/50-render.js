@@ -133,6 +133,7 @@ const CONF=['#ff6b5a','#ffe066','#5cc8ff','#7be08a','#d99bff'];
 const puff=(x,y,s,c,l=.5,vx=0)=>part({k:'puff',x:x+rand(-12,12),y:y+rand(-12,12),vx:vx+rand(-50,50),vy:rand(-90,-20),s:s*rand(.7,1.2),life:l*rand(.8,1.2)});
 // Les dégâts rapprochés sur une même cible s'additionnent dans un seul nombre, plus lisible
 function hurtText(e,x,y){
+  if(G.ti&&G.atk&&G.atk.st==='charge')return;
   let n=R.texts.find(t=>t.tr===e.tr&&t.t<.22);
   if(n){n.d+=e.d;n.crit=n.crit||e.crit;n.t=Math.min(n.t,.05);n.z=Math.min(n.crit?42:34,n.z+1.5)}
   else{
@@ -221,7 +222,7 @@ function scene(dt){
   drawMarques();L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
-  drawAttaque();if(G.ti)drawTitanHaut();
+  if(!G.ti)drawAttaque();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
   if(G.ally>0&&G.mode==='stage')drawAlly();
   drawParts(dt);drawLoot(dt);
@@ -229,6 +230,8 @@ function scene(dt){
   if(G.steer||G.aimT>0&&G.aim){const x=toX(au),y=toY(au,av);cx.globalAlpha=G.steer?1:clamp(G.aimT,0,1);cx.strokeStyle=G.steer?'#ffe066':'#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,22,0,7);for(let a=0;a<4;a++){const c=Math.cos(a*1.571+G.time),s=Math.sin(a*1.571+G.time);cx.moveTo(x+c*15,y+s*15);cx.lineTo(x+c*31,y+s*31)}cx.stroke();cx.globalAlpha=1}
   cx.textAlign='center';cx.lineJoin='round';
   for(const t of R.texts){t.t+=dt;const a=t.t/.75;if(a>=1)continue;const z=t.z*(a<.12?.6+a*4:1.08-a*.12);cx.globalAlpha=a>.65?(1-a)/.35:1;ecrit(t.s,t.x,t.y-a*62,z,t.c)}
+  // Face au Titan, ce qu'il faut toucher passe devant les effets et les chiffres
+  cx.globalAlpha=1;if(G.ti){drawAttaque();drawTitanHaut()}
   cx.globalAlpha=1;R.texts=R.texts.filter(t=>t.t<.75);
   cx.setTransform(q,0,0,q,0,0);ambient(i,dt);
   if(G.frenzy>0)drawFrenzy();

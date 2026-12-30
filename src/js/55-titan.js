@@ -21,7 +21,7 @@ function drawSalle(){
 }
 // Le corps, dessiné avant les pandas ; un poing en train de frapper est trié avec eux
 function drawTitan(t){
-  const T=G.ti;if(!T)return;titanHumeur(T,t);const x=toX(t.u),y=toY(t.u,20),a=G.atk,st=a&&a.st,g=G.time,age=g-t.born,son=st==='sonne',ch=st==='charge',R_=T.pose=T.pose||{t:0,c:0};
+  const T=G.ti;if(!T)return;titanHumeur(T,t);const x=toX(t.u),y=toY(t.u,20);T.haut=($('#chrono').offsetTop+$('#chrono').offsetHeight)/R.k-y;const a=G.atk,st=a&&a.st,g=G.time,age=g-t.born,son=st==='sonne',ch=st==='charge',R_=T.pose=T.pose||{t:0,c:0};
   R_.t+=((son?1:0)-R_.t)*Math.min(1,R.dt*7);R_.c+=((ch?1:0)-R_.c)*Math.min(1,R.dt*5);const mo=mou(t,.01),z=1,H=T.hum,rg=H.rage,so=Math.sin(H.souffle),cri=H.cri,bat=H.abat;
   const m={x,y,r:0,s:z},o=n=>n>=T.p,P=(k,q)=>{const i=TPIECES.findIndex(p=>p[0]===k);if(o(i))piece('p_'+k,q)};
   const inn=Math.max(0,1-age/.9),torse=fils(m,0,-90,Math.sin(g*1.1)*.012+R_.t*.03*Math.sin(g*2)+H.look*.022+H.vers*.05,H.look*8+H.vers*16,so*(5+4*rg)+R_.t*20-R_.c*16-cri*20+bat*26+inn*inn*420,1+mo*.6+so*.006+cri*.02);
@@ -77,6 +77,9 @@ function drawPoing(p){const m={x:toX(G.cu),y:toY(G.cu,20),r:0,s:1};avantBras(poi
 // Par-dessus tout : les runes à toucher et les pièces d'armure qui tombent
 function drawTitanHaut(){
   const T=G.ti;if(!T)return;const X=toX(G.cu),Y=toY(G.cu,20);
+  for(const f of T.fall){const q=G.time-f.at;if(q>2.6)continue;const P=TCHUTE[f.k],y0=Y+P[1],sol=Y+150,v=-360,t=Math.min(q,2);let y=y0+v*t+900*t*t,rb=0;if(y>sol){const t1=(360+Math.sqrt(129600+3600*(sol-y0)))/1800,u=t-t1;rb=1;y=u<.5?sol-Math.max(0,300*u-600*u*u):sol}
+    const s=pate('tt_p_'+f.k),b=PATE['tt_p_'+f.k];if(!s)continue;const cxp=b[0]+b[2]/2,cyp=b[1]+b[3]/2,ro=(P[0]<0?-1:1)*Math.min(q,.9)*1.1,x=X+cxp+(P[0]<0?-1:P[0]>0?1:.4)*Math.min(q,1)*70,c=Math.cos(ro),i=Math.sin(ro);
+    draw(s,x-(cxp*c-cyp*i),y-(cxp*i+cyp*c),1,1,ro,Math.min(1,(2.6-q)*2.5))}
   for(const r of T.runes){
     const e=1-r.t/r.d,z=(e<.12?.4+e*5:1+.05*Math.sin(G.time*9))*(r.gros?1.25:1),x=X+r.x,y=Y+r.y,a=Math.min(1,r.t*5);
     cx.globalAlpha=a;cx.fillStyle='rgba(28,14,40,.55)';cx.beginPath();cx.arc(x,y,62*z,0,7);cx.fill();
@@ -84,11 +87,8 @@ function drawTitanHaut(){
     // L'anneau se resserre : il reste ce temps-là pour toucher
     cx.strokeStyle=r.gros?'#ffe08a':'#c9ffe9';cx.lineWidth=8;cx.beginPath();cx.arc(x,y,(58+56*(1-e))*z,0,7);cx.stroke();cx.globalAlpha=1;
   }
-  if(S.titN<2&&T.runes[0])ecrit(tr('Touche les runes !'),WW/2,Y+120,38,'#ffffff');
-  const p=T.poings.find(p=>p.st==='leve');if(p&&S.titN<3)ecrit(tr(p.moitie?'Change de côté !':'Glisse le doigt pour esquiver !'),WW/2,Y+640,36,'#ffffff');
-  for(const f of T.fall){const q=G.time-f.at;if(q>2.6)continue;const P=TCHUTE[f.k],y0=Y+P[1],sol=Y+150,v=-360,t=Math.min(q,2);let y=y0+v*t+900*t*t,rb=0;if(y>sol){const t1=(360+Math.sqrt(129600+3600*(sol-y0)))/1800,u=t-t1;rb=1;y=u<.5?sol-Math.max(0,300*u-600*u*u):sol}
-    const s=pate('tt_p_'+f.k),b=PATE['tt_p_'+f.k];if(!s)continue;const cxp=b[0]+b[2]/2,cyp=b[1]+b[3]/2,ro=(P[0]<0?-1:1)*Math.min(q,.9)*1.1,x=X+cxp+(P[0]<0?-1:P[0]>0?1:.4)*Math.min(q,1)*70,c=Math.cos(ro),i=Math.sin(ro);
-    draw(s,x-(cxp*c-cyp*i),y-(cxp*i+cyp*c),1,1,ro,Math.min(1,(2.6-q)*2.5))}
+  if(!T.poings.some(p=>p.st==='leve')&&S.titN<2&&T.runes[0])ecrit(tr('Touche les runes !'),WW/2,Y+120,38,'#ffffff');
+  const p=T.poings.find(p=>p.st==='leve');if(p&&S.titN<3)ecrit(tr(p.moitie?'Change de côté !':'Glisse le doigt pour esquiver !'),WW/2,Y+120,36,'#ffffff');
 }
 const TCHUTE={gantg:[-300,-150],gantd:[300,-150],epauleg:[-250,-430],epauled:[250,-430],plastron:[0,-340],casque:[0,-600]};
 function titanFx(e){
@@ -99,7 +99,7 @@ function titanFx(e){
     case 'runeOk':burst(x,y,24,e.gros?['#ffb02e','#fff0b0']:['#35c9a0','#c9ffe9','#ffffff'],560,{s:9});part({k:'ring',x,y,s:150,c:e.gros?'#ffe08a':'#c9ffe9',life:.35,w:14});sfx('jade');return true;
     case 'leve':if(e.moitie&&G.ti.hum)G.ti.hum.criT=.55;sfx('charge');sfx('hurle',0);return true;
     case 'ecrase':if(G.ti.hum){G.ti.hum.abat=e.moitie?1:.6;if(e.n){G.ti.hum.criT=.8;sfx('hurle',0)}}if(e.moitie){for(let i=0;i<14;i++)puff(x+rand(-170,170),y+rand(-150,150),40,'#8d82a8',.9);part({k:'ring',x,y,s:520,c:'#ffb27a',life:.5,w:22})}burst(x,y-10,34,['#8a97a8','#66718a','#cfc4ff','#e8a838'],760,{s:12,life:.8});for(let i=0;i<9;i++)puff(x+rand(-150,150),y+rand(-20,30),34,'#8d82a8',.8);for(let i=0;i<2;i++)part({k:'ring',x,y,s:230+i*120,c:i?'#ffd9a0':'#fff',life:.35+i*.12,w:16});sfx('boom',9);sfx('stun');return true;
-    case 'piece':{const [,n]=TPIECES.find(p=>p[0]===e.k),P=TCHUTE[e.k];if(G.ti.hum)G.ti.hum.criT=e.n===6?2.1:1.4;sfx('hurle',e.n===6?2:1);burst(X+P[0],Y+P[1],46,['#ffd873','#e8a838','#fff6d8','#66718a'],820,{s:12,life:1});part({k:'ring',x:X+P[0],y:Y+P[1],s:260,c:'#ffe08a',life:.5,w:20});banner(n+(/^[ÉC]/.test(n)?' brisée !':' brisé !'),G.ti.w.trial?'En vraie chasse : un cadeau pour toute la guilde':'Un cadeau pour toute la guilde !','#ffd257');sfx('contre',0);sfx('win');return true}
+    case 'piece':{const [,n]=TPIECES.find(p=>p[0]===e.k),P=TCHUTE[e.k];if(G.ti.hum)G.ti.hum.criT=e.n===6?2.1:1.4;sfx('hurle',e.n===6?2:1);burst(X+P[0],Y+P[1],46,['#ffd873','#e8a838','#fff6d8','#66718a'],820,{s:12,life:1});part({k:'ring',x:X+P[0],y:Y+P[1],s:260,c:'#ffe08a',life:.5,w:20});G.ti.dit=[tr(n+(/^[ÉC]/.test(n)?' brisée !':' brisé !')),G.time];sfx('contre',0);sfx('win');return true}
     case 'titanFin':sfx('win');startDance();return true;
   }
   return false;
@@ -107,11 +107,12 @@ function titanFx(e){
 // Bandeau du combat : les deux guildes au coude à coude, mes dégâts, mon élan, les pièces d'armure
 function titanHud(){
   const T=G.ti,e=$('#titan');if(!T)return;const w=T.w,us=guildeEnDirect(),top=Math.max(w.goal,us,w.foe_pts)*1.02;
-  if(e._w!==w){e._w=w;e.innerHTML=trHTML(`<div class="tb us">${flagPic(w.trial?3:GU.guild.flag)}<div><i></i><em></em></div><b></b></div><div class="tb foe">${flagPic(w.foe?w.foe.flag:7)}<div><i></i></div><b></b></div><div class="tarm">${TPIECES.map(p=>`<span>${pieceIco(p[0])}</span>`).join('')}</div>
+  if(e._w!==w){e._w=w;e.innerHTML=trHTML(`<div class="tb us">${flagPic(w.trial?3:GU.guild.flag)}<div><i></i>${TPIECES.map(()=>'<em></em>').join('')}</div><b></b></div><div class="tb foe">${flagPic(w.foe?w.foe.flag:7)}<div><i></i></div><b></b></div>
     <div class="tdeg"><b class="o"></b><small class="o">Tes dégâts</small></div><div class="telan"><b class="o"></b><i></i></div>`)}
   const q=s=>e.querySelector(s);q('.us i').style.transform=`scaleX(${us/top})`;q('.foe i').style.transform=`scaleX(${w.foe_pts/top})`;set(q('.us b'),fmt(us));set(q('.foe b'),fmt(w.foe_pts));set(q('.tdeg b'),fmt(Math.round(T.dmg)));
-  const n=TPIECES[T.p];q('.us em').style.display=n?'':'none';if(n)q('.us em').style.left=n[2]*w.goal/top*100+'%';
-  e.querySelectorAll('.tarm span').forEach((s,i)=>cls(s,'ko',i<T.p));set(q('.telan b'),'Élan ×'+vir(elanMult().toFixed(1)));q('.telan i').style.transform=`scaleX(${T.elan/TITAN.elan})`;cls(q('.telan'),'fort',T.elan>6);
+  // Les repères des pièces d'armure sur la barre, et l'annonce d'une pièce brisée sous mes dégâts : rien ne passe devant le Titan
+  e.querySelectorAll('.us em').forEach((m,i)=>{m.style.left=TPIECES[i][2]*w.goal/top*100+'%';cls(m,'ko',i<T.p)});const dit=T.dit&&G.time-T.dit[1]<2.2;set(q('.tdeg small'),dit?T.dit[0]:tr('Tes dégâts'));cls(q('.tdeg small'),'dit',!!dit);
+  set(q('.telan b'),'Élan ×'+vir(elanMult().toFixed(1)));q('.telan i').style.transform=`scaleX(${T.elan/TITAN.elan})`;cls(q('.telan'),'fort',T.elan>6);
 }
 const pieceIco=k=>{const b=PATE['tt_p_'+k];return b?`<img src="${pateUrl('tt_p_'+k)}" alt="" draggable="false">`:''};
 Object.assign(EN,{'Le Titan des Guildes':'The Guild Titan','Touche les runes !':'Tap the runes!','Colère du Titan':'Titan\'s wrath','Tes dégâts':'Your damage','Élan ×#':'Momentum ×#','Un cadeau pour toute la guilde !':'A gift for the whole guild!','En vraie chasse : un cadeau pour toute la guilde':'In a real hunt: a gift for the whole guild',

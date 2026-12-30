@@ -17,7 +17,7 @@ p=await ouvre(440,956,'fr-FR',save);R.avance=(await dit(p))===''&&await p.evalua
 const pb=[];
 for(const [w,h] of [[320,568],[375,667],[390,844],[440,956]])for(const l of ['fr-FR','en-US']){
   p=await ouvre(w,h,l);
-  await p.evaluate(()=>{const S=T.S;for(const s of ['tir','force','but','coffre','vitesse','recolte','doigt','arene','invoque','fusion','bande','renfort','skin','ami','echec','auto','renaitre'])S.tu[s]=1;S.max=20;S.open=['armes','arene','missions','renfort','skins','cuisine','chasse','mine','raid','boost','pagode','amis','renaissance','rang','passe','fete','eveil'];S.g.hi=1;S.gold=1});
+  await p.evaluate(()=>{const S=T.S;for(const s of ['tir','force','but','coffre','vitesse','recolte','doigt','arene','invoque','fusion','bande','renfort','skin','ami','echec','auto','renaitre'])S.tu[s]=1;S.max=40;S.open=['armes','arene','missions','renfort','skins','cuisine','chasse','mine','raid','boost','pagode','amis','renaissance','rang','passe','fete','eveil'];S.g.hi=1;S.gold=1});
   const N=await p.evaluate(()=>T.DECOUV.map(d=>d[0]));
   for(const k of [N[3],N[9],N[13],N[15],N[16]]){
     await p.evaluate(k=>{T.S.g.v={};T.PO.nudge=k;T.PO.nudgeAt=performance.now()},k);await p.waitForTimeout(1300);

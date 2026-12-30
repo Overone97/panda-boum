@@ -1,6 +1,6 @@
 // Pagode des 100 étages : normal, puis difficile. On y grimpe d'une traite jusqu'à l'étage qui résiste, sans limite d'entrées.
 // Seule la force permanente compte, comme en raid. Chaque étage paie une fois par saison (un mois). Aucun hasard dans les gains.
-const PAG={top:100,from:12,hardAt:50,time:45,next:.9,yin:20,yang:40,max:10,harmony:1.25,
+const PAG={top:100,from:25,hardAt:50,time:45,next:.9,yin:20,yang:40,max:10,harmony:1.25,
  // Force de bande demandée. Le difficile commence là où le normal devient sérieux
  need:(n,h)=>170*Math.pow(1.5,n-1+(h?45:0)),
  count:n=>5+Math.floor(n%10*.7),cost:l=>l};

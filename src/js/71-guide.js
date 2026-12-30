@@ -57,7 +57,12 @@ function guideVeut(n){
   if(S.allyOn!==null&&S.allyOn!==undefined&&(S.allyOn||S.allyN))deja('renfort');
   if(UI.sheet){
     PO.combat='';let k=UI.sheet==='rang'&&UI.ftab===1?'coupe':UI.sheet;
-    if(k==='armes'){const s=etape();return s&&/coffre|invoque|fusion/.test(s[0])?{k:'a_'+s[0],t:{coffre:'Ton coffre gratuit est prêt : touche-le !',invoque:'Le gros bouton échange 100 jade contre une arme. Touche « Changer » pour choisir laquelle.',fusion:'Glisse une arme sur une autre du même palier : elles n\'en font plus qu\'une, plus forte.'}[s[0]],pose:'montre',sh:1}:(deja(k),null)}
+    // Le choix de l'arme : dit une fois, dès que le premier coffre est ouvert, jusqu'à ce que le joueur ait ouvert le choix
+    if(k==='armes'&&UI.view==='fam')S.tu.famille=1;
+    if(k==='armes'&&UI.view==='inv'&&!S.fam&&!S.tu.famille&&S.crateAt>0&&!bagFull()&&$('.fam .btn'))return {k:'a_famille',t:'Choisis le type d\'arme à invoquer : touche « Changer » !',pose:'montre',sh:1};
+    // La règle de la fusion, dite une fois après la première. Elle doit suivre merge() dans 30-state.js
+    if(k==='armes'&&UI.view==='inv'&&!S.tu.regle&&((S.dn.merge||0)>0||Object.keys(S.disc).some(w=>wpn(w).r>0))){if(!PO.regle)PO.regle=n;if(n-PO.regle<14000)return {k:'a_regle',t:'Deux armes pareilles gardent leur type. Sinon, tu gardes celui de l\'arme glissée.',pose:'parle',sh:1};S.tu.regle=1}
+    if(k==='armes'){const s=etape();return s&&/coffre|invoque|fusion/.test(s[0])?{k:'a_'+s[0],t:{coffre:'Ton coffre gratuit est prêt : touche-le !',invoque:'Le gros bouton échange 100 jade contre l\'arme de ton choix.',fusion:'Glisse une arme sur une autre du même palier : elle devient plus forte !'}[s[0]],pose:'montre',sh:1}:(deja(k),null)}
     if(PO.cours!==UI.sheet+k){PO.cours=UI.sheet+k;PO.dit=!g.v[k]&&!!COURS[k]?k:'';if(k!=='arene'&&k!=='mine'&&k!=='raid'&&k!=='chasse'&&k!=='pagode')deja(k);PO.coursAt=n}
     return PO.dit&&n-PO.coursAt<16000?{k:'c_'+PO.dit,t:COURS[PO.dit],pose:'parle',sh:1}:null;
   }
@@ -86,10 +91,10 @@ function guideVeut(n){
   if(PO.calme===undefined)PO.calme=n-25000;
   if(n-Math.max(PO.calme,PO.hideAt)>55000){
     const l=decReste().filter(decOuvert),d=l.find(x=>(g.n[x[0]]||0)<2&&(x[0]!=='renaissance'||S.farm));
-    if(d){g.n[d[0]]=(g.n[d[0]]||0)+1;PO.nudge=d[0];PO.nudgeAt=n}else if(S.max>=17&&l.every(x=>(g.n[x[0]]||0)>1||x[0]==='renaissance')){guideFin()}
+    if(d){g.n[d[0]]=(g.n[d[0]]||0)+1;PO.nudge=d[0];PO.nudgeAt=n}else if(S.max>=35&&l.every(x=>(g.n[x[0]]||0)>1||x[0]==='renaissance')){guideFin()}
     PO.calme=n;
   }
-  if(S.max>=17&&!decReste().length)guideFin();
+  if(S.max>=35&&!decReste().length)guideFin();
   return null;
 }
 const etape=()=>STEPS.find(x=>!S.tu[x[0]]&&!x[2]()&&x[1]());
@@ -132,10 +137,10 @@ function guide(){
   }
   // Un menu, une fenêtre ou un panneau s'ouvre : il se tait aussitôt. Dans un panneau, sa bulle suit le bord, et reste cachée si la place manque
   if(m&&m.sh)el.style.bottom=$('#sheet').offsetHeight-5*parseFloat(getComputedStyle(el).getPropertyValue('--k')||1)+'px';
-  const gene=!!UI.grp||$('#modal').classList.contains('on')||!!UI.sheet&&!(m&&m.sh)||!UI.sheet&&el.classList.contains('feuille');cls(el,'cache',gene||!!(m&&m.sh)&&el.offsetTop+el.querySelector('.bul').offsetTop<$('#top').offsetTop+$('#top').offsetHeight-6);
+  const gene=!!UI.grp||$('#modal').classList.contains('on')||!!UI.sheet&&!(m&&m.sh)||!UI.sheet&&el.classList.contains('feuille');cls(el,'cache',gene||!!(m&&m.sh)&&el.offsetTop+el.querySelector('.bul').offsetTop<(m.k.startsWith('a_')?0:$('#top').offsetTop+$('#top').offsetHeight-6));
   // Le bouton utile : il brille, et une flèche l'indique. S'il est rangé dans un groupe fermé, c'est le groupe qu'on montre
   let c=m&&m.el?$(m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
-  if(m&&m.sh&&m.k==='a_coffre')c=$('#free');if(m&&m.sh&&m.k==='a_invoque')c=$('.big1');
+  if(m&&m.sh&&m.k==='a_coffre')c=$('#free');if(m&&m.sh&&m.k==='a_invoque')c=$('.big1');if(m&&m.sh&&m.k==='a_famille')c=$('.fam .btn');
   if(c&&c.offsetWidth&&PO.la){
     c.classList.add('hl');const a=$('#app').getBoundingClientRect(),r=c.getBoundingClientRect(),x=r.left+r.width/2-a.left;
     fl.style.left=x+'px';const h=r.top-a.top<90;fl.style.top=(h?r.bottom:r.top)-a.top+'px';fl.className=h?'on bas':'on';
@@ -144,13 +149,13 @@ function guide(){
   return gOn()||!!(S.g&&S.g.skip)||!!m;
 }
 SHEETS.guide=()=>{const l=DECOUV,f=l.filter(d=>S.g.v[d[0]]).length;return ['Le carnet de Pousse',`<div class="body"><div class="row carn">${pousseImg(.8)}<div><b>${f} sur ${l.length} découvertes</b><span class="pb2"><i style="width:${f/l.length*100}%"></i></span><span>Essaie tout, et je te laisse le jeu avec un cadeau : 200 jade.</span></div></div>
- ${l.map(d=>{const v=S.g.v[d[0]],o=decOuvert(d),nx=NEWS.find(n=>n[0]===(d[0]==='coupe'||d[0]==='titan'?'rang':d[0]));return `<div class="row ${v?'done':''}">${icon(d[3])}<div><b>${d[2]}</b>${v||o?d[4]:`S'ouvre à l'étape ${stageName(nx?nx[1]:3)}`}</div>${v?'<span>✓</span>':o?`<button class="btn g" data-a="gova" data-v="${d[0]}">Y aller</button>`:''}</div>`}).join('')}
+ ${l.map(d=>{const v=S.g.v[d[0]],o=decOuvert(d),nx=NEWS.find(n=>n[0]===(d[0]==='coupe'||d[0]==='titan'?'rang':d[0]));return `<div class="row ${v?'done':''}">${icon(d[3])}<div><b>${d[2]}</b>${v||o?d[4]:nx&&S.max>=nx[1]?'S\'ouvre bientôt':`S'ouvre à l'étape ${stageName(nx?nx[1]:3)}`}</div>${v?'<span>✓</span>':o?`<button class="btn g" data-a="gova" data-v="${d[0]}">Y aller</button>`:''}</div>`}).join('')}
  <button class="btn" data-a="gstop">Je me débrouille sans toi</button></div>`]};
 Object.assign(ACT,{
  gova(k){sfx('ui');closeSheet();const d=DECOUV.find(x=>x[0]===k),e=$(d[1]);if(k==='coupe'){openCup();return}if(k==='titan'){UI.ftab=2;openSheet('rang');return}if(k==='renfort'||k==='veille'){PO.nudge=k;PO.nudgeAt=performance.now();return}if(e)openSheet(k)},
  gstop(){closeSheet();guideStop()},
  grappel(){sfx('ui');S.g={...S.g,on:1,skip:0,fin:0,hi:1,v:{},n:{},x:0};PO.adieu=0;PO.calme=performance.now()-50000;save();closeSheet()}});
-Object.assign(EN,{'Le Titan des Guildes':'The Guild Titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous':'Strike the stone giant with your guild: runes, dodges and gifts for all','Active le panda roux':'Switch on the red panda','il aide # secondes, toutes les # minutes':'he helps for # seconds, every # minutes',
+Object.assign(EN,{'Deux armes pareilles gardent leur type. Sinon, tu gardes celui de l\'arme glissée.':'Two matching weapons keep their type. Otherwise you keep the dragged one\'s type.','Glisse une arme sur une autre du même palier : elle devient plus forte !':'Drag a weapon onto another of the same tier: it gets stronger!','S\'ouvre bientôt':'Opens soon','Choisis le type d\'arme à invoquer : touche « Changer » !':'Pick the type of weapon to summon: tap “Change”!','Le gros bouton échange # jade contre l\'arme de ton choix.':'The big button trades # jade for the weapon of your choice.','Échange ton jade contre l\'arme de ton choix':'Trade your jade for the weapon of your choice','Le Titan des Guildes':'The Guild Titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous':'Strike the stone giant with your guild: runes, dodges and gifts for all','Active le panda roux':'Switch on the red panda','il aide # secondes, toutes les # minutes':'he helps for # seconds, every # minutes',
  'Tes armes sont ici. Chaque arme équipée amène un panda':'Your weapons are here. Each equipped weapon brings a panda','Une minute pour tout nettoyer, et du jade à la clé':'One minute to clear everything, with jade to win','Un cadeau par jour t\'attend dans les missions':'A daily gift is waiting in the missions','Active le panda roux : il aide 30 secondes, toutes les 10 minutes':'Switch on the red panda: he helps for 30 seconds, every 10 minutes','Chaque skin rend toute la bande plus forte':'Every skin makes the whole crew stronger','Un plat gratuit t\'attend en cuisine':'A free dish is waiting in the kitchen','Défends le château, autant de fois que tu veux':'Defend the castle, as many times as you like','La mine donne beaucoup de jade, deux fois par jour':'The mine gives lots of jade, twice a day','Bats le dragon pour gagner des sceaux':'Beat the dragon to earn seals','Des bonus gratuits : lance les trois ensemble':'Free bonuses: start all three together','Grimpe la Pagode, des armes uniques t\'y attendent':'Climb the Pagoda, unique weapons await','Un petit compagnon peut te suivre et t\'aider':'A little companion can follow and help you','Le classement':'The leaderboard','Regarde ta place parmi les autres joueurs':'See where you stand among other players','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait':'Stuck? See what a rebirth would give you','Ajoute un ami : son panda viendra t\'aider':'Add a friend: their panda will come and help','La veille':'Sleep mode','La veille laisse tes pandas travailler, écran presque éteint':'Sleep mode keeps your pandas working with the screen almost off','Ton passe se remplit tout seul : prends tes récompenses':'Your pass fills up on its own: grab your rewards','Les réglages':'Settings','Le son, la batterie et la sauvegarde se règlent ici':'Sound, battery and saving are set here','Les armes':'Weapons','Le renfort':'Backup',
  [COURS.skins]:'Buy a skin even if you won\'t wear it: its bonus counts for the whole crew.',[COURS.cuisine]:'Drag a dish onto an identical one: it levels up and gives more.',[COURS.missions]:'Whatever is ready moves to the top. Tap "Claim".',[COURS.boost]:'Start them when you play or when a boss blocks you. They\'re free!',[COURS.amis]:'Adopt a buddy with amber. Two identical ones merge!',[COURS.renaissance]:'You start over, but with bonuses that last forever. Best time: when you can\'t go further.',[COURS.rang]:'Share your code with a friend. You can lend each other pandas and hunt the Titan in a guild.',[COURS.coupe]:'See who goes furthest here. Tap a name to see their team.',[COURS.passe]:'Each level gives a gift. Just play, it fills up on its own.',
  [COMBAT.arena[1]]:'Clear everything before time runs out! Hold your finger down to lead your crew.',[COMBAT.mine[1]]:'Break the crystals: each finished gallery gives more jade.',[COMBAT.raid[1]]:'Tap fast to trigger the frenzy: your team hits much harder!',[COMBAT.hunt[1]]:'No enemy may touch the castle. Aim for the closest ones!',[COMBAT.pagode[1]]:'Beat every guardian on the floor before time runs out.',
