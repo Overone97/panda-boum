@@ -3,15 +3,18 @@
 // Il joue sur une copie : la vraie partie est rangée avant, plus rien n'est écrit ni envoyé ensuite, et la page se recharge à la sortie.
 const GOD={on:false,run:false,scene:'farm',f:[],max:0,out:null};
 const GSC={farm:'Farm',renfort:'Renfort',eveil:'Boss éveillé',chasse:'Chasse',raid:'Raid'};
-async function dieu(){
-  if(GOD.on||!mine())return;closeSheet();
+async function enCopie(){
   for(let i=0;i<40&&NET.busy;i++)await new Promise(r=>setTimeout(r,100));
-  if(NET.busy){toast('Sauvegarde en cours, réessaie');return}
-  save();GOD.on=true;GOD.eco=!!S.opt.eco;
+  if(NET.busy){toast('Sauvegarde en cours, réessaie');return false}
+  save();
   // Plus aucune écriture sur l'appareil ni vers le serveur jusqu'au rechargement de la page
   store.save=()=>true;store.clear=()=>{};box.set=()=>{};const non=async()=>({data:null,error:new Error('god')});
   Object.assign(NET,{state:'off',cfg:null,board:null,user:null,sb:{rpc:non,auth:{signOut:non,signInWithOAuth:non}}});
-  S=JSON.parse(JSON.stringify(S));Object.assign(S,{s:38,max:42,farm:true,tuto:99,taps:99,guest:null,gold:1e12,jade:99999,seal:9999,autoUp:false,autoMerge:false,allyOn:false,allyS:3,hunt:29,huntW:29,ev:[]});
+  S=JSON.parse(JSON.stringify(S));return true;
+}
+async function dieu(){
+  if(GOD.on||BOU.on||!mine())return;closeSheet();if(!await enCopie())return;GOD.on=true;GOD.eco=!!S.opt.eco;
+  Object.assign(S,{s:38,max:42,farm:true,tuto:99,taps:99,guest:null,gold:1e12,jade:99999,seal:9999,autoUp:false,autoMerge:false,allyOn:false,allyS:3,hunt:29,huntW:29,ev:[]});
   S.opt={...S.opt,fx:true,eco:false,veille:0};S.lv={p:150,v:150,r:150};S.eq=['patate_9','jaderay_9','fusee_9','dragon_9'];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;
   const top=SKINS.slice(-4).map(s=>s.id);S.skins=[...new Set([...S.skins,...top])];S.wear=top;S.pets={0:1,1:1,2:1};S.petEq=[0,1,2];S.open=NEWS.map(n=>n[0]);for(const k of STEPS)S.tu[k[0]]=1;
   Q.lock=true;R.low=0;resize();G.guest=null;G.pandas=G.pandas.filter(p=>p.i<4);

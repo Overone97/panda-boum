@@ -29,6 +29,17 @@ def coupe(w):
     for s in(-1,1):
         ball(n,lambda q:q*[.12,.08,.12],parent=w,loc=(s*.27,y,.62));ball(n,lambda q:q*[.085,.05,.1],parent=w,loc=(s*.14,y-.11,.38),rot=(0,s*.4,0))
     ball(n,lambda q:q*[.05,.04,.035],parent=w,loc=(0,y-.13,.26))
+def boutique(w):
+    # Petit étal : auvent rayé rouge et crème, comptoir en bois, un pot de jade posé dessus
+    r=clay('#d9483b');c=clay('#fbf0d8');b=clay('#a86a3c');f=clay('#7a4a28')
+    box(1.9,.9,.62,.1,b,parent=w,loc=(0,0,-.72));box(2.1,1.05,.16,.07,f,parent=w,loc=(0,-.02,-.36))
+    for s in(-1,1):tube([(s*.86,.1,-.4),(s*.86,.1,.62)],.075,f,parent=w)
+    for i in range(6):
+        x=-.95+.38*i;m=r if i%2==0 else c
+        tube([(x,.42,1.02),(x,-.05,.86),(x*1.04,-.5,.56)],[.2,.215,.22],m,parent=w)
+        ball(m,lambda q:q*[.225,.12,.2],parent=w,loc=(x*1.04,-.54,.46))
+    for x,z,q0 in((-.3,-.12,.2),(.12,-.14,.18),(-.08,.1,.17)):ball(clay('#ef9db4'),lambda q:q*q0,parent=w,loc=(x,-.3,z))
+    ball(clay('#f2b632'),lambda q:q*[.17,.08,.17],parent=w,loc=(.52,-.36,-.12))
 def veille(w):
     # Croissant de lune endormi, et deux étoiles
     n=28;V=[];ang=np.linspace(-2.15,2.15,n)
@@ -39,7 +50,7 @@ def veille(w):
             a=k*2*math.pi/5+math.pi/2;ball(clay('#fbf3e2'),lambda q:q*[r*.62,r*.5,r*.34],parent=w,loc=(x+math.cos(a)*r*.62,-.1,z+math.sin(a)*r*.62),rot=(0,-a,0))
         ball(clay('#fbf3e2'),lambda q:q*r*.55,parent=w,loc=(x,-.12,z))
 if __name__=='__main__':
-    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille)):
+    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique)):
         if len(sys.argv)>1 and k not in sys.argv[1].split(','):continue
         reset();r=empty((0,0,0),(0,0,0));f(r);prend('i_'+k,0,.1,3.0,3.0,units=25,pitch=10,res=3.4,samples=40,ground=False)
         json.dump(dict(x=-38,y=-38,w=76,h=76),open(RAW+f'i_{k}.json','w'))

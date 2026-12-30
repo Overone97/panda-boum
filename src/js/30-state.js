@@ -3,7 +3,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},warGot:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -54,8 +54,8 @@ const slots=()=>RULES.squadAt.filter(x=>S.max>=x).length;
 const squad=()=>S.eq.filter(Boolean).length;
 const wpn=k=>{const [t,r]=k.split('_');return {t,r:+r,k}};
 
-const skinBonus=()=>S.skins.reduce((a,k)=>a+SKIN[k].b,0);
-const synDone=y=>y.l.every(k=>S.skins.includes(k));
+const skinBonus=()=>S.skins.reduce((a,k)=>a+(skinDort(k)?0:SKIN[k].b),0);
+const synDone=y=>y.l.every(skinActif);
 const synBonus=()=>SYN.reduce((a,y)=>a+(synDone(y)?y.b:0),0);
 const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);
 const wSynBonus=()=>RAR.reduce((a,_,r)=>a+(wSynDone(r)?wSyn(r):0),0);
@@ -66,7 +66,7 @@ const critMult=()=>4*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
 const petSum=f=>S.petEq.reduce((a,r)=>a+(r===null?0:f(r)),0);
 const boostOn=k=>S.boost[k]>Date.now();
 const boostAll=()=>boostOn('p')&&boostOn('v')&&boostOn('r');
-const boostMult=k=>boostOn(k)?(boostAll()?4:2):1;
+const boostMult=k=>BOU.on?x4On()?4:boostOn(k)?2:1:boostOn(k)?(boostAll()?4:2):1;
 function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.max(n,S.boost[k])+RULES.boostStep*1000);const ok=t-S.boost[k]>1000;S.boost[k]=t;return ok}
 // Puissance permanente : la seule qui compte dans les raids
 const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p')*harmony()*(1+evBonus());
@@ -103,12 +103,12 @@ function rebirth(k=0){
   S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
 }
 
-const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>S.skins.includes(s.id));
+const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>skinActif(s.id));
 const skinJade=()=>S.jade+S.jadeBuy;
 function buySkin(id){
-  const s=SKIN[id];if(S.skins.includes(id)||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
+  const s=SKIN[id];const dort=S.skins.includes(id)&&skinDort(id);if(S.skins.includes(id)&&!dort||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
   // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
-  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;S.skins.push(id);return true;
+  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;if(dort)S.bou.dort=S.bou.dort.filter(k=>k!==id);else S.skins.push(id);return true;
 }
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
@@ -163,7 +163,7 @@ function merge(k,b=k){
   if(b===k?!canMerge(k):!sameTier(k,b)||!(S.inv[k]>0)||!(S.inv[b]>0))return null;
   const w=wpn(k),n=b===k?upgraded(w.t,w.r):pick(fams(w.r+1))+'_'+(w.r+1);S.inv[k]--;S.inv[b]--;daily('merge');giveWeapon(n);return n;
 }
-const autoMergeOpen=()=>RULES.autoMergeFree||S.autoMergeOwned;
+const autoMergeOpen=()=>BOU.on?S.bou.conf||S.max>=FUSIONGRATUITE:RULES.autoMergeFree||S.autoMergeOwned;
 // Fusion automatique : une paire du sac à la fois, les paliers bas d'abord, les jumelles avant les autres. Les armes équipées ne bougent pas
 function autoMergeStep(){
   const B=syncBag();

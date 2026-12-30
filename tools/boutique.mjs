@@ -1,0 +1,35 @@
+// Boutique à blanc : cachée aux joueurs, essai sur une copie, prix, effets, pubs, équilibre. Usage : node tools/build.mjs && node tools/boutique.mjs [dossier] [langue]
+import {createRequire} from 'node:module';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import fs from 'node:fs';
+const {chromium}=createRequire('/')('playwright'),b=await chromium.launch(),er=[],R={},out=process.argv[2]||'/tmp/bou',loc=process.argv[3]||'fr-BE';fs.mkdirSync(out,{recursive:true});
+const p=await (await b.newContext({viewport:{width:440,height:956},locale:loc,deviceScaleFactor:+process.env.DPR||1})).newPage();p.on('pageerror',e=>er.push(e.message));
+await p.goto('file://'+join(dirname(fileURLToPath(import.meta.url)),'../dist/index.html')+'?test=1&boutique=1');await p.waitForSelector('#boot',{state:'detached',timeout:30000});
+const st=(f,a)=>p.evaluate(f,a),vue=async n=>{await p.waitForTimeout(350);await p.screenshot({path:`${out}/${n}.png`})},clic=async s=>{await p.locator(s).first().click({force:true});await p.waitForTimeout(250)};
+const btn=i=>clic(`#modal [data-i="${i}"]`);
+await st(()=>{const S=T.S;Object.assign(S,{s:23,max:24,farm:true,tuto:99,taps:99,don:1,crateAt:Date.now()+1e7,gps:5e6,gold:1e9,jade:50,seal:3});S.g={...S.g,on:0};S.opt.veille=0;S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;T.syncSquad();T.startStage();T.save()});
+let avant=await st(()=>localStorage.getItem('panda-boum.save'));
+R.cachee=await st(()=>getComputedStyle(document.querySelector('#b-boutique')).display==='none'&&T.autoMergeOpen());
+await st(()=>T.openSheet('reglages'));await p.waitForTimeout(300);R.entree=await p.locator('[data-a=essaibou]').count()===1;await clic('[data-a=essaibou]');await p.waitForTimeout(600);
+// La partie est rangée à l'entrée, puis plus rien n'y est écrit
+avant=await st(()=>localStorage.getItem('panda-boum.save'));await vue('1-retour');const or=await st(()=>T.S.gold);await btn(0);R.fausse=(await p.locator('#pubn').count())===1;await vue('2-pub');await p.waitForTimeout(5600);R.double=await st(or=>T.S.gold>or*1.0001,or);R.uneFois=await st(()=>T.S.bou.pub.join()==='hors');
+await p.waitForTimeout(300);R.ouverte=await st(()=>T.UI.sheet==='boutique');await vue('3-legendes');
+// Un skin acheté se porte, son bonus dort, puis s'allume à son étape
+const b0=await st(()=>T.skinBonus());await clic('[data-a=btab][data-v="4"]');await vue('4-legendes');await clic('[data-a=bskin][data-v=celeste]');await vue('5-achat');await btn(0);await vue('6-merci');await btn(0);
+R.porte=await st(()=>T.S.wear.includes('celeste')&&T.S.skins.includes('celeste'));R.dort=await st(b0=>T.skinBonus()===b0,b0);
+R.eveil=await st(()=>{const m=T.S.max;T.S.max=T.EVEILSKIN[4];const x=T.skinBonus();T.S.max=m;return x>=70});
+await clic('[data-a=btab][data-v="2"]');await vue('7-aventuriers');await clic('[data-a=btab][data-v="0"]');await vue('8-packs');
+// Boost ×4 contre une pub, et pub automatique une partie de « Jouer » sur trois
+await st(()=>T.openSheet('boost'));await p.waitForTimeout(300);await vue('14-boost');await clic('[data-a=pub][data-v=x4]');await p.waitForTimeout(5600);R.x4=await st(()=>T.x4On());await vue('15-boost4');
+R.auto=[];for(let i=0;i<4;i++){await st(()=>{T.closeSheet();document.querySelector('#modal').classList.remove('on');T.startArena(1);T.G.timer=.01});await p.waitForTimeout(1100);const v=await p.locator('#pubn').count()===1;R.auto.push(v);if(v){await vue('16-pub-auto');await p.waitForTimeout(5200);await btn(0)}await p.waitForTimeout(200);await vue('17-apres');await btn(0)}
+R.auto=R.auto.join()==='false,false,true,false';await st(()=>{T.startStage();T.openSheet('boutique')});await p.waitForTimeout(300);
+R.fusionFermee=await st(()=>!T.autoMergeOpen());await clic('[data-a=bconf]');await btn(0);await btn(0);R.confort=await st(()=>T.autoMergeOpen());
+await clic('[data-a=bultra]');await btn(0);await btn(0);R.ultra=await st(()=>T.S.ultra===1);R.unParSemaine=await p.locator('[data-a=bultra]').count()===0;
+await clic('[data-a=bpasse]');await btn(0);await btn(0);R.passe=await st(()=>T.S.pass.pay);await vue('9-packs-achetes');
+R.sansJade=await st(()=>!T.PASSP.some(([t])=>['jade','ambre','sceau'].includes(t)));
+await st(()=>{T.S.pass.xp=1e5;T.openSheet('passe')});await vue('10-passe');
+R.deco=await st(()=>{const n=T.S.deco.length+T.S.shard;const i=T.PASSP.findIndex(x=>x[0]==='deco');T.ACT.pass(i+',1');return T.S.deco.length+T.S.shard>n});
+for(const [k,c,max] of [['mine','mineN',2],['raid','raidN',3],['arene','arenaN',3]]){await st(([c,m])=>{T.S[c]=m;T.S.arena=4;T.S.bou.conf=false},[c,max]);await st(k=>T.openSheet(k),k);await vue('pub-'+k);
+  await st(()=>{T.S.bou.conf=true});await st(k=>T.ACT.pub(k),k);R['pub_'+k]=await st(([c,m])=>T.S[c]===m-1,[c,max])&&await p.locator('[data-a=pub]').count()===0}
+await st(()=>{T.S.bou.conf=false;T.openSheet('renaissance')});await vue('11-renaitre');await st(()=>T.closeSheet());await vue('12-jeu');await st(()=>T.showGroup('menu'));await vue('13-menu');
+R.copie=await st(a=>localStorage.getItem('panda-boum.save')===a,avant);R.textes=(await st(()=>[...T.MISS])).join(' / ')||true;
+await clic('#bouq');await p.waitForTimeout(800);await p.waitForSelector('#boot',{state:'detached',timeout:30000});R.sortie=await st(()=>!T.S.skins.includes('celeste')&&!T.S.pass.pay&&!T.BOU.on);
+console.log(R,er);await b.close();process.exit(er.length||Object.values(R).some(v=>v!==true)?1:0);

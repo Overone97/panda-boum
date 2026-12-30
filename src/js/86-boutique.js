@@ -1,0 +1,71 @@
+// Boutique à blanc : écrans et boutons. L'essai joue sur une copie de la partie, rien n'est écrit ni envoyé, aucun paiement, aucune pub réelle.
+const prix=k=>`${PRIX[k]} €`,panier='<div class="stat essai">Essai : rien n\'est débité, et ta vraie partie ne change pas.</div>';
+// La copie : ta partie est rangée avant, la page se recharge à la sortie
+async function essaiBoutique(){
+  if(SORTIE||BOU.on||GOD.on||!mine())return;closeSheet();
+  if(!await enCopie())return;BOU.on=true;const a=$('#app');a.classList.add('bou');
+  const e=document.createElement('button');e.id='bouq';e.className='btn r';e.innerHTML=trHTML('Quitter l\'essai');a.append(e);on(e,()=>location.reload());
+  $('#b-boutique').style.display='';hud(true);
+  // Une heure d'absence simulée, pour voir le bouton de pub des gains hors ligne
+  S.last=Date.now()-36e5;welcome();S.last=Date.now();openSheet('boutique');
+}
+function achat(nom,k,contenu,go,merci){
+  modal(`<h2>${nom}</h2>${contenu}<div class="big">${prix(k)}</div>${panier}`,[['Acheter','g',()=>{if(!go()){sfx('no');toast('Déjà acheté');return}sfx('win');syncSquad();drawSheet();hud(true);modal(merci(),[['Super !','g']])}],['Annuler','']]);
+}
+function achatSkin(id){
+  const s=SKIN[id],n=stageName(EVEILSKIN[s.t]),dort=S.max<EVEILSKIN[s.t];
+  achat(s.n,s.t,`<div class="skb" style="background:${TIERBG[s.t-1]}">${pandaPic(id,52)}</div><p>Tu le portes tout de suite.</p>${dort?`<p>Son bonus de dégâts ${pct(s.b)} s'allume à l'étape ${n}.</p>`:`<p>Son bonus de dégâts ${pct(s.b)} compte tout de suite.</p>`}`,
+    ()=>{if(!acheteSkin(id))return false;S.wear[firstPlain()]=id;return true},()=>`<h2>${s.n} rejoint la bande !</h2>${pandaPic(id,52)}${dort?`<p>Son bonus de dégâts s'allume à l'étape ${n}.</p>`:''}`);
+}
+// La fausse pub : quelques secondes, puis la récompense annoncée. On peut la fermer sans rien recevoir
+function pub(k,quoi,go){
+  if(!pubLibre(k)){sfx('no');toast('Déjà pris aujourd\'hui');return}
+  const fin=()=>{if(k!=='x4')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
+  if(S.bou.conf){fin();sfx('win');return}
+  let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true}]]);
+  const t=setInterval(()=>{if(stop||!$('#pubn')){clearInterval(t);return}if(--n>0){$('#pubn').textContent=n;return}
+    clearInterval(t);$('#modal').classList.remove('on');sfx('win');fin();toast(quoi);if(modalQ.length)modal(...modalQ.shift())},1000);
+}
+// La pub automatique : fermable après 5 secondes, elle passe avant le résultat de la partie
+function pubAuto(suite){
+  let n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Une pub toutes les ${PUBAUTO.parties} parties. Le pack sans pub l'enlève.</p>`,[['Fermer','g',suite]]);
+  const b=$('#modal [data-i="0"]');b.style.visibility='hidden';
+  const t=setInterval(()=>{if(!$('#pubn')){clearInterval(t);return}if(--n>0)$('#pubn').textContent=n;else{clearInterval(t);$('#pubn').textContent='✓';b.style.visibility=''}},1000);
+}
+const boostEssai=()=>['Boosts',`<div class="body"><div class="row"><span class="x4">×4</span><div><b>Tout ×4 pendant 30 minutes</b><span id="btx"></span></div>${pubLibre('x4')?`<button class="btn v pub" data-a="pub" data-v="x4">${S.bou.conf?'Activer':`${icon('arene')}Pub`}</button>`:'<span>Actif ✓</span>'}</div>
+  <h3>Gratuits, sans pub</h3>${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×2</b><span id="bt-${k}"></span></div><button class="btn g" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Le ×4 remplace les boosts ×2, il ne s'ajoute pas. Aucun boost ne compte dans les raids et la chasse.</p></div>`];
+const PUBS={x4:['Tout ×4 pendant 30 minutes',prendX4],mine:['1 descente de plus',()=>{S.mineN--}],arene:['1 partie de plus',()=>{S.arenaN--}],raid:['1 raid de plus',()=>{S.raidN--}]};
+const pubBtn=k=>pubLibre(k)?`<button class="btn v pub" data-a="pub" data-v="${k}">${S.bou.conf?PUBS[k][0]:`${icon('arene')}Pub : ${PUBS[k][0]}`}</button>`:'';
+SHEETS.boutique=()=>{
+  const t=UI.bt??3,packs=t===0,row=(i,n,d,k,a,fait)=>`<div class="row pack">${i}<div><b>${n}</b>${d}</div>${fait?`<span>${fait}</span>`:`<button class="btn g" data-a="${a}">${prix(k)}</button>`}</div>`;
+  return ['Boutique',`<div class="tabs">${[2,3,4].map(i=>`<button data-a="btab" data-v="${i}" class="${t===i?'on':''}">${TIERS[i-1]}</button>`).join('')}<button data-a="btab" data-v="0" class="${packs?'on':''}">Packs</button></div>
+  <div class="body">${panier}${packs?
+   row(icon('passe',64),'Passe Premium','La voie Premium de la saison : 30 récompenses visibles d\'avance. Pas de renouvellement automatique.','passe','bpasse',S.pass.pay?'Actif ✓':'')+
+   row(icon('coffre',64),'Pack sans pub',`Une seule fois : plus aucune pub automatique, les récompenses sans regarder de pub, et la fusion automatique dès maintenant (gratuite pour tous à l'étape ${stageName(FUSIONGRATUITE)}).`,'confort','bconf',S.bou.conf?'Actif ✓':'')+
+   row(icon('graine',64),'Ultra Renaître',`Graines ×${RULES.ultraX}. Un achat par semaine au plus. Il se gagne aussi avec ${RULES.ultraJours} jours de quêtes.`,'ultra','bultra',ultraLibre()?'':'Déjà pris cette semaine')
+   :`<div class="grid">${SKINS.filter(s=>s.t===t).map(s=>{const o=S.skins.includes(s.id);return `<button class="card ${o?'own':''}" data-a="bskin" data-v="${s.id}" style="background:${TIERBG[t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span><span class="eur">${o?'Possédé':prix(t)}</span></button>`}).join('')}</div><div class="stat">Tous ces skins se gagnent aussi en jouant.<br>Acheté, un skin se porte tout de suite. Son bonus de dégâts s'allume à l'étape ${stageName(EVEILSKIN[t])}.</div>`}</div>`];
+};
+Object.assign(ACT,{
+ essaibou(){essaiBoutique()},
+ btab(v){UI.bt=+v;sfx('ui');drawSheet()},
+ bskin(id){if(S.skins.includes(id)){sfx('ui');skinModal(id)}else achatSkin(id)},
+ bpasse(){achat('Passe Premium','passe',`${icon('passe',110)}<p>30 récompenses en plus, à prendre au fil de la saison. Il reste ${seasonLeft()} j.</p>`,achetePasse,()=>`<div class="big">${icon('passe',120)}</div><h2>Voie Premium ouverte !</h2><p>Tes récompenses t'attendent dans le passe.</p>`)},
+ bconf(){achat('Pack sans pub','confort',`${icon('coffre',110)}<p>Plus aucune pub, toutes leurs récompenses, et la fusion automatique. Une seule fois, pour toujours.</p>`,acheteConfort,()=>`<h2>Pack sans pub actif !</h2><p>Les boutons de pub donnent maintenant leur récompense tout de suite.</p>`)},
+ bultra(){achat('Ultra Renaître','ultra',`${icon('graine',110)}<p>Ton prochain Ultra Renaître donne ×${RULES.ultraX} graines. Un achat par semaine au plus.</p>`,acheteUltra,()=>`<h2>Ultra Renaître prêt !</h2><p>Utilise-le quand tu veux, dans Renaître.</p>`)},
+ pub(k){pub(k,...PUBS[k])}
+});
+Object.assign(EN,{
+ 'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
+ 'Tu le portes tout de suite.':'You can wear it right away.','Son bonus de dégâts # s\'allume à l\'étape #.':'Its # damage bonus switches on at stage #.','Son bonus de dégâts # compte tout de suite.':'Its # damage bonus counts right away.','Son bonus de dégâts s\'allume à l\'étape #.':'Its damage bonus switches on at stage #.',
+ 'Déjà pris aujourd\'hui':'Already taken today','Ici, une pub de # à # secondes':'A #-to-# second ad goes here','Récompense':'Reward','# descente de plus':'# more dig','# partie de plus':'# more round','# raid de plus':'# more raid','Fermer sans récompense':'Close without reward','Gains doublés':'Earnings doubled','Super Renaître':'Super Rebirth',
+ 'Passe Premium':'Premium Pass','La voie Premium de la saison':'The second track of the season','# récompenses visibles d\'avance. Pas de renouvellement automatique.':'# rewards shown upfront. No automatic renewal.','Actif ✓':'Active ✓','Pack sans pub':'No-ads pack','La voie Premium de la saison':'The Premium track of the season','Une seule fois':'One-time purchase',
+ 'plus aucune pub automatique, les récompenses sans regarder de pub, et la fusion automatique dès maintenant (gratuite pour tous à l\'étape #).':'no more automatic ads, rewards without watching ads, and auto merge right now (free for everyone at stage #).',
+ 'Une pub toutes les # parties. Le pack sans pub l\'enlève.':'One ad every # rounds. The no-ads pack removes it.','Tout # pendant # minutes':'Everything # for # minutes','Gratuits, sans pub':'Free, no ads','Activer':'Activate','Le # remplace les boosts #, il ne s\'ajoute pas. Aucun boost ne compte dans les raids et la chasse.':'The # replaces the # boosts, it does not add up. No boost counts in raids and the hunt.',
+ 'Graines #. Un achat par semaine au plus. Il se gagne aussi avec # jours de quêtes.':'Seeds #. One purchase a week at most. You can also earn it with # days of quests.','Déjà pris cette semaine':'Already taken this week',
+ 'Tous ces skins se gagnent aussi en jouant.':'All these skins can also be earned by playing.','Acheté, un skin se porte tout de suite. Son bonus de dégâts s\'allume à l\'étape #.':'Once bought, a skin can be worn right away. Its damage bonus switches on at stage #.',
+ '# récompenses en plus, à prendre au fil de la saison. Il reste # j.':'# extra rewards to collect during the season. # d left.','Voie Premium ouverte !':'Premium track open!','Tes récompenses t\'attendent dans le passe.':'Your rewards are waiting in the pass.',
+ 'Plus aucune pub, toutes leurs récompenses, et la fusion automatique. Une seule fois, pour toujours.':'No more ads, all their rewards, and auto merge. One purchase, forever.','Pack sans pub actif !':'No-ads pack active!','Les boutons de pub donnent maintenant leur récompense tout de suite.':'Ad buttons now give their reward right away.',
+ 'Ton prochain Ultra Renaître donne # graines. Un achat par semaine au plus.':'Your next Ultra Rebirth gives # seeds. One purchase a week at most.','Ultra Renaître prêt !':'Ultra Rebirth ready!','Utilise-le quand tu veux, dans Renaître.':'Use it whenever you like, in Rebirth.',
+ 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Pub':'Ad','Pub : gains doublés':'Ad: double earnings','Avec une pub, une fois par jour':'With an ad, once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
+ 'Bonus endormi : il s\'allume à l\'étape #.':'Bonus asleep: it switches on at stage #.','Réveiller':'Wake up','Voir dans la boutique':'See in the shop','Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':'Decorations, weapons, dishes and companions: nothing exclusive.','Déjà à toi':'Already yours'
+});

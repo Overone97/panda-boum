@@ -4,7 +4,7 @@ const CLS=['Rapide','Perçant','Explosif'],CLSOF={sarbacane:0,riz:0,jaderay:0,ba
 const clsOf=w=>CLSOF[wpn(w).t],beats=(a,b)=>b===(a+2)%3;      // Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide
 const duelPow=l=>{let p=1000;for(let i=0;i<Math.floor(l/10);i++)p=Math.floor(p*12/10);return p+Math.floor(p*2*(l%10)/100)};
 const duelHp=t=>t.map(f=>duelPow(f.l)*4),teamForce=t=>Math.floor(t.reduce((a,f)=>a+f.l+10,0)/4);
-const myTeam=(order=[0,1,2,3])=>order.filter(i=>S.eq[i]).map(i=>{const w=S.eq[i],t=wpn(w).t;return {w,s:S.wear[i],l:wpn(w).r*10+S.star[i]*3+(SKIN[S.wear[i]].t-1)*5+(isYY(w)?S.yy[t]*2:0),i}});
+const myTeam=(order=[0,1,2,3])=>order.filter(i=>S.eq[i]).map(i=>{const w=S.eq[i],t=wpn(w).t;return {w,s:S.wear[i],l:wpn(w).r*10+S.star[i]*3+(skinDort(S.wear[i])?0:SKIN[S.wear[i]].t-1)*5+(isYY(w)?S.yy[t]*2:0),i}});
 function duel(A,B,hb){
   const T=[A,B],P=T.map(t=>t.map(f=>duelPow(f.l))),C=T.map(t=>t.map(f=>clsOf(f.w))),H=[duelHp(A),[...hb]],log=[];
   fight:for(let r=0;r<12;r++)for(let i=0;i<4;i++)for(let m=0;m<2;m++){
