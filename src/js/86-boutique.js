@@ -18,13 +18,19 @@ function achatSkin(id){
     ()=>{if(!acheteSkin(id))return false;S.wear[firstPlain()]=id;return true},()=>`<h2>${s.n} rejoint la bande !</h2>${pandaPic(id,52)}${dort?`<p>Son bonus de dégâts s'allume à l'étape ${n}.</p>`:''}`);
 }
 // La fausse pub : quelques secondes, puis la récompense annoncée. On peut la fermer sans rien recevoir
-function pub(k,quoi,go){
+function pub(k,quoi,go,non){
   if(!pubLibre(k)){sfx('no');toast('Déjà pris aujourd\'hui');return}
   const fin=()=>{if(k!=='x4')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
   if(S.bou.conf){fin();sfx('win');return}
-  let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true}]]);
+  let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true;non&&non()}]]);
   const t=setInterval(()=>{if(stop||!$('#pubn')){clearInterval(t);return}if(--n>0){$('#pubn').textContent=n;return}
     clearInterval(t);$('#modal').classList.remove('on');sfx('win');fin();toast(quoi);if(modalQ.length)modal(...modalQ.shift())},1000);
+}
+// Doubler le gain d'un combat (idée d'Alan) : une fois par jour et par mode, jamais juste après une pub automatique
+const DOUBLE={arena:['jade'],mine:['jade','gold'],raid:['seal'],hunt:['amber','jade']};
+function doubleBtn(o){
+  const l=(DOUBLE[o.kind]||[]).filter(k=>o[k]>0),k='x2'+o.kind;if(!l.length||!pubLibre(k)||o.pub&&!o.revu&&!S.bou.conf)return [];
+  return [[S.bou.conf?'Doubler':'Pub : doubler','v',()=>pub(k,'Récompense doublée',()=>{for(const c of l)S[c]+=o[c];S.bou.parties=0;startStage()},()=>overModal({...o,pub:1,revu:1}))]];
 }
 // La pub automatique : fermable après 5 secondes, elle passe avant le résultat de la partie
 function pubAuto(suite){
@@ -58,7 +64,7 @@ Object.assign(EN,{
  'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
  'Tu le portes tout de suite.':'You can wear it right away.','Son bonus de dégâts # s\'allume à l\'étape #.':'Its # damage bonus switches on at stage #.','Son bonus de dégâts # compte tout de suite.':'Its # damage bonus counts right away.','Son bonus de dégâts s\'allume à l\'étape #.':'Its damage bonus switches on at stage #.',
  'Déjà pris aujourd\'hui':'Already taken today','Ici, une pub de # à # secondes':'A #-to-# second ad goes here','Récompense':'Reward','# descente de plus':'# more dig','# partie de plus':'# more round','# raid de plus':'# more raid','Fermer sans récompense':'Close without reward','Gains doublés':'Earnings doubled','Super Renaître':'Super Rebirth',
- 'Passe Premium':'Premium Pass','La voie Premium de la saison':'The second track of the season','# récompenses visibles d\'avance. Pas de renouvellement automatique.':'# rewards shown upfront. No automatic renewal.','Actif ✓':'Active ✓','Pack sans pub':'No-ads pack','La voie Premium de la saison':'The Premium track of the season','Une seule fois':'One-time purchase',
+ 'Passe Premium':'Premium Pass','# récompenses visibles d\'avance. Pas de renouvellement automatique.':'# rewards shown upfront. No automatic renewal.','Actif ✓':'Active ✓','Pack sans pub':'No-ads pack','La voie Premium de la saison':'The Premium track of the season','Une seule fois':'One-time purchase',
  'plus aucune pub automatique, les récompenses sans regarder de pub, et la fusion automatique dès maintenant (gratuite pour tous à l\'étape #).':'no more automatic ads, rewards without watching ads, and auto merge right now (free for everyone at stage #).',
  'Une pub toutes les # parties. Le pack sans pub l\'enlève.':'One ad every # rounds. The no-ads pack removes it.','Tout # pendant # minutes':'Everything # for # minutes','Gratuits, sans pub':'Free, no ads','Activer':'Activate','Le # remplace les boosts #, il ne s\'ajoute pas. Aucun boost ne compte dans les raids et la chasse.':'The # replaces the # boosts, it does not add up. No boost counts in raids and the hunt.',
  'Graines #. Un achat par semaine au plus. Il se gagne aussi avec # jours de quêtes.':'Seeds #. One purchase a week at most. You can also earn it with # days of quests.','Déjà pris cette semaine':'Already taken this week',
@@ -66,6 +72,6 @@ Object.assign(EN,{
  '# récompenses en plus, à prendre au fil de la saison. Il reste # j.':'# extra rewards to collect during the season. # d left.','Voie Premium ouverte !':'Premium track open!','Tes récompenses t\'attendent dans le passe.':'Your rewards are waiting in the pass.',
  'Plus aucune pub, toutes leurs récompenses, et la fusion automatique. Une seule fois, pour toujours.':'No more ads, all their rewards, and auto merge. One purchase, forever.','Pack sans pub actif !':'No-ads pack active!','Les boutons de pub donnent maintenant leur récompense tout de suite.':'Ad buttons now give their reward right away.',
  'Ton prochain Ultra Renaître donne # graines. Un achat par semaine au plus.':'Your next Ultra Rebirth gives # seeds. One purchase a week at most.','Ultra Renaître prêt !':'Ultra Rebirth ready!','Utilise-le quand tu veux, dans Renaître.':'Use it whenever you like, in Rebirth.',
- 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Pub':'Ad','Pub : gains doublés':'Ad: double earnings','Avec une pub, une fois par jour':'With an ad, once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
+ 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Pub':'Ad','Pub : gains doublés':'Ad: double earnings','Pub : doubler':'Ad: double it','Récompense doublée':'Reward doubled','Avec une pub, une fois par jour':'With an ad, once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
  'Bonus endormi : il s\'allume à l\'étape #.':'Bonus asleep: it switches on at stage #.','Réveiller':'Wake up','Voir dans la boutique':'See in the shop','Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':'Decorations, weapons, dishes and companions: nothing exclusive.','Déjà à toi':'Already yours'
 });

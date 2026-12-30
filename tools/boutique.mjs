@@ -21,6 +21,15 @@ await clic('[data-a=btab][data-v="2"]');await vue('7-aventuriers');await clic('[
 await st(()=>T.openSheet('boost'));await p.waitForTimeout(300);await vue('14-boost');await clic('[data-a=pub][data-v=x4]');await p.waitForTimeout(5600);R.x4=await st(()=>T.x4On());await vue('15-boost4');
 R.auto=[];for(let i=0;i<4;i++){await st(()=>{T.closeSheet();document.querySelector('#modal').classList.remove('on');T.startArena(1);T.G.timer=.01});await p.waitForTimeout(1100);const v=await p.locator('#pubn').count()===1;R.auto.push(v);if(v){await vue('16-pub-auto');await p.waitForTimeout(5200);await btn(0)}await p.waitForTimeout(200);await vue('17-apres');await btn(0)}
 R.auto=R.auto.join()==='false,false,true,false';await st(()=>{T.startStage();T.openSheet('boutique')});await p.waitForTimeout(300);
+// Doubler le gain : arène gagnée, puis fermer la pub sans la voir (le résultat revient), puis la regarder
+R.double={};for(const [k,o,c] of [['arena',{win:true,jade:53,n:1,first:true},{jade:53}],['mine',{win:true,jade:58,gold:1000,n:2},{jade:58,gold:1000}],['raid',{win:true,won:1,lvl:2,seal:2,left:.5},{seal:2}],['hunt',{amber:3,jade:4,wave:3,won:2},{amber:3,jade:4}]]){
+  await st(()=>{T.S.bou.conf=false;T.S.bou.parties=0;T.closeSheet()});
+  await st(([k,o])=>{T.G.mode==='stage'||T.startStage();window.av={...T.S};T.overModal({kind:k,...o})},[k,o]);await p.waitForTimeout(200);await vue('18-double-'+k);
+  if(k==='arena'){await btn(0);await p.waitForTimeout(1200);await btn(0);await p.waitForTimeout(200);R.revient=await p.locator('#modal button.v').count()===1}
+  await btn(0);await p.waitForTimeout(5400);const d=await st(c=>Object.entries(c).every(([k,n])=>T.S[k]-window.av[k]>=n&&(k==='gold'||T.S[k]-window.av[k]===n)),c);
+  await st(([k,o])=>T.overModal({kind:k,...o}),[k,o]);await p.waitForTimeout(150);const une=await p.locator('#modal button.v').count()===0;R.double[k]=d&&une;await st(()=>{document.querySelector('#modal').classList.remove('on');T.startStage()});
+}
+R.double=JSON.stringify(R.double)==='{"arena":true,"mine":true,"raid":true,"hunt":true}'||R.double;await st(()=>T.openSheet('boutique'));await p.waitForTimeout(300);
 R.fusionFermee=await st(()=>!T.autoMergeOpen());await clic('[data-a=bconf]');await btn(0);await btn(0);R.confort=await st(()=>T.autoMergeOpen());
 await clic('[data-a=bultra]');await btn(0);await btn(0);R.ultra=await st(()=>T.S.ultra===1);R.unParSemaine=await p.locator('[data-a=bultra]').count()===0;
 await clic('[data-a=bpasse]');await btn(0);await btn(0);R.passe=await st(()=>T.S.pass.pay);await vue('9-packs-achetes');

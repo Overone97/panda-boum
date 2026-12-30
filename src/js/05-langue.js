@@ -92,6 +92,8 @@ Ton ambre : #|Your amber: #
 Pas assez d'ambre|Not enough amber
 Le château est touché !|The castle was hit!
 Vagues repoussées : #.|Waves repelled: #.
+Vagues repoussées : #. Tu reprendras à la vague #.|Waves repelled: #. You will restart at wave #.
+Aucune vague repoussée cette fois. Tu reprendras à la vague #.|No wave repelled this time. You will restart at wave #.
 Aucune vague repoussée cette fois.|No wave repelled this time.
 Tu reprendras à la vague #.|You will restart at wave #.
 Fusionne tes armes et achète des skins pour aller plus loin.|Merge weapons and buy skins to go further.

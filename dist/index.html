@@ -445,7 +445,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.45';                                 // affichée en bas des réglages
+const VERSION='0.46';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -556,6 +556,8 @@ Ton ambre : #|Your amber: #
 Pas assez d'ambre|Not enough amber
 Le château est touché !|The castle was hit!
 Vagues repoussées : #.|Waves repelled: #.
+Vagues repoussées : #. Tu reprendras à la vague #.|Waves repelled: #. You will restart at wave #.
+Aucune vague repoussée cette fois. Tu reprendras à la vague #.|No wave repelled this time. You will restart at wave #.
 Aucune vague repoussée cette fois.|No wave repelled this time.
 Tu reprendras à la vague #.|You will restart at wave #.
 Fusionne tes armes et achète des skins pour aller plus loin.|Merge weapons and buy skins to go further.
@@ -3892,16 +3894,16 @@ function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${w
 function overModal(o){
   if(o.kind==='guerre'){duelOver(o);return}
   if(o.kind==='arena'&&!o.pub&&pubDue()){o.pub=1;pubAuto(()=>overModal(o));return}
-  const back=[['Continuer','g',()=>{startStage();hud(true)}]];
+  const back=[['Continuer','g',()=>{startStage();hud(true)}]],x2=doubleBtn(o),fin=[...x2,...back];
   if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
-   o.win&&o.first&&arenaReady()?[['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:back);
-  else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,back);
+   o.win&&o.first&&arenaReady()?[...x2,['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:fin);
+  else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,fin);
   else if(o.kind==='eveil'){const q=['jade','seal'].filter(k=>o.gain[k]);modal(`<h2>${o.win?'Vaincu pour de bon !':o.won?`Éveils vaincus : ${o.won}`:'Il résiste encore…'}</h2>${q.length?`<div class="both huge">${q.map(k=>cur(k,o.gain[k])).join('')}</div><p>Dégâts de toute la bande : ${pct(evBonus())}</p>`:''}${o.win?'':`<p>Il lui reste ${Math.ceil(o.left*100)}\u00a0% de sa vie. Étoiles, skins, cuisine et renaissances t'aideront à passer.</p>`}`,[...(o.win?[]:[['Réessayer','r',()=>{startEveil(o.i);hud(true)}]]),['Boss éveillés','g',()=>{startStage();hud(true);openSheet('eveil')}],['Retour à l\'aventure','',back[0][2]]])}
   else if(o.kind==='pagode'){const g=o.gain,q=['jade','seal','amber','perle'].filter(k=>g[k]);modal(`<h2>${o.win?'Tu es au sommet !':o.won?`Étages montés : ${o.won}`:'L\'étage résiste…'}</h2>${q.length?`<div class="both huge">${q.map(k=>cur(k,g[k])).join('')}</div>`:''}<p>${o.win?(o.hard?'La Pagode n\'a plus aucun secret pour toi.':'Le mode difficile t\'attend.'):`Tu reprendras à l'étage ${o.lvl}. Faiblesse : ${WTYPES[pagWeak(o.lvl)].f}.`}</p>`,[...(o.win?[]:[['Réessayer','r',()=>{startPagode(o.hard);hud(true)}]]),['Retour à l\'aventure','',back[0][2]]]);
     if(g.arme)modal(`<h2>${WTYPES[g.arme].n} !</h2><div class="rev one"><div class="card wc arm" style="${rc(bestTier())}">${wIn(g.arme+'_'+bestTier())}</div></div><p>${WTYPES[g.arme].d}. Son palier suit toujours ta meilleure arme.</p>`,[['Magnifique !','g']])}
-  else if(o.kind==='hunt')modal(`<h2>Le château est touché !</h2><p>${o.won?`Vagues repoussées : ${o.won}.`:'Aucune vague repoussée cette fois.'} Tu reprendras à la vague ${o.wave}.</p>${o.amber?`<div class="big">${icon('ambre')}+${o.amber}</div>`:''}${o.jade?`<div class="big">${icon('jade')}+${o.jade}</div>`:''}<p>${S.amber>=RULES.petAmber?'Tu peux invoquer un compagnon !':'Fusionne tes armes et achète des skins pour aller plus loin.'}</p>`,[['Réessayer','r',()=>{startHunt();hud(true)}],["Retour à l'aventure",'',back[0][2]]]);
-  else if(o.win)modal(`<h2>${o.won>1?`${o.won} dragons vaincus !`:'Dragon vaincu !'}</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le dragon de niveau ${o.lvl} t'a résisté : il lui restait ${Math.ceil(o.left*100)} % de vie.</p><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
-  else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,back);
+  else if(o.kind==='hunt')modal(`<h2>Le château est touché !</h2><p>${o.won?`Vagues repoussées : ${o.won}.`:'Aucune vague repoussée cette fois.'} Tu reprendras à la vague ${o.wave}.</p>${o.amber?`<div class="big">${icon('ambre')}+${o.amber}</div>`:''}${o.jade?`<div class="big">${icon('jade')}+${o.jade}</div>`:''}<p>${S.amber>=RULES.petAmber?'Tu peux invoquer un compagnon !':'Fusionne tes armes et achète des skins pour aller plus loin.'}</p>`,[...x2,['Réessayer','r',()=>{startHunt();hud(true)}],["Retour à l'aventure",'',back[0][2]]]);
+  else if(o.win)modal(`<h2>${o.won>1?`${o.won} dragons vaincus !`:'Dragon vaincu !'}</h2><div class="big">${icon('sceau')}+${o.seal}</div><p>Le dragon de niveau ${o.lvl} t'a résisté : il lui restait ${Math.ceil(o.left*100)} % de vie.</p><p>Fusionne tes armes et achète des skins pour le battre.</p>`,fin);
+  else modal(`<h2>Le dragon s'envole…</h2><p>Il lui restait ${Math.ceil(o.left*100)} % de vie.</p><div class="big">${icon('sceau')}+${o.seal}</div><p>Fusionne tes armes et achète des skins pour le battre.</p>`,fin);
 }
 
 // ── 71-guide.js
@@ -5010,13 +5012,19 @@ function achatSkin(id){
     ()=>{if(!acheteSkin(id))return false;S.wear[firstPlain()]=id;return true},()=>`<h2>${s.n} rejoint la bande !</h2>${pandaPic(id,52)}${dort?`<p>Son bonus de dégâts s'allume à l'étape ${n}.</p>`:''}`);
 }
 // La fausse pub : quelques secondes, puis la récompense annoncée. On peut la fermer sans rien recevoir
-function pub(k,quoi,go){
+function pub(k,quoi,go,non){
   if(!pubLibre(k)){sfx('no');toast('Déjà pris aujourd\'hui');return}
   const fin=()=>{if(k!=='x4')pubVue(k);go();save();hud(true);if(UI.sheet)drawSheet()};
   if(S.bou.conf){fin();sfx('win');return}
-  let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true}]]);
+  let stop=false,n=5;modal(`<div class="pubx"><b id="pubn">${n}</b><span>Ici, une pub de 15 à 30 secondes</span></div><p>Récompense : ${quoi}</p>`,[['Fermer sans récompense','',()=>{stop=true;non&&non()}]]);
   const t=setInterval(()=>{if(stop||!$('#pubn')){clearInterval(t);return}if(--n>0){$('#pubn').textContent=n;return}
     clearInterval(t);$('#modal').classList.remove('on');sfx('win');fin();toast(quoi);if(modalQ.length)modal(...modalQ.shift())},1000);
+}
+// Doubler le gain d'un combat (idée d'Alan) : une fois par jour et par mode, jamais juste après une pub automatique
+const DOUBLE={arena:['jade'],mine:['jade','gold'],raid:['seal'],hunt:['amber','jade']};
+function doubleBtn(o){
+  const l=(DOUBLE[o.kind]||[]).filter(k=>o[k]>0),k='x2'+o.kind;if(!l.length||!pubLibre(k)||o.pub&&!o.revu&&!S.bou.conf)return [];
+  return [[S.bou.conf?'Doubler':'Pub : doubler','v',()=>pub(k,'Récompense doublée',()=>{for(const c of l)S[c]+=o[c];S.bou.parties=0;startStage()},()=>overModal({...o,pub:1,revu:1}))]];
 }
 // La pub automatique : fermable après 5 secondes, elle passe avant le résultat de la partie
 function pubAuto(suite){
@@ -5050,7 +5058,7 @@ Object.assign(EN,{
  'Boutique':'Shop','Packs':'Packs','Essai : rien n\'est débité, et ta vraie partie ne change pas.':'Trial: nothing is charged, and your real game does not change.','Quitter l\'essai':'Leave trial','Acheter':'Buy','Annuler':'Cancel','Déjà acheté':'Already bought',
  'Tu le portes tout de suite.':'You can wear it right away.','Son bonus de dégâts # s\'allume à l\'étape #.':'Its # damage bonus switches on at stage #.','Son bonus de dégâts # compte tout de suite.':'Its # damage bonus counts right away.','Son bonus de dégâts s\'allume à l\'étape #.':'Its damage bonus switches on at stage #.',
  'Déjà pris aujourd\'hui':'Already taken today','Ici, une pub de # à # secondes':'A #-to-# second ad goes here','Récompense':'Reward','# descente de plus':'# more dig','# partie de plus':'# more round','# raid de plus':'# more raid','Fermer sans récompense':'Close without reward','Gains doublés':'Earnings doubled','Super Renaître':'Super Rebirth',
- 'Passe Premium':'Premium Pass','La voie Premium de la saison':'The second track of the season','# récompenses visibles d\'avance. Pas de renouvellement automatique.':'# rewards shown upfront. No automatic renewal.','Actif ✓':'Active ✓','Pack sans pub':'No-ads pack','La voie Premium de la saison':'The Premium track of the season','Une seule fois':'One-time purchase',
+ 'Passe Premium':'Premium Pass','# récompenses visibles d\'avance. Pas de renouvellement automatique.':'# rewards shown upfront. No automatic renewal.','Actif ✓':'Active ✓','Pack sans pub':'No-ads pack','La voie Premium de la saison':'The Premium track of the season','Une seule fois':'One-time purchase',
  'plus aucune pub automatique, les récompenses sans regarder de pub, et la fusion automatique dès maintenant (gratuite pour tous à l\'étape #).':'no more automatic ads, rewards without watching ads, and auto merge right now (free for everyone at stage #).',
  'Une pub toutes les # parties. Le pack sans pub l\'enlève.':'One ad every # rounds. The no-ads pack removes it.','Tout # pendant # minutes':'Everything # for # minutes','Gratuits, sans pub':'Free, no ads','Activer':'Activate','Le # remplace les boosts #, il ne s\'ajoute pas. Aucun boost ne compte dans les raids et la chasse.':'The # replaces the # boosts, it does not add up. No boost counts in raids and the hunt.',
  'Graines #. Un achat par semaine au plus. Il se gagne aussi avec # jours de quêtes.':'Seeds #. One purchase a week at most. You can also earn it with # days of quests.','Déjà pris cette semaine':'Already taken this week',
@@ -5058,7 +5066,7 @@ Object.assign(EN,{
  '# récompenses en plus, à prendre au fil de la saison. Il reste # j.':'# extra rewards to collect during the season. # d left.','Voie Premium ouverte !':'Premium track open!','Tes récompenses t\'attendent dans le passe.':'Your rewards are waiting in the pass.',
  'Plus aucune pub, toutes leurs récompenses, et la fusion automatique. Une seule fois, pour toujours.':'No more ads, all their rewards, and auto merge. One purchase, forever.','Pack sans pub actif !':'No-ads pack active!','Les boutons de pub donnent maintenant leur récompense tout de suite.':'Ad buttons now give their reward right away.',
  'Ton prochain Ultra Renaître donne # graines. Un achat par semaine au plus.':'Your next Ultra Rebirth gives # seeds. One purchase a week at most.','Ultra Renaître prêt !':'Ultra Rebirth ready!','Utilise-le quand tu veux, dans Renaître.':'Use it whenever you like, in Rebirth.',
- 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Pub':'Ad','Pub : gains doublés':'Ad: double earnings','Avec une pub, une fois par jour':'With an ad, once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
+ 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Pub':'Ad','Pub : gains doublés':'Ad: double earnings','Pub : doubler':'Ad: double it','Récompense doublée':'Reward doubled','Avec une pub, une fois par jour':'With an ad, once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
  'Bonus endormi : il s\'allume à l\'étape #.':'Bonus asleep: it switches on at stage #.','Réveiller':'Wake up','Voir dans la boutique':'See in the shop','Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':'Decorations, weapons, dishes and companions: nothing exclusive.','Déjà à toi':'Already yours'
 });
 
@@ -5177,7 +5185,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={BOU,x4On,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={BOU,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,newTrial,zoneModal,attackModal,loadGuild,GU:()=>GU,trial:()=>trial,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>
