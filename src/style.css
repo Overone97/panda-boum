@@ -267,3 +267,31 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .mskin svg:first-child,.mbtn svg:first-child{flex:none}.mbtn{font:inherit;color:inherit;border:0;width:100%;text-align:left;cursor:pointer;position:relative}
 .mai~.stat .btn{margin-top:calc(10*var(--k))}
 .mcode{user-select:text;-webkit-user-select:text;font-size:1.25em;letter-spacing:.08em}
+/* Cité de guilde */
+.cite{position:relative;width:100%;overflow:hidden;border-radius:calc(22*var(--k));background:linear-gradient(#6fb1e4,#bfe0ef 55%,#f7ead0);box-shadow:inset 0 0 0 calc(4*var(--k)) #7a4a2c55}
+.cite.t6{background:linear-gradient(#4a3a9a,#a582d8 50%,#ffd9e6)}
+.cite.t6 img[src*=fond]{filter:hue-rotate(60deg) saturate(.8)}
+.cz{position:absolute;left:0;top:0;width:1023px;transform-origin:0 0}
+.co{position:absolute;left:511.5px;width:0;height:0}
+.co img,.crang,.cp,.cstat,.cflag{position:absolute;max-width:none}
+.co img{pointer-events:none;user-select:none;-webkit-user-select:none}
+.cp{width:0;height:0;will-change:transform;cursor:pointer}
+.cp:before{content:'';position:absolute;left:-55px;top:-125px;width:110px;height:135px}
+.cf{position:absolute;width:0;height:0}
+.cg{position:absolute;left:6px;top:-36px;width:0;height:0;transform:rotate(-.2rad)}
+.cnoms{position:absolute;pointer-events:none}
+.cnoms b{position:absolute;left:0;top:0;white-space:nowrap;font-size:26px;line-height:28px;color:#fff;-webkit-text-stroke:7px #3a2114;paint-order:stroke fill;transition:transform .14s linear}
+.cnoms .chef{color:#ffd45e}.cnoms .fic{color:#a9d8ff}.cnoms .chef.fic{color:#ffd45e;-webkit-text-stroke-color:#1f4f86}.cnoms .moi{color:#a8f58a}
+.co:before{content:'';position:absolute;left:-512px;top:48px;width:1024px;height:200px;background:#8db35e}.t6 .co:before{background:#e6d6f4}
+.cflag{left:-36px;width:72px;margin-top:-12px}.cflag svg{width:72px;height:auto;display:block}
+.crays{position:absolute;left:-700px;top:-1500px;width:1400px;height:1400px;border-radius:50%;background:repeating-conic-gradient(#fff3b055 0 9deg,#fff3b000 9deg 20deg);-webkit-mask:radial-gradient(#000 20%,#0000 68%);mask:radial-gradient(#000 20%,#0000 68%);animation:tourne 60s linear infinite}
+@keyframes tourne{to{transform:rotate(1turn)}}
+.citec{position:relative;margin:calc(10*var(--k)) 0 calc(16*var(--k))}
+.cbas{display:flex;align-items:center;justify-content:space-between;padding:calc(8*var(--k)) calc(8*var(--k)) 0;pointer-events:none}
+.cbas b{font-size:calc(34*var(--k))}.cbas .btn{pointer-events:auto;margin:0}
+.cprog{height:calc(20*var(--k));border-radius:99px;background:#4a2c1c33;overflow:hidden;margin:calc(12*var(--k)) 0 calc(4*var(--k))}.cprog i{display:block;height:100%;background:#4fae5c;border-radius:99px}
+.cpal{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(12*var(--k))}
+.cpal div{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:calc(22*var(--k))}
+.cpal span{height:calc(170*var(--k));display:flex;align-items:flex-end}.cpal img{max-width:100%;max-height:100%}
+.cpal div:not(.ok) img{filter:grayscale(.8) brightness(.75);opacity:.75}
+@media (prefers-reduced-motion:reduce){.crays{animation:none}}

@@ -108,12 +108,12 @@ def nuit(h):
         if l<=b:t=(l-a)/(b-a);return '#'+''.join('%02x'%round(int(x[i:i+2],16)*(1-t)+int(y[i:i+2],16)*t) for i in(1,3,5))
     return RAMPE[-1][1]
 def tous(q,ev):
-    T={k:(ALL[k][0],ALL[k][1],ALL[k][2],TAILLE[k],ALL[k][4]) for k in ALL if k!='dragon'};T.update(NEUFS)
+    T={k:(ALL[k][0],ALL[k][1],ALL[k][2],TAILLE[k],ALL[k][4]) for k in ALL if k!='dragon'};T.update(NEUFS);import mondes3,monde;T.update(mondes3.NEUFS3)
     if ev:
-        c0=lib.clay;c1=lambda h,*a,**k:c0(h if k.get('attr') or (a and a[0] is True) else nuit(h),*a,**k);lib.clay=c1;boss.clay=c1;globals()['clay']=c1
+        c0=lib.clay;c1=lambda h,*a,**k:c0(h if k.get('attr') or (a and a[0] is True) else nuit(h),*a,**k);lib.clay=boss.clay=mondes3.clay=monde.clay=c1;globals()['clay']=c1
     for k,(f,wd,cz,un,cx) in T.items():
         if q and k not in q:continue
-        reset();root=empty((0,0,0),(0,0,R(-42 if k!='phenix' else -30)));f(root);prend(('e_' if 0 else 'b_')+k+('_n' if ev else ''),cx+.2,cz-.1,wd*1.12,units=un,res=1.35 if QUAL else .6,samples=36 if QUAL else 12);print(k,flush=True)
+        reset();root=empty((0,0,0),(0,0,R({'phenix':-30,'renard':-36}.get(k,-42))));f(root);prend(('e_' if 0 else 'b_')+k+('_n' if ev else ''),cx+.2,cz-.1,wd*1.12,units=un,res=1.35 if QUAL else .6,samples=36 if QUAL else 12);print(k,flush=True)
 QUAL='essai' not in sys.argv
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if x not in('eveil','essai')];tous(a[0].split(',') if a else (None if 'eveil' in sys.argv else list(NEUFS)),'eveil' in sys.argv)

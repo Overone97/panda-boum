@@ -4,7 +4,7 @@
 const ATK=[['Prison de jade',5,1,4,['#23a884','#6fe6be']],['Piment géant',3.6,2,3,['#e0402a','#ffb52e']],['Gong du tonnerre',2.3,9,3,['#ffd23a','#fff0b0']],
  ['Berceuse de minuit',6,1,2,['#7a5cd0','#ffe28a']],['Cloches d\'or',4.5,1,4,['#f0b32c','#fff0b0']],['Grand gel céleste',5,1,4,['#a9dcfa','#ffffff']]];
 // Les boss éveillés ont chacun la leur, à partir des mêmes effets
-const EVATK={sanglier:[2,'Coup de groin'],singe:[4,'Cloches du marché'],yeti:[5,'Souffle du blizzard'],lion:[0,'Éclats du temple'],lave:[1,'Sauce infernale'],crapaud:[3,'Vapeurs du marais'],kraken:[5,'Eau des abysses'],phenix:[1,'Plumes ardentes']};
+const EVATK={sanglier:[2,'Coup de groin'],singe:[4,'Cloches du marché'],yeti:[5,'Souffle du blizzard'],lion:[0,'Éclats du temple'],lave:[1,'Sauce infernale'],crapaud:[3,'Vapeurs du marais'],kraken:[5,'Eau des abysses'],phenix:[1,'Plumes ardentes'],renard:[3,'Vent d\'automne'],guimauve:[0,'Sirop collant'],vapeur:[2,'Jet de vapeur']};
 const ATKR={first:6,every:8.5,charge:2.9,vol:.8,sonne:3,mult:1.5,part:.03,r:96};
 // Où se forme la boule, en pixels du jeu depuis le pied du boss
 const orbeXY=b=>b.titan?[0,TITANV+titanHaut(-455,130)]:b.lvl?[-215,-415]:[-150,(PATE['b_'+b.boss]||[0,-300])[1]*1.05];

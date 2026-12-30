@@ -154,7 +154,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  fillNames();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='avis')fillAvis();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();fillCite();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='avis')fillAvis();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille

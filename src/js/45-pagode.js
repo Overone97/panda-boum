@@ -53,9 +53,10 @@ function pagWon(){
 function moveGuards(dt){
   for(const t of alive()){
     let p=null,d=1e9;for(const x of G.pandas){const l=Math.hypot(x.u-t.u,x.v-t.v);if(l<d){d=l;p=x}}if(!p||p.u===undefined)continue;
+    if(mord(t,dt,()=>{t.cd=3;if(d<(t.king?190:135)){p.stun=t.king?1.3:.8;emit('stun',{p:p.i})}}))continue;
     t.cd-=dt;const near=t.king?130:78,back=t.cd>2.2?-1.6:1,[gv,gc]=t.king||back<0?[1,0]:geste(t,dt,d),q=t.sp*dt,v=q*back*gv,c=q*gc,du=(p.u-t.u)/(d||1),dv=(p.v-t.v)/(d||1);
     if(d>near||back<0){t.u+=du*v-dv*c;t.v+=dv*v+du*c}
-    else if(t.cd<=0&&!t.cache&&!t.abri){t.cd=3;p.stun=t.king?1.3:.8;emit('stun',{p:p.i})}
+    else if(t.cd<=0&&!t.cache&&!t.abri&&!t.roule)t.att=0
     const a=t.u-G.cu,l=Math.hypot(a,t.v),m=G.rad-20;if(l>m){t.u=G.cu+a/l*m;t.v*=m/l}
   }
 }

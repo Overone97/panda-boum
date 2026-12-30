@@ -488,6 +488,14 @@ Version #|Version #
 Marais aux champignons|Mushroom Marsh
 Lagon de corail|Coral Lagoon
 Cité des nuages|City of Clouds
+Renard aux neuf feuilles|Nine-Leaf Fox
+Ogre Guimauve|Marshmallow Ogre
+Taureau à vapeur|Steam Bull
+Vent d'automne|Autumn Wind
+Sirop collant|Sticky Syrup
+Jet de vapeur|Steam Jet
+Embuscade !|Ambush!
+Papier déchiré !|Wrapper torn!
 Crapaud des marais|Marsh Toad
 Kraken des profondeurs|Kraken of the Deep
 Phénix de l'orage|Storm Phoenix

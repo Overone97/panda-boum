@@ -49,8 +49,9 @@ Renfort : case `S.allyOn`, stock `S.allyS` (3 au plus), test `node tools/renfort
 Retour en arrière : la branche `sauvegarde-v0.18` contient la version d'avant, les parties sont compatibles.
 
 ## Mondes 6 à 8 et boss éveillés (v0.21)
-`WORLDS` compte 8 mondes ; après la Cité des nuages le voyage recommence avec les boss éveillés (`nightLap`). Les images des mondes 6 à 8 portent les numéros 7 à 9 (`LANDS`), 5 et 6 restant à la mine et à la Pagode.
-`48-eveil.js` : 8 boss x 10 niveaux (`EV`), essais illimités, gains uniques, +3 % de dégâts permanents par niveau (`S.ev`). Ouvert à l'étape 6-1, dans les Raids. Images : `art/boss2.py [eveil]`. Test : `node tools/eveil.mjs /tmp/ev`.
+`WORLDS` compte 11 mondes ; après la Cité mécanique le voyage recommence avec les boss éveillés (`nightLap`). Les images des mondes 6 à 8 portent les numéros 7 à 9 (`LANDS`), 5 et 6 restant à la mine et à la Pagode.
+Mondes 9 à 11 (images 10 à 12) : `art/mondes3.py` (terrains, bambous, boss, petits dragons ; formes de bambou 4 à 6 de tous les mondes) ; attaques des petits dragons : `art/ennemis_att.py` (planches `m_*_a_p`, `mord` dans `41-ennemis.js`). Embuscades en aventure à l'étape 3 de chaque monde : `EMB`, `moveEmbuscade`. Tests : `node tools/mondes3.mjs`, `node tools/ennemis.mjs`. Décor qui défile : `tools/defile.mjs` et `tools/flot.py`.
+`48-eveil.js` : 11 boss x 10 niveaux (`EV`), essais illimités, gains uniques, +3 % de dégâts permanents par niveau (`S.ev`). Ouvert à l'étape 6-1, dans les Raids. Images : `art/boss2.py [eveil]`. Test : `node tools/eveil.mjs /tmp/ev`.
 La version affichée en bas des réglages est `VERSION` dans `00-core.js`.
 
 ## Écran de jeu (v0.22)

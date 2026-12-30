@@ -3,6 +3,7 @@
 from boss import *
 import lib,boss,boss2,json
 from boss2 import NEUFS,nuit
+import mondes3,monde
 NF=12;P=0
 def S(f=0,k=1):return math.sin(2*math.pi*(k*P+f))
 def pas(f,L,h):
@@ -80,18 +81,37 @@ def attaque(o):
     g=np.exp(-(((z-3.9)/1.0)**2))*ss(1.6,1.0,y);r=.13*c-.07*l;o.d+=np.stack([x*g*r,(y-1.0)*g*r,0*z],1)
     m=ss(-.8,-1.4,x)*ss(-.7,-1.3,y)*np.where(y<-1.7,ss(2.1,2.6,z),ss(2.6,3.1,z))*ss(5.0,4.4,z);o.va(m,z=1.5*c+.5*l,y=-.1*c-1.0*l,x=-.35*c)
     o.va(ss(-2.2,-2.6,y)*ss(5,5.4,z)*ss(.6,2.6,abs(x)),z=.5*c-.2*l,y=.5*l);o.va(ss(1.6,2.6,x)*ss(2.0,2.4,y)*ss(1.6,1.0,z),z=.7*c,x=.2*c)
-PLIS=dict(sanglier=sanglier,singe=singe,yeti=yeti,lion=lion,lave=lave,crapaud=crapaud,kraken=kraken,phenix=phenix,gyin=lion,gyang=lion,dragon=dragon)
+def renard(o):
+    # Assis, il respire ; ses neuf queues ondulent l'une après l'autre, il lève une patte puis l'autre
+    x,y,z=o.x,o.y,o.z;q=ss(1.35,1.75,y)*ss(1.2,1.9,np.hypot(x,z-1.7));a=np.arctan2(x,z-1.6);r=np.hypot(x,z-1.6);u=np.sin(2*math.pi*P-r*.75+a*1.6);o.va(q,x=.34*np.cos(a)*u*ss(1,4.5,r),z=-.34*np.sin(a)*u*ss(1,4.5,r),y=.14*np.cos(2*math.pi*P-r*.6))
+    c=1-q;g=np.exp(-((z-2.4)/1.1)**2)*c*ss(-.2,-.7,y);o.va(g,y=-.09*S(.1),z=.05*S(.1));h=ss(3.35,3.9,z)*c;o.va(ss(1.4,3,z)*c,z=.07*S(.15));o.tourne(h,(0,-.4,3.5),ax=5*S(.3),az=9*S(.05),ay=4*S(.4))
+    for s in(-1,1):f=max(0,S(0 if s<0 else .5));o.va((s*x>0)*ss(-.4,-.75,y)*ss(1.6,.5,z)*ss(1.05,.95,abs(x)),z=.38*f,y=-.16*f)
+def guimauve(o):
+    x,y,z=o.x,o.y,o.z;a=abs(x);j=np.where((x>1.7)&(y<-1.0),0,1)
+    for s in(-1,1):
+        f=0 if s<0 else .5;dy,dz=pas(f,.22,.55);o.va((s*x>0)*ss(1.35,.7,z)*ss(.1,.35,a)*ss(1.95,1.75,a),y=dy,z=dz)
+    q=S(.1,2);w=ss(.7,1.6,z);o.d+=np.stack([x*-.03*q*w,(y-.2)*-.03*q*w,(z-.8)*.03*q*w],1);o.va(w,z=.1*S(.12,2));o.tourne(w,(0,0,.9),ay=4*S(0))
+    b=ss(1.75,2.2,x)*ss(1.2,1.6,z);o.tourne(b,(1.6,0,3.1),ax=7*S(.2),ay=5*S(.3));b=ss(-1.75,-2.2,x)*ss(1.2,1.6,z);o.tourne(b,(-1.6,0,3.1),ax=20*S(.5));o.tourne(ss(3.5,4.2,z)*ss(1.75,1.5,a)*ss(1.8,1.5,x),(0,0,3.6),ay=4*S(.3),ax=3*S(.3,2))
+def vapeur(o):
+    x,y,z=o.x,o.y,o.z;a=abs(x)
+    for s in(-1,1):
+        for av,k in((1,0),(0,.5)):dy,dz=pas((0 if s<0 else .5)+k,.26,.42);o.va((s*x>0)*ss(1.0,1.2,a)*ss(1.45,.95,z)*(ss(.7,.4,y) if av else ss(.7,1.0,y)),y=dy,z=dz)
+    w=ss(.9,1.6,z);o.va(w,z=.1*S(.12,2));o.tourne(w,(0,0,1.0),ay=2.5*S(0));h=ss(-1.35,-1.8,y);o.tourne(h,(0,-1.4,2.7),ax=8*S(.3,2),az=5*S(.1))
+    f=ss(5.0,5.6,z);o.d+=np.stack([f*.2*np.sin(2*math.pi*P-z*1.4),0*z,f*.22*np.sin(2*math.pi*P*1-z*.8)],1);b=ss(-3.2,-3.4,y)*ss(2.6,2.8,z);o.va(b,y=-.25*(.5+.5*S(.3,2)))
+    # Roues : elles tournent d'un cran (une dent) par boucle, donc la boucle ne se voit pas
+    for y0,z0 in((-.75,2.3),(1.6,2.2)):r=np.hypot(y-y0,z-z0);o.tourne((a>1.4)*(a<1.84)*(r<1.24)*(r>.2)*(z>1.15),(0,y0,z0),ax=-30*P)
+PLIS=dict(renard=renard,guimauve=guimauve,vapeur=vapeur,sanglier=sanglier,singe=singe,yeti=yeti,lion=lion,lave=lave,crapaud=crapaud,kraken=kraken,phenix=phenix,gyin=lion,gyang=lion,dragon=dragon)
 def modeles():
-    T={k:(ALL[k][0],ALL[k][1],ALL[k][2],TAILLE[k],ALL[k][4]) for k in ALL if k!='dragon'};T.update(NEUFS)
+    T={k:(ALL[k][0],ALL[k][1],ALL[k][2],TAILLE[k],ALL[k][4]) for k in ALL if k!='dragon'};T.update(NEUFS);T.update(mondes3.NEUFS3)
     for k in('gyin','gyang'):T[k]=(LISTE[k][0],)+T['lion'][1:]
     for n,m in enumerate(FORMES):T[f'dg{n}']=(variante(boss.dragon,m),ALL['dragon'][1],ALL['dragon'][2],TAILLE['dragon'],ALL['dragon'][4])
     return T
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if x not in('eveil','essai','attaque')];E='essai' in sys.argv;N='eveil' in sys.argv;AT='attaque' in sys.argv;T=modeles();q=a[0].split(',') if a else list(T)
     if N:
-        c0=lib.clay;c1=lambda h,*a,**k:c0(h if k.get('attr') or (a and a[0] is True) else nuit(h),*a,**k);lib.clay=boss.clay=boss2.clay=c1
+        c0=lib.clay;c1=lambda h,*a,**k:c0(h if k.get('attr') or (a and a[0] is True) else nuit(h),*a,**k);lib.clay=boss.clay=boss2.clay=mondes3.clay=monde.clay=c1
     for k in q:
-        f,wd,cz,un,cx=T[k];lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R(-30 if k=='phenix' else -42)));f(root);L=cuit(root);nom='dg_'+k[2:] if k[:2]=='dg' else 'b_'+k+('_n' if N else '');nom+='a' if AT else ''
+        f,wd,cz,un,cx=T[k];lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R({'phenix':-30,'renard':-36}.get(k,-42))));f(root);L=cuit(root);nom='dg_'+k[2:] if k[:2]=='dg' else 'b_'+k+('_n' if N else '');nom+='a' if AT else ''
         s=None
         for n in range(NF):
             P=n/NF

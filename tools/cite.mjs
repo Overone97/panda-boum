@@ -1,0 +1,12 @@
+// La cité de guilde : les six paliers avec des membres d'essai, en grand et sur la page de la guilde. Usage : node tools/cite.mjs [dossier]
+import {createRequire} from 'node:module';import {spawn} from 'node:child_process';import {mkdirSync} from 'node:fs';const {chromium}=createRequire('/')('playwright');
+const out=process.argv[2]||'/tmp/cite';mkdirSync(out,{recursive:true});const port=8700+Math.floor(Math.random()*90),sv=spawn('python3',['-m','http.server',String(port),'-d','dist'],{stdio:'ignore'});await new Promise(r=>setTimeout(r,900));
+const b=await chromium.launch(),errs=[],p=await b.newPage({viewport:{width:440,height:956},deviceScaleFactor:1.5,locale:'fr-FR'});p.on('pageerror',e=>errs.push(e.message));
+await p.goto(`http://localhost:${port}/index.html?test=1`);await p.waitForSelector('#boot',{state:'detached',timeout:60000});
+const R=await p.evaluate(()=>{T.S.open=T.NEWS.map(n=>n[0]);document.querySelector('#modal').classList.remove('on');T.setLang('fr');
+  const N=['Alan','Bouba','Li Mei','Tao','Gourmand','Zoé','Ninja','Pépin','Kiwi','MokaLeGourmand16','Yuzu_du_59','Sakura','Bao','Pandi','Croc','Miso','Oslo','Tigrou','Pousse','Zen'],K=Object.keys(T.SKIN||{}).length?Object.keys(T.SKIN):['classique','chef','ninja','samourai','dragon','pirate','dj','sorcier'],W=['riz_3','patate_5','dragon_9','fusee_6','jaderay_7','baguettes_4','sarbacane_2'];
+  [[60,3],[200,5],[500,9],[900,14],[1500,20],[2600,20]].forEach(([f,n],i)=>{T.CIT[i+1]={id:i+1,name:'Les Pandas',flag:i,force:f,pos:[11,8,4,2,3,1][i],total:20,best:3,at:Date.now(),members:N.slice(0,n).map((name,j)=>({name,pid:'x'+j,chief:!j,me:j===2,lead:{skin:K[(j*3+i)%K.length],w:W[j%7]}}))}});return K.length});
+for(let i=1;i<7;i++){await p.evaluate(i=>{T.UI.cite=i;T.UI.sheet='cite';document.querySelector('#sheet').classList.add('on');T.drawSheet()},i);await p.waitForTimeout(i===1?2500:1800);await p.evaluate(()=>document.querySelector('#sheet .body').scrollTop=0);await p.screenshot({path:`${out}/${i}.jpg`,type:'jpeg'})}
+await p.evaluate(()=>document.querySelector('#sheet .body').scrollTop=9999);await p.waitForTimeout(400);await p.screenshot({path:`${out}/bas.jpg`,type:'jpeg'});
+const m=await p.evaluate(async()=>{const e=[...document.querySelectorAll('#sheet .cp')].map(x=>x.style.transform);await new Promise(r=>setTimeout(r,5000));return [...document.querySelectorAll('#sheet .cp')].filter((x,i)=>x.style.transform!==e[i]).length});
+console.log('skins',R,'pandas qui ont marché en 5 s :',m,'erreurs :',errs);await b.close();sv.kill();

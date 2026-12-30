@@ -1,6 +1,6 @@
 # Château, renfort, clairières rondes, établi, chef de cuisine : python autres.py [noms]
 from skins import *
-import monde as M
+import monde as M,mondes3
 from monde import MONDES,proto,pose,rocher,souche,lanterne,ATELIER,cristal
 import lib
 S=M.S
@@ -81,7 +81,7 @@ def cuisinier():
     reset();panda('chef');prend('cook',.0,2.35,3.3,2.45,units=46,res=2.6)
 def icone():                                             # icône de l'appli : tête entière, 1024 points
     reset();panda('chef');prend('icone',.05,2.6,3.7,3.7,units=46,res=6.1)
-FN=dict(icone=icone,castle=chateau,ally=renfort,etabli=etabli,cook=cuisinier,**{f'rond{i}':(lambda i=i:rond(i)) for i in range(10)})
+FN=dict(icone=icone,castle=chateau,ally=renfort,etabli=etabli,cook=cuisinier,**{f'rond{i}':(lambda i=i:rond(i)) for i in range(13)})
 if __name__=='__main__':
     for k in (sys.argv[1].split(',') if len(sys.argv)>1 else FN):
         try:reset();FN[k]()

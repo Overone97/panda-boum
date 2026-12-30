@@ -1,7 +1,7 @@
 // Ce qui rend les combats vivants : ennemis mous sous les coups, morceaux de pâte, entrée des boss, ligne d'objectif (v0.30).
 // L'écran ne tremble jamais : seuls les personnages se déforment
 // Trois couleurs de pâte par personnage : ce qui saute quand il éclate
-const PATES={bambou:['#6fb23e','#eadf9a','#3f7a2c'],lanterne:['#e0432f','#8a4fb8','#ffd257'],givre:['#f2f6fb','#6f9fd8','#8fdcf2'],pierre:['#8f9486','#c9a868','#3fae86'],braise:['#4a2f3a','#ff7a1e','#ffc83a'],spore:['#7fa04a','#c25b8f','#ead9a0'],corail:['#1f9aa8','#ff8a7a','#ffe0a8'],nuage:['#fff6fb','#b9a4f0','#ff9ec0'],
+const PATES={bambou:['#6fb23e','#eadf9a','#3f7a2c'],lanterne:['#e0432f','#8a4fb8','#ffd257'],givre:['#f2f6fb','#6f9fd8','#8fdcf2'],pierre:['#8f9486','#c9a868','#3fae86'],braise:['#4a2f3a','#ff7a1e','#ffc83a'],spore:['#7fa04a','#c25b8f','#ead9a0'],corail:['#1f9aa8','#ff8a7a','#ffe0a8'],marron:['#9a5a34','#a8a83e','#d8432f'],sucre:['#6fc8e8','#fff6ea','#e8455c'],sucre2:['#f28fb0','#e8455c','#fff6ea'],rouage:['#cf7f45','#f0c04f','#87979c'],renard:['#e0662c','#fff0d6','#d8432f'],guimauve:['#fbe3ea','#f4a6c0','#6e3c28'],vapeur:['#cf7f45','#f0c04f','#3f3a48'],nuage:['#fff6fb','#b9a4f0','#ff9ec0'],
  sanglier:['#9a6350','#6b4038','#e8c79a'],singe:['#b0703f','#7a4a2a','#d0382f'],yeti:['#f4f7fb','#7fb6dd','#c9dcec'],lion:['#7d8799','#5f9e7e','#e8a838'],lave:['#4a2f3a','#ff7a1e','#ffc83a'],crapaud:['#5f9284','#a56bb5','#e8893a'],kraken:['#8a4f9a','#f0806a','#ffc0a4'],phenix:['#8f7fe0','#ffd75e','#ff9ec0'],gyin:['#3d3350','#8a76c9','#f4eee6'],gyang:['#f4eee6','#e8a838','#d8c4a0'],dragon:['#2ea58c','#d9484f','#f7c948']};
 const palette=k=>PATES[(k||'').replace('2','')]||PATES.dragon,TEINTES=[...new Set(Object.values(PATES).flat())];
 // Toutes les boulettes sur une seule image, pour ne pas multiplier les envois à la puce graphique. La première case est un œil
@@ -50,7 +50,7 @@ function drawIntro(dt){
   if(I.d>1.5&&t>.7)draw(titre(2,tr('Touche pour passer'),22,'#e8d3b0'),330,sol+196,1,1,0,o*Math.min(1,(t-.7)*4));
 }
 // La petite ligne sous l'étape : ce qui vient, et où on en est
-const LEB={sanglier:['le Sanglier','the Boar'],singe:['le Roi des voleurs','the King of Thieves'],yeti:['le Yéti','the Yeti'],lion:['le Gardien','the Guardian'],lave:['le Démon de lave','the Lava Demon'],crapaud:['le Crapaud','the Toad'],kraken:['le Kraken','the Kraken'],phenix:['le Phénix','the Phoenix']};
+const LEB={sanglier:['le Sanglier','the Boar'],singe:['le Roi des voleurs','the King of Thieves'],yeti:['le Yéti','the Yeti'],lion:['le Gardien','the Guardian'],lave:['le Démon de lave','the Lava Demon'],crapaud:['le Crapaud','the Toad'],kraken:['le Kraken','the Kraken'],phenix:['le Phénix','the Phoenix'],renard:['le Renard','the Fox'],guimauve:['l\'Ogre','the Ogre'],vapeur:['le Taureau','the Bull']};
 function objectif(){
   if(G.mode!=='stage'||S.max<2)return '';const b=LEB[world().boss][0],n=4-S.s%5;
   if(!n)return `Bats ${b} !`;

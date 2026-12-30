@@ -15,30 +15,37 @@ def roue(r,m,parent=None,loc=(0,0,0),rot=(0,0,0),n=10,ep=.16,trou=None):
     ball(trou or clay('#8a5236'),lambda d:d*[r*.38,ep*1.25,r*.38],parent=e,nu=32,nv=16);return e
 def feuille_erable(e,c,s=1,loc=(0,0,0),rot=(0,0,0)):
     """Feuille d'érable à cinq pointes, dans le plan XZ."""
-    P=[(0,-.45),(.12,-.2),(.5,-.3),(.42,-.05),(.72,.16),(.4,.22),(.45,.55),(.18,.42),(0,.85),(-.18,.42),(-.45,.55),(-.4,.22),(-.72,.16),(-.42,-.05),(-.5,-.3),(-.12,-.2)]
-    plate([(x*s,z*s) for x,z in P],.03*s,.05*s,clay(c),parent=e,loc=loc,rot=rot)
+    D=[(.1,-.36),(.4,-.42),(.33,-.22),(.86,-.02),(.62,.1),(.7,.38),(.38,.25),(.2,.3),(.36,.64),(.16,.55),(0,1.0)];P=[(0,-.36)]+D+[(-x,z) for x,z in D[-2::-1]]
+    e2=empty(loc,rot,s,e);plate(P,.03,.055,clay(c),parent=e2);v=clay({'#d8432f':'#a82c22','#f0802e':'#c95a1c','#f2b53a':'#d08f22','#f0b83a':'#d08f22'}.get(c,'#b8551c'))
+    tube([(0,-.02,-.75),(.02,-.03,-.35),(0,-.09,.7)],[.05,.055,.012],v,parent=e2)
+    for q in(-1,1):tube([(0,-.07,-.18),(q*.6,-.09,.06)],[.045,.01],v,parent=e2);tube([(0,-.07,.1),(q*.28,-.09,.48)],[.04,.01],v,parent=e2)
 # ---------------------------------------------------------------- bambous
+# Les bambous du fond sont assombris : on ne doit jamais les prendre pour des cibles
+sombre=lambda h,w:'#'+''.join('%02x'%round(int(h[q:q+2],16)*.5+int(w['terre'][q:q+2],16)*.4) for q in(1,3,5))
+def lib_clay(h):return globals()['clay'](h)
 def canne(w,P,r,seed,n=None,feuilles=4,tasse=0):
     """Une canne qui suit la ligne P (points), avec ses nœuds, ses feuilles et la touche de son monde."""
+    if w.get('terre'):clay=lambda h:lib_clay(sombre(h,w))
+    else:clay=globals()['clay']
     g=np.random.default_rng(seed);Q=np.array(cr(P,12));L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];H=L[-1];n=n or max(2,int(H/.36));at=lambda t:tuple(np.array([np.interp(t*H,L,Q[:,k]) for k in range(3)]));k=w['n']
     for j in range(n):
         a,b=j/n,(j+1)/n;c=w['bam'][int(g.integers(3))]
         if k=='sucre':c=('#e8455c','#fff6ea')[j%2]
-        tube([at(a),at((a+b)/2),at(b)],[r*(1-.1*a)*1.02,r*(1-.1*a)*(.93 if k!='rouages' else .99),r*(1-.1*b)*1.02],clay(c))
+        tube([at(a),at((a+b)/2),at(b)],[r*(1-.1*a)*1.02,r*(1-.1*a)*(.93 if k!='rouages' else .99),r*(1-.1*b)*1.02],(clay if k=='sucre' else lib_clay)(c))
         if k=='sucre':continue
-        q=np.array(at(min(1,b+.01)))-np.array(at(b-.03));o=torus(r*(1-.1*b),r*(.24 if k!='rouages' else .3),clay(w['noeud']),loc=at(b));o.rotation_euler=Vector(q).to_track_quat('Z','Y').to_euler()
+        q=np.array(at(min(1,b+.01)))-np.array(at(b-.03));o=torus(r*(1-.1*b),r*(.24 if k!='rouages' else .3),lib_clay(w['noeud']),loc=at(b));o.rotation_euler=Vector(q).to_track_quat('Z','Y').to_euler()
     for q in range(feuilles):
         t=[1,1,1,.62,.78,.45][q%6];A=[-55,50,-5,g.choice([-70,70]),75,-80][q%6]+g.uniform(-12,12);b=at(t);e=empty((b[0],b[1]-.03,b[2]),(0,R(A),0))
         if k=='automne':feuille_erable(e,w['fe'][q%3],.4,(0,-.04*q,.34),(R(g.uniform(-20,20)),0,0))
         elif k=='rouages':
             if q==0:roue(.2,clay('#f0c04f'),None,(b[0]+.02,b[1]-r-.04,b[2]-.2),(0,g.uniform(0,1),0),8,.05)
             if q==2:tube([(0,0,0),(0,0,.16)],[r*1.25,r*1.35],clay('#a8643a'),parent=e,smooth=False)
-        else:l=g.uniform(.4,.52);ball(clay(w['fe'][q%3]),lambda d:np.c_[d[:,0]*.127*(1-.55*d[:,2]),d[:,1]*.03-.05*d[:,2]**2,d[:,2]*l/2],parent=e,loc=(0,0,l/2+.05),nu=40,nv=30)
+        else:l=g.uniform(.4,.52);ball(lib_clay(w['fe'][q%3]),lambda d:np.c_[d[:,0]*.127*(1-.55*d[:,2]),d[:,1]*.03-.05*d[:,2]**2,d[:,2]*l/2],parent=e,loc=(0,0,l/2+.05),nu=40,nv=30)
     x,y,z=at(1)
     if k=='neige':ball(clay('#ffffff'),lambda d:np.c_[d[:,0]*r*1.7,d[:,1]*r*1.6,np.maximum(d[:,2],-.3)*r*1.3],loc=(x,y,z+.05),nu=40,nv=24)
     if k=='volcan':
         for q in range(3):p=np.array(at(.2+.25*q));tube([tuple(p+(-.1,-r*.95,0)),tuple(p+(0,-r*1.12,.09)),tuple(p+(-.03,-r*1.12,.17)),tuple(p+(.09,-r*.95,.26))],.035,clay('#f0863a'))
-    if k=='sucre' and tasse==0:ball(clay(('#f5c53f','#6aa8e8','#58bf8c')[seed%3]),lambda d:d*[r*1.5]*3,loc=(x,y,z+r*.9),nu=32,nv=18)
+    if k=='sucre' and tasse==0:ball(clay(('#f5c53f','#6aa8e8','#58bf8c')[seed%3]),lambda d:d*(r*1.6),loc=(x,y,z+r*.9),nu=32,nv=18)
     if k=='rouages' and tasse==0:
         for q in range(3):ball(clay('#eef2f2'),lambda d:d*[.12+.05*q,.1+.04*q,.09+.045*q],loc=(x+.05*q*q,y,z+.26+.2*q),nu=26,nv=16)
 def terre(w):
@@ -58,6 +65,7 @@ def pousse(w,x,y,h,r,s=0):
     for a in(-50,45):ball(clay(w['fe'][s%3]),lambda d:np.c_[d[:,0]*.08,d[:,1]*.03,d[:,2]*.2],loc=(x+.18*math.sin(R(a)),y-.06,h*.98),rot=(0,R(a),0),nu=26,nv=18)
 def touche_monde(w,seed):
     k=w['n']
+    if w.get('terre'):return
     if k=='marais':champis([(.55,-.3,.34,.24,'#e8893a'),(-.5,-.3,.22,.17,'#d2447a')])
     if k=='lagon':
         e=set(bpy.context.scene.collection.objects);monde.coquille('#f5b53f')
@@ -171,7 +179,7 @@ def marron(W):
     H=tete(w,(0,-.75,1.75),.88,'#9a5a34','#6a3520','#f0dcae','#d9a860','#f2b53a',None,bois=False,rx=8+5*S(.3,2))
     feuille_erable(H,'#e8702a',.75,(0,.1,1.0),(R(-25),R(12),0));tube([(0,0,.75),(0,.05,.95)],.06,clay('#6a3520'),parent=H)
 def marron2(w):
-    ball(clay('#7a3f26'),lambda d:d*[1.02]*3,parent=w,loc=(0,0,1.25));bogue(w,('#a8a83e','#c2bb52','#8f8f34'),210,.4,rad=(1,1,1),loc=(0,0,1.25))
+    ball(clay('#7a3f26'),lambda d:d*1.02,parent=w,loc=(0,0,1.25));bogue(w,('#a8a83e','#c2bb52','#8f8f34'),210,.4,rad=(1,1,1),loc=(0,0,1.25))
     tube([(-.5,-1.02,1.35),(0,-1.12,1.25),(.5,-1.02,1.35)],[.05,.09,.05],clay('#f0dcae'),parent=w)
 def _bonbon(W,papier):
     w=corps(W,.15,7,2);r=clay('#e8455c');c=clay('#fff6ea');p='#f28fb0';m=clay(p)
@@ -238,8 +246,8 @@ def renard(w):
     # Neuf queues : épaisses, crème au bout, une feuille d'érable en flamme
     for i in range(9):
         t=R(-84+21*i);L=3.9+.35*math.cos(t*1.5)+(.25 if i%2 else 0);y=1.7+.18*(i%2);sg=math.sin(t);P=[(.25*sg,1.5,1.5),(sg*L*.35,y,1.6+L*.3*max(.12,math.cos(t))),(sg*L*.72,y+.1,1.7+L*.7*math.cos(t)),(sg*L*.98+.2*math.cos(i*2),y,1.8+L*math.cos(t))]
-        tube(P,[.26,.5,.52,.2],clay(('#e0662c','#cf5626')[i%2]),parent=w,res=14);a,b=np.array(P[2]),np.array(P[3]);m=a*.45+b*.55;tube([tuple(m),tuple(a*.12+b*.88),tuple(b+(b-a)*.12)],[.5,.42,.05],cr_,parent=w)
-        u=b+(b-a)*.28;feuille_erable(w,('#d8432f','#f0b83a','#f0802e')[i%3],.92,tuple(u+(0,-.12,0)),(0,math.atan2((b-a)[0],(b-a)[2]),0))
+        tube(P,[.26,.5,.52,.2],clay(('#e0662c','#cf5626')[i%2]),parent=w,res=14);a,b=np.array(P[2]),np.array(P[3]);m=a*.45+b*.55;tube([tuple(m-(b-a)*.12),tuple(m),tuple(b),tuple(b+(b-a)*.28)],[.4,.54,.34,.02],cr_,parent=w,res=12)
+        u=b+(b-a)*.42;feuille_erable(w,('#d8432f','#f0b83a','#f0802e')[i%3],.92,tuple(u+(0,-.12,0)),(0,math.atan2((b-a)[0],(b-a)[2]),0))
     # Corde sacrée, grelots et couronne de feuilles
     torus(.86,.15,cr_,parent=w,loc=(0,-.28,3.18),rot=(R(14),0,0));
     for i in range(14):t=i*.449;ball(ro,lambda d:d*[.07,.07,.17],parent=w,loc=(.88*math.cos(t),-.28+.86*math.sin(t),3.2+.2*-math.sin(t)),rot=(0,.6,t),nu=14,nv=10)
@@ -325,9 +333,9 @@ if __name__=='__main__':
             if q and k not in q:continue
             lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R(-36 if k=='renard' else -42)));f(root);prend('b_'+k,cx+.2,cz-.1,wd*1.12,units=un,res=.7 if E else 1.35,samples=12 if E else 36)
     if a=='mob':
-        for k in q or('marron','marron2','sucre','sucre2','rouage'):EN.P=None;f,cz=EN.TOUS[k];lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R(-42)));f(root);prend('m_'+k,.12,cz,5.3,units=32,res=1.5 if E else 2,samples=10 if E else 40)
+        for k in q or('marron','marron2','sucre','sucre2','rouage'):EN.P=None;f,cz=EN.TOUS[k];lib._g=np.random.default_rng(3);reset();root=empty((0,0,0),(0,0,R(-42)));f(root);prend('m_'+k,.12,cz,5.3,units=32,res=1.5 if E else 2,samples=10 if E else 40,ground=k!='marron2')
     if a=='bam':
         for k in q:
-            i,s=map(int,k.split('_'));reset();w=MONDES[i];(bambou2 if s>3 or i>9 else monde.bambou)(w,s);prend(f'tree{i}_{s}',.1,1.42,3.0,units=100,pitch=20,res=1.0,samples=14 if E else 40)
+            i,s=map(int,k.split('_'));reset();w=MONDES[i];(bambou2 if s>3 or i>9 else monde.bambou)(w,s);prend(f'tree{i}_{s}',.1,1.42 if s!=5 else 1.5,3.0 if s!=5 else 3.7,units=100,pitch=20,res=1.0,samples=14 if E else 40)
     if a=='sol':
         for k in q:monde.sol(int(k))

@@ -29,6 +29,12 @@ function startStage(){
     // Étapes déjà écrasées : deux fois moins de bambous, pour revenir vite après une renaissance
     const easy=G.pandas.length&&wMult(wpn(eqOf(G.pandas[0].i)||'sarbacane_0').r)*hitDamage()*speedMult()>RULES.hp(S.s)*4;G.total=easy?6:RULES.trees;
     for(let i=0;i<G.total;i++)addTree(G.cam+290+Math.floor(i/4)*112+(i%4)*20+rand(-28,28),clamp([-165,-28,108,245][i%4]+(Math.floor(i/4)%2?34:-16)+rand(-26,26),-185,295),RULES.hp(S.s));
+    if(embuscade()){const L=FOES[WORLDS.indexOf(world())],l=G.trees.slice(0,easy?2:EMB.n);
+      // Ils jaillissent des premiers bambous, plantés un peu plus loin : le combat se passe à découvert
+      for(const t of G.trees)t.u+=l.includes(t)?300:210;
+      for(const t of l){Object.assign(t,{mob:true,foe:L[0],sp:L[2]*1.25,cd:rand(.2,1)});if(L[0]==='sucre')t.pap=0}
+      // Annoncée une seule fois par sorte de dragon : ensuite, on les reconnaît
+      const vus=S.embV=S.embV||[];if(!vus.includes(L[0])){vus.push(L[0]);emit('embuscade',{foe:L[0]})}}
   }
 }
 function startRaid(){
@@ -90,9 +96,14 @@ function waveWon(){
 function moveFoes(dt){
   const slow=trapPow();
   for(const t of alive()){
+    // Au pied du mur, il s'arrête et mord : le château tombe quand les crocs se ferment, donc on peut encore l'abattre pendant son élan
+    let croc=false;const mur=mord(t,dt,()=>croc=true);
+    if(!mur){
     const du=t.u-G.cu,d=Math.hypot(du,t.v)||1,[gv,gc]=t.king?[1,0]:geste(t,dt,d),q=t.sp*(d<340?1-slow:1)*dt,v=q*gv,c=q*gc,dv=t.v;t.u-=du/d*v-dv/d*c;t.v-=dv/d*v+du/d*c;
-    if(d<WALL+(t.king?26:0)){
-      if(G.shield>0){G.shield--;emit('shield',{});for(const x of alive()){const a=x.u-G.cu,l=Math.hypot(a,x.v)||1;if(l<420){const k=Math.max(1,430/l);x.u=G.cu+a*k;x.v*=k}}return}
+    if(d<WALL+(t.king?26:0)){t.att=0;t.roule=false}
+    }
+    if(croc){
+      if(G.shield>0){G.shield--;emit('shield',{});for(const x of alive()){const a=x.u-G.cu,l=Math.hypot(a,x.v)||1;if(l<420){const k=Math.max(1,430/l);x.u=G.cu+a*k;x.v*=k;x.att=undefined}}return}
       emit('breach',{u:t.u,v:t.v});G.over={kind:'hunt',win:false,amber:G.amber,jade:G.jade,wave:G.wave,won:G.won};return;
     }
   }
@@ -163,7 +174,9 @@ function moveSquad(dt){
       const t=p.goal,w=eqOf(p.i)?wpn(eqOf(p.i)).t:'sarbacane';
       if(t){
         const d=(t.boss?Math.max(365,REACH[w]+160):REACH[w])*p.far;
-        gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;
+        // Une embuscade se combat de face : la bande tient sa place au lieu de reculer devant les dragons
+        const face=t.mob&&G.mode==='stage';
+        gu=t.u-Math.cos(p.arc)*d;gv=t.v+Math.sin(p.arc)*d*.8;if(face){gu=Math.max(gu,Math.min(p.u,m.u+40));if(Math.hypot(t.u-p.u,t.v-p.v)<d)gv=p.v}
         // Dans l'arène, il tire depuis l'intérieur de la clairière, où que soit le bambou
         if(G.round){const b=Math.atan2(m.v*.4-t.v,G.cu*.6+m.u*.4-t.u)+p.arc*.7;gu=t.u+Math.cos(b)*d*.8;gv=t.v+Math.sin(b)*d*.8}
         // Chasse : il se place entre le château et l'ennemi
@@ -263,6 +276,7 @@ function hit(t,d,crit){
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
   t.dead=G.time;G.done++;
+  if(t.mob&&G.mode==='stage'){scission(t);S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult()*(t.foe==='braise2'?.3:1),t.u,t.v,5);emit('thief',{u:t.u,v:t.v,mob:1,foe:t.foe});return}
   if(t.mob){scission(t);emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1,foe:t.foe});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
@@ -325,7 +339,7 @@ function step(dt){
   if(G.mode==='stage')G.earnT+=dt;else G.earn=G.earnT=0;if(G.earnT>=20){S.gps=S.gps?S.gps*.6+G.earn/G.earnT*.4:G.earn/G.earnT;G.earn=0;G.earnT=0}
   const L=alive();
   if(G.mode==='hunt'){moveFoes(dt);if(G.over)return}
-  if(G.mode==='pagode')moveGuards(dt);
+  if(G.mode==='pagode')moveGuards(dt);else if(G.mode==='stage'&&!isBoss()&&embuscade())moveEmbuscade(dt);
   moveSquad(dt);if(G.ti)titanStep(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
