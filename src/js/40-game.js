@@ -1,10 +1,10 @@
 let VX=.87,VY=.49;                                     // pente du couloir à l'écran ; l'arène ronde est vue à plat
 const MIDU=103;                                        // distance entre G.cam et le milieu de l'écran, en arène
 function view(round){
-  VX=round?1:.87;VY=round?0:.49;G.cv=0;G.round=round;G.pets=null;G.camTo=undefined;for(const p of G.pandas){p.u=p.v=undefined;p.goal=p.tgt=p.beam=null}
+  VX=round?1:.87;VY=round?0:.49;G.cv=0;G.round=round;G.pets=null;G.vis={};for(const p of G.pandas){p.u=p.v=undefined;p.goal=p.tgt=p.beam=null}
 }
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
-const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
+const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,vis:{},round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
 const POS=[[45,6],[-28,-95],[-55,95],[-128,-4],[-20,0]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
@@ -207,9 +207,17 @@ function moveSquad(dt){
     q.pas=((q.pas||0)+(q.run?clamp(w/PETPAS[S.petEq[i]||0],1.3,3.1)*dt:0))%1});
   // Caméra : zone morte puis glissement lent, seulement le long du chemin
   if(G.mode==='titan'){G.cam=G.cu-MIDU;G.cv=0}else if(G.round){
-    const e=G.mode==='hunt'?0:Math.max(0,G.rad-210),k=Math.min(1,dt*2.2);
-    G.cam+=(clamp(m.u-G.cu,-e,e)*.9+G.cu-MIDU-G.cam)*k;G.cv+=(clamp(m.v,-e,e)*.9-G.cv)*k;
-  }else{const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}
+    const e=G.mode==='hunt'?0:Math.max(0,G.rad-210);
+    vise('cam',G.cu-MIDU+clamp(m.u-G.cu,-e,e)*.9,dt);vise('cv',clamp(m.v,-e,e)*.9,dt);
+  }else vise('cam',m.u+22,dt);
+}
+// La caméra attend que la bande s'éloigne vraiment, puis part, freine et s'arrête net. Elle ne traîne jamais au ralenti :
+// un décor qui rampe d'un point à la fois donne l'impression de trembler
+function vise(k,w,dt){
+  const c=G.vis[k]=G.vis[k]||{to:G[k],v:0};if(Math.abs(c.at-G[k])>.01){c.to=G[k];c.v=0}
+  const e=w-c.to;if(Math.abs(e)>46)c.to=w-Math.sign(e)*30;
+  const d=c.to-G[k],l=Math.abs(d),but=Math.sign(d)*Math.sqrt(2*230*l)*.92,A=620*dt;
+  c.v+=clamp(but-c.v,-A,A);if(l<.25&&Math.abs(c.v)<24){G[k]=c.to;c.v=0}else G[k]+=c.v*dt;c.at=G[k];
 }
 const inRange=t=>t.cache?false:t.titan?true:G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
 function target(p){
@@ -328,7 +336,8 @@ function step(dt){
   if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
-  for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);
+  // Un bambou touché ploie une seule fois, en douceur, et se redresse quand les tirs cessent : il ne sursaute jamais à chaque balle
+  for(const t of G.trees){t.shake=Math.max(0,t.shake-dt*2.6);t.pli=(t.pli||0)+((t.shake>0?1:0)-(t.pli||0))*Math.min(1,dt*5)}
   G.trees=G.trees.filter(t=>t.hp>0||G.time-t.dead<.5);
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);

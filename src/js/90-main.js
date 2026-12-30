@@ -57,7 +57,7 @@ function frame(t){
   // Chaleur et batterie : 60 images par seconde quand on joue (90 sur un écran 90 Hz, une image sur deux à 120 Hz), 30 quand un panneau
   // cache le jeu ou en mode économie, 10 derrière une fenêtre, où tout est arrêté
   const fige=$('#modal').classList.contains('on');
-  if(t-last<(fige?95:S.opt.eco||UI.sheet?30:10))return;
+  if(t-last<(fige?95:S.opt.eco||UI.sheet?30:9.2))return;
   const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on')&&!R.intro)try{step(dt)}catch(e){faute(e)}
   for(const e of G.events.splice(0))try{onEvent(e);uiEvent(e)}catch(x){faute(x)}

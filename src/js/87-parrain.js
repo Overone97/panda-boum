@@ -23,7 +23,7 @@ async function sponPending(){
   }
   await loadSp();const n=spPret();if(n>(box.get('spvu')||0)&&!UI.sheet&&G.mode==='stage')modal(`${pandaPic('maitre',40)}<h2>Un cadeau de parrainage !</h2><p>Tes progrès ou ceux d'un disciple ont payé.</p>`,[['Voir','g',()=>openSheetSafe('parrain')],['Plus tard','']],800);box.set('spvu',n);
 }
-const spDuoHtml=r=>`<div class="duo"><span>Quête à deux : ${MAI.duo} boss cette semaine</span><span class="pb"><i style="width:${Math.min(100,(r.moi+r.lui)/MAI.duo*100)}%"></i><em>${Math.min(MAI.duo,r.moi+r.lui)}/${MAI.duo}</em></span><small>Toi : ${r.moi} · en face : ${r.lui} · ${MAI.part} chacun au moins</small>${r.pris?'<b class="ok">Reçu ✓</b>':`<button class="btn ${spDuo(r)?'g':'no'}" data-a="sptake" data-v="${r.code},4">${cur('jade',MAI.duoJade)}</button>`}</div>`;
+const spDuoHtml=r=>`<div class="quete2"><span>Quête à deux : ${MAI.duo} boss cette semaine</span><span class="pb"><i style="width:${Math.min(100,(r.moi+r.lui)/MAI.duo*100)}%"></i><em>${Math.min(MAI.duo,r.moi+r.lui)}/${MAI.duo}</em></span><small>Toi : ${r.moi} · en face : ${r.lui} · ${MAI.part} chacun au moins</small>${r.pris?'<b class="ok">Reçu ✓</b>':`<button class="btn ${spDuo(r)?'g':'no'}" data-a="sptake" data-v="${r.code},4">${cur('jade',MAI.duoJade)}</button>`}</div>`;
 Object.assign(SHEETS,{parrain(){
   const s=NET.sp,me=myRow(),t=`<div class="hero mai">${pandaPic('maitre',44)}<div><b>Invite un ami, deviens son maître</b><span>Plus il progresse, plus tu gagnes.</span></div></div>`;
   if(NET.state==='absent')return ['Maître et Disciple',`<div class="body">${t}<p>Le parrainage marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];

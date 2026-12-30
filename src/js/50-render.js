@@ -16,8 +16,11 @@ function vider(){if(cx.oublie)for(const k in R.sp)cx.oublie(R.sp[k].c);R.sp={}}
 const garde=c=>{if(!cx.garde)return c;try{return cx.garde(c)}catch(e){setTimeout(()=>{if(cx.gl){moteur('2d');resize()}});return c}};
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
-const toX=u=>(u-G.cam)*VX+OX;
-const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv;
+// px, py : sans puce graphique, tout l'écran se cale sur un point entier, sol et bambous ensemble (cale)
+let px=0,py=0;
+const toX=u=>(u-G.cam)*VX+OX+px;
+const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv+py;
+function cale(){px=py=0;if(cx.gl)return;const q=R.k*R.dpr*Z,x=toX(0)*q,y=toY(0,0)*q;px=(Math.round(x)-x)/q;py=(Math.round(y)-y)/q}
 const fromXY=(x,y)=>{const u=(x/Z-OX)/VX+G.cam;return {u,v:y/Z-R.cy+(u-G.cam)*VY+G.cv}};
 
 // Une image SVG est convertie une seule fois en petit canvas
@@ -204,7 +207,7 @@ function render(dt){
   R.rate=fini?0:(R.rate||0)+1;if(R.rate>60&&cx.gl){R.rate=0;moteur('2d');resize()}
 }
 function scene(dt){
-  R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
+  R.dt=dt;cale();R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
@@ -259,7 +262,7 @@ function drawTree(t,i){
     if(s){const e=s.vb[5]?0:1,z=H/-PATE['b_'+t.foe][1];drawBoss(s,G.time*.8,x+Math.sin(m)*5*e,y-b*9*e,-z*f*(1+q*e+mou(t,.07)),z*(1-q*e-mou(t,.07)),Math.sin(m)*.055*e)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
-  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
+  const pl=t.pli||0;draw(s,x,y,z*(pop+pl*.02),z*(pop-pl*.025),t.rock?0:Math.sin(G.time*1.1+t.u)*.012+pl*.05);
   if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
 }
 // De quel côté du centre il se trouve : il ne se retourne qu'une fois franchement passé, sinon un zigzag le ferait pivoter sans cesse

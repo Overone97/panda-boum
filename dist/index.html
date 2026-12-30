@@ -269,7 +269,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .hero.mai{display:flex;align-items:center;gap:calc(10*var(--k));text-align:left;background:linear-gradient(#ffd9a8,#f0a56a);height:auto;padding:calc(8*var(--k)) calc(14*var(--k))}.hero.mai svg{flex:none;width:44%!important}.hero.mai b,.hero.mai span{display:block;position:static;color:#4a2415;text-shadow:none}.hero.mai b{font-weight:400;font-size:calc(32*var(--k));line-height:1.1;margin-bottom:calc(8*var(--k))}
 .mdis{display:block!important;text-align:left}.mdis small{display:block;opacity:.8}.mdis .att{color:#b3372e;opacity:1}.mdis.off{opacity:.55}
 .pas{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k));margin:calc(10*var(--k)) 0}.pas>*{font:inherit;font-size:calc(19*var(--k));line-height:1.1;color:#5a3a20;background:rgba(120,70,30,.13);border:calc(3*var(--k)) solid transparent;border-radius:calc(16*var(--k));padding:calc(8*var(--k)) calc(4*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--k));text-align:center;min-height:calc(92*var(--k))}.pas .pret{background:#7fcf6a;border-color:#3f8a35;color:#173d12}.pas .fait{background:rgba(80,160,70,.2)}.pas .fait i{font-style:normal;font-size:calc(28*var(--k));color:#2f8a3a}
-.duo{display:grid;grid-template-columns:1fr auto;gap:calc(4*var(--k)) calc(12*var(--k));align-items:center;font-size:calc(22*var(--k))}.duo>span:first-child,.duo .pb,.duo small{grid-column:1}.duo .btn,.duo .ok{grid-column:2;grid-row:1/4;font-weight:400}.duo .ok{color:#2f8a3a}
+.quete2{display:grid;grid-template-columns:1fr auto;gap:calc(4*var(--k)) calc(12*var(--k));align-items:center;font-size:calc(22*var(--k))}.quete2>span:first-child,.quete2 .pb,.quete2 small{grid-column:1}.quete2 .btn,.quete2 .ok{grid-column:2;grid-row:1/4;font-weight:400}.quete2 .ok{color:#2f8a3a}
 .mskin svg:first-child,.mbtn svg:first-child{flex:none}.mbtn{font:inherit;color:inherit;border:0;width:100%;text-align:left;cursor:pointer;position:relative}
 .mai~.stat .btn{margin-top:calc(10*var(--k))}
 .mcode{user-select:text;-webkit-user-select:text;font-size:1.25em;letter-spacing:.08em}
@@ -470,7 +470,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.55';                                 // affichée en bas des réglages
+const VERSION='0.55.1';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -1936,10 +1936,10 @@ function offlineGain(){
 let VX=.87,VY=.49;                                     // pente du couloir à l'écran ; l'arène ronde est vue à plat
 const MIDU=103;                                        // distance entre G.cam et le milieu de l'écran, en arène
 function view(round){
-  VX=round?1:.87;VY=round?0:.49;G.cv=0;G.round=round;G.pets=null;G.camTo=undefined;for(const p of G.pandas){p.u=p.v=undefined;p.goal=p.tgt=p.beam=null}
+  VX=round?1:.87;VY=round?0:.49;G.cv=0;G.round=round;G.pets=null;G.vis={};for(const p of G.pandas){p.u=p.v=undefined;p.goal=p.tgt=p.beam=null}
 }
 // Simulation : la bande avance, tire, récolte. Aucun affichage ici.
-const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
+const G={mode:'stage',cam:0,trees:[],shots:[],throws:[],thief:null,thiefIn:25,pandas:[],aim:null,aimT:0,frenzy:0,gauge:0,time:0,cv:0,vis:{},round:false,cu:0,rad:0,clearT:0,timer:0,done:0,total:1,lvl:1,events:[],earn:0,earnT:0,over:null,ally:0};
 const POS=[[45,6],[-28,-95],[-55,95],[-128,-4],[-20,0]];          // place des pandas dans la formation
 const emit=(t,o)=>{G.events.push({t,...o});if(G.events.length>400)G.events.shift()};
 
@@ -2142,9 +2142,17 @@ function moveSquad(dt){
     q.pas=((q.pas||0)+(q.run?clamp(w/PETPAS[S.petEq[i]||0],1.3,3.1)*dt:0))%1});
   // Caméra : zone morte puis glissement lent, seulement le long du chemin
   if(G.mode==='titan'){G.cam=G.cu-MIDU;G.cv=0}else if(G.round){
-    const e=G.mode==='hunt'?0:Math.max(0,G.rad-210),k=Math.min(1,dt*2.2);
-    G.cam+=(clamp(m.u-G.cu,-e,e)*.9+G.cu-MIDU-G.cam)*k;G.cv+=(clamp(m.v,-e,e)*.9-G.cv)*k;
-  }else{const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}
+    const e=G.mode==='hunt'?0:Math.max(0,G.rad-210);
+    vise('cam',G.cu-MIDU+clamp(m.u-G.cu,-e,e)*.9,dt);vise('cv',clamp(m.v,-e,e)*.9,dt);
+  }else vise('cam',m.u+22,dt);
+}
+// La caméra attend que la bande s'éloigne vraiment, puis part, freine et s'arrête net. Elle ne traîne jamais au ralenti :
+// un décor qui rampe d'un point à la fois donne l'impression de trembler
+function vise(k,w,dt){
+  const c=G.vis[k]=G.vis[k]||{to:G[k],v:0};if(Math.abs(c.at-G[k])>.01){c.to=G[k];c.v=0}
+  const e=w-c.to;if(Math.abs(e)>46)c.to=w-Math.sign(e)*30;
+  const d=c.to-G[k],l=Math.abs(d),but=Math.sign(d)*Math.sqrt(2*230*l)*.92,A=620*dt;
+  c.v+=clamp(but-c.v,-A,A);if(l<.25&&Math.abs(c.v)<24){G[k]=c.to;c.v=0}else G[k]+=c.v*dt;c.at=G[k];
 }
 const inRange=t=>t.cache?false:t.titan?true:G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
 function target(p){
@@ -2263,7 +2271,8 @@ function step(dt){
   if(G.ally>0&&G.mode==='stage')stepAlly(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
-  for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);
+  // Un bambou touché ploie une seule fois, en douceur, et se redresse quand les tirs cessent : il ne sursaute jamais à chaque balle
+  for(const t of G.trees){t.shake=Math.max(0,t.shake-dt*2.6);t.pli=(t.pli||0)+((t.shake>0?1:0)-(t.pli||0))*Math.min(1,dt*5)}
   G.trees=G.trees.filter(t=>t.hp>0||G.time-t.dead<.5);
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);
@@ -3023,8 +3032,11 @@ function vider(){if(cx.oublie)for(const k in R.sp)cx.oublie(R.sp[k].c);R.sp={}}
 const garde=c=>{if(!cx.garde)return c;try{return cx.garde(c)}catch(e){setTimeout(()=>{if(cx.gl){moteur('2d');resize()}});return c}};
 // Le monde est dessiné à l'échelle Z : les pandas restent petits et le terrain large. WW et R.WH = taille de la vue dans ces unités
 const Z=.64,WW=660/Z,OX=WW*.4;
-const toX=u=>(u-G.cam)*VX+OX;
-const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv;
+// px, py : sans puce graphique, tout l'écran se cale sur un point entier, sol et bambous ensemble (cale)
+let px=0,py=0;
+const toX=u=>(u-G.cam)*VX+OX+px;
+const toY=(u,v)=>R.cy-(u-G.cam)*VY+v-G.cv+py;
+function cale(){px=py=0;if(cx.gl)return;const q=R.k*R.dpr*Z,x=toX(0)*q,y=toY(0,0)*q;px=(Math.round(x)-x)/q;py=(Math.round(y)-y)/q}
 const fromXY=(x,y)=>{const u=(x/Z-OX)/VX+G.cam;return {u,v:y/Z-R.cy+(u-G.cam)*VY+G.cv}};
 
 // Une image SVG est convertie une seule fois en petit canvas
@@ -3211,7 +3223,7 @@ function render(dt){
   R.rate=fini?0:(R.rate||0)+1;if(R.rate>60&&cx.gl){R.rate=0;moteur('2d');resize()}
 }
 function scene(dt){
-  R.dt=dt;R.dance=Math.max(0,(R.dance||0)-dt);
+  R.dt=dt;cale();R.dance=Math.max(0,(R.dance||0)-dt);
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
@@ -3266,7 +3278,7 @@ function drawTree(t,i){
     if(s){const e=s.vb[5]?0:1,z=H/-PATE['b_'+t.foe][1];drawBoss(s,G.time*.8,x+Math.sin(m)*5*e,y-b*9*e,-z*f*(1+q*e+mou(t,.07)),z*(1-q*e-mou(t,.07)),Math.sin(m)*.055*e)}
     if(t.hp<t.max)bar(x-75,y-H-26,150,20,t.hp/t.max,'#d9493c');return}
   const pop=age<.35?1+Math.sin(age/.35*Math.PI)*.12:1,s=treeSprite(t.rock?5:i,1+Math.floor(hash(t.u)*3)),z=1;
-  draw(s,x,y,z*(pop+t.shake*.025),z*(pop-t.shake*.03),t.rock?0:Math.sin(G.time*1.5+t.u)*.014);
+  const pl=t.pli||0;draw(s,x,y,z*(pop+pl*.02),z*(pop-pl*.025),t.rock?0:Math.sin(G.time*1.1+t.u)*.012+pl*.05);
   if(R.bars.includes(t))bar(x-34,y-(t.rock?146:240),68,10,t.hp/t.max,'#d9493c');
 }
 // De quel côté du centre il se trouve : il ne se retourne qu'une fois franchement passé, sinon un zigzag le ferait pivoter sans cesse
@@ -5506,7 +5518,7 @@ async function sponPending(){
   }
   await loadSp();const n=spPret();if(n>(box.get('spvu')||0)&&!UI.sheet&&G.mode==='stage')modal(`${pandaPic('maitre',40)}<h2>Un cadeau de parrainage !</h2><p>Tes progrès ou ceux d'un disciple ont payé.</p>`,[['Voir','g',()=>openSheetSafe('parrain')],['Plus tard','']],800);box.set('spvu',n);
 }
-const spDuoHtml=r=>`<div class="duo"><span>Quête à deux : ${MAI.duo} boss cette semaine</span><span class="pb"><i style="width:${Math.min(100,(r.moi+r.lui)/MAI.duo*100)}%"></i><em>${Math.min(MAI.duo,r.moi+r.lui)}/${MAI.duo}</em></span><small>Toi : ${r.moi} · en face : ${r.lui} · ${MAI.part} chacun au moins</small>${r.pris?'<b class="ok">Reçu ✓</b>':`<button class="btn ${spDuo(r)?'g':'no'}" data-a="sptake" data-v="${r.code},4">${cur('jade',MAI.duoJade)}</button>`}</div>`;
+const spDuoHtml=r=>`<div class="quete2"><span>Quête à deux : ${MAI.duo} boss cette semaine</span><span class="pb"><i style="width:${Math.min(100,(r.moi+r.lui)/MAI.duo*100)}%"></i><em>${Math.min(MAI.duo,r.moi+r.lui)}/${MAI.duo}</em></span><small>Toi : ${r.moi} · en face : ${r.lui} · ${MAI.part} chacun au moins</small>${r.pris?'<b class="ok">Reçu ✓</b>':`<button class="btn ${spDuo(r)?'g':'no'}" data-a="sptake" data-v="${r.code},4">${cur('jade',MAI.duoJade)}</button>`}</div>`;
 Object.assign(SHEETS,{parrain(){
   const s=NET.sp,me=myRow(),t=`<div class="hero mai">${pandaPic('maitre',44)}<div><b>Invite un ami, deviens son maître</b><span>Plus il progresse, plus tu gagnes.</span></div></div>`;
   if(NET.state==='absent')return ['Maître et Disciple',`<div class="body">${t}<p>Le parrainage marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];
@@ -5617,7 +5629,7 @@ function frame(t){
   // Chaleur et batterie : 60 images par seconde quand on joue (90 sur un écran 90 Hz, une image sur deux à 120 Hz), 30 quand un panneau
   // cache le jeu ou en mode économie, 10 derrière une fenêtre, où tout est arrêté
   const fige=$('#modal').classList.contains('on');
-  if(t-last<(fige?95:S.opt.eco||UI.sheet?30:10))return;
+  if(t-last<(fige?95:S.opt.eco||UI.sheet?30:9.2))return;
   const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!$('#modal').classList.contains('on')&&!R.intro)try{step(dt)}catch(e){faute(e)}
   for(const e of G.events.splice(0))try{onEvent(e);uiEvent(e)}catch(x){faute(x)}
