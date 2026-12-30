@@ -101,7 +101,7 @@ function guideVeut(n){
 const btnLa=x=>{const n=x[4]&&NEWS.find(n=>n[3]===x[4]);return !n||isOpen(n[0])};
 const etape=()=>STEPS.find(x=>btnLa(x)&&!S.tu[x[0]]&&!x[2]()&&x[1]());
 function guideFin(){
-  const g=S.g;g.on=0;g.fin=1;const prime=!g.prime;g.prime=1;if(prime)S.jade+=200;save();sfx('win');
+  const g=S.g;g.on=0;g.fin=1;const prime=!g.prime;g.prime=1;if(prime){S.jade+=200;noteJade('cadeau')}save();sfx('win');
   modal(`<h2>Tu sais tout !</h2>${pousseImg(1.3)}<p>Tu as tout essayé, le jeu est à toi. Merci de m'avoir suivi !</p>${prime?`<div class="big">${icon('jade')}+200</div>`:''}`,[['Merci Pousse !','g',()=>{sfx('jade');PO.adieu=performance.now()+4500}]]);
 }
 function guideStop(){S.g.on=0;S.g.skip=1;save();sfx('ui');PO.nudge='';PO.adieu=performance.now()+4500}

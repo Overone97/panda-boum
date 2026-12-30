@@ -256,3 +256,6 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .eveils .card b{font-size:calc(20*var(--k));line-height:1.15;min-height:2.3em;display:flex;align-items:center;text-align:center}
 .eveils .card>svg{width:88%;height:calc(150*var(--k))}
 .eveils .card .pb{width:92%}.eveils .card.off{opacity:.6}
+
+.jl{max-height:calc(430*var(--k));overflow-y:auto;text-align:left;font-size:calc(23*var(--k));margin:calc(8*var(--k)) 0}.jl div{display:grid;grid-template-columns:calc(130*var(--k)) 1fr auto calc(80*var(--k));gap:calc(8*var(--k));align-items:center;padding:calc(7*var(--k)) 0;border-bottom:calc(2*var(--k)) dashed rgba(120,70,30,.25)}.jl i,.jl em{font-style:normal;opacity:.65;font-size:calc(19*var(--k))}.jl em{text-align:right}.jl b{font-weight:400;color:#2f8a4a}.jl b.moins{color:#c23a3a}
+#pj{pointer-events:auto;cursor:pointer}

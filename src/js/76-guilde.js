@@ -21,7 +21,7 @@ function cadeauxTitan(){
   }
   const ids=Object.keys(S.titGot).map(Number).sort((a,b)=>b-a);for(const i of ids.slice(12))delete S.titGot[i];
   if(!L.length&&!fini.length)return;
-  S.jade+=sum.jade;S.seal+=sum.seal;for(let i=0;i<sum.box;i++)giveBox();save();sfx('win');
+  S.jade+=sum.jade;noteJade('titan');S.seal+=sum.seal;for(let i=0;i<sum.box;i++)giveBox();save();sfx('win');
   const f=fini[fini.length-1];
   modal(`<h2>${f?(f[1]==='win'||f[1]==='npcwin'?'Ta guilde gagne la chasse !':f[1]==='draw'?'Égalité !':'La chasse est finie'):'Le Titan perd son armure !'}</h2>${f?`<p>${fmt(f[0].pts)} contre ${fmt(f[0].foe_pts)}</p>`:'<p>Ta guilde a brisé des pièces. Chaque membre reçoit un cadeau.</p>'}
    ${L.length?`<div class="tarm g">${L.slice(-6).map(i=>`<span>${pieceIco(TPIECES[i][0])}</span>`).join('')}</div>`:''}<div class="both huge">${cur('jade',sum.jade)}${sum.seal?cur('seal',sum.seal):''}${sum.box?`<span class="price">${icon('coffre')}${sum.box}</span>`:''}</div>`,[['Merci !','g',()=>sfx('jade')]]);

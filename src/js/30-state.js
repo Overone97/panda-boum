@@ -12,6 +12,7 @@ function loadState(){
   // Avant le château, la chasse repartait 4 vagues avant le record
   if(d&&!d.castle)S.hunt=Math.max(1,S.hunt-4);
   if(S.guest&&S.guest.code==='maitre')S.guest=null;// ancien personnage prêté par le jeu
+  if(S.jv===undefined)S.jv=skinJade();
   if(d&&d.don===undefined)S.don=0;
   if(d&&!d.open)keepOpen();
   if(d&&!d.g)S.g=typeof guideAncien==='function'?guideAncien():{on:0,v:{},n:{}};
@@ -25,7 +26,7 @@ function newDay(){
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];noteJade('mission');if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
 // Cinq jours de quêtes finis dans la semaine (pas forcément d'affilée) : un Ultra Renaître offert, gardé jusqu'à son usage
 function jourFini(){if(S.qjJ===today())return;S.qjJ=today();if(++S.qj===RULES.ultraJours){S.ultra++;emit('ultra',{})}}
 const superPret=()=>S.superJ!==today();
@@ -36,7 +37,7 @@ const giftReady=()=>S.giftDay!==today();
 // Fidélité : chaque semaine de cadeaux terminée ajoute 10 %, jusqu'au double. Un jour raté ne fait rien perdre
 const loyal=()=>Math.min(10,Math.floor(S.giftN/7))*.1;
 const giftAt=i=>[GIFTS[i][0],Math.round(GIFTS[i][1]*(1+loyal()))];
-function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
+function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];noteJade('cadeau');return g}
 // Étoiles : un échec garde l'étoile et ajoute 10 % de chance au prochain essai
 const raidPay=n=>n<S.raid?Math.ceil(RULES.raidSeal(n)*RULES.raidOld):RULES.raidSeal(n);
 const starOdds=i=>Math.min(1,STARS[S.star[i]][2]+S.luck[i]*.1);
@@ -105,10 +106,15 @@ function rebirth(k=0){
 
 const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>skinActif(s.id));
 const skinJade=()=>S.jade+S.jadeBuy;
+// Historique du jade : [heure, gain ou dépense, raison, réserve ensuite], du plus récent au plus ancien. Tout ce qui bouge sans raison donnée est noté « autre » à la sauvegarde
+function noteJade(why){
+  const n=skinJade(),d=n-(S.jv===undefined?n:S.jv);S.jv=n;if(!d)return;const l=S.jl||(S.jl=[]),t=Date.now(),a=l[0];
+  if(a&&a[2]===why&&t-a[0]<90000&&why!=='arme'){a[0]=t;a[1]+=d;a[3]=n}else{l.unshift([t,d,why,n]);if(l.length>40)l.length=40}
+}
 function buySkin(id){
   const s=SKIN[id];const dort=S.skins.includes(id)&&skinDort(id);if(S.skins.includes(id)&&!dort||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
   // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
-  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;if(dort)S.bou.dort=S.bou.dort.filter(k=>k!==id);else S.skins.push(id);return true;
+  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;if(dort)S.bou.dort=S.bou.dort.filter(k=>k!==id);else S.skins.push(id);noteJade('skin');return true;
 }
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
@@ -182,7 +188,7 @@ const crateReady=()=>Date.now()>=S.crateAt;
 function openCrate(free){
   if(free?!crateReady():S.jade<RULES.cratePrice)return null;
   if(bagFull())return 'plein';
-  if(free)S.crateAt=Date.now()+RULES.crateEvery*1000;else S.jade-=RULES.cratePrice;
+  if(free)S.crateAt=Date.now()+RULES.crateEvery*1000;else{S.jade-=RULES.cratePrice;noteJade('arme')}
   const k=rollWeapon();return {k,isNew:giveWeapon(k)};
 }
 // Tire une rareté : base, base + 1 ou base + 2
@@ -190,7 +196,7 @@ const draw3=(odds,base,max)=>{const x=Math.random();return Math.min(max,base+(x<
 const freeDish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.dishEvery),0,RULES.dishMax);
 function drawDish(epic){
   if(S.fish.length>=PANS)return 'plein';
-  if(epic){if(S.jade<prixPlat())return 'jade';S.jade-=prixPlat()}
+  if(epic){if(S.jade<prixPlat())return 'jade';S.jade-=prixPlat();noteJade('plat')}
   else{const n=freeDish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.dishMax*RULES.dishEvery*1000)+RULES.dishEvery*1000}
   const r=epic&&sansHasard()?1:draw3(ODDS,epic?1:0,DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
 }
@@ -203,7 +209,7 @@ function mergeDish(i,j){
 const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
 function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
 function drawPet(cur){
-  const c=cur==='amber'?RULES.petAmber:prixPet();if(S[cur]<c)return null;S[cur]-=c;
+  const c=cur==='amber'?RULES.petAmber:prixPet();if(S[cur]<c)return null;S[cur]-=c;noteJade('copain');
   const r=cur==='jade'&&sansHasard()?0:draw3(PODDS,0,PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
 }
 function mergePet(r){if((S.pets[r]||0)<2||r>=PETS.length-1)return null;S.pets[r]-=2;S.pets[r+1]=(S.pets[r+1]||0)+1;S.petDisc[r+1]=1;fixPets();return r+1}

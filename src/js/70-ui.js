@@ -14,7 +14,7 @@ function buildHud(){
   // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
   const grp=(k,h)=>`<div class="grp" id="g-${k}">${h}</div>`;
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
-   <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
+   <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj" data-a="jade">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
   <button id="b-coupe" aria-label="Classement">${icon('coupe')}<span class="o"></span></button>
   <button id="b-boost" aria-label="Boosts">${icon('boost')}<span class="o"></span></button>
   <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><div class="o" id="but"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
@@ -32,7 +32,7 @@ function buildHud(){
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));
   on($('#b-coupe'),openCup);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
-  on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
+  on($('#pj'),()=>{sfx('ui');jadeModal()});on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(b.dataset.p)}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
   document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(l.length===1)openPanel(l[0].dataset.p);else showGroup(UI.grp===k?null:k)}));
@@ -269,7 +269,7 @@ const fmtX=x=>x<100?vir(x.toFixed(2)):fmt(x);
 function pull(free){
   const x=openCrate(free);
   if(!x||x==='plein'){sfx('no');toast(x?'Le sac est plein : fusionne des armes':free?'Prochain coffre gratuit dans '+clock((S.crateAt-Date.now())/1000):'Pas assez de jade');return}
-  sfx('chest');syncSquad();UI.pop=x.k;drawSheet();UI.pop=null;if(x.isNew)toast(`<span style="width:calc(80*var(--k))">${weaponPic(x.k,100)}</span>Neuf : ${wname(x.k)}`);save();
+  sfx('chest');syncSquad();UI.pop=x.k;drawSheet();UI.pop=null;toast(`<span style="width:calc(80*var(--k))">${weaponPic(x.k,100)}</span>${x.isNew?`Neuf : ${wname(x.k)}`:wname(x.k)}${free?'':` ${icon('jade',26)}−${RULES.cratePrice}`}`);save();
 }
 const ACT={
  dieu(){dieu()},
@@ -324,6 +324,12 @@ function modal(html,btns,garde=0){
   const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
+}
+// Toucher la réserve de jade montre d'où il vient et où il est parti
+const JWHY={mine:'Mine',jouer:'Mode Jouer',chasse:'Chasse',voleur:'Voleur attrapé',boss:'Première victoire',mission:'Mission du jour',cadeau:'Cadeau',passe:'Passe',titan:'Titan des Guildes',pagode:'La Pagode',eveil:'Boss éveillés',equipe:'Équipe du jeu',arme:'Arme achetée',plat:'Plat acheté',copain:'Copain invoqué',skin:'Skin acheté',echange:'Autre sauvegarde chargée',autre:'Autre'};
+function jadeModal(){
+  const l=S.jl||[],h=t=>new Date(t).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  modal(`<h2>Ton jade</h2><div class="big">${icon('jade')}${fmt(skinJade())}</div>${l.length?`<div class="jl">${l.map(([t,d,w,n])=>`<div><i>${h(t)}</i><span>${JWHY[w]||JWHY.autre}</span><b class="${d<0?'moins':''}">${d<0?'−':'+'}${fmt(Math.abs(d))}</b><em>${fmt(n)}</em></div>`).join('')}</div><p>À droite : ta réserve après chaque mouvement.</p>`:'<p>Tes prochains gains et achats de jade s\'afficheront ici.</p>'}`,[['Fermer','']]);
 }
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
   modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${vir(s.every.toFixed(2))} s</div>${yy?`<p>Niveau ${S.yy[w.t]} sur ${PAG.max}. Son palier suit toujours ta meilleure arme.</p><p>Yin et Yang ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`:nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}

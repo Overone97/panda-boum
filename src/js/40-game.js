@@ -56,7 +56,7 @@ function startArena(n=S.arena){
 function winArena(){
   const n=G.lvl,first=n===S.arena,j=first?RULES.arenaJade(n):Math.round(RULES.arenaJade(n)/2);
   if(first){S.arena++;if(n%5===0)giveBox()}else S.arenaN++;
-  S.jade+=j;daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
+  S.jade+=j;noteJade('jouer');daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
 }
 // Mine : des galeries de cristaux de plus en plus durs, pendant une minute. Les gains tombent galerie par galerie.
 function startMine(){
@@ -85,7 +85,7 @@ function huntWave(){
 }
 function waveWon(){
   const w=G.wave,day=!S.huntN,a=RULES.huntAmber(w)+(day?RULES.huntBonus:0),j=RULES.huntJade(w);
-  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;if(w%10===0)giveBox();S.huntW=Math.max(S.huntW,w);huntWave();
+  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;noteJade('chasse');G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;if(w%10===0)giveBox();S.huntW=Math.max(S.huntW,w);huntWave();
 }
 function moveFoes(dt){
   const slow=trapPow();
@@ -246,7 +246,7 @@ function kill(t){
   if(t.mob){scission(t);emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1,foe:t.foe});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
-    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
+    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;noteJade('mine');G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
     return;
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
@@ -287,7 +287,7 @@ function tap(u,v){
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
-    if(m.hp<=0){gain(RULES.gold(S.s)*goldMult()*14,m.u,m.v,20);if(Math.random()<.35){S.jade+=3;emit('jade',{u:m.u,v:m.v,n:3})}emit('thief',{u:m.u,v:m.v});G.thief=null}
+    if(m.hp<=0){gain(RULES.gold(S.s)*goldMult()*14,m.u,m.v,20);if(Math.random()<.35){S.jade+=3;noteJade('voleur');emit('jade',{u:m.u,v:m.v,n:3})}emit('thief',{u:m.u,v:m.v});G.thief=null}
     return;
   }
   G.aim={u,v};G.aimT=1.6;S.taps++;
@@ -347,7 +347,7 @@ function step(dt){
     if(!G.clearT){
       G.clearT=isBoss()?1.8:.75;emit('clear',{boss:isBoss()});
       // S.max ne redescend jamais : après une renaissance, ces étapes ne donnent plus que du bambou
-      if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;if(j)emit('first',{jade:j})}
+      if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;noteJade('boss');if(j)emit('first',{jade:j})}
     }
     else if((G.clearT-=dt)<=0){
       if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}

@@ -1,7 +1,7 @@
 // Démarrage et boucle principale
 // Une seule fenêtre du jeu écrit la partie : un vieil onglet resté ouvert remettait sinon une ancienne sauvegarde
 const TAB=Math.random().toString(36).slice(2),mine=()=>{const t=box.get('tab');return !t||t===TAB};
-const save=()=>{if(!mine())return;S.last=Date.now();store.save(S)};
+const save=()=>{if(!mine())return;noteJade('autre');S.last=Date.now();store.save(S)};
 let parti=false;
 function elsewhere(){if(parti||mine())return;parti=true;running=false;stopVeille();UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
@@ -105,7 +105,7 @@ async function neuf(){
     if(v&&v!==window.BUILD&&G.mode==='stage'&&!UI.sheet&&!$('#modal').classList.contains('on')&&mine()&&box.get('maj')!==v){box.set('maj',v);save();location.reload()}}catch(e){}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
-  box.set('dessin',null);moteur(box.get('moteur'));qualite();NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
+  box.set('dessin',null);moteur(box.get('moteur'));qualite();NET.sig0=sig(store.load()||fresh());NET.sig0At=performance.now();loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
   syncSquad();G.events.length=0;startStage();buildHud();pointer();veillePointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}

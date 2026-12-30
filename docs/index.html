@@ -263,6 +263,9 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .eveils .card>svg{width:88%;height:calc(150*var(--k))}
 .eveils .card .pb{width:92%}.eveils .card.off{opacity:.6}
 
+.jl{max-height:calc(430*var(--k));overflow-y:auto;text-align:left;font-size:calc(23*var(--k));margin:calc(8*var(--k)) 0}.jl div{display:grid;grid-template-columns:calc(130*var(--k)) 1fr auto calc(80*var(--k));gap:calc(8*var(--k));align-items:center;padding:calc(7*var(--k)) 0;border-bottom:calc(2*var(--k)) dashed rgba(120,70,30,.25)}.jl i,.jl em{font-style:normal;opacity:.65;font-size:calc(19*var(--k))}.jl em{text-align:right}.jl b{font-weight:400;color:#2f8a4a}.jl b.moins{color:#c23a3a}
+#pj{pointer-events:auto;cursor:pointer}
+
 /* ── Habillage en pâte à modeler ── plaquettes sculptées autour du jeu, pâte dessinée en CSS dans les menus.
    Tout est mat : une lumière en haut à gauche, une ombre brune en bas à droite, un grain avec des traces de doigts */
 :root{--ed:#5f3c27;--ink:#3a2418;--cream:#f6ead0;--grain:url(pate/ui_grain.webp?v=e565c7);--fil:#d0382f;
@@ -424,7 +427,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
 .tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}
 .tpic{position:relative;aspect-ratio:104/86;margin:0 auto calc(12*var(--k));border-radius:calc(26*var(--k));border:calc(3*var(--k)) solid var(--ed);overflow:hidden;background:#2b1f45 center 34%/118% url(pate/salle.webp?v=3d99a1)}
-</style><script>window.BUILD='07739e01eb'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='f1379b7a91'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -460,7 +463,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.51.3';                                 // affichée en bas des réglages
+const VERSION='0.51.4';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -1571,7 +1574,7 @@ const passXp=n=>{feteXp(n);S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)}
 const passCan=(i,pay)=>i<passLv()&&!S.pass[pay?'p':'f'].includes(i)&&(!pay||S.pass.pay);
 const passReady=()=>PASSF.some((_,i)=>passCan(i,0)||passCan(i,1));
 function givePass([t,v],pay){
-  if(t==='jade')S.jade+=v;else if(t==='deco')giveDeco(passDeco(v));else if(t==='ambre')S.amber+=v;else if(t==='sceau')S.seal+=v;
+  if(t==='jade'){S.jade+=v;noteJade('passe')}else if(t==='deco')giveDeco(passDeco(v));else if(t==='ambre')S.amber+=v;else if(t==='sceau')S.seal+=v;
   else if(t==='arme')giveWeapon(v);else if(t==='pet'){S.pets[v]=(S.pets[v]||0)+1;S.petDisc[v]=1;fixPets()}else{S.fish.push(v);S.fishDisc[v]=1}
 }
 function claimPass(i,pay){
@@ -1699,6 +1702,7 @@ function loadState(){
   // Avant le château, la chasse repartait 4 vagues avant le record
   if(d&&!d.castle)S.hunt=Math.max(1,S.hunt-4);
   if(S.guest&&S.guest.code==='maitre')S.guest=null;// ancien personnage prêté par le jeu
+  if(S.jv===undefined)S.jv=skinJade();
   if(d&&d.don===undefined)S.don=0;
   if(d&&!d.open)keepOpen();
   if(d&&!d.g)S.g=typeof guideAncien==='function'?guideAncien():{on:0,v:{},n:{}};
@@ -1712,7 +1716,7 @@ function newDay(){
 }
 const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
-function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
+function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];noteJade('mission');if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
 // Cinq jours de quêtes finis dans la semaine (pas forcément d'affilée) : un Ultra Renaître offert, gardé jusqu'à son usage
 function jourFini(){if(S.qjJ===today())return;S.qjJ=today();if(++S.qj===RULES.ultraJours){S.ultra++;emit('ultra',{})}}
 const superPret=()=>S.superJ!==today();
@@ -1723,7 +1727,7 @@ const giftReady=()=>S.giftDay!==today();
 // Fidélité : chaque semaine de cadeaux terminée ajoute 10 %, jusqu'au double. Un jour raté ne fait rien perdre
 const loyal=()=>Math.min(10,Math.floor(S.giftN/7))*.1;
 const giftAt=i=>[GIFTS[i][0],Math.round(GIFTS[i][1]*(1+loyal()))];
-function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];return g}
+function claimGift(){if(!giftReady())return null;const g=giftAt(S.giftN%7);S.giftN++;S.giftDay=today();S[g[0]]+=g[1];noteJade('cadeau');return g}
 // Étoiles : un échec garde l'étoile et ajoute 10 % de chance au prochain essai
 const raidPay=n=>n<S.raid?Math.ceil(RULES.raidSeal(n)*RULES.raidOld):RULES.raidSeal(n);
 const starOdds=i=>Math.min(1,STARS[S.star[i]][2]+S.luck[i]*.1);
@@ -1792,10 +1796,15 @@ function rebirth(k=0){
 
 const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>skinActif(s.id));
 const skinJade=()=>S.jade+S.jadeBuy;
+// Historique du jade : [heure, gain ou dépense, raison, réserve ensuite], du plus récent au plus ancien. Tout ce qui bouge sans raison donnée est noté « autre » à la sauvegarde
+function noteJade(why){
+  const n=skinJade(),d=n-(S.jv===undefined?n:S.jv);S.jv=n;if(!d)return;const l=S.jl||(S.jl=[]),t=Date.now(),a=l[0];
+  if(a&&a[2]===why&&t-a[0]<90000&&why!=='arme'){a[0]=t;a[1]+=d;a[3]=n}else{l.unshift([t,d,why,n]);if(l.length>40)l.length=40}
+}
 function buySkin(id){
   const s=SKIN[id];const dort=S.skins.includes(id)&&skinDort(id);if(S.skins.includes(id)&&!dort||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
   // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
-  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;if(dort)S.bou.dort=S.bou.dort.filter(k=>k!==id);else S.skins.push(id);return true;
+  const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;if(dort)S.bou.dort=S.bou.dort.filter(k=>k!==id);else S.skins.push(id);noteJade('skin');return true;
 }
 
 function giveWeapon(k){const isNew=!S.disc[k];S.inv[k]=(S.inv[k]||0)+1;S.disc[k]=1;syncYY();fixEquip();return isNew}
@@ -1869,7 +1878,7 @@ const crateReady=()=>Date.now()>=S.crateAt;
 function openCrate(free){
   if(free?!crateReady():S.jade<RULES.cratePrice)return null;
   if(bagFull())return 'plein';
-  if(free)S.crateAt=Date.now()+RULES.crateEvery*1000;else S.jade-=RULES.cratePrice;
+  if(free)S.crateAt=Date.now()+RULES.crateEvery*1000;else{S.jade-=RULES.cratePrice;noteJade('arme')}
   const k=rollWeapon();return {k,isNew:giveWeapon(k)};
 }
 // Tire une rareté : base, base + 1 ou base + 2
@@ -1877,7 +1886,7 @@ const draw3=(odds,base,max)=>{const x=Math.random();return Math.min(max,base+(x<
 const freeDish=()=>clamp(Math.floor((Date.now()-S.fishAt)/1000/RULES.dishEvery),0,RULES.dishMax);
 function drawDish(epic){
   if(S.fish.length>=PANS)return 'plein';
-  if(epic){if(S.jade<prixPlat())return 'jade';S.jade-=prixPlat()}
+  if(epic){if(S.jade<prixPlat())return 'jade';S.jade-=prixPlat();noteJade('plat')}
   else{const n=freeDish();if(!n)return 'attente';S.fishAt=Math.max(S.fishAt,Date.now()-RULES.dishMax*RULES.dishEvery*1000)+RULES.dishEvery*1000}
   const r=epic&&sansHasard()?1:draw3(ODDS,epic?1:0,DISH.length-1),isNew=!S.fishDisc[r];S.fishDisc[r]=1;S.fish.push(r);return {r,isNew};
 }
@@ -1890,7 +1899,7 @@ function mergeDish(i,j){
 const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
 function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
 function drawPet(cur){
-  const c=cur==='amber'?RULES.petAmber:prixPet();if(S[cur]<c)return null;S[cur]-=c;
+  const c=cur==='amber'?RULES.petAmber:prixPet();if(S[cur]<c)return null;S[cur]-=c;noteJade('copain');
   const r=cur==='jade'&&sansHasard()?0:draw3(PODDS,0,PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
 }
 function mergePet(r){if((S.pets[r]||0)<2||r>=PETS.length-1)return null;S.pets[r]-=2;S.pets[r+1]=(S.pets[r+1]||0)+1;S.petDisc[r+1]=1;fixPets();return r+1}
@@ -1964,7 +1973,7 @@ function startArena(n=S.arena){
 function winArena(){
   const n=G.lvl,first=n===S.arena,j=first?RULES.arenaJade(n):Math.round(RULES.arenaJade(n)/2);
   if(first){S.arena++;if(n%5===0)giveBox()}else S.arenaN++;
-  S.jade+=j;daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
+  S.jade+=j;noteJade('jouer');daily('arena');passXp(first?PASS.arena:PASS.replay);G.over={kind:'arena',win:true,jade:j,n,first};
 }
 // Mine : des galeries de cristaux de plus en plus durs, pendant une minute. Les gains tombent galerie par galerie.
 function startMine(){
@@ -1993,7 +2002,7 @@ function huntWave(){
 }
 function waveWon(){
   const w=G.wave,day=!S.huntN,a=RULES.huntAmber(w)+(day?RULES.huntBonus:0),j=RULES.huntJade(w);
-  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;if(w%10===0)giveBox();S.huntW=Math.max(S.huntW,w);huntWave();
+  G.amber+=a;S.amber+=a;G.jade+=j;S.jade+=j;noteJade('chasse');G.won++;S.huntN++;passXp(PASS.hunt+(day?PASS.huntDay:0));S.hunt=w+1;if(w%10===0)giveBox();S.huntW=Math.max(S.huntW,w);huntWave();
 }
 function moveFoes(dt){
   const slow=trapPow();
@@ -2154,7 +2163,7 @@ function kill(t){
   if(t.mob){scission(t);emit(t.king?'bossdead':'thief',{u:t.u,v:t.v,mob:1,foe:t.foe});if(!alive().length)G.mode==='pagode'?pagWon():waveWon();return}
   if(t.rock){
     const g=RULES.mineGold(G.lvl)*goldMult();G.rich+=g;gain(g,t.u,t.v,4);emit('rock',{u:t.u,v:t.v});
-    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
+    if(!alive().length){const j=G.dug?RULES.mineStep:RULES.mineJade(G.lvl);G.dug+=j;S.jade+=j;noteJade('mine');G.keep=true;emit('jade',{u:t.u,v:t.v,n:3});G.lvl++;gallery()}
     return;
   }
   if(G.mode==='arena'){S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,3);emit('cut',{u:t.u,v:t.v});return}
@@ -2195,7 +2204,7 @@ function tap(u,v){
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
-    if(m.hp<=0){gain(RULES.gold(S.s)*goldMult()*14,m.u,m.v,20);if(Math.random()<.35){S.jade+=3;emit('jade',{u:m.u,v:m.v,n:3})}emit('thief',{u:m.u,v:m.v});G.thief=null}
+    if(m.hp<=0){gain(RULES.gold(S.s)*goldMult()*14,m.u,m.v,20);if(Math.random()<.35){S.jade+=3;noteJade('voleur');emit('jade',{u:m.u,v:m.v,n:3})}emit('thief',{u:m.u,v:m.v});G.thief=null}
     return;
   }
   G.aim={u,v};G.aimT=1.6;S.taps++;
@@ -2255,7 +2264,7 @@ function step(dt){
     if(!G.clearT){
       G.clearT=isBoss()?1.8:.75;emit('clear',{boss:isBoss()});
       // S.max ne redescend jamais : après une renaissance, ces étapes ne donnent plus que du bambou
-      if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;if(j)emit('first',{jade:j})}
+      if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;noteJade('boss');if(j)emit('first',{jade:j})}
     }
     else if((G.clearT-=dt)<=0){
       if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}
@@ -2411,7 +2420,7 @@ function pagFloor(){
 }
 function pagWon(){
   const n=G.lvl,h=G.hard,g=pagGift(n,h);S.pag[h?'h':'n']=n;S.pagMax[h?1:0]=Math.max(S.pagMax[h?1:0],n);G.won++;
-  for(const k in g)if(k!=='arme'){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}
+  for(const k in g)if(k!=='arme'){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}noteJade('pagode');
   if(g.arme){S.yy[g.arme]=1;G.gain.arme=g.arme;syncYY();fixEquip()}
   if(n%10===0)passXp(PASS.raid);if(n%20===0)giveBox();
   emit('floorWon',{n});
@@ -2629,7 +2638,7 @@ function eveilBoss(){
 function eveilWon(t){
   const i=G.evb,l=G.lvl,g={jade:EV.jade(i,l),seal:EV.seal(i,l)};
   S.ev=WORLDS.map((_,k)=>evLv(k));S.ev[i]=l;G.won++;G.throws=[];G.keep=true;passXp(PASS.arena);if(l%5===0)giveBox();
-  for(const k in g)if(g[k]){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}
+  for(const k in g)if(g[k]){S[k]+=g[k];G.gain[k]=(G.gain[k]||0)+g[k]}noteJade('eveil');
   emit('bossdead',{u:t.u,v:t.v,foe:t.boss});emit('jade',{u:t.u,v:t.v,n:4});
   if(l>=EV.top)eveilEnd();else{G.lvl++;G.nextIn=EV.next}
 }
@@ -3413,7 +3422,7 @@ Object.assign(EN,{'Super Renaître':'Super Rebirth','Ultra Renaître':'Ultra Reb
  'Finis tes # quêtes du jour pendant # jours dans la semaine : un Ultra Renaître offert.':'Finish your # daily quests on # days in a week: one free Ultra Rebirth.','À l\'unité : # €, bientôt.':'Single purchase: €#, coming soon.','Ton prochain Super Renaître arrive demain':'Your next Super Rebirth arrives tomorrow','Finis tes quêtes # jours dans la semaine pour en gagner un':'Finish your quests on # days this week to earn one',
  'Ton Super Renaître du jour reste prêt : il donnerait # graines.':'Today\'s Super Rebirth stays ready: it would give # seeds.','Tu en as un seul par jour.':'You only get one a day.','Renaître ×#':'Rebirth ×#','Super Renaître ×#':'Super Rebirth ×#','Ultra Renaître ×#':'Ultra Rebirth ×#','Ultra Renaître de la semaine gagné !':'This week\'s Ultra Rebirth earned!','# jours sur # : un Ultra Renaître offert au bout':'# days of #: a free Ultra Rebirth at the end','Ultra Renaître gagné !':'Ultra Rebirth earned!','Voir':'See',
  'Bravo, tu as fini tes quêtes # jours cette semaine. Ta prochaine renaissance peut donner # fois plus de graines. Il reste à toi jusqu\'à ce que tu l\'utilises.':'Well done, you finished your quests on # days this week. Your next rebirth can give # times more seeds. It\'s yours until you use it.'});
-Object.assign(EN,{'S\'ouvre quand un boss te résiste':'Opens when a boss beats you','s\'ouvre quand un boss te résiste':'opens when a boss beats you',
+Object.assign(EN,{'Ton jade':'Your jade','Mine':'Mine','Mode Jouer':'Play mode','Chasse':'Hunt','Voleur attrapé':'Thief caught','Première victoire':'First win','Mission du jour':'Daily mission','Cadeau':'Gift','Passe':'Pass','Titan des Guildes':'Guild Titan','Équipe du jeu':'Game team','Arme achetée':'Weapon bought','Plat acheté':'Dish bought','Copain invoqué':'Buddy summoned','Skin acheté':'Skin bought','Autre sauvegarde chargée':'Other save loaded','Autre':'Other','À droite : ta réserve après chaque mouvement.':'On the right: your balance after each change.','Tes prochains gains et achats de jade s\'afficheront ici.':'Your next jade gains and purchases will show here.','S\'ouvre quand un boss te résiste':'Opens when a boss beats you','s\'ouvre quand un boss te résiste':'opens when a boss beats you',
  'Ce boss te résiste ? Repars de l\'étape # avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.':'Is this boss too tough? Restart from stage # with bonuses that last forever. You keep your weapons, skins and jade.'});
 
 // ── 54-attaques.js
@@ -3781,7 +3790,7 @@ function buildHud(){
   // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
   const grp=(k,h)=>`<div class="grp" id="g-${k}">${h}</div>`;
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
-   <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
+   <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj" data-a="jade">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
   <button id="b-coupe" aria-label="Classement">${icon('coupe')}<span class="o"></span></button>
   <button id="b-boost" aria-label="Boosts">${icon('boost')}<span class="o"></span></button>
   <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><div class="o" id="but"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
@@ -3799,7 +3808,7 @@ function buildHud(){
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));
   on($('#b-coupe'),openCup);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
-  on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
+  on($('#pj'),()=>{sfx('ui');jadeModal()});on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(b.dataset.p)}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
   document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(l.length===1)openPanel(l[0].dataset.p);else showGroup(UI.grp===k?null:k)}));
@@ -4036,7 +4045,7 @@ const fmtX=x=>x<100?vir(x.toFixed(2)):fmt(x);
 function pull(free){
   const x=openCrate(free);
   if(!x||x==='plein'){sfx('no');toast(x?'Le sac est plein : fusionne des armes':free?'Prochain coffre gratuit dans '+clock((S.crateAt-Date.now())/1000):'Pas assez de jade');return}
-  sfx('chest');syncSquad();UI.pop=x.k;drawSheet();UI.pop=null;if(x.isNew)toast(`<span style="width:calc(80*var(--k))">${weaponPic(x.k,100)}</span>Neuf : ${wname(x.k)}`);save();
+  sfx('chest');syncSquad();UI.pop=x.k;drawSheet();UI.pop=null;toast(`<span style="width:calc(80*var(--k))">${weaponPic(x.k,100)}</span>${x.isNew?`Neuf : ${wname(x.k)}`:wname(x.k)}${free?'':` ${icon('jade',26)}−${RULES.cratePrice}`}`);save();
 }
 const ACT={
  dieu(){dieu()},
@@ -4091,6 +4100,12 @@ function modal(html,btns,garde=0){
   const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
+}
+// Toucher la réserve de jade montre d'où il vient et où il est parti
+const JWHY={mine:'Mine',jouer:'Mode Jouer',chasse:'Chasse',voleur:'Voleur attrapé',boss:'Première victoire',mission:'Mission du jour',cadeau:'Cadeau',passe:'Passe',titan:'Titan des Guildes',pagode:'La Pagode',eveil:'Boss éveillés',equipe:'Équipe du jeu',arme:'Arme achetée',plat:'Plat acheté',copain:'Copain invoqué',skin:'Skin acheté',echange:'Autre sauvegarde chargée',autre:'Autre'};
+function jadeModal(){
+  const l=S.jl||[],h=t=>new Date(t).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  modal(`<h2>Ton jade</h2><div class="big">${icon('jade')}${fmt(skinJade())}</div>${l.length?`<div class="jl">${l.map(([t,d,w,n])=>`<div><i>${h(t)}</i><span>${JWHY[w]||JWHY.autre}</span><b class="${d<0?'moins':''}">${d<0?'−':'+'}${fmt(Math.abs(d))}</b><em>${fmt(n)}</em></div>`).join('')}</div><p>À droite : ta réserve après chaque mouvement.</p>`:'<p>Tes prochains gains et achats de jade s\'afficheront ici.</p>'}`,[['Fermer','']]);
 }
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
   modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${vir(s.every.toFixed(2))} s</div>${yy?`<p>Niveau ${S.yy[w.t]} sur ${PAG.max}. Son palier suit toujours ta meilleure arme.</p><p>Yin et Yang ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`:nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
@@ -4285,7 +4300,7 @@ function guideVeut(n){
 const btnLa=x=>{const n=x[4]&&NEWS.find(n=>n[3]===x[4]);return !n||isOpen(n[0])};
 const etape=()=>STEPS.find(x=>btnLa(x)&&!S.tu[x[0]]&&!x[2]()&&x[1]());
 function guideFin(){
-  const g=S.g;g.on=0;g.fin=1;const prime=!g.prime;g.prime=1;if(prime)S.jade+=200;save();sfx('win');
+  const g=S.g;g.on=0;g.fin=1;const prime=!g.prime;g.prime=1;if(prime){S.jade+=200;noteJade('cadeau')}save();sfx('win');
   modal(`<h2>Tu sais tout !</h2>${pousseImg(1.3)}<p>Tu as tout essayé, le jeu est à toi. Merci de m'avoir suivi !</p>${prime?`<div class="big">${icon('jade')}+200</div>`:''}`,[['Merci Pousse !','g',()=>{sfx('jade');PO.adieu=performance.now()+4500}]]);
 }
 function guideStop(){S.g.on=0;S.g.skip=1;save();sfx('ui');PO.nudge='';PO.adieu=performance.now()+4500}
@@ -4440,8 +4455,11 @@ const sig=d=>{const {last,gps,allyAt,allyS,allyLeft,gT,fishAt,...o}=d,t=JSON.str
 // Rien n'est jamais écrasé en silence : la partie en ligne ne remplace celle d'ici que si celle d'ici n'a rien gagné depuis le dernier envoi
 async function syncSave(){
   const {data,error}=await NET.sb.from('panda_saves').select('data,rev,updated_at').eq('user_id',NET.user.id).maybeSingle();if(error)throw error;
-  const m=seen(),now=NET.sig0||sig(S);NET.sig0=null;
+  // L'empreinte du démarrage ne vaut que si le compte répond vite : plus tard, le joueur a déjà gagné des choses qu'il ne faut pas écraser
+  const m=seen(),now=NET.sig0&&performance.now()-NET.sig0At<15000?NET.sig0:sig(S);NET.sig0=null;
   if(!data||m&&m.rev===data.rev){await push();return}
+  // Dernier envoi bien arrivé, mais réponse perdue (page fermée juste après) : c'est la même partie, rien à demander
+  if(data&&sig(data.data)===now){box.set('sync',{uid:NET.user.id,rev:data.rev,sig:now});return}
   if(m&&m.sig===now){takeSave(data);return}
   if(await choose(data)==='net'){keepCopy(S,'ici');takeSave(data)}else{keepCopy(data.data,'compte');await push(true);toast('Ta partie est sauvée sur ton compte')}
 }
@@ -4451,7 +4469,7 @@ const when=at=>new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'num
 const ahead=(a,b)=>{for(const f of [d=>+d.rebirths||0,d=>+d.max||0,d=>(d.skins||[]).length,d=>+d.jade||0])if(f(a)!==f(b))return f(a)>f(b);return false};
 const saveCard=(t,d,o,at)=>`<div class="row sav"><div><b>${t}</b>${ahead(d,o)?'<em class="live">La plus avancée</em>':''}<div class="grid2"><span>Étape ${stageName(+d.max||0)}</span><span>${icon('jade',18)} ${fmt(+d.jade||0)}</span><span>Skins : ${(d.skins||[]).length}</span><span>Renaissances : ${+d.rebirths||0}</span><span>Château : vague ${+d.hunt||1}</span><span>${icon('sceau',18)} ${fmt(+d.seal||0)}</span></div>Dernière partie : ${when(at)}</div></div>`;
 const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. Rien n'est effacé : l'autre reste en copie dans les réglages.</p>${saveCard('Sur ton compte',r.data,S,+r.data.last||r.updated_at)}${saveCard('Sur cet appareil',S,r.data,S.last)}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
-function useSave(d){store.save(d);loadState();G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
+function useSave(d){const a=skinJade();store.save(d);loadState();S.jv=a;noteJade('echange');G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
 function takeSave(r){useSave(r.data);box.set('sync',{uid:NET.user.id,rev:r.rev,sig:sig(S)});welcome();toast('Partie récupérée !')}
 async function autoPush(){
   if(NET.state!=='ok'||NET.busy||!mine())return;NET.busy=true;
@@ -4583,7 +4601,7 @@ function cadeauxTitan(){
   }
   const ids=Object.keys(S.titGot).map(Number).sort((a,b)=>b-a);for(const i of ids.slice(12))delete S.titGot[i];
   if(!L.length&&!fini.length)return;
-  S.jade+=sum.jade;S.seal+=sum.seal;for(let i=0;i<sum.box;i++)giveBox();save();sfx('win');
+  S.jade+=sum.jade;noteJade('titan');S.seal+=sum.seal;for(let i=0;i<sum.box;i++)giveBox();save();sfx('win');
   const f=fini[fini.length-1];
   modal(`<h2>${f?(f[1]==='win'||f[1]==='npcwin'?'Ta guilde gagne la chasse !':f[1]==='draw'?'Égalité !':'La chasse est finie'):'Le Titan perd son armure !'}</h2>${f?`<p>${fmt(f[0].pts)} contre ${fmt(f[0].foe_pts)}</p>`:'<p>Ta guilde a brisé des pièces. Chaque membre reçoit un cadeau.</p>'}
    ${L.length?`<div class="tarm g">${L.slice(-6).map(i=>`<span>${pieceIco(TPIECES[i][0])}</span>`).join('')}</div>`:''}<div class="both huge">${cur('jade',sum.jade)}${sum.seal?cur('seal',sum.seal):''}${sum.box?`<span class="price">${icon('coffre')}${sum.box}</span>`:''}</div>`,[['Merci !','g',()=>sfx('jade')]]);
@@ -5044,7 +5062,7 @@ async function appliquer(r){
     if(o.k==='warn'){avertir(o);continue}
     finis.push(o.id);if(ord.includes(o.id))continue;ord.push(o.id);const v=+o.v||0;
     if(o.k==='stage'){etape+=v;continue}
-    const n=o.k==='gold'?Math.max(1,S.gps)*3600*v:v;S[o.k]=Math.max(0,S[o.k]+n);if(n>0)plus.push([RESN[o.k],n]);
+    const n=o.k==='gold'?Math.max(1,S.gps)*3600*v:v;S[o.k]=Math.max(0,S[o.k]+n);noteJade('equipe');if(n>0)plus.push([RESN[o.k],n]);
   }
   while(ord.length>60)ord.shift();if(!finis.length)return;
   if(etape){S.max=clamp(S.max+etape,0,99999);S.s=S.max;S.farm=false;if(G.mode==='stage')startStage()}
@@ -5390,7 +5408,7 @@ Object.assign(EN,{
 // Démarrage et boucle principale
 // Une seule fenêtre du jeu écrit la partie : un vieil onglet resté ouvert remettait sinon une ancienne sauvegarde
 const TAB=Math.random().toString(36).slice(2),mine=()=>{const t=box.get('tab');return !t||t===TAB};
-const save=()=>{if(!mine())return;S.last=Date.now();store.save(S)};
+const save=()=>{if(!mine())return;noteJade('autre');S.last=Date.now();store.save(S)};
 let parti=false;
 function elsewhere(){if(parti||mine())return;parti=true;running=false;stopVeille();UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
@@ -5494,7 +5512,7 @@ async function neuf(){
     if(v&&v!==window.BUILD&&G.mode==='stage'&&!UI.sheet&&!$('#modal').classList.contains('on')&&mine()&&box.get('maj')!==v){box.set('maj',v);save();location.reload()}}catch(e){}
 }
 async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GRADS).join('');document.documentElement.lang=LANG;
-  box.set('dessin',null);moteur(box.get('moteur'));qualite();NET.sig0=sig(store.load()||fresh());loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
+  box.set('dessin',null);moteur(box.get('moteur'));qualite();NET.sig0=sig(store.load()||fresh());NET.sig0At=performance.now();loadState();box.set('tab',TAB);addEventListener('storage',e=>{if(e.key==='panda-boum.tab')elsewhere()});resize();$('#bootart').innerHTML=pandaIcon('glouton',10,'riz_0').replace(/width="\d+" height="[\d.]+"/,'style="width:calc(330*var(--k))"');
   syncSquad();G.events.length=0;startStage();buildHud();pointer();veillePointer();plein();addEventListener('resize',plein);addEventListener('pageshow',plein);for(const t of [200,700,1500,3000])setTimeout(plein,t);
   new ResizeObserver(()=>{resize();place()}).observe($('#app'));
   try{await document.fonts.load('20px Lilita')}catch(e){}

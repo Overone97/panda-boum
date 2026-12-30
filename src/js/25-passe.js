@@ -15,7 +15,7 @@ const passXp=n=>{feteXp(n);S.pass.xp=Math.min(PASS.xp*PASSF.length,S.pass.xp+n)}
 const passCan=(i,pay)=>i<passLv()&&!S.pass[pay?'p':'f'].includes(i)&&(!pay||S.pass.pay);
 const passReady=()=>PASSF.some((_,i)=>passCan(i,0)||passCan(i,1));
 function givePass([t,v],pay){
-  if(t==='jade')S.jade+=v;else if(t==='deco')giveDeco(passDeco(v));else if(t==='ambre')S.amber+=v;else if(t==='sceau')S.seal+=v;
+  if(t==='jade'){S.jade+=v;noteJade('passe')}else if(t==='deco')giveDeco(passDeco(v));else if(t==='ambre')S.amber+=v;else if(t==='sceau')S.seal+=v;
   else if(t==='arme')giveWeapon(v);else if(t==='pet'){S.pets[v]=(S.pets[v]||0)+1;S.petDisc[v]=1;fixPets()}else{S.fish.push(v);S.fishDisc[v]=1}
 }
 function claimPass(i,pay){

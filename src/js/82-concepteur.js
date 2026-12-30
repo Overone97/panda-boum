@@ -21,7 +21,7 @@ async function appliquer(r){
     if(o.k==='warn'){avertir(o);continue}
     finis.push(o.id);if(ord.includes(o.id))continue;ord.push(o.id);const v=+o.v||0;
     if(o.k==='stage'){etape+=v;continue}
-    const n=o.k==='gold'?Math.max(1,S.gps)*3600*v:v;S[o.k]=Math.max(0,S[o.k]+n);if(n>0)plus.push([RESN[o.k],n]);
+    const n=o.k==='gold'?Math.max(1,S.gps)*3600*v:v;S[o.k]=Math.max(0,S[o.k]+n);noteJade('equipe');if(n>0)plus.push([RESN[o.k],n]);
   }
   while(ord.length>60)ord.shift();if(!finis.length)return;
   if(etape){S.max=clamp(S.max+etape,0,99999);S.s=S.max;S.farm=false;if(G.mode==='stage')startStage()}

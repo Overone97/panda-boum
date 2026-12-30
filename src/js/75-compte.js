@@ -90,8 +90,11 @@ const sig=d=>{const {last,gps,allyAt,allyS,allyLeft,gT,fishAt,...o}=d,t=JSON.str
 // Rien n'est jamais écrasé en silence : la partie en ligne ne remplace celle d'ici que si celle d'ici n'a rien gagné depuis le dernier envoi
 async function syncSave(){
   const {data,error}=await NET.sb.from('panda_saves').select('data,rev,updated_at').eq('user_id',NET.user.id).maybeSingle();if(error)throw error;
-  const m=seen(),now=NET.sig0||sig(S);NET.sig0=null;
+  // L'empreinte du démarrage ne vaut que si le compte répond vite : plus tard, le joueur a déjà gagné des choses qu'il ne faut pas écraser
+  const m=seen(),now=NET.sig0&&performance.now()-NET.sig0At<15000?NET.sig0:sig(S);NET.sig0=null;
   if(!data||m&&m.rev===data.rev){await push();return}
+  // Dernier envoi bien arrivé, mais réponse perdue (page fermée juste après) : c'est la même partie, rien à demander
+  if(data&&sig(data.data)===now){box.set('sync',{uid:NET.user.id,rev:data.rev,sig:now});return}
   if(m&&m.sig===now){takeSave(data);return}
   if(await choose(data)==='net'){keepCopy(S,'ici');takeSave(data)}else{keepCopy(data.data,'compte');await push(true);toast('Ta partie est sauvée sur ton compte')}
 }
@@ -101,7 +104,7 @@ const when=at=>new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'num
 const ahead=(a,b)=>{for(const f of [d=>+d.rebirths||0,d=>+d.max||0,d=>(d.skins||[]).length,d=>+d.jade||0])if(f(a)!==f(b))return f(a)>f(b);return false};
 const saveCard=(t,d,o,at)=>`<div class="row sav"><div><b>${t}</b>${ahead(d,o)?'<em class="live">La plus avancée</em>':''}<div class="grid2"><span>Étape ${stageName(+d.max||0)}</span><span>${icon('jade',18)} ${fmt(+d.jade||0)}</span><span>Skins : ${(d.skins||[]).length}</span><span>Renaissances : ${+d.rebirths||0}</span><span>Château : vague ${+d.hunt||1}</span><span>${icon('sceau',18)} ${fmt(+d.seal||0)}</span></div>Dernière partie : ${when(at)}</div></div>`;
 const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. Rien n'est effacé : l'autre reste en copie dans les réglages.</p>${saveCard('Sur ton compte',r.data,S,+r.data.last||r.updated_at)}${saveCard('Sur cet appareil',S,r.data,S.last)}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
-function useSave(d){store.save(d);loadState();G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
+function useSave(d){const a=skinJade();store.save(d);loadState();S.jv=a;noteJade('echange');G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
 function takeSave(r){useSave(r.data);box.set('sync',{uid:NET.user.id,rev:r.rev,sig:sig(S)});welcome();toast('Partie récupérée !')}
 async function autoPush(){
   if(NET.state!=='ok'||NET.busy||!mine())return;NET.busy=true;
