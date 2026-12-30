@@ -24,11 +24,12 @@ function newDay(){
   if(S.day!==today()){S.day=today();S.gT={};S.raidN=0;S.arenaN=0;S.mineN=0;S.huntN=0;S.dn={};S.dc=[]}
   if(S.week!==weekKey()){S.week=weekKey();S.weekN=0;S.weekC=[];S.huntW=0;S.qj=0}
 }
-const daily=(k,n=1)=>{S.dn[k]=(S.dn[k]||0)+n};
+// S.bk : boss battus depuis toujours, pour la quête à deux du parrainage
+const daily=(k,n=1)=>{if(k==='boss')S.bk=(S.bk||0)+n;S.dn[k]=(S.dn[k]||0)+n};
 const dayReady=i=>!S.dc.includes(i)&&(S.dn[DAILY[i][0]]||0)>=DAILY[i][1];
 function claimDay(i){if(!dayReady(i))return 0;S.dc.push(i);passXp(PASS.day);S.jade+=DAILY[i][2];noteJade('mission');if(S.dc.length===DAILY.length){S.seal+=10;giveBox();jourFini()}return DAILY[i][2]}
 // Cinq jours de quêtes finis dans la semaine (pas forcément d'affilée) : un Ultra Renaître offert, gardé jusqu'à son usage
-function jourFini(){if(S.qjJ===today())return;S.qjJ=today();if(++S.qj===RULES.ultraJours){S.ultra++;emit('ultra',{})}}
+function jourFini(){if(S.qjJ===today())return;S.qjJ=today();S.qjT=(S.qjT||0)+1;if(++S.qj===RULES.ultraJours){S.ultra++;emit('ultra',{})}}
 const superPret=()=>S.superJ!==today();
 const weekProg=i=>WEEKLY[i][0]==='try'?S.weekN:S.raid-1;
 const weekReady=i=>!S.weekC.includes(i)&&weekProg(i)>=WEEKLY[i][1]&&S.weekN>0;
@@ -112,7 +113,7 @@ function noteJade(why){
   if(a&&a[2]===why&&t-a[0]<90000&&why!=='arme'){a[0]=t;a[1]+=d;a[3]=n}else{l.unshift([t,d,why,n]);if(l.length>40)l.length=40}
 }
 function buySkin(id){
-  const s=SKIN[id];const dort=S.skins.includes(id)&&skinDort(id);if(S.skins.includes(id)&&!dort||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
+  const s=SKIN[id];if(id==='maitre')return false;const dort=S.skins.includes(id)&&skinDort(id);if(S.skins.includes(id)&&!dort||!tierOpen(s.t)||skinJade()<s.jade||S.seal<s.seal)return false;
   // Le jade acheté (jadeBuy) ne sert qu'aux achats sans hasard : il part en premier ici, et jamais dans un tirage
   const b=Math.min(S.jadeBuy,s.jade);S.jadeBuy-=b;S.jade-=s.jade-b;S.seal-=s.seal;if(dort)S.bou.dort=S.bou.dort.filter(k=>k!==id);else S.skins.push(id);noteJade('skin');return true;
 }

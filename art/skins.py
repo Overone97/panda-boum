@@ -77,6 +77,19 @@ def panda(k):
         e=empty((0,.04,.52),(R(-7),R(4),0),1,H);solid(lathe([(1.62,-.12),(1.2,.12),(.6,.5),(.12,.86),(.02,.9)],c('#d9b06a'),soft=True,parent=e),.05)
         for q in(1.55,1.25,.95,.65,.35):torus(q,.022,c('#a87a3c'),parent=e,loc=(0,0,(1.62-q)*.62-.08))
         torus(1.62,.06,c('#a87a3c'),parent=e,loc=(0,0,-.12));ball(c('#d94f43'),lambda d:d*.11,parent=e,loc=(0,0,.95));tube([(-.95,-.1,0),(-.8,-.5,-.8),(-.2,-.75,-1.15)],.03,c('#d94f43'),parent=e)
+    if k=='maitre':
+        # Vieux maître : chignon, longs sourcils, barbe blanche, robe bordeaux à col doré, canne en bambou dans le dos
+        ma='#8f2f3c';bodyp(root,1.06,ma,'#f3e6c8');fat=1.05;H,hit=F(lid=(.42,.3),gaze=(.12,.02),iris='#7a5a2a',mouth='smile');bl='#f6f1e6'
+        for s in(-1,1):
+            tube([(s*.42,-.36,1.4),(s*.24,-.66,1.12),(-s*.14,-.77,.8)],[.1,.12,.09],c('#eab23f'),parent=root)
+            tube([hit(s*.2,.42)[0]+Vector((0,-.05,0)),hit(s*.42,.47)[0]+Vector((0,-.11,0)),(s*.72,-1.04,.3),(s*.8,-1.02,.02),(s*.76,-1.02,-.24)],[.07,.12,.1,.06,.01],c(bl),parent=H)
+            tube([hit(s*.06,-.27)[0]+Vector((0,-.05,0)),(s*.36,-1.16,-.36),(s*.55,-1.1,-.72),(s*.5,-1.05,-1.12)],[.08,.11,.08,.01],c(bl),parent=H)
+        for x in(-.24,-.12,0,.12,.24):tube([(x,-1.0+.25*abs(x),-.5),(x*1.15,-1.16+.25*abs(x),-.86),(x*.55,-1.12,-1.42+.9*abs(x))],[.12,.15,.015],c(bl),parent=H)
+        e=empty((0,.12,.86),(R(-10),0,0),1,H);ball(c('#dcd5c6'),lambda d:np.c_[d[:,0]*.62,d[:,1]*.58,np.maximum(d[:,2],-.1)*.26],parent=e);ball(c('#efe9dc'),lambda d:d*[.3,.29,.3],parent=e,loc=(0,.02,.42));torus(.24,.075,c('#8f2f3c'),parent=e,loc=(0,.01,.22))
+        tube([(-.62,-.04,.5),(.62,.06,.36)],[.045,.045],c('#eab23f'),parent=e,smooth=False);ball(c('#6cc4a0'),lambda d:d*.1,parent=e,loc=(-.66,-.04,.5))
+        ceint(root,'#eab23f',.58,.78,1.05,.12);tube([(.1,-.8,.58),(.2,-.92,.36),(.1,-.92,.1)],[.08,.09,.05],c('#eab23f'),parent=root)
+        P=[(.6,.62,.1),(.1,.72,.85),(-.45,.8,1.65),(-1.18,.86,2.75),(-1.36,.86,3.05),(-1.62,.84,2.98)];tube(P,[.08,.08,.085,.09,.1,.07],c('#8dbb4a'),parent=root)
+        for q in(P[1],P[2],P[3]):ball(c('#6a9636'),lambda d:d*[.125,.125,.06],nu=24,nv=12,parent=root,loc=q,rot=(0,R(-34),0))
     if k=='lanterne':
         ma='#d8402f';bodyp(root,1.12,'#d8402f','#d8402f');fat=1.08;H,hit=F(gaze=(.1,.1),eye=(.22,.26),mouth='smile')
         e=demi(H,'#e2492f',.95,.36,(1.06,1.0),-7,-.05,lambda d:1+.035*np.abs(np.cos(8*np.arctan2(d[:,1],d[:,0]))));bord(e,'#eab23f',1.06,.08);lathe([(0,.78),(.42,.78),(.42,.95),(0,.95)],c('#eab23f'),parent=e);tube([(0,0,.95),(0,.0,1.25),(.25,0,1.3)],.04,c('#6e4429'),parent=e)
@@ -192,7 +205,7 @@ def panda(k):
         capn=c('#ffd257');torus(.62,.09,capn,parent=root,loc=(0,0,1.34),scale=(1,.95,1));etoile(root,(0,-.76,1.05),(R(-8),0,0),.24,'#ffd257');ceint(root,'#ffd257',.6,.74,1,.05)
         for i in range(9):t=i*.7;ball(c('#ffeeb0'),lambda d:d*.04,nu=12,nv=8,parent=root,loc=(.75*math.sin(t),-.68*math.cos(t),.75+.12*(i%3)))
     arm((-.6*fat,-.32,1.34),(-.8*fat,-.62,1.05),(-.3,-.98,.82),.21,ma);arm((.62*fat,-.2,1.3),(.82*fat,-.5,1.05),(.5,-.9,.85),.19,ma)
-ALL='classique glouton chef sushi boba pasteque kungfu lanterne dj pirate sorcier astro ninja samourai viking chevalier dragon cyborg gardien midas celeste'.split()
+ALL='classique glouton chef sushi boba pasteque kungfu maitre lanterne dj pirate sorcier astro ninja samourai viking chevalier dragon cyborg gardien midas celeste'.split()
 if __name__=='__main__':
     for k in (sys.argv[1].split(',') if len(sys.argv)>1 else ALL):
         try:panda(k);prend('p_'+k,.12,1.85,5.2,res=1.75,samples=40)

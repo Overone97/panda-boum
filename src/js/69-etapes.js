@@ -29,7 +29,7 @@ const keepOpen=()=>{S.open=S.max?NEWS.filter(n=>S.max>=n[2]).map(n=>n[0]):[]};
 const nextNews=()=>NEWS.find(n=>n[4]&&n[0]!=='renaissance'&&!S.open.includes(n[0])&&S.max<n[1]);
 function news(){
   // Venu par le lien d'un ami ou d'une guilde : il le retrouve tout de suite
-  if(!isOpen('rang')&&(box.get('ami')||box.get('guilde')))S.open.push('rang');
+  if(!isOpen('rang')&&(box.get('ami')||box.get('guilde')||box.get('maitre')))S.open.push('rang');
   const vu=Date.now();S.nwT=(S.nwT||0)+Math.min(2,Math.max(0,(vu-(news.at||vu))/1000));news.at=vu;
   const due=NEWS.filter(n=>(S.max>=n[1]||defaite(n))&&!S.open.includes(n[0])).sort((a,b)=>defaite(b)-defaite(a));
   // Beaucoup d'un coup : partie avancée reprise d'ailleurs, on ouvre sans rien annoncer

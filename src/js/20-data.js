@@ -42,7 +42,7 @@ const wSyn=r=>.2*Math.pow(1.6,r);            // bonus de collection : les 5 arme
 // [nom, palier, jade, sceaux, bonus]. À partir des Guerriers, il faut les deux monnaies ensemble : les sceaux seuls allaient trop vite
 const SKINS=[
  ['classique',1,0,0,.1],['glouton',1,40,0,.2],['chef',1,80,0,.3],['sushi',1,130,0,.4],['boba',1,190,0,.5],['pasteque',1,260,0,.6],
- ['kungfu',2,450,0,1],['lanterne',2,600,0,1.3],['dj',2,800,0,1.6],['pirate',2,1050,0,2],['sorcier',2,1350,0,2.4],['astro',2,1700,0,3],
+ ['kungfu',2,450,0,1],['lanterne',2,600,0,1.3],['dj',2,800,0,1.6],['pirate',2,1050,0,2],['sorcier',2,1350,0,2.4],['astro',2,1700,0,3],['maitre',2,0,0,1],
  ['ninja',3,2400,40,5],['samourai',3,2900,50,6],['viking',3,3500,60,7],['chevalier',3,4200,75,8.5],['dragon',3,5000,90,10],['cyborg',3,6000,110,12],
  ['gardien',4,8000,250,30],['midas',4,12000,400,45],['celeste',4,18000,650,70]].map(([id,t,jade,seal,b])=>({id,t,jade,seal,b,n:SK[id][0]}));
 const SKIN=Object.fromEntries(SKINS.map(s=>[s.id,s]));

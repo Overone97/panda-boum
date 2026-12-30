@@ -28,6 +28,7 @@ async function startNet(){
   // Lien d'invitation : le code attend que le joueur ait choisi un nom
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
+  const ma=(q.get('maitre')||'').toUpperCase();if(/^[A-Z2-9]{6}$/.test(ma)){box.set('maitre',ma);q.delete('maitre');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   const back=/[#&?](access_token|error_code|error)=/.test(location.href),err=/error_code=(\w+)/.exec(location.href);
   const gu=(q.get('guilde')||'').toUpperCase();if(/^G[A-Z2-9]{5}$/.test(gu)){box.set('guilde',gu);q.delete('guilde');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   NET.cfg=await netConfig();
@@ -42,7 +43,8 @@ async function startNet(){
     return modal(`<h2>Ce compte ${VIA[via]} a déjà sa partie</h2><p>Rien n'a changé : tu restes sur ta partie actuelle. Pour ouvrir l'autre, déconnecte-toi, puis connecte-toi avec ${VIA[via]}.</p>`,[['OK','g']])}
   if(err)toast(`La connexion ${VIA[via]} n'a pas abouti`);
   loadGuild();
-  if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
+  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>`,[['Accepter','g',()=>joinModal()],['Plus tard','']]);
+  else if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
   else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la chasse au Titan avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
 }
 async function openClient(){
@@ -64,7 +66,7 @@ async function connect(guest){
     NET.user=session.user;box.set('compte',1);
     const mv=box.get('move');if(mv){await rpc('move_in',{p_token:mv}).catch(()=>{});box.set('move',null)}
     const env=await inbox();if(env&&env.ban){NET.state='erreur';return false}
-    await syncSave();NET.board=await rpc('board');NET.state='ok';await appliquer(env);await addPending();await joinPending();loadTalks();
+    await syncSave();NET.board=await rpc('board');NET.state='ok';await appliquer(env);await addPending();await joinPending();loadTalks();sponPending().catch(()=>{});
   }catch(e){console.warn('Bamboo Brigade en ligne :',e&&e.message);NET.state='erreur'}
   redrawNet();return NET.state==='ok';
 }
@@ -131,7 +133,7 @@ function joinForm(){
   modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Les autres joueurs verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
     const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
     if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
-    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();openSheet('rang')}catch(e){sfx('no');toast(/nom/.test(e&&e.message)?'Ce nom n\'est pas possible':'Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();const sp=!!box.get('maitre');UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();if(sp){closeSheet();await sponPending()}else openSheet('rang')}catch(e){sfx('no');toast(/nom/.test(e&&e.message)?'Ce nom n\'est pas possible':'Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
   // Posé à part : un nom de joueur n'est jamais lu comme du code
   if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
 }
@@ -159,7 +161,7 @@ function leaderHtml(){
    :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
     ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
     ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
-  return `<div class="stat">Chaque ami te prête son panda 15 minutes par jour. Plus tu as d'amis, plus tu as de renfort.</div>${list}
+  return `<button class="row mbtn ${spPret()?'dot':''}" data-a="parrain">${pandaPic('maitre',20)}<div><b>Maître et Disciple</b>Invite un ami : ses progrès te rapportent du jade</div></button><div class="stat">Chaque ami te prête son panda 15 minutes par jour. Plus tu as d'amis, plus tu as de renfort.</div>${list}
    <p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;

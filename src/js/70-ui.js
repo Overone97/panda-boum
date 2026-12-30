@@ -75,7 +75,7 @@ function hud(force){
   {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',!S.allyOn&&n>0&&!shut&&!flat);set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
+  cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||spPret()>0||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',isOpen('amis')&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',!l.length);cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='auto'&&$('#bta'))set($('#bta'),S.bou.autop?'Pour toujours':autoUpOpen()?clock((S.bou.autoT-Date.now())/1000):'Inactif');if(UI.sheet==='boost'&&BOU.on&&$('#btx'))set($('#btx'),S.bou.x4p?'Pour toujours':x4On()?clock((S.bou.x4-Date.now())/1000):'Inactif');if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
@@ -87,8 +87,8 @@ function hud(force){
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
 const arenaReady=()=>S.max>=2&&bandDps()*30>RULES.arenaHp(S.arena)*RULES.arenaTrees(S.arena);
-const skinCost=s=>`<span class="both">${s.jade?cur('jade',s.jade):'<span>Offert</span>'}${s.seal?cur('seal',s.seal):''}</span>`;
-const canBuy=s=>!skinActif(s.id)&&tierOpen(s.t)&&skinJade()>=s.jade&&S.seal>=s.seal;
+const skinCost=s=>s.id==='maitre'?'<span>Parrainage</span>':`<span class="both">${s.jade?cur('jade',s.jade):'<span>Offert</span>'}${s.seal?cur('seal',s.seal):''}</span>`;
+const canBuy=s=>s.id!=='maitre'&&!skinActif(s.id)&&tierOpen(s.t)&&skinJade()>=s.jade&&S.seal>=s.seal;
 // Premiers pas : un seul conseil à la fois, au moment où il sert. [nom, quand, déjà compris, phrase, bouton à éclairer]
 // Sauf les deux premiers, un conseil ignoré disparaît au bout de 14 secondes et ne revient pas
 const pairs=()=>{const n={};return S.bag.some(k=>k&&!isYY(k)&&wpn(k).r<RAR.length-1&&(n[wpn(k).r]=(n[wpn(k).r]||0)+1)>1)};
@@ -148,6 +148,7 @@ function drawSheet(){
   const was={};if(same)for(const e of el.querySelectorAll('[data-m]'))was[e.dataset.m]=e.offsetTop;
   const [t,h]=SHEETS[UI.sheet]();
   el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${h}`);
+  el.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
   el.querySelectorAll('[data-a]').forEach(e=>on(e,ev=>{ev.stopPropagation();ACT[e.dataset.a](e.dataset.v,e)}));
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
@@ -326,7 +327,7 @@ function modal(html,btns,garde=0){
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
 // Toucher la réserve de jade montre d'où il vient et où il est parti
-const JWHY={mine:'Mine',jouer:'Mode Jouer',chasse:'Chasse',voleur:'Voleur attrapé',boss:'Première victoire',mission:'Mission du jour',cadeau:'Cadeau',passe:'Passe',titan:'Titan des Guildes',pagode:'La Pagode',eveil:'Boss éveillés',equipe:'Équipe du jeu',arme:'Arme achetée',plat:'Plat acheté',copain:'Copain invoqué',skin:'Skin acheté',echange:'Autre sauvegarde chargée',autre:'Autre'};
+const JWHY={mine:'Mine',jouer:'Mode Jouer',chasse:'Chasse',voleur:'Voleur attrapé',boss:'Première victoire',mission:'Mission du jour',cadeau:'Cadeau',passe:'Passe',titan:'Titan des Guildes',pagode:'La Pagode',eveil:'Boss éveillés',equipe:'Équipe du jeu',parrain:'Parrainage',arme:'Arme achetée',plat:'Plat acheté',copain:'Copain invoqué',skin:'Skin acheté',echange:'Autre sauvegarde chargée',autre:'Autre'};
 function jadeModal(){
   const l=S.jl||[],h=t=>new Date(t).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
   modal(`<h2>Ton jade</h2><div class="big">${icon('jade')}${fmt(skinJade())}</div>${l.length?`<div class="jl">${l.map(([t,d,w,n])=>`<div><i>${h(t)}</i><span>${JWHY[w]||JWHY.autre}</span><b class="${d<0?'moins':''}">${d<0?'−':'+'}${fmt(Math.abs(d))}</b><em>${fmt(n)}</em></div>`).join('')}</div><p>À droite : ta réserve après chaque mouvement.</p>`:'<p>Tes prochains gains et achats de jade s\'afficheront ici.</p>'}`,[['Fermer','']]);
@@ -343,10 +344,11 @@ function skinModal(id){
   const buy=()=>{const had=synDone(y);if(buySkin(id)){S.tuto=3;const i=firstPlain();S.wear[i]=id;R.flash=.6;sfx('win');save();drawSheet();
     modal(`<h2>${s.n} rejoint la bande !</h2>${pandaPic(id,52)}<div class="big">${icon('puissance')}${pct(s.b)}</div>${!had&&synDone(y)?`<p>Synergie « ${y.n} » complète : dégâts ${pct(y.b)} !</p>`:''}`,[['Génial !','g']])}else{sfx('no');toast(skinJade()<s.jade?'Pas assez de jade':'Pas assez de sceaux : gagne-les dans les raids')}};
   if(own)G.pandas.map(p=>p.i).filter(i=>i<4).sort().forEach((i,n)=>b.push([`Panda ${n+1}${S.wear[i]===id?' ✓':''}`,S.wear[i]===id?'g':'',()=>{S.wear[i]=id;sfx('buy')}]));
+  else if(id==='maitre')b.push(['Comment l\'avoir','g',()=>{openSheet('rang');ACT.parrain()}]);
   else{if(open)b.push([skinCost(s),canBuy(s)?'g':'no',buy]);if(BOU.on&&s.t>1)b.push([prix(s.t),'v',()=>achatSkin(id)])}
   if(own&&skinDort(id)&&open)b.push([`Réveiller ${skinCost(s)}`,canBuy(s)?'g':'no',()=>{if(buySkin(id)){sfx('win');save();drawSheet()}else sfx('no')}]);
   b.push(['Fermer','']);
-  modal(`<h2>${s.n}</h2><div style="background:${TIERBG[s.t-1]};border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))">${pandaPic(id,52)}</div><div class="stat">Dégâts ${pct(s.b)} · Récolte ${pct(s.b*.25)}</div><p>Synergie « ${y.n} » : dégâts ${pct(y.b)}</p>${own&&skinDort(id)?`<p>Bonus endormi : il s'allume à l'étape ${stageName(EVEILSKIN[s.t])}.</p>`:''}${own?'<p>Qui le porte ?</p>':open?'':'<p>Possède les 6 skins Guerriers pour l\'acheter.</p>'}${!own&&s.seal?`<p>Il faut les deux ensemble. Tu as :</p><span class="both">${cur('jade',skinJade())}${cur('seal',S.seal)}</span>`:''}`,b);
+  modal(`<h2>${s.n}</h2><div style="background:${TIERBG[s.t-1]};border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))">${pandaPic(id,52)}</div><div class="stat">Dégâts ${pct(s.b)} · Récolte ${pct(s.b*.25)}</div><p>${y?`Synergie « ${y.n} » : dégâts ${pct(y.b)}`:own?'Pas de synergie : son bonus compte seul.':`Gagne-le avec le parrainage, ou en finissant tes quêtes du jour ${MAI.jours} jours.`}</p>${own&&skinDort(id)?`<p>Bonus endormi : il s'allume à l'étape ${stageName(EVEILSKIN[s.t])}.</p>`:''}${own?'<p>Qui le porte ?</p>':open?'':'<p>Possède les 6 skins Guerriers pour l\'acheter.</p>'}${!own&&s.seal?`<p>Il faut les deux ensemble. Tu as :</p><span class="both">${cur('jade',skinJade())}${cur('seal',S.seal)}</span>`:''}`,b);
 }
 const firstPlain=()=>{const l=G.pandas.map(p=>p.i).filter(i=>i<4);return l.reduce((a,i)=>SKIN[S.wear[i]].b<SKIN[S.wear[a]].b?i:a,l[0]||0)};
 // Glisser une tuile du sac : vers une case vide pour la ranger, sur une autre pour fusionner, en haut pour équiper.

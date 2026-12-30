@@ -13,7 +13,7 @@ async function inbox(){
   return r;
 }
 const RESN={jade:'jade',seal:'sceau',amber:'ambre',gold:'bambou'};
-async function appliquer(r){
+async function appliquer(r,muet){
   if(!r||r.ban||GOD.on||!mine())return;
   if(r.premium!==null&&!!S.pass.pay!==r.premium){S.pass.pay=r.premium;if(r.premium)modal(`<div class="big">${icon('passe',120)}</div><h2>Passe premium offert !</h2><p>Les récompenses de la voie premium t'attendent dans le passe.</p>`,[['Super !','g',()=>sfx('win')]]);save();hud(true)}
   const ord=S.ord||(S.ord=[]),finis=[],plus=[];let etape=0;
@@ -21,12 +21,12 @@ async function appliquer(r){
     if(o.k==='warn'){avertir(o);continue}
     finis.push(o.id);if(ord.includes(o.id))continue;ord.push(o.id);const v=+o.v||0;
     if(o.k==='stage'){etape+=v;continue}
-    const n=o.k==='gold'?Math.max(1,S.gps)*3600*v:v;S[o.k]=Math.max(0,S[o.k]+n);noteJade('equipe');if(n>0)plus.push([RESN[o.k],n]);
+    const n=o.k==='gold'?Math.max(1,S.gps)*3600*v:v;S[o.k]=Math.max(0,S[o.k]+n);noteJade(o.t==='parrain'?'parrain':'equipe');if(n>0)plus.push([RESN[o.k],n]);
   }
   while(ord.length>60)ord.shift();if(!finis.length)return;
   if(etape){S.max=clamp(S.max+etape,0,99999);S.s=S.max;S.farm=false;if(G.mode==='stage')startStage()}
   save();hud(true);
-  if(plus.length)modal(`<h2>Un cadeau de l'équipe !</h2>${plus.map(([k,n])=>`<div class="big">${icon(k)}+${fmt(n)}</div>`).join('')}`,[['Merci !','g',()=>sfx('win')]]);
+  if(plus.length&&!muet)modal(`<h2>${r.l.every(o=>o.t==='parrain')?'Cadeau de parrainage !':'Un cadeau de l\'équipe !'}</h2>${plus.map(([k,n])=>`<div class="big">${icon(k)}+${fmt(n)}</div>`).join('')}`,[['Merci !','g',()=>sfx('win')]]);
   if(etape)modal(`<h2>Ton étape a changé</h2><p>L'équipe du jeu t'a placé à l'étape ${stageName(S.max)}.</p>`,[['D\'accord','g']]);
   // On confirme seulement quand la partie qui contient l'envoi est bien sur le serveur
   if(NET.busy)return;NET.busy=true;try{if(await push())await rpc('ack',{p_ids:finis})}catch(e){}NET.busy=false;

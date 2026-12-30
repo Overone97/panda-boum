@@ -18,6 +18,7 @@ const DECOUV=[
  ['coupe','#b-coupe','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
  ['renaissance','#b-renaissance','La renaissance','renaissance','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait'],
  ['rang','#b-rang','Les amis et la guilde','rang','Ajoute un ami : son panda viendra t\'aider'],
+ ['parrain','#b-rang','Maître et Disciple','rang','Invite un ami : ses progrès te rapportent du jade'],
  ['titan','#b-rang','Le Titan des Guildes','titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous'],
  ['veille','#b-veille','La veille','veille','La veille laisse tes pandas travailler, écran presque éteint'],
  ['passe','#b-passe','Le passe','passe','Ton passe se remplit tout seul : prends tes récompenses'],
@@ -45,7 +46,7 @@ function guideAncien(){
   if(S.crateAt)v.armes=1;if(S.skins.length>1)v.skins=1;if(S.arena>1)v.arene=1;if(S.huntW)v.chasse=1;if(S.raid>1)v.raid=1;if(S.allyN)v.renfort=1;if(Object.keys(S.fishDisc).length)v.cuisine=1;if(S.giftN)v.missions=1;
   return {on:1,v,n:{},x:0,hi:S.max>0?1:0};
 }
-const decOuvert=d=>d[0]==='coupe'||d[0]==='titan'?isOpen('rang'):d[0]==='veille'?S.max>=3:isOpen(d[0]);
+const decOuvert=d=>d[0]==='coupe'||d[0]==='titan'||d[0]==='parrain'?isOpen('rang'):d[0]==='veille'?S.max>=3:isOpen(d[0]);
 const decReste=()=>DECOUV.filter(d=>!S.g.v[d[0]]);
 const pousseImg=(z=1)=>{const b=PATE.guide_pic;return `<svg class="ppic" viewBox="${b[0]} ${b[1]} ${b[2]} ${b[3]}" style="width:calc(${b[2]*z}*var(--k));height:calc(${b[3]*z}*var(--k))" aria-hidden="true">${pateImg('guide_pic')}</svg>`};
 
@@ -151,10 +152,10 @@ function guide(){
   return gOn()||!!(S.g&&S.g.skip)||!!m;
 }
 SHEETS.guide=()=>{const l=DECOUV,f=l.filter(d=>S.g.v[d[0]]).length;return ['Le carnet de Pousse',`<div class="body"><div class="row carn">${pousseImg(.8)}<div><b>${f} sur ${l.length} découvertes</b><span class="pb2"><i style="width:${f/l.length*100}%"></i></span><span>Essaie tout, et je te laisse le jeu avec un cadeau : 200 jade.</span></div></div>
- ${l.map(d=>{const v=S.g.v[d[0]],o=decOuvert(d),nx=NEWS.find(n=>n[0]===(d[0]==='coupe'||d[0]==='titan'?'rang':d[0]));return `<div class="row ${v?'done':''}">${icon(d[3])}<div><b>${d[2]}</b>${v||o?d[4]:nx&&S.max>=nx[1]?'S\'ouvre bientôt':nx?quand(nx):`S'ouvre à l'étape ${stageName(3)}`}</div>${v?'<span>✓</span>':o?`<button class="btn g" data-a="gova" data-v="${d[0]}">Y aller</button>`:''}</div>`}).join('')}
+ ${l.map(d=>{const v=S.g.v[d[0]],o=decOuvert(d),nx=NEWS.find(n=>n[0]===(d[0]==='coupe'||d[0]==='titan'||d[0]==='parrain'?'rang':d[0]));return `<div class="row ${v?'done':''}">${icon(d[3])}<div><b>${d[2]}</b>${v||o?d[4]:nx&&S.max>=nx[1]?'S\'ouvre bientôt':nx?quand(nx):`S'ouvre à l'étape ${stageName(3)}`}</div>${v?'<span>✓</span>':o?`<button class="btn g" data-a="gova" data-v="${d[0]}">Y aller</button>`:''}</div>`}).join('')}
  <button class="btn" data-a="gstop">Je me débrouille sans toi</button></div>`]};
 Object.assign(ACT,{
- gova(k){sfx('ui');closeSheet();const d=DECOUV.find(x=>x[0]===k),e=$(d[1]);if(k==='coupe'){openCup();return}if(k==='titan'){UI.ftab=2;openSheet('rang');return}if(k==='renfort'||k==='veille'){PO.nudge=k;PO.nudgeAt=performance.now();return}if(e)openSheet(k)},
+ gova(k){sfx('ui');closeSheet();const d=DECOUV.find(x=>x[0]===k),e=$(d[1]);if(k==='coupe'){openCup();return}if(k==='parrain'){openSheet('rang');ACT.parrain();return}if(k==='titan'){UI.ftab=2;openSheet('rang');return}if(k==='renfort'||k==='veille'){PO.nudge=k;PO.nudgeAt=performance.now();return}if(e)openSheet(k)},
  gstop(){closeSheet();guideStop()},
  grappel(){sfx('ui');S.g={...S.g,on:1,skip:0,fin:0,hi:1,v:{},n:{},x:0};PO.adieu=0;PO.calme=performance.now()-50000;save();closeSheet()}});
 Object.assign(EN,{'Deux armes pareilles gardent leur type. Sinon, tu gardes celui de l\'arme glissée.':'Two matching weapons keep their type. Otherwise you keep the dragged one\'s type.','Glisse une arme sur une autre du même palier : elle devient plus forte !':'Drag a weapon onto another of the same tier: it gets stronger!','S\'ouvre bientôt':'Opens soon','Choisis le type d\'arme à invoquer : touche « Changer » !':'Pick the type of weapon to summon: tap “Change”!','Le gros bouton échange # jade contre l\'arme de ton choix.':'The big button trades # jade for the weapon of your choice.','Échange ton jade contre l\'arme de ton choix':'Trade your jade for the weapon of your choice','Le Titan des Guildes':'The Guild Titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous':'Strike the stone giant with your guild: runes, dodges and gifts for all','Active le panda roux':'Switch on the red panda','il aide # secondes, toutes les # minutes':'he helps for # seconds, every # minutes',

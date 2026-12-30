@@ -69,7 +69,7 @@ SHEETS.boutique=()=>{
    row(icon('passe',64),'Passe Premium','La voie Premium de la saison : 30 récompenses visibles d\'avance. Pas de renouvellement automatique.','passe','bpasse',S.pass.pay?'Actif ✓':'')+
    Object.keys(PACKS).map(packRow).join('')+
    row(icon('graine',64),'Ultra Renaître',`Graines ×${RULES.ultraX}. Un achat par semaine au plus. Il se gagne aussi avec ${RULES.ultraJours} jours de quêtes.`,'ultra','bultra',ultraLibre()?'':'Déjà pris cette semaine')
-   :`<div class="grid">${SKINS.filter(s=>s.t===t).map(s=>{const o=S.skins.includes(s.id);return `<button class="card ${o?'own':''}" data-a="bskin" data-v="${s.id}" style="background:${TIERBG[t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span><span class="eur">${o?'Possédé':prix(t)}</span></button>`}).join('')}</div><div class="stat">Tous ces skins se gagnent aussi en jouant.<br>Acheté, un skin se porte tout de suite. Son bonus de dégâts s'allume à l'étape ${stageName(EVEILSKIN[t])}.</div>`}</div>`];
+   :`<div class="grid">${SKINS.filter(s=>s.t===t&&s.id!=='maitre').map(s=>{const o=S.skins.includes(s.id);return `<button class="card ${o?'own':''}" data-a="bskin" data-v="${s.id}" style="background:${TIERBG[t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span><span class="eur">${o?'Possédé':prix(t)}</span></button>`}).join('')}</div><div class="stat">Tous ces skins se gagnent aussi en jouant.<br>Acheté, un skin se porte tout de suite. Son bonus de dégâts s'allume à l'étape ${stageName(EVEILSKIN[t])}.</div>`}</div>`];
 };
 Object.assign(ACT,{
  essaibou(){essaiBoutique()},
