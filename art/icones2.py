@@ -27,8 +27,12 @@ def armes(w):
     for x in(-.7,-.05,.5):lathe([(.3,-.05),(.36,0),(.3,.05)],c('#a9d15a'),soft=True,parent=e,loc=(x,0,0),rot=(0,R(90),0))
     lathe([(.3,-.12),(.44,.05),(.46,.2),(.3,.22),(.24,.05),(0,.03)],c(OR),parent=e,loc=(1.0,0,0),rot=(0,R(90),0));tube([(-.2,0,-.25),(-.3,0,-.8)],[.17,.19],c(BOF),parent=e);tube([(.2,0,-.25),(.12,0,-.55)],[.1,.1],c(BOF),parent=e);feuille(e,(-.55,-.1,.25),(R(-10),R(-28),0),.6,.2,'#5e9f34')
 def bambou(w):
-    lathe([(.42,-1.1),(.62,-.75),(.6,-.1),(.4,.55),(.03,1.12)],c('#f3b52e'),soft=True,parent=w,scale=(1,.75,1));B=c('#d98a1c')
-    P_(w,[(-.66,-1.0,1),(-.55,-.2,1),(0,.22),(.05,-.5,1),(-.2,-1.12,1)],'#ffd05a',.03,.07,-.42);P_(w,[(.66,-1.0,1),(.55,-.35,1),(.1,.0),(-.05,-.6,1),(.2,-1.12,1)],'#e59a22',.03,.07,-.5);ball(c('#fff0b0'),lambda d:d*[.06,.04,.24],parent=w,loc=(-.2,-.44,.42),rot=(0,R(14),0))
+    # Pousse dorée : cœur vif, trois écailles bien séparées, bord brun pour rester lisible sur un bouton jaune
+    lathe([(.4,-1.0),(.6,-.65),(.58,0),(.36,.62),(.03,1.12)],clay('#ffcf2a',rough=.42),soft=True,parent=w,scale=(1,.75,1));K='#a85a08'
+    G=[(-.74,-1.0,1),(-.68,-.3,1),(-.1,.5),(.04,-.3,1),(-.05,-1.1,1)];D=[(.74,-1.0,1),(.68,-.45,1),(.16,.28),(-.1,-.5,1),(.0,-1.1,1)]
+    P_(w,G,K,.03,.09,-.36);P_(w,[(x*.92-.03,z*.92-.05,1) if len(q)==3 else (x*.92-.03,z*.92-.05) for q in G for x,z in[q[:2]]],'#ffc21c',.04,.06,-.5)
+    P_(w,D,K,.03,.09,-.56);P_(w,[(x*.91+.03,z*.91-.06,1) if len(q)==3 else (x*.91+.03,z*.91-.06) for q in D for x,z in[q[:2]]],'#ffa414',.04,.06,-.7)
+    ball(c('#fff3b8'),lambda d:d*[.06,.04,.2],parent=w,loc=(-.1,-.4,.66),rot=(0,R(8),0))
 def boost(w):
     e=empty((0,0,0),(0,R(14),0),1,w);lathe([(.28,-.75),(.42,-.55),(.5,0),(.4,.55),(.26,.8)],c(W0),soft=True,parent=e);lathe([(.33,.62),(.22,.92),(.02,1.25)],c(RO),soft=True,parent=e)
     for s in(-1,1):plate([(s*.36,-.05,1),(s*.85,-.5,1),(s*.82,-1.0),(s*.32,-.7)],.06,.08,c(RO),parent=e)
@@ -141,5 +145,5 @@ L=dict(ambre=ambre,amis=amis,arene=arene,armes=armes,bambou=bambou,boost=boost,b
 if __name__=='__main__':
     A=sys.argv[1:];es='essai' in A;A=[a for a in A if a!='essai']
     for k in (A[0].split(',') if A else L):
-        try:lib._g=np.random.default_rng(7);reset();L[k](empty());prend('i_'+k,0,0,2.7,2.7,units=25,pitch=10,res=1.8 if es else 4,samples=10 if es else 48,ground=False);json.dump(dict(x=-33.8,y=-33.8,w=67.6,h=67.6),open(RAW+f'i_{k}.json','w'))
+        try:lib._g=np.random.default_rng(7);reset();L[k](empty((0,0,0),(0,0,0),dict(etoile=.84,vitesse=.86,rang=.93,arene=.92,passe=.94,renfort=.93,puissance=.94).get(k,1)));prend('i_'+k,0,0,2.7,2.7,units=25,pitch=10,res=1.8 if es else 4,samples=10 if es else 48,ground=False);json.dump(dict(x=-33.8,y=-33.8,w=67.6,h=67.6),open(RAW+f'i_{k}.json','w'))
         except Exception:import traceback;print('ERREUR',k);traceback.print_exc()

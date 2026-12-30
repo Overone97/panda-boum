@@ -24,8 +24,8 @@ def lanternes():
         for i,k in((3,.72),(7,.8),(11,.72)):p=P[i];lanterne((p.x,p.y-.05,p.z-.4),k)
         tube([(s*2.0,-.95,0),(s*2.0,-.95,1.12),(s*1.72,-1.0,1.2)],[.075,.06,.05],c('#7a4a30'));lanterne((s*1.7,-1.05,.72),1.05)
 def lucioles():
-    n=28;tube([(1.45-math.cos(t)*.42,.2,3.35+math.sin(t)*.46) for t in np.linspace(-2.15,2.15,n)],[.02+.2*math.cos(t/2.15*1.5) for t in np.linspace(-2.15,2.15,n)],c('#f8d873'))
-    for x,z,r in((1.72,3.42,.15),(2.02,2.95,.1),(-1.75,3.3,.12),(-.7,3.75,.09)):P=[((r if i%2==0 else r*.48)*math.sin(math.pi*i/5),(r if i%2==0 else r*.48)*math.cos(math.pi*i/5)) for i in range(10)];plate(P,.02,.03,c('#fff0b8'),loc=(x,.1,z))
+    n=28;tube([(1.85-math.cos(t)*.42,.2,3.42+math.sin(t)*.46) for t in np.linspace(-2.15,2.15,n)],[.02+.2*math.cos(t/2.15*1.5) for t in np.linspace(-2.15,2.15,n)],c('#f8d873'))
+    for x,z,r in((2.08,3.46,.13),(1.3,3.8,.1),(-1.75,3.3,.12),(-.7,3.75,.09)):P=[((r if i%2==0 else r*.48)*math.sin(math.pi*i/5),(r if i%2==0 else r*.48)*math.cos(math.pi*i/5)) for i in range(10)];plate(P,.02,.03,c('#fff0b8'),loc=(x,.1,z))
     for x,z in((-2.0,2.55),(-1.9,1.55),(-1.55,.75),(-.75,.5),(.7,.42),(1.6,.62),(1.98,1.35),(2.0,2.2),(-.62,1.55),(.75,1.9)):
         e=empty((x,-1.0,z),(0,R(20*math.sin(x*9)),0));ball(mat('#ffe75a',.5,emit=1.6),lambda d:d*[.12,.12,.14],parent=e,loc=(0,0,-.04),nu=24,nv=14);ball(c('#5a3a28'),lambda d:d*.055,parent=e,loc=(0,-.02,.12),nu=18,nv=10)
         for q in(-1,1):ball(c('#eaf6ff'),lambda d:d*[.08,.02,.04],parent=e,loc=(q*.1,.03,.1),rot=(0,R(-q*30),0),nu=18,nv=10)

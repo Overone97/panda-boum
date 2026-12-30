@@ -2,7 +2,7 @@
 const GMAX=20;
 const clsIcon=c=>`<svg class="cl" viewBox="-17 -17 34 34" aria-hidden="true"><circle r="15.500" fill="${CLSC[c]}" stroke="#2a1626" stroke-width="2.500"/><path d="${CLSD[c]}" fill="#fff" transform="scale(.78)"/></svg>`;
 const FLAGS=[['#ff8a5c','#c22f3a','boss'],['#6fd08a','#1f7f56','recolte'],['#7db7ff','#2c4fb0','vitesse'],['#ffd75e','#c77a10','etoile'],['#c9a0ff','#6a35b8','pagode'],['#7fe3dc','#17757e','mine'],['#ffb3d1','#b83a78','cuisine'],['#9aa3b8','#363f5c','chasse']];
-const flagPic=n=>{const [a,b,i]=FLAGS[n]||FLAGS[7],g='fl'+n;return `<svg class="flag" viewBox="-40 -44 80 92" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M-34 -38Q0 -28 34 -38V4Q32 32 0 44Q-32 32 -34 4Z" fill="url(#${g})" stroke="#2a1626" stroke-width="4" stroke-linejoin="round"/><path d="M-28 -31Q0 -22 28 -31V3Q26 27 0 37Q-26 27 -28 3Z" fill="none" stroke="#ffe9b0" stroke-width="2.500" opacity=".85"/><g transform="scale(.78)">${ICONS[i]}</g></svg>`};
+const flagPic=n=>{const [a,b,i]=FLAGS[n]||FLAGS[7],g='fl'+n;return `<svg class="flag" viewBox="-40 -44 80 92" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M-34 -38Q0 -28 34 -38V4Q32 32 0 44Q-32 32 -34 4Z" fill="url(#${g})" stroke="#2a1626" stroke-width="4" stroke-linejoin="round"/><path d="M-28 -31Q0 -22 28 -31V3Q26 27 0 37Q-26 27 -28 3Z" fill="none" stroke="#ffe9b0" stroke-width="2.500" opacity=".85"/><g transform="scale(.78)">${pateImg('i_'+i)||ICONS[i]}</g></svg>`};
 let GU=null;   // réponse du serveur
 
 // ── Réseau ──
