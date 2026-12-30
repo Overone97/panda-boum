@@ -74,7 +74,7 @@ function welcome(){
   // La mine a pu perdre du jade avant la v0.20 (deux fenêtres ou deux appareils) : un geste, une seule fois
   if(!S.don){S.don=1;if(S.mine>0){S.jade+=200;save();modal(`<h2>Jade retrouvé !</h2><p>Un bug pouvait faire perdre le jade gagné à la mine. Il est corrigé, et voici de quoi te rattraper.</p><div class="big">${icon('jade')}+200</div>`,[['Merci !','g',()=>sfx('jade')]])}}
   const g=offlineGain();if(!g)return;S.gold+=g.gold;
-  modal(`<h2>Pendant ton absence</h2><p>Tes pandas ont récolté pendant ${clock(g.dt)}</p><div class="big">${icon('bambou')}+${fmt(g.gold)}</div>`,[...(pubLibre('hors')?[[S.bou.conf?'Doubler':'Pub : gains doublés','v',()=>pub('hors','Gains doublés',()=>{S.gold+=g.gold})]]:[]),['Miam !','g',()=>sfx('win')]]);
+  modal(`<h2>Pendant ton absence</h2><p>Tes pandas ont récolté pendant ${clock(g.dt)}</p><div class="big">${icon('bambou')}+${fmt(g.gold)}</div>`,[...(pubLibre('hors')?[[pubMot('Doubler'),'v',()=>pub('hors','Gains doublés',()=>{S.gold+=g.gold})]]:[]),['Miam !','g',()=>sfx('win')]]);
 }
 function visibility(){
   G.steer=null;

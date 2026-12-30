@@ -40,6 +40,13 @@ def boutique(w):
         ball(m,lambda q:q*[.225,.12,.2],parent=w,loc=(x*1.04,-.54,.46))
     for x,z,q0 in((-.3,-.12,.2),(.12,-.14,.18),(-.08,.1,.17)):ball(clay('#ef9db4'),lambda q:q*q0,parent=w,loc=(x,-.3,z))
     ball(clay('#f2b632'),lambda q:q*[.17,.08,.17],parent=w,loc=(.52,-.36,-.12))
+def pub(w):
+    # Petite télé panda : oreilles noires, écran sombre, triangle de lecture vert bambou
+    n=clay('#2f2a35');c=clay('#fbf3e2');v=clay('#8fd14a')
+    for s in(-1,1):
+        ball(n,lambda q:q*[.34,.2,.34],parent=w,loc=(s*.72,.08,.74));ball(n,lambda q:q*[.2,.16,.13],parent=w,loc=(s*.5,0,-.84))
+    box(2.2,.62,1.6,.3,c,parent=w,loc=(0,0,-.02));box(1.72,.2,1.14,.2,n,parent=w,loc=(0,-.3,-.02))
+    plate([(-.3,.4),(.42,0),(-.3,-.4)],.05,.09,v,parent=w,loc=(0,-.46,-.02))
 def veille(w):
     # Croissant de lune endormi, et deux étoiles
     n=28;V=[];ang=np.linspace(-2.15,2.15,n)
@@ -50,7 +57,7 @@ def veille(w):
             a=k*2*math.pi/5+math.pi/2;ball(clay('#fbf3e2'),lambda q:q*[r*.62,r*.5,r*.34],parent=w,loc=(x+math.cos(a)*r*.62,-.1,z+math.sin(a)*r*.62),rot=(0,-a,0))
         ball(clay('#fbf3e2'),lambda q:q*r*.55,parent=w,loc=(x,-.12,z))
 if __name__=='__main__':
-    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique)):
+    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique),('pub',pub)):
         if len(sys.argv)>1 and k not in sys.argv[1].split(','):continue
         reset();r=empty((0,0,0),(0,0,0));f(r);prend('i_'+k,0,.1,3.0,3.0,units=25,pitch=10,res=3.4,samples=40,ground=False)
         json.dump(dict(x=-38,y=-38,w=76,h=76),open(RAW+f'i_{k}.json','w'))

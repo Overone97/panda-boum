@@ -26,11 +26,13 @@ function pub(k,quoi,go,non){
   const t=setInterval(()=>{if(stop||!$('#pubn')){clearInterval(t);return}if(--n>0){$('#pubn').textContent=n;return}
     clearInterval(t);$('#modal').classList.remove('on');sfx('win');fin();toast(quoi);if(modalQ.length)modal(...modalQ.shift())},1000);
 }
+// Un bouton de pub montre la petite télé panda, jamais le mot. Avec le pack sans pub, elle disparaît
+const pubMot=(t='')=>S.bou.conf?t||'Activer':`<i class="tele${t?'':' seule'}" role="img" aria-label="Regarder une pub">${icon('pub',44)}</i>${t}`;
 // Doubler le gain d'un combat (idée d'Alan) : une fois par jour et par mode, jamais juste après une pub automatique
 const DOUBLE={arena:['jade'],mine:['jade','gold'],raid:['seal'],hunt:['amber','jade']};
 function doubleBtn(o){
   const l=(DOUBLE[o.kind]||[]).filter(k=>o[k]>0),k='x2'+o.kind;if(!l.length||!pubLibre(k)||o.pub&&!o.revu&&!S.bou.conf)return [];
-  return [[S.bou.conf?'Doubler':'Pub : doubler','v',()=>pub(k,'Récompense doublée',()=>{for(const c of l)S[c]+=o[c];S.bou.parties=0;startStage()},()=>overModal({...o,pub:1,revu:1}))]];
+  return [[pubMot('Doubler'),'v',()=>pub(k,'Récompense doublée',()=>{for(const c of l)S[c]+=o[c];S.bou.parties=0;startStage()},()=>overModal({...o,pub:1,revu:1}))]];
 }
 // La pub automatique : fermable après 5 secondes, elle passe avant le résultat de la partie
 function pubAuto(suite){
@@ -38,10 +40,10 @@ function pubAuto(suite){
   const b=$('#modal [data-i="0"]');b.style.visibility='hidden';
   const t=setInterval(()=>{if(!$('#pubn')){clearInterval(t);return}if(--n>0)$('#pubn').textContent=n;else{clearInterval(t);$('#pubn').textContent='✓';b.style.visibility=''}},1000);
 }
-const boostEssai=()=>['Boosts',`<div class="body"><div class="row"><span class="x4">×4</span><div><b>Tout ×4 pendant 30 minutes</b><span id="btx"></span></div>${pubLibre('x4')?`<button class="btn v pub" data-a="pub" data-v="x4">${S.bou.conf?'Activer':`${icon('arene')}Pub`}</button>`:'<span>Actif ✓</span>'}</div>
+const boostEssai=()=>['Boosts',`<div class="body"><div class="row"><span class="x4">×4</span><div><b>Tout ×4 pendant 30 minutes</b><span id="btx"></span></div>${pubLibre('x4')?`<button class="btn v pub" data-a="pub" data-v="x4">${pubMot()}</button>`:'<span>Actif ✓</span>'}</div>
   <h3>Gratuits, sans pub</h3>${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×2</b><span id="bt-${k}"></span></div><button class="btn g" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Le ×4 remplace les boosts ×2, il ne s'ajoute pas. Aucun boost ne compte dans les raids et la chasse.</p></div>`];
 const PUBS={x4:['Tout ×4 pendant 30 minutes',prendX4],mine:['1 descente de plus',()=>{S.mineN--}],arene:['1 partie de plus',()=>{S.arenaN--}],raid:['1 raid de plus',()=>{S.raidN--}]};
-const pubBtn=k=>pubLibre(k)?`<button class="btn v pub" data-a="pub" data-v="${k}">${S.bou.conf?PUBS[k][0]:`${icon('arene')}Pub : ${PUBS[k][0]}`}</button>`:'';
+const pubBtn=k=>pubLibre(k)?`<button class="btn v pub" data-a="pub" data-v="${k}">${pubMot(PUBS[k][0])}</button>`:'';
 SHEETS.boutique=()=>{
   const t=UI.bt??3,packs=t===0,row=(i,n,d,k,a,fait)=>`<div class="row pack">${i}<div><b>${n}</b>${d}</div>${fait?`<span>${fait}</span>`:`<button class="btn g" data-a="${a}">${prix(k)}</button>`}</div>`;
   return ['Boutique',`<div class="tabs">${[2,3,4].map(i=>`<button data-a="btab" data-v="${i}" class="${t===i?'on':''}">${TIERS[i-1]}</button>`).join('')}<button data-a="btab" data-v="0" class="${packs?'on':''}">Packs</button></div>
@@ -72,6 +74,6 @@ Object.assign(EN,{
  '# récompenses en plus, à prendre au fil de la saison. Il reste # j.':'# extra rewards to collect during the season. # d left.','Voie Premium ouverte !':'Premium track open!','Tes récompenses t\'attendent dans le passe.':'Your rewards are waiting in the pass.',
  'Plus aucune pub, toutes leurs récompenses, et la fusion automatique. Une seule fois, pour toujours.':'No more ads, all their rewards, and auto merge. One purchase, forever.','Pack sans pub actif !':'No-ads pack active!','Les boutons de pub donnent maintenant leur récompense tout de suite.':'Ad buttons now give their reward right away.',
  'Ton prochain Ultra Renaître donne # graines. Un achat par semaine au plus.':'Your next Ultra Rebirth gives # seeds. One purchase a week at most.','Ultra Renaître prêt !':'Ultra Rebirth ready!','Utilise-le quand tu veux, dans Renaître.':'Use it whenever you like, in Rebirth.',
- 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Pub':'Ad','Pub : gains doublés':'Ad: double earnings','Pub : doubler':'Ad: double it','Récompense doublée':'Reward doubled','Avec une pub, une fois par jour':'With an ad, once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
+ 'Essai de la boutique':'Shop trial','Prix et pubs pour de faux, sur une copie de ta partie':'Fake prices and ads, on a copy of your game','Essayer':'Try','Doubler':'Double it','Regarder une pub':'Watch an ad','Récompense doublée':'Reward doubled','Une fois par jour':'Once a day','Gratuite à l\'étape #, ou avec le pack sans pub':'Free at stage #, or with the no-ads pack',
  'Bonus endormi : il s\'allume à l\'étape #.':'Bonus asleep: it switches on at stage #.','Réveiller':'Wake up','Voir dans la boutique':'See in the shop','Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':'Decorations, weapons, dishes and companions: nothing exclusive.','Déjà à toi':'Already yours'
 });
