@@ -108,8 +108,6 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   while(all()<1&&performance.now()-t0<9000){$('#boot s').style.transform=`scaleX(${all()})`;await new Promise(r=>setTimeout(r,40))}
   $('#boot').style.opacity=0;setTimeout(()=>$('#boot').remove(),360);
   setTimeout(preloadNext,1500);setTimeout(provision,9000);place();welcome();document.addEventListener('visibilitychange',visibility);
-  // Jeu installé : demande au téléphone de ne pas effacer la partie quand il manque de place
-  if(APPLI||matchMedia('(display-mode: standalone)').matches||navigator.standalone)try{navigator.storage.persist().catch(()=>{})}catch(e){}
   addEventListener('pagehide',save);
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
