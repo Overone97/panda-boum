@@ -70,6 +70,7 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 
 ## Ouverture du jeu
 `src/js/89-ouverture.js` : forêt et panneau du studio, pandas, panda roux qui emporte la caméra, looping de la fusée, titre, langue, compte, descente sur la partie. Le minutage est dans les constantes `POSE`, `ROUX`, `PRISE`, `ENVOL`, `FIN` et le tableau `BANDE`.
+- Le film : `tools/film.sh video.mp4` le prépare (il coupe la première image, où Kling peut laisser la planche de références) et `node tools/film-ouverture.mjs` vérifie le raccord avec l'écran titre. La scène de la forêt dessinée par le jeu sert de secours quand la lecture est refusée.
 - `OUV.actif=false` : visible seulement par `?ouverture=1` (première visite) et `?ouverture=2` (joueur connu, version courte).
 - Images : `python art/foret.py [essai] [noms]` et `python art/ouverture.py`, puis `python art/emballe_un.py ov_foret ov_roux_p …`.
 - Film à pas fixe : `node tools/ouverture.mjs 1 dossier largeur hauteur échelle` (`PAS=6` : une photo sur six, pour un essai rapide), puis `ffmpeg -framerate 30`.
