@@ -1,6 +1,6 @@
 // Le jeu marche sans réseau après la première visite. Page : réseau d'abord, pour recevoir les mises à jour.
 // Les autres jeux du studio partagent ce domaine : on ne touche qu'aux caches « panda-boum- ».
-const CACHE = 'panda-boum-a7e1c76ba9';
+const CACHE = 'panda-boum-8caa0f9687';
 const MUS = 'panda-mus-1';
 const PATE = 'panda-pate-1';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './vendor/supabase.js'];

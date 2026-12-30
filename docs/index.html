@@ -424,7 +424,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
 .tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}
 .tpic{position:relative;aspect-ratio:104/86;margin:0 auto calc(12*var(--k));border-radius:calc(26*var(--k));border:calc(3*var(--k)) solid var(--ed);overflow:hidden;background:#2b1f45 center 34%/118% url(pate/salle.webp?v=3d99a1)}
-</style><script>window.BUILD='f3139b2dd1'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='07739e01eb'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -460,7 +460,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.51.2';                                 // affichée en bas des réglages
+const VERSION='0.51.3';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -546,7 +546,8 @@ Une arme gratuite t'attend !|A free weapon is waiting!
 Nettoie une arène pour gagner du jade|Clear an arena to earn jade
 Échange ton jade contre une arme|Trade your jade for a weapon
 Glisse une arme sur une autre du même palier pour les fusionner|Drag a weapon onto another of the same tier to merge them
-Un boss ! Active le panda roux|A boss! Turn on the red panda
+Un boss ! Touche « Renfort » : le panda roux vient t'aider|A boss! Tap "Backup": the red panda comes to help
+Renfort ×#|Backup ×#
 Viens défendre le château|Come defend the castle
 La mine ouvre # fois par jour : choisis ton moment|The mine opens # times a day: pick your moment
 Bloqué ? Renais pour repartir plus fort|Stuck? Be reborn to come back stronger
@@ -3412,6 +3413,8 @@ Object.assign(EN,{'Super Renaître':'Super Rebirth','Ultra Renaître':'Ultra Reb
  'Finis tes # quêtes du jour pendant # jours dans la semaine : un Ultra Renaître offert.':'Finish your # daily quests on # days in a week: one free Ultra Rebirth.','À l\'unité : # €, bientôt.':'Single purchase: €#, coming soon.','Ton prochain Super Renaître arrive demain':'Your next Super Rebirth arrives tomorrow','Finis tes quêtes # jours dans la semaine pour en gagner un':'Finish your quests on # days this week to earn one',
  'Ton Super Renaître du jour reste prêt : il donnerait # graines.':'Today\'s Super Rebirth stays ready: it would give # seeds.','Tu en as un seul par jour.':'You only get one a day.','Renaître ×#':'Rebirth ×#','Super Renaître ×#':'Super Rebirth ×#','Ultra Renaître ×#':'Ultra Rebirth ×#','Ultra Renaître de la semaine gagné !':'This week\'s Ultra Rebirth earned!','# jours sur # : un Ultra Renaître offert au bout':'# days of #: a free Ultra Rebirth at the end','Ultra Renaître gagné !':'Ultra Rebirth earned!','Voir':'See',
  'Bravo, tu as fini tes quêtes # jours cette semaine. Ta prochaine renaissance peut donner # fois plus de graines. Il reste à toi jusqu\'à ce que tu l\'utilises.':'Well done, you finished your quests on # days this week. Your next rebirth can give # times more seeds. It\'s yours until you use it.'});
+Object.assign(EN,{'S\'ouvre quand un boss te résiste':'Opens when a boss beats you','s\'ouvre quand un boss te résiste':'opens when a boss beats you',
+ 'Ce boss te résiste ? Repars de l\'étape # avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.':'Is this boss too tough? Restart from stage # with bonuses that last forever. You keep your weapons, skins and jade.'});
 
 // ── 54-attaques.js
 // Dessin des attaques de boss : la boule qui se charge, son vol, et ce qui arrive aux pandas. Rien ne tremble : tout grossit, tourne ou tombe.
@@ -3730,26 +3733,29 @@ const NEWS=[
  ['passe',21,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
  ['amis',30,7,'#b-amis','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
- ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Quand tu bloques, repars de l\'étape 1-1 beaucoup plus fort. Tes armes, tes skins et ton jade restent.'],
+ ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const NEWSGAP=180;
+// La renaissance s'ouvre à la première défaite contre un boss (demande d'Alan), dès qu'elle rapporte des graines. L'étape 8-1 ne sert qu'à qui ne perd jamais
+const defaite=n=>n[0]==='renaissance'&&S.farm&&seedsNow()>0;
+const quand=n=>n[0]==='renaissance'?'S\'ouvre quand un boss te résiste':`S'ouvre à l'étape ${stageName(n[1])}`;
 const isOpen=k=>!NEWS.some(n=>n[0]===k)||S.open.includes(k);
 // Une partie commencée avant la v0.18 garde tout ce qu'elle avait déjà ouvert
 const keepOpen=()=>{S.open=S.max?NEWS.filter(n=>S.max>=n[2]).map(n=>n[0]):[]};
-const nextNews=()=>NEWS.find(n=>n[4]&&!S.open.includes(n[0])&&S.max<n[1]);
+const nextNews=()=>NEWS.find(n=>n[4]&&n[0]!=='renaissance'&&!S.open.includes(n[0])&&S.max<n[1]);
 function news(){
   // Venu par le lien d'un ami ou d'une guilde : il le retrouve tout de suite
   if(!isOpen('rang')&&(box.get('ami')||box.get('guilde')))S.open.push('rang');
   const vu=Date.now();S.nwT=(S.nwT||0)+Math.min(2,Math.max(0,(vu-(news.at||vu))/1000));news.at=vu;
-  const due=NEWS.filter(n=>S.max>=n[1]&&!S.open.includes(n[0]));
+  const due=NEWS.filter(n=>(S.max>=n[1]||defaite(n))&&!S.open.includes(n[0])).sort((a,b)=>defaite(b)-defaite(a));
   // Beaucoup d'un coup : partie avancée reprise d'ailleurs, on ouvre sans rien annoncer
   if(due.length>4&&!S.open.length)S.open.push(...due.map(n=>n[0]));
-  else for(const n of due){
-    if(!n[4]){S.open.push(n[0]);continue}
-    if(S.nwT<(S.max>=n[1]+12?120:NEWSGAP)||G.mode!=='stage'||isBoss()||UI.sheet||G.steer||$('#modal').classList.contains('on')||!$('#hud').childElementCount||$('#boot'))break;
+  // Les boutons sans annonce s'ouvrent tout de suite : une annonce en attente ne doit jamais les retenir (le panda roux manquait au premier boss)
+  else{for(const n of due)if(!n[4])S.open.push(n[0]);for(const n of due.filter(n=>n[4])){
+    if(!defaite(n)&&S.nwT<(S.max>=n[1]+12?120:NEWSGAP)||G.mode!=='stage'||isBoss()||R.banner||R.intro||UI.sheet||G.steer||$('#modal').classList.contains('on')||!$('#hud').childElementCount||$('#boot'))break;
     S.open.push(n[0]);S.nwT=0;save();sfx('win');
-    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}${gOn()?pousseImg(.9):''}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']]);break;
-  }
+    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}${gOn()?pousseImg(.9):''}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']],800);break;
+  }}
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
     news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil')$(n[3]).style.display=isOpen(n[0])?'':'none';
@@ -3780,7 +3786,7 @@ function buildHud(){
   <button id="b-boost" aria-label="Boosts">${icon('boost')}<span class="o"></span></button>
   <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><div class="o" id="but"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}${sq('cuisine','Cuisine')}</div>
-  <div class="side r"><button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button><button class="sq" id="b-renfort">${icon('renfort')}<span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
+  <div class="side r"><button class="sq lock" id="b-next" aria-label="Prochaine nouveauté"></button><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats',sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
   ${grp('menu',sq('missions','Missions')+sq('passe','Passe')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+sq('veille','Veille')+`<button class="sq" id="b-guide" data-p="guide">${pousseImg(.42)}<span class="o">Pousse</span></button>`+`<button class="sq" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
@@ -3834,7 +3840,7 @@ function hud(force){
   cls($('#b-skins'),'dot',S.max>=2&&S.box>0||SKINS.some(canBuy));
   cls($('#b-passe'),'dot',passReady());
   {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+'<span class="o">Fête</span>')}if(f)cls(b,'dot',FPRIZE.some((_,i)=>feteCan(i)))}
-  {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',!S.allyOn&&n>0&&!shut&&!flat);set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Stock '+n:'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
+  {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',!S.allyOn&&n>0&&!shut&&!flat);set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   cls($('#b-missions'),'dot',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   cls($('#b-pagode'),'dot',S.max>=PAG.from&&!flat&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t]))));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||!G.guest&&!Object.keys(S.gT).length&&lenders().length>0));cls($('#b-mine'),'dot',S.max>=4&&S.mineN<RULES.mineDay&&!flat);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
   cls($('#b-cuisine'),'dot',S.max>=4&&freeDish()>0&&S.fish.length<PANS);cls($('#b-amis'),'dot',isOpen('amis')&&S.amber>=RULES.petAmber);cls($('#b-chasse'),'dot',S.max>=7&&!S.huntN&&!flat);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',!l.length);cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
@@ -3865,7 +3871,7 @@ const STEPS=[
  ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre l\'arme de ton choix','#b-armes'],
  ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
  ['bande',()=>squad()>1,()=>squad()>2,'Chaque arme équipée amène un panda dans ta bande'],
- ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Active le panda roux','#b-renfort'],
+ ['renfort',()=>isBoss()&&allyReady(),()=>S.allyN>0,'Un boss ! Touche « Renfort » : le panda roux vient t\'aider','#b-renfort'],
  ['skin',()=>isOpen('skins')&&SKINS.some(canBuy),()=>S.skins.length>1,'Achète ton premier skin !','#b-skins'],
  ['ami',()=>isOpen('rang'),()=>Object.keys(S.gT).length>0||(NET.board||[]).length>1,'Invite un ami : son panda viendra t\'aider','#b-rang'],
  ['echec',()=>S.farm&&S.max<20&&S.max===S.s,()=>false,'Raté ? Améliore tes pandas, puis touche « Défier le boss »','#bossbtn'],
@@ -3896,7 +3902,7 @@ function showGroup(k){if(UI.grp===k)return;UI.grp=k;if(k)cls($('#pousse'),'cache
 function groups(){$('#b-guide').style.display=gOn()?'':'none';for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';cls(b,'dot',l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
-  if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`);return}
+  if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
@@ -4184,7 +4190,7 @@ const DECOUV=[
  ['armes','#b-armes','Les armes','armes','Tes armes sont ici. Chaque arme équipée amène un panda'],
  ['arene','#b-arene','Le mode Jouer','arene','Une minute pour tout nettoyer, et du jade à la clé'],
  ['missions','#b-missions','Les missions','missions','Un cadeau par jour t\'attend dans les missions'],
- ['renfort','#b-renfort','Le renfort','renfort','Active le panda roux : il aide 30 secondes, toutes les 10 minutes'],
+ ['renfort','#b-renfort','Le renfort','renfort','Touche « Renfort » : le panda roux aide 30 secondes, toutes les 10 minutes'],
  ['skins','#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte'],
  ['cuisine','#b-cuisine','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
  ['chasse','#b-chasse','La chasse','chasse','Défends le château, autant de fois que tu veux'],
@@ -4275,7 +4281,9 @@ function guideVeut(n){
   if(S.max>=35&&!decReste().length)guideFin();
   return null;
 }
-const etape=()=>STEPS.find(x=>!S.tu[x[0]]&&!x[2]()&&x[1]());
+// Jamais de conseil vers un bouton qui n'est pas encore là
+const btnLa=x=>{const n=x[4]&&NEWS.find(n=>n[3]===x[4]);return !n||isOpen(n[0])};
+const etape=()=>STEPS.find(x=>btnLa(x)&&!S.tu[x[0]]&&!x[2]()&&x[1]());
 function guideFin(){
   const g=S.g;g.on=0;g.fin=1;const prime=!g.prime;g.prime=1;if(prime)S.jade+=200;save();sfx('win');
   modal(`<h2>Tu sais tout !</h2>${pousseImg(1.3)}<p>Tu as tout essayé, le jeu est à toi. Merci de m'avoir suivi !</p>${prime?`<div class="big">${icon('jade')}+200</div>`:''}`,[['Merci Pousse !','g',()=>{sfx('jade');PO.adieu=performance.now()+4500}]]);
@@ -4327,14 +4335,14 @@ function guide(){
   return gOn()||!!(S.g&&S.g.skip)||!!m;
 }
 SHEETS.guide=()=>{const l=DECOUV,f=l.filter(d=>S.g.v[d[0]]).length;return ['Le carnet de Pousse',`<div class="body"><div class="row carn">${pousseImg(.8)}<div><b>${f} sur ${l.length} découvertes</b><span class="pb2"><i style="width:${f/l.length*100}%"></i></span><span>Essaie tout, et je te laisse le jeu avec un cadeau : 200 jade.</span></div></div>
- ${l.map(d=>{const v=S.g.v[d[0]],o=decOuvert(d),nx=NEWS.find(n=>n[0]===(d[0]==='coupe'||d[0]==='titan'?'rang':d[0]));return `<div class="row ${v?'done':''}">${icon(d[3])}<div><b>${d[2]}</b>${v||o?d[4]:nx&&S.max>=nx[1]?'S\'ouvre bientôt':`S'ouvre à l'étape ${stageName(nx?nx[1]:3)}`}</div>${v?'<span>✓</span>':o?`<button class="btn g" data-a="gova" data-v="${d[0]}">Y aller</button>`:''}</div>`}).join('')}
+ ${l.map(d=>{const v=S.g.v[d[0]],o=decOuvert(d),nx=NEWS.find(n=>n[0]===(d[0]==='coupe'||d[0]==='titan'?'rang':d[0]));return `<div class="row ${v?'done':''}">${icon(d[3])}<div><b>${d[2]}</b>${v||o?d[4]:nx&&S.max>=nx[1]?'S\'ouvre bientôt':nx?quand(nx):`S'ouvre à l'étape ${stageName(3)}`}</div>${v?'<span>✓</span>':o?`<button class="btn g" data-a="gova" data-v="${d[0]}">Y aller</button>`:''}</div>`}).join('')}
  <button class="btn" data-a="gstop">Je me débrouille sans toi</button></div>`]};
 Object.assign(ACT,{
  gova(k){sfx('ui');closeSheet();const d=DECOUV.find(x=>x[0]===k),e=$(d[1]);if(k==='coupe'){openCup();return}if(k==='titan'){UI.ftab=2;openSheet('rang');return}if(k==='renfort'||k==='veille'){PO.nudge=k;PO.nudgeAt=performance.now();return}if(e)openSheet(k)},
  gstop(){closeSheet();guideStop()},
  grappel(){sfx('ui');S.g={...S.g,on:1,skip:0,fin:0,hi:1,v:{},n:{},x:0};PO.adieu=0;PO.calme=performance.now()-50000;save();closeSheet()}});
 Object.assign(EN,{'Deux armes pareilles gardent leur type. Sinon, tu gardes celui de l\'arme glissée.':'Two matching weapons keep their type. Otherwise you keep the dragged one\'s type.','Glisse une arme sur une autre du même palier : elle devient plus forte !':'Drag a weapon onto another of the same tier: it gets stronger!','S\'ouvre bientôt':'Opens soon','Choisis le type d\'arme à invoquer : touche « Changer » !':'Pick the type of weapon to summon: tap “Change”!','Le gros bouton échange # jade contre l\'arme de ton choix.':'The big button trades # jade for the weapon of your choice.','Échange ton jade contre l\'arme de ton choix':'Trade your jade for the weapon of your choice','Le Titan des Guildes':'The Guild Titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous':'Strike the stone giant with your guild: runes, dodges and gifts for all','Active le panda roux':'Switch on the red panda','il aide # secondes, toutes les # minutes':'he helps for # seconds, every # minutes',
- 'Tes armes sont ici. Chaque arme équipée amène un panda':'Your weapons are here. Each equipped weapon brings a panda','Une minute pour tout nettoyer, et du jade à la clé':'One minute to clear everything, with jade to win','Un cadeau par jour t\'attend dans les missions':'A daily gift is waiting in the missions','Active le panda roux : il aide 30 secondes, toutes les 10 minutes':'Switch on the red panda: he helps for 30 seconds, every 10 minutes','Chaque skin rend toute la bande plus forte':'Every skin makes the whole crew stronger','Un plat gratuit t\'attend en cuisine':'A free dish is waiting in the kitchen','Défends le château, autant de fois que tu veux':'Defend the castle, as many times as you like','La mine donne beaucoup de jade, deux fois par jour':'The mine gives lots of jade, twice a day','Bats le dragon pour gagner des sceaux':'Beat the dragon to earn seals','Des bonus gratuits : lance les trois ensemble':'Free bonuses: start all three together','Grimpe la Pagode, des armes uniques t\'y attendent':'Climb the Pagoda, unique weapons await','Un petit compagnon peut te suivre et t\'aider':'A little companion can follow and help you','Le classement':'The leaderboard','Regarde ta place parmi les autres joueurs':'See where you stand among other players','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait':'Stuck? See what a rebirth would give you','Ajoute un ami : son panda viendra t\'aider':'Add a friend: their panda will come and help','La veille':'Sleep mode','La veille laisse tes pandas travailler, écran presque éteint':'Sleep mode keeps your pandas working with the screen almost off','Ton passe se remplit tout seul : prends tes récompenses':'Your pass fills up on its own: grab your rewards','Les réglages':'Settings','Le son, la batterie et la sauvegarde se règlent ici':'Sound, battery and saving are set here','Les armes':'Weapons','Le renfort':'Backup',
+ 'Tes armes sont ici. Chaque arme équipée amène un panda':'Your weapons are here. Each equipped weapon brings a panda','Une minute pour tout nettoyer, et du jade à la clé':'One minute to clear everything, with jade to win','Un cadeau par jour t\'attend dans les missions':'A daily gift is waiting in the missions','Touche « Renfort » : le panda roux aide # secondes, toutes les # minutes':'Tap "Backup": the red panda helps for # seconds, every # minutes','Chaque skin rend toute la bande plus forte':'Every skin makes the whole crew stronger','Un plat gratuit t\'attend en cuisine':'A free dish is waiting in the kitchen','Défends le château, autant de fois que tu veux':'Defend the castle, as many times as you like','La mine donne beaucoup de jade, deux fois par jour':'The mine gives lots of jade, twice a day','Bats le dragon pour gagner des sceaux':'Beat the dragon to earn seals','Des bonus gratuits : lance les trois ensemble':'Free bonuses: start all three together','Grimpe la Pagode, des armes uniques t\'y attendent':'Climb the Pagoda, unique weapons await','Un petit compagnon peut te suivre et t\'aider':'A little companion can follow and help you','Le classement':'The leaderboard','Regarde ta place parmi les autres joueurs':'See where you stand among other players','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait':'Stuck? See what a rebirth would give you','Ajoute un ami : son panda viendra t\'aider':'Add a friend: their panda will come and help','La veille':'Sleep mode','La veille laisse tes pandas travailler, écran presque éteint':'Sleep mode keeps your pandas working with the screen almost off','Ton passe se remplit tout seul : prends tes récompenses':'Your pass fills up on its own: grab your rewards','Les réglages':'Settings','Le son, la batterie et la sauvegarde se règlent ici':'Sound, battery and saving are set here','Les armes':'Weapons','Le renfort':'Backup',
  [COURS.skins]:'Buy a skin even if you won\'t wear it: its bonus counts for the whole crew.',[COURS.cuisine]:'Drag a dish onto an identical one: it levels up and gives more.',[COURS.missions]:'Whatever is ready moves to the top. Tap "Claim".',[COURS.boost]:'Start them when you play or when a boss blocks you. They\'re free!',[COURS.amis]:'Adopt a buddy with amber. Two identical ones merge!',[COURS.renaissance]:'You start over, but with bonuses that last forever. Best time: when you can\'t go further.',[COURS.rang]:'Share your code with a friend. You can lend each other pandas and hunt the Titan in a guild.',[COURS.coupe]:'See who goes furthest here. Tap a name to see their team.',[COURS.passe]:'Each level gives a gift. Just play, it fills up on its own.',
  [COMBAT.arena[1]]:'Clear everything before time runs out! Hold your finger down to lead your crew.',[COMBAT.mine[1]]:'Break the crystals: each finished gallery gives more jade.',[COMBAT.raid[1]]:'Tap fast to trigger the frenzy: your team hits much harder!',[COMBAT.hunt[1]]:'No enemy may touch the castle. Aim for the closest ones!',[COMBAT.pagode[1]]:'Beat every guardian on the floor before time runs out.',
  'Salut, moi c\'est Pousse ! Tape l\'écran avec moi : ton panda tirera plus vite.':'Hi, I\'m Sprout! Tap the screen with me: your panda will shoot faster.','Ton coffre gratuit est prêt : touche-le !':'Your free chest is ready: tap it!','Le gros bouton échange # jade contre une arme. Touche « Changer » pour choisir laquelle.':'The big button trades # jade for a weapon. Tap “Change” to choose which one.','Glisse une arme sur une autre du même palier : elles n\'en font plus qu\'une, plus forte.':'Drag a weapon onto another of the same tier: they become one stronger weapon.','Amuse-toi bien ! Si tu as besoin de moi, je suis dans les Réglages.':'Have fun! If you need me, I\'m in Settings.','Je connais déjà':'I know this already','Tu sais tout !':'You know it all!','Tu as tout essayé, le jeu est à toi. Merci de m\'avoir suivi !':'You\'ve tried everything, the game is yours. Thanks for following me!','Merci Pousse !':'Thanks Sprout!','Tu te débrouilles bien !':'You\'re doing great!','Tu veux continuer sans moi ?':'Want to carry on without me?','Oui, je connais':'Yes, I\'ve got it','Reste encore':'Stay a bit','Le carnet de Pousse':'Sprout\'s notebook','# sur # découvertes':'# of # discoveries','Essaie tout, et je te laisse le jeu avec un cadeau : # jade.':'Try everything and I\'ll leave you the game with a gift: # jade.','S\'ouvre à l\'étape #':'Opens at stage #','Y aller':'Go','Je me débrouille sans toi':'I\'m fine without you','Pousse':'Sprout','Le guide Pousse':'Sprout the guide','Revoir ses explications':'See his tips again','Rappeler':'Call back','Raté ? Améliore tes pandas, puis touche « Défier le boss »':'Failed? Upgrade your pandas, then tap "Challenge the boss"','« Auto » achète les améliorations à ta place':'"Auto" buys upgrades for you'});

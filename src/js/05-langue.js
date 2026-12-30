@@ -67,7 +67,8 @@ Une arme gratuite t'attend !|A free weapon is waiting!
 Nettoie une arène pour gagner du jade|Clear an arena to earn jade
 Échange ton jade contre une arme|Trade your jade for a weapon
 Glisse une arme sur une autre du même palier pour les fusionner|Drag a weapon onto another of the same tier to merge them
-Un boss ! Active le panda roux|A boss! Turn on the red panda
+Un boss ! Touche « Renfort » : le panda roux vient t'aider|A boss! Tap "Backup": the red panda comes to help
+Renfort ×#|Backup ×#
 Viens défendre le château|Come defend the castle
 La mine ouvre # fois par jour : choisis ton moment|The mine opens # times a day: pick your moment
 Bloqué ? Renais pour repartir plus fort|Stuck? Be reborn to come back stronger

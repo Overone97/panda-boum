@@ -17,26 +17,29 @@ const NEWS=[
  ['passe',21,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
  ['amis',30,7,'#b-amis','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
- ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Quand tu bloques, repars de l\'étape 1-1 beaucoup plus fort. Tes armes, tes skins et ton jade restent.'],
+ ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const NEWSGAP=180;
+// La renaissance s'ouvre à la première défaite contre un boss (demande d'Alan), dès qu'elle rapporte des graines. L'étape 8-1 ne sert qu'à qui ne perd jamais
+const defaite=n=>n[0]==='renaissance'&&S.farm&&seedsNow()>0;
+const quand=n=>n[0]==='renaissance'?'S\'ouvre quand un boss te résiste':`S'ouvre à l'étape ${stageName(n[1])}`;
 const isOpen=k=>!NEWS.some(n=>n[0]===k)||S.open.includes(k);
 // Une partie commencée avant la v0.18 garde tout ce qu'elle avait déjà ouvert
 const keepOpen=()=>{S.open=S.max?NEWS.filter(n=>S.max>=n[2]).map(n=>n[0]):[]};
-const nextNews=()=>NEWS.find(n=>n[4]&&!S.open.includes(n[0])&&S.max<n[1]);
+const nextNews=()=>NEWS.find(n=>n[4]&&n[0]!=='renaissance'&&!S.open.includes(n[0])&&S.max<n[1]);
 function news(){
   // Venu par le lien d'un ami ou d'une guilde : il le retrouve tout de suite
   if(!isOpen('rang')&&(box.get('ami')||box.get('guilde')))S.open.push('rang');
   const vu=Date.now();S.nwT=(S.nwT||0)+Math.min(2,Math.max(0,(vu-(news.at||vu))/1000));news.at=vu;
-  const due=NEWS.filter(n=>S.max>=n[1]&&!S.open.includes(n[0]));
+  const due=NEWS.filter(n=>(S.max>=n[1]||defaite(n))&&!S.open.includes(n[0])).sort((a,b)=>defaite(b)-defaite(a));
   // Beaucoup d'un coup : partie avancée reprise d'ailleurs, on ouvre sans rien annoncer
   if(due.length>4&&!S.open.length)S.open.push(...due.map(n=>n[0]));
-  else for(const n of due){
-    if(!n[4]){S.open.push(n[0]);continue}
-    if(S.nwT<(S.max>=n[1]+12?120:NEWSGAP)||G.mode!=='stage'||isBoss()||UI.sheet||G.steer||$('#modal').classList.contains('on')||!$('#hud').childElementCount||$('#boot'))break;
+  // Les boutons sans annonce s'ouvrent tout de suite : une annonce en attente ne doit jamais les retenir (le panda roux manquait au premier boss)
+  else{for(const n of due)if(!n[4])S.open.push(n[0]);for(const n of due.filter(n=>n[4])){
+    if(!defaite(n)&&S.nwT<(S.max>=n[1]+12?120:NEWSGAP)||G.mode!=='stage'||isBoss()||R.banner||R.intro||UI.sheet||G.steer||$('#modal').classList.contains('on')||!$('#hud').childElementCount||$('#boot'))break;
     S.open.push(n[0]);S.nwT=0;save();sfx('win');
-    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}${gOn()?pousseImg(.9):''}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']]);break;
-  }
+    modal(`<h2>Nouveau !</h2><div class="neuf">${icon(n[5])}${gOn()?pousseImg(.9):''}</div><h3 style="margin:0">${n[4]}</h3><p>${n[6]}</p>`,[['Voir','g',()=>openSheet(n[0])],['Plus tard','']],800);break;
+  }}
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
     news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil')$(n[3]).style.display=isOpen(n[0])?'':'none';
