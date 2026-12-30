@@ -1,7 +1,7 @@
-// L'ouverture : le studio présente, le guide fait un looping sur sa fusée, le titre apparaît, puis la caméra le traverse et descend sur la partie.
-// Première visite : langue, puis Google, Discord ou invité. Ensuite : un seul bouton, Jouer. Images : art/ouverture.py
+// L'ouverture : dans la forêt, le panneau du studio tombe du ciel, les pandas s'y agrippent, le panda roux emporte la caméra ; le guide fait un looping sur sa fusée, le titre apparaît, puis la caméra le traverse et descend sur la partie.
+// Première visite : langue, puis Google, Discord ou invité. Ensuite : un seul bouton, Jouer. Images : art/ouverture.py et art/foret.py
 const OUV={actif:false,mode:0,ph:'',t:0,pret:0};// actif : montrée à tout le monde. Sinon, seulement par ?ouverture=1 (complète) ou ?ouverture=2 (joueur connu)
-const OUVIMG=['ov_titre','ov_studio','ov_pilote_p','ov_nuage1','ov_nuage2','cite_fond','o_coton','p_classique','p_ninja','p_samourai','p_dragon','p_pirate'];
+const OUVIMG=['ov_titre','ov_foret','ov_avant','ov_panneau','ov_roux_p','ov_court0_p','ov_court1_p','ov_pend_p','ov_assis_p','ov_pilote_p','ov_nuage1','ov_nuage2','cite_fond','o_coton','p_classique','p_ninja','p_samourai','p_dragon','p_pirate'];
 function modeOuverture(){
   const q=new URLSearchParams(location.search),n=+q.get('ouverture');if(!PATE.ov_titre)return 0;if(n===1||n===2){OUV.essai=true;return n}
   if(!OUV.actif||q.get('test')==='1'||/[#&?](access_token|error_code|error)=/.test(location.href))return 0;
@@ -20,6 +20,55 @@ function ouvre(mode){
   const lisse=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},rebond=x=>{x=clamp(x,0,1)-1;return 1+x*x*(2.6*x+1.6)};
   const N=[[-.1,.12,1.1,1],[.95,.2,.8,2],[.2,.42,.55,2],[1.1,.52,1.2,1],[-.15,.62,.9,2],[.62,.08,.5,1],[.75,.7,.6,1]].map(([x,y,s,k])=>({x,y,s,k}));
   let trace=[],vol=null,suivant=5;
+  // ── La forêt : repères en largeur d'écran, comptés depuis le bas pour que tout tienne sur un petit téléphone ──
+  const POSE=.95,ROUX=4.35,PRISE=5.35,ENVOL=5.6,FIN=7.55;// secondes : le panneau touche le sol, le panda roux arrive, attrape la caméra, décolle, plein ciel
+  const seul=(k,x,y,u,r=0,f=1)=>{if(!ok(k))return;const b=PATE[k];g.save();g.translate(x,y);if(r)g.rotate(r);g.scale(f*u,u);g.drawImage(I[k],b[0],b[1],b[2],b[3]);g.restore()};
+  // Une case d'une planche, posée par l'origine de son dessin (les pieds), u = points par unité
+  const case_=(k,n,x,y,u,r=0,f=1,sx=1,sy=1)=>{if(!ok(k))return;const i=I[k],b=PATE[k],w=i.naturalWidth/4,h=i.naturalHeight/(b[5]/4);n%=b[5];g.save();g.translate(x,y);if(r)g.rotate(r);g.scale(f*sx*u,sy*u);g.drawImage(i,n%4*w,(n>>2)*h,w,h,b[0],b[1],b[2],b[3]);g.restore()};
+  const dessous=k=>PATE[k][1]+PATE[k][3];
+  // La bande : départ (x, hauteur, taille), prise sur le panneau (en unités du panneau) ou place au sol, instant du départ
+  const BANDE=[{v:0,a:[-.2,.5,1],b:[-225,203],p:'pend',t:1.35},{v:1,a:[1.2,.52,1],b:[262,-300],p:'assis',t:1.6},{v:1,a:[.56,1.12,.32],s:[.63,.4],p:'assis',t:1.75},{v:0,a:[1.25,.42,1],b:[222,203],p:'pend',t:1.95},{v:1,a:[-.25,.44,1],b:[-262,-300],p:'assis',t:2.2},{v:1,a:[.5,1.2,.3],s:[.37,.43],p:'assis',t:2.45}];
+  const COURSE=.95,SAUT=.5,UP=.00122,PIED=319;
+  let feuilles=null,emporte=false;
+  const penche=t=>{let a=0;const k=t-POSE;if(k>0)a+=.03*Math.exp(-k*3.2)*Math.sin(k*17);for(const p of BANDE)if(p.b){const q=t-p.t-COURSE-SAUT;if(q>0)a+=(p.b[0]<0?-1:1)*(p.p==='pend'?.022:.016)*Math.exp(-q*2.4)*Math.sin(q*9)}return a+.004*Math.sin(t*1.7)};
+  const monte=t=>{const e=clamp((t-ENVOL)/(FIN-ENVOL),0,1);return e*e*(1.9-.9*e)};// 0 au sol, 1 en plein ciel
+  function foret(t){
+    const m=monte(t),K=W*1.04/1100,tire=t>PRISE?Math.sin(clamp((t-PRISE)/(ENVOL-PRISE),0,1)*Math.PI)*W*.02:0,des=m*W*3.35-tire,y0=H+W*.05,z=1+.05*lisse(t/PRISE),sol=v=>y0-v*W+des;
+    g.save();g.translate(W/2,H*.6);g.scale(z,z);g.translate(-W/2,-H*.6);
+    seul('ov_foret',W/2,y0+des-dessous('ov_foret')*K,K);
+    // Les grandes tiges de devant passent plus vite
+    const KA=W*1.14/972*(1+.3*m);seul('ov_avant',W/2+Math.sin(t*.9)*W*.004,H*1.06+m*W*4.6-tire*1.5-dessous('ov_avant')*KA,KA);
+    // Le panneau : son ombre grandit, il tombe, il rebondit
+    const u=W*.93/880,py=sol(.74),ch=clamp((t-.45)/(POSE-.45),0,1),q=t-POSE,a=penche(t),hs=q<0?(1-ch*ch)*(H*1.05+W*.2):Math.abs(Math.sin(q*9))*Math.exp(-q*6.5)*W*.07;
+    if(t>.3){const o=.34*(q<0?ch*ch:1)*(1-m),l=W*(q<0?.2+.28*ch:.5);g.save();g.translate(W/2,py+W*.005);g.scale(1,.13);const G=g.createRadialGradient(0,0,l*.2,0,0,l);G.addColorStop(0,`rgba(38,48,14,${o})`);G.addColorStop(1,'rgba(38,48,14,0)');g.fillStyle=G;g.fillRect(-l,-l,l*2,l*2);g.restore()}
+    // Venus du fond, ils passent derrière le panneau ; les autres devant
+    const devant=[];for(const p of BANDE)panda(p,t,sol,py,u,a,p.a[2]<1&&t<p.t+COURSE*.62?null:devant);
+    if(t>.45&&ok('ov_panneau')){const ec=q<0?.03*ch:-.055*Math.exp(-q*7)*Math.cos(q*21),b=PATE.ov_panneau;g.save();g.translate(W/2,py-hs);g.rotate(a+(q<0?.05*(1-ch):0));g.scale((1-ec)*u,(1+ec)*u);g.translate(0,-PIED);g.drawImage(I.ov_panneau,b[0],b[1],b[2],b[3]);g.restore()}
+    for(const f of devant)f();
+    // Feuilles et poussière soulevées par le choc
+    if(q>0&&q<2.4){if(!feuilles)feuilles=Array.from({length:26},(_,i)=>({x:(Math.random()-.5)*.8,vx:(i%2?1:-1)*(.12+Math.random()*.55),vy:.35+Math.random()*.75,r:Math.random()*6,s:.014+Math.random()*.02,c:['#6fae3c','#86bf4a','#4f9a3a','#a3bd5a','#cfa871'][i%5]}));
+      for(const f of feuilles){const x=W/2+(f.x+f.vx*(1-Math.exp(-q*2)))*W,y=py-(f.vy*(1-Math.exp(-q*3.4))*.62-q*q*.16)*W;if(y>py+W*.12)continue;g.save();g.globalAlpha=1-lisse((q-1.6)/.8);g.translate(x+Math.sin(q*4+f.r)*W*.012,y);g.rotate(f.r+q*3*Math.sign(f.vx));for(const [c,k,d] of [[f.c,1,0],['rgba(255,255,220,.25)',.5,.14]]){g.fillStyle=c;g.beginPath();g.ellipse(-f.s*W*d,-f.s*W*d,f.s*W*k,f.s*W*.4*k,0,0,7);g.fill()}g.restore()}
+      for(let i=0;i<8;i++){const d=(i-3.5)/3.5,e=1-Math.exp(-q*4);mets('o_coton',W/2+d*W*(.36+.16*e),py-W*(.01+.05*(i%3===1))*e+W*.018*(i%2),W*(.075+.03*(i%3)+.1*e),i*2+q,.85*(1-lisse(q/.8)))}}
+    g.restore();
+    // La jonction entre la forêt et le ciel se cache dans les nuages
+    if(m>0){const h=y0+des-PATE.ov_foret[3]*K;for(const [x,y,s,k] of [[.1,-.1,1.1,1],[.85,-.12,1.1,2],[.45,-.02,1.2,1],[0,.08,.95,2],[.95,.08,1,1],[.5,.14,1.1,2]])mets('ov_nuage'+k,x*W,h+y*W,W*.95*s)}
+  }
+  function panda(p,t,sol,py,u,a,liste){
+    const k=t-p.t;if(k<0)return;let f;const [ax,ay,az]=p.a,haute=p.b&&p.b[1]<0;
+    const but=p.b?[W/2+(p.b[0]*Math.cos(a)-(p.b[1]-PIED)*Math.sin(a))*u,py+((p.b[1]-PIED)*Math.cos(a)+p.b[0]*Math.sin(a))*u+(p.p==='pend'?200:28)*UP*W]:[p.s[0]*W,sol(p.s[1])];
+    // Il court jusqu'à son point d'appel, saute, puis tient sa place
+    const ap=p.b?[p.b[0]*u+W/2+(ax<.5?-1:1)*W*.13,sol(.6)]:[but[0]+(ax<but[0]/W?-1:1)*W*.12,but[1]],sens=(k<COURSE?ap[0]-ax*W:but[0]-ap[0])>=0?1:-1,court='ov_court'+p.v+'_p';
+    if(k<COURSE){const e=k/COURSE,s=az+(1-az)*e,x=ax*W+(ap[0]-ax*W)*e,y=sol(ay)+(ap[1]-sol(ay))*(az<1?e*e:e);f=()=>case_(court,Math.floor(k*15),x,y,UP*W*s,0,sens)}
+    else if(k<COURSE+SAUT){const e=(k-COURSE)/SAUT,h=(haute?.34:.13)*W*4*e*(1-e),x=ap[0]+(but[0]-ap[0])*e,y=ap[1]+(but[1]-ap[1])*e-h,r=sens*(haute?lisse(e)*Math.PI*2:.25*Math.sin(e*Math.PI)),c=85*UP*W;f=()=>{g.save();g.translate(x,y-c);g.rotate(r);case_(court,2,0,c,UP*W,0,sens);g.restore()}}
+    else{const q=k-COURSE-SAUT,s=.16*Math.exp(-q*7)*Math.cos(q*20);f=()=>case_('ov_'+p.p+'_p',Math.floor(q*9+p.t*7),but[0],but[1],UP*W,p.b?a*1.5:0,p.b?(p.b[0]<0?-1:1):(p.s[0]<.5?1:-1),1+s,1-s)}
+    liste?liste.push(f):f();
+  }
+  // Le panda roux : il arrive de loin, attrape la caméra, tire, puis nous lâche dans le ciel
+  function roux(t){
+    if(t<ROUX||t>FIN+1.75)return;const e=clamp((t-ROUX)/(PRISE-ROUX),0,1),s=lisse(e),z=.13+.87*s*s+(t>PRISE?.05*Math.exp(-(t-PRISE)*5)*Math.sin((t-PRISE)*16):0),lache=t-FIN-.75,o=lache>0?lisse(lache):0;
+    const x=W*(1.12-.62*lisse(e*1.05)-.12*Math.sin(e*Math.PI))+Math.sin(t*1.9)*W*.012*s-o*W*1.05,y=H*(.12+.28*s)-Math.sin(e*Math.PI)*H*.05+Math.sin(t*4.2)*W*.012-(t>ENVOL?W*.05*lisse((t-ENVOL)*2):0)-o*o*H*.55,L=W*1.27*z*(1-.55*o)/448;
+    case_('ov_roux_p',Math.floor(t*16),x,y+196*L,L,Math.sin(t*3.1)*.03*s+(e<1?-.22*Math.sin(e*Math.PI):0)-o*.35);
+  }
   const V=3.5;// durée du numéro
   function chemin(s){
     const R=W*.3,cy=H*.43,bas=cy+R;
@@ -35,26 +84,20 @@ function ouvre(mode){
   function fumee(){trace=trace.filter(p=>OUV.t-p.t<1.5);for(const p of trace){const a=(OUV.t-p.t)/1.5;mets('o_coton',p.x,p.y,p.s*(1+a*1.7),p.r+a,1-a*a)}}
   function dessine(dt){
     const t=OUV.t,ph=OUV.ph,pl=ph==='plonge'?OUV.d:0;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
-    if(ph==='studio'){
-      const q=g.createRadialGradient(W/2,H*.44,10,W/2,H*.44,H*.6);q.addColorStop(0,'#6b4a94');q.addColorStop(1,'#241836');g.fillStyle=q;g.fillRect(0,0,W,H);
-      for(let i=0;i<26;i++){const a=i*2.4,r=(.16+.34*((i*37%100)/100))*H,e=lisse((t-.25-i*.012)*1.6);g.globalAlpha=e*(.35+.65*Math.abs(Math.sin(t*2+i)));g.fillStyle=i%3?'#ffd45e':'#fff4d2';g.beginPath();g.arc(W/2+Math.cos(a)*r*.62*e,H*.44+Math.sin(a)*r*e,1.5+i%3,0,7);g.fill()}
-      g.globalAlpha=1;const z=doux?1:rebond((t-.12)*1.7);if(z>0)mets('ov_studio',W/2,H*.42,W*.82*z*(1+t*.012));
-      g.globalAlpha=lisse((t-.95)*2.4);g.fillStyle='#fff4d2';g.font=`${W*.068}px Lilita`;g.textAlign='center';g.fillText(tr('présente'),W/2,H*.63);g.globalAlpha=1;
-      if(t<2.35)return;g.globalAlpha=lisse((t-2.35)*2.2);
-    }
     // Le ciel, les collines, les nuages. En traversant le titre, chaque chose s'écarte selon sa distance
     const Z=1+3.4*lisse(pl/.62)**1.6,cx0=W/2,cy0=H*.32,P=(x,y,p)=>{const k=1+(Z-1)*p;return [cx0+(x-cx0)*k,cy0+(y-cy0)*k,k]};
-    const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#3f93dc');q.addColorStop(.55,'#9fd4f2');q.addColorStop(1,'#fdeccb');g.fillStyle=q;g.fillRect(0,0,W,H);if(ph==='studio'){g.globalAlpha=1;return}
-    const vit=ph==='vol'?.34:.018,m=ph==='vol'?lisse((t-V*.62)/1.2):1;
+    const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#3f93dc');q.addColorStop(.55,'#9fd4f2');q.addColorStop(1,'#fdeccb');g.fillStyle=q;g.fillRect(0,0,W,H);const fo=ph==='foret',mo=fo?monte(t):1;if(fo&&mo<.45){foret(t);roux(t);return}
+    const vit=ph==='vol'||fo?.34:.018,m=fo?0:ph==='vol'?lisse((t-V*.62)/1.2):1;
     if(m>0){const l=Math.max(W*1.25,H*.62),[x,y,k]=P(W/2,H*1.02-l*.36+(1-m)*H*.4,.12);mets('cite_fond',x,y,l*k)}
-    for(const n of N){n.x-=dt*vit*(.5+n.s*.6);if(n.x<-.75){n.x=1.6;if(ph==='vol')n.y=Math.random()*.75}const [x,y,k]=P(n.x*W,n.y*H,n.s);mets('ov_nuage'+n.k,x,y,W*.62*n.s*k,0,1-lisse((k-2.6)/1.4))}
+    for(const n of N){n.x-=dt*vit*(.5+n.s*.6);if(n.x<-.75){n.x=1.6;if(ph==='vol')n.y=Math.random()*.75}const [x,y,k]=P(n.x*W,n.y*H,n.s);mets('ov_nuage'+n.k,x,y-(1-mo)*H*(1.2+n.s),W*.62*n.s*k,0,1-lisse((k-2.6)/1.4))}
+    if(fo){foret(t);roux(t);return}
     fumee();
     if(ph!=='vol'&&!doux){if(vol===null&&t>suivant){vol=t;suivant=t+11}if(vol!==null){const s=(t-vol)/4.6;if(s>1)vol=null;else if(!pl)pilote(s,.5,a=>[W*(-.3+1.6*a),H*(.17-.09*Math.sin(a*Math.PI)),.62])}}
     const te=ph==='vol'?t-V*.7:9;if(te>0){const z=doux?1:rebond(te*1.7),[x,y,k]=P(W/2,H*.3,1);mets('ov_titre',x,y+Math.sin(t*1.6)*W*.006,W*.94*z*k,Math.sin(t*1.1)*.006,1-lisse((k-2)/1.6))}
     // La bande attend sur son nuage
     const be=ph==='vol'?t-V*.86:9;if(be>0){const m2=lisse(be*1.3),y0=H*.665+(1-m2)*H*.5,K=['p_ninja','p_classique','p_dragon','p_samourai'];
       const [nx,ny,nk]=P(W/2,y0+W*.13,.95);K.forEach((k,i)=>{const h=Math.abs(Math.sin(t*2.6+i*1.9)),u=(t*.37+i*.31)%1<.3?h*W*.05:0,[x,y,z]=P(W*(.17+.22*i),y0-u+(i%3?0:W*.02),.95);mets(k,x,y-W*.02*z,W*.27*z*larg(k)/215,0,1-lisse((z-2.4)/1.4),i>1?-1:1)});mets('ov_nuage1',nx,ny,W*1.3*nk,0,1-lisse((nk-2.6)/1.4))}
-    if(ph==='vol')pilote(t/V);
+    if(ph==='vol'){pilote(t/V);if(emporte)roux(FIN+t)}
   }
   // ── Boutons ──
   const bas=el.querySelector('.obas'),passe=el.querySelector('.opasse'),B=(l)=>{bas.innerHTML=trHTML(l.map((b,i)=>b[2]?`<button class="btn ${b[1]}" data-i="${i}">${b[0]}</button>`:`<p>${b[0]}</p>`).join(''));bas.classList.remove('la');void bas.offsetWidth;bas.classList.add('la');bas.querySelectorAll('[data-i]').forEach(e=>on(e,()=>l[+e.dataset.i][2](e)))};
@@ -78,9 +121,9 @@ function ouvre(mode){
   let last=performance.now();
   const pas=now=>{
     if(mort)return;requestAnimationFrame(pas);const dt=Math.min(.05,(now-last)/1e3);if(dt<.012)return;last=now;
-    if(OUV.ph==='attente'){if(ok('ov_studio')&&ok('ov_titre')||now-debut>4000){$('#boot').remove();OUV.ph=mode===1?'studio':'vol';OUV.t=0;if(doux)titre();else if(mode===2)passe.style.display=''}return}
+    if(OUV.ph==='attente'){if((mode===1?OUVIMG:['ov_titre','ov_pilote_p']).every(ok)||now-debut>7000){$('#boot').remove();emporte=mode===1&&ok('ov_foret')&&ok('ov_panneau');OUV.ph=emporte?'foret':'vol';OUV.t=0;if(doux)titre();else if(mode===2)passe.style.display=''}return}
     OUV.t+=dt;
-    if(OUV.ph==='studio'&&OUV.t>2.85){OUV.ph='vol';OUV.t=0}
+    if(OUV.ph==='foret'&&OUV.t>=FIN){OUV.t-=FIN;OUV.ph='vol'}
     if(OUV.ph==='vol'&&OUV.t>V+.35){const t=OUV.t;titre();OUV.t=t;suivant=t+6}
     if(OUV.ph==='plonge'){OUV.d+=dt/(doux?.6:2.1);const e=lisse((OUV.d-.4)/.6);if(doux){el.style.opacity=1-OUV.d}else place2(1-e);$('#hud').style.opacity=lisse((OUV.d-.8)*5);
       if(OUV.d>=1){mort=true;removeEventListener('resize',taille);$('#c').style.transform='';$('#hud').style.opacity='';el.remove();$('#app').classList.remove('douv');OUV.ph='';OUV.d=0;return}}
@@ -88,4 +131,4 @@ function ouvre(mode){
   };
   const debut=performance.now();OUV.ph='attente';if(doux)$('#c').style.transform='';requestAnimationFrame(pas);return OUV.fini;
 }
-Object.assign(EN,{'présente':'presents','Passer':'Skip','Chargement…':'Loading…','Garde ta partie sur tous tes appareils':'Keep your game on all your devices','Tout est prêt !':'All set!','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Jouer en invité':'Play as guest'});
+Object.assign(EN,{'Passer':'Skip','Chargement…':'Loading…','Garde ta partie sur tous tes appareils':'Keep your game on all your devices','Tout est prêt !':'All set!','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Jouer en invité':'Play as guest'});

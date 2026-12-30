@@ -67,3 +67,9 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 - Qualité automatique : `QUAL` et `pace()` (`50-render.js`), test `tools/qualite.mjs`.
 - God mode PROVISOIRE : `src/js/85-dieu.js`, `tools/dieu.mjs` et le bouton `data-a="dieu"` des Réglages. À retirer d'un bloc.
 - Chargement, mémoire, fuites : `node tools/charge.mjs`.
+
+## Ouverture du jeu
+`src/js/89-ouverture.js` : forêt et panneau du studio, pandas, panda roux qui emporte la caméra, looping de la fusée, titre, langue, compte, descente sur la partie. Le minutage est dans les constantes `POSE`, `ROUX`, `PRISE`, `ENVOL`, `FIN` et le tableau `BANDE`.
+- `OUV.actif=false` : visible seulement par `?ouverture=1` (première visite) et `?ouverture=2` (joueur connu, version courte).
+- Images : `python art/foret.py [essai] [noms]` et `python art/ouverture.py`, puis `python art/emballe_un.py ov_foret ov_roux_p …`.
+- Film à pas fixe : `node tools/ouverture.mjs 1 dossier largeur hauteur échelle` (`PAS=6` : une photo sur six, pour un essai rapide), puis `ffmpeg -framerate 30`.
