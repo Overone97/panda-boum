@@ -70,7 +70,9 @@ function sfx(k,o){
 }
 // Durée exacte de chaque boucle. Le fichier déborde de 0,1 s des deux côtés : la reprise tombe au milieu du son
 const MUS=/*@@MUS@@*/{};
-const track=()=>G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['aventure','clairiere','voyage'][wi()%3];
+// [début joué une seule fois, durée de la boucle], ou la durée seule
+const musN=n=>Array.isArray(MUS[n])?MUS[n]:[0,MUS[n]],musAt=(n,p)=>{const [d,l]=musN(n);return p<d+l?p:d+(p-d)%l};
+const track=()=>OUV.ph?'brigade':G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['brigade','aventure','clairiere','voyage'][wi()%4];
 function loadMus(n){
   if(A.mbuf[n]!==undefined||location.protocol==='file:')return;A.mbuf[n]=null;
   fetch('mus/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(b=>{A.mbuf[n]=b}).catch(()=>{setTimeout(()=>{delete A.mbuf[n]},30000)});
@@ -82,9 +84,9 @@ function music(){
   const soft=!!UI.sheet;if(A.soft!==soft){A.soft=soft;A.lp.frequency.setTargetAtTime(soft?1600:18000,now,.18)}
   if(n)loadMus(n);
   if(A.cur&&A.cur.n===n||n&&!A.mbuf[n]&&A.cur)return;
-  if(A.cur){const o=A.cur;A.cur=null;A.pos=A.pos||{};A.pos[o.n]=(now-o.t0+o.at)%MUS[o.n];o.g.gain.setTargetAtTime(0,now,.3);o.s.stop(now+2)}
+  if(A.cur){const o=A.cur;A.cur=null;A.pos=A.pos||{};A.pos[o.n]=musAt(o.n,now-o.t0+o.at);o.g.gain.setTargetAtTime(0,now,.3);o.s.stop(now+2)}
   // Une seule musique reste en mémoire en plus de celle qui joue
   if(!n||!A.mbuf[n])return;for(const k in A.mbuf)if(k!==n&&k!==A.prev&&A.mbuf[k])delete A.mbuf[k];A.prev=n;
-  const s=c.createBufferSource(),g=c.createGain(),at=(A.pos&&A.pos[n])||0;s.buffer=A.mbuf[n];s.loop=true;s.loopStart=.05;s.loopEnd=.05+MUS[n];
+  const s=c.createBufferSource(),g=c.createGain(),at=OUV.ph&&OUV.mt?musAt(n,OUV.mt()):(A.pos&&A.pos[n])||0,[d,l]=musN(n);s.buffer=A.mbuf[n];s.loop=true;s.loopStart=.05+d;s.loopEnd=.05+d+l;
   g.gain.setValueAtTime(0,now);g.gain.setTargetAtTime(1,now,at?.35:.08);s.connect(g);g.connect(A.mus);s.start(now,at+.1);A.cur={n,s,g,t0:now,at};
 }

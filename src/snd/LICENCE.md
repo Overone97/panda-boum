@@ -20,3 +20,6 @@ Licence relue sur chaque page le 27 décembre 2026. Adresse : `https://opengamea
 - Voix du Titan (`hurle1`, `hurle2`, `grogne`) : `big-scary-troll-sounds`, Darsycho, et `cc0-deep-monster-roar`, trazzz123 ; mélangés et ralentis par `tools/sons-titan.py`. Licences relues le 30 décembre 2026.
 
 Le fichier choisi pour chaque son est dans `tools/sons.py` et `tools/sons-titan.py`.
+
+## Thème de la Brigade
+`src/web/mus/brigade.mp3` : morceau « Brigade Bamboo » créé par Alan avec Suno le 30 décembre 2026, préparé par `tools/brigade.py`. À CONFIRMER avant la sortie officielle : abonnement Suno payant au moment de la création (un morceau fait en gratuit est réservé à un usage non commercial).

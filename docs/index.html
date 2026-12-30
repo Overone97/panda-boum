@@ -509,7 +509,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 #g-pousse{left:calc(112*var(--k));right:calc(12*var(--k))}#hud #g-pousse [data-i=m]{padding:0;align-items:center}#hud #g-pousse .petit{grid-column:span 3}
 /* Joueur avancé : les points rouges restent dans les listes, l'écran de jeu ne garde que les messages reçus */
 .calme .side .sq.dot:not(.offert):not(.msg)::after,.calme #b-boost.dot::after{display:none}
-</style><script>window.BUILD='32858ed544'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='833310d787'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -547,7 +547,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.60';                                 // affichée en bas des réglages
+const VERSION='0.61';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -3933,8 +3933,10 @@ function sfx(k,o){
   }
 }
 // Durée exacte de chaque boucle. Le fichier déborde de 0,1 s des deux côtés : la reprise tombe au milieu du son
-const MUS={"aventure": 92.60118, "clairiere": 69.81819, "voyage": 57.72986, "action": 72.0, "combat": 53.49853, "boss": 12.0, "pagode": 79.23719, "antre": 48.0};
-const track=()=>G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['aventure','clairiere','voyage'][wi()%3];
+const MUS={"aventure": 92.60118, "clairiere": 69.81819, "voyage": 57.72986, "action": 72.0, "combat": 53.49853, "boss": 12.0, "pagode": 79.23719, "antre": 48.0, "brigade": [16.9, 79.7668]};
+// [début joué une seule fois, durée de la boucle], ou la durée seule
+const musN=n=>Array.isArray(MUS[n])?MUS[n]:[0,MUS[n]],musAt=(n,p)=>{const [d,l]=musN(n);return p<d+l?p:d+(p-d)%l};
+const track=()=>OUV.ph?'brigade':G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['brigade','aventure','clairiere','voyage'][wi()%4];
 function loadMus(n){
   if(A.mbuf[n]!==undefined||location.protocol==='file:')return;A.mbuf[n]=null;
   fetch('mus/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(b=>{A.mbuf[n]=b}).catch(()=>{setTimeout(()=>{delete A.mbuf[n]},30000)});
@@ -3946,10 +3948,10 @@ function music(){
   const soft=!!UI.sheet;if(A.soft!==soft){A.soft=soft;A.lp.frequency.setTargetAtTime(soft?1600:18000,now,.18)}
   if(n)loadMus(n);
   if(A.cur&&A.cur.n===n||n&&!A.mbuf[n]&&A.cur)return;
-  if(A.cur){const o=A.cur;A.cur=null;A.pos=A.pos||{};A.pos[o.n]=(now-o.t0+o.at)%MUS[o.n];o.g.gain.setTargetAtTime(0,now,.3);o.s.stop(now+2)}
+  if(A.cur){const o=A.cur;A.cur=null;A.pos=A.pos||{};A.pos[o.n]=musAt(o.n,now-o.t0+o.at);o.g.gain.setTargetAtTime(0,now,.3);o.s.stop(now+2)}
   // Une seule musique reste en mémoire en plus de celle qui joue
   if(!n||!A.mbuf[n])return;for(const k in A.mbuf)if(k!==n&&k!==A.prev&&A.mbuf[k])delete A.mbuf[k];A.prev=n;
-  const s=c.createBufferSource(),g=c.createGain(),at=(A.pos&&A.pos[n])||0;s.buffer=A.mbuf[n];s.loop=true;s.loopStart=.05;s.loopEnd=.05+MUS[n];
+  const s=c.createBufferSource(),g=c.createGain(),at=OUV.ph&&OUV.mt?musAt(n,OUV.mt()):(A.pos&&A.pos[n])||0,[d,l]=musN(n);s.buffer=A.mbuf[n];s.loop=true;s.loopStart=.05+d;s.loopEnd=.05+d+l;
   g.gain.setValueAtTime(0,now);g.gain.setTargetAtTime(1,now,at?.35:.08);s.connect(g);g.connect(A.mus);s.start(now,at+.1);A.cur={n,s,g,t0:now,at};
 }
 
@@ -4038,7 +4040,7 @@ const vuDe=k=>{if(PV[k]&&PV[k]!==vus()[k]){VU[k]=PV[k];box.set('vu',VU)}};
 // L'étiquette « Gratuit » : quelque chose attend d'être pris, elle reste jusqu'à ce que ce soit fait
 const marque=(k,gratuit,v)=>{const b=$('#b-'+k),n=frais(k,v);cls(b,'offert',gratuit);cls(b,'dot',n&&!gratuit)};
 Object.assign(EN,{'Coupe tout en # secondes':'Cut everything in # seconds','Coupe tous les bambous en # secondes. Le jade sert à acheter des armes.':'Cut every bamboo in # seconds. Jade buys weapons.','Casse des cristaux, # fois par jour':'Break crystals, # times a day','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.':'Break as many crystals as you can in a minute. It\'s your biggest source of jade.','Bats le dragon chaque jour':'Beat the dragon every day','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.':'Beat the dragon. Seals strengthen your weapons and unlock the finest skins.','Grimpe le plus haut possible':'Climb as high as you can','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.':'Beat the guardians, floor after floor. Unique weapons await on the way.','Défends ton château':'Defend your castle','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.':'Keep enemies away from your castle. Amber lets you adopt buddies.','Un cadeau par jour et du jade':'A daily gift and some jade','Des récompenses rien qu\'en jouant':'Rewards just for playing','Skins et bonus':'Skins and bonuses','Des cadeaux, pour quelques jours':'Gifts, for a few days only','Des plats qui augmentent tes dégâts':'Dishes that boost your damage','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.':'Every dish makes your whole squad stronger. Two identical dishes make a better one.','De petits animaux qui t\'aident':'Little animals that help you','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.':'Three animals follow you: you harvest more and walk faster.','Tes amis, ta guilde et le Titan':'Your friends, your guild and the Titan','Repartir du début, mais plus fort':'Start over, but stronger','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.':'You start again from the first stage with permanent bonuses. Do it when a boss blocks you.','Des effets pour le style : ils changent l\'apparence de ta bande, jamais sa force.':'Style effects: they change how your squad looks, never its strength.','Tu gagnes':'You earn','Tout lancer':'Start all'});
-function buildHud(){
+function buildHud(){SUI.k=SUI.l="";
   document.documentElement.lang=LANG;
   const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon(k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
   // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
@@ -4052,13 +4054,14 @@ function buildHud(){
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',sq('missions','Missions')+sq('passe','Passe')+sq('cuisine','Cuisine')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-veille" data-p="veille">${icon('veille')}<span class="o">Veille</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Missions')+sq('passe','Passe')+sq('cuisine','Cuisine')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-veille" data-p="veille">${icon('veille')}<span class="o">Veille</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
     if(G.mode==='titan'){if(!G.over)modal('<h2>Quitter le combat ?</h2><p>Tes dégâts déjà faits comptent, mais cet essai est utilisé.</p>',[['Quitter','r',()=>titanEnd(1)],['Continuer','g']]);return}
     if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
     startStage();hud(true)});
+  on($('#b-rappel'),()=>{showGroup(null);S.opt.sansP=false;sfx('ui');save();hud(true);toast('Pousse est de retour !')});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));on($('#suite'),()=>suiteVa(SUI.x));
@@ -4281,12 +4284,12 @@ const SHEETS={
   <div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>
   <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
   ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k)*RULES.rb[k][2])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
- reglages(){return ['Réglages',`<div class="body">${NET.cfg&&peutMaitre()?`<div class="row">${pandaPic('maitre',14)}<div><b>J'ai un maître</b>Un ami t'a invité ? Tape son code</div><button class="btn g" data-a="macode">Écrire</button></div>`:''}<div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
+ reglages(){return ['Réglages',`<div class="body">${NET.cfg&&peutMaitre()?`<div class="row">${pandaPic('maitre',14)}<div><b>J'ai un maître</b>Un ami t'a invité ? Tape son code</div><button class="btn g" data-a="macode">Écrire</button></div>`:''}<div class="row">${pousseImg(.5)}<div><b>Conseils de Pousse</b>Une chose à faire à la fois, en bas à gauche</div><button class="btn ${S.opt.sansP?'no':'g'}" data-a="opt" data-v="sansP">${S.opt.sansP?'Non':'Oui'}</button></div>
+  <div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Musique</b></div><button class="btn ${S.opt.mus?'g':'no'}" data-a="opt" data-v="mus">${S.opt.mus?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Grands effets</b>Coupe-les si le jeu rame ou si ça clignote trop</div><button class="btn ${S.opt.fx?'g':'no'}" data-a="opt" data-v="fx">${S.opt.fx?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
-  <div class="row">${pousseImg(.5)}<div><b>Conseils de Pousse</b>Une chose à faire à la fois, en bas à gauche</div><button class="btn ${S.opt.sansP?'no':'g'}" data-a="opt" data-v="sansP">${S.opt.sansP?'Non':'Oui'}</button></div>
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
   ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
@@ -4665,7 +4668,7 @@ function conseils(n){
 }
 function suiteHud(){
   moment();
-  const on=pouOn(),e=$('#suite'),b=$('#b-pousse');cls($('#hud'),'calme',on);b.style.display=on&&G.mode==='stage'?'':'none';
+  const on=pouOn(),e=$('#suite'),b=$('#b-pousse');cls($('#hud'),'calme',on);b.style.display=on&&G.mode==='stage'?'':'none';$('#b-rappel').style.display=S.max>=SUITEDE&&S.opt.sansP?'':'none';
   const pret=S.farm&&S.s%5===3&&bandDps()*RULES.bossTime>=RULES.bossHp(S.s+1),x=on&&G.mode==='stage'&&!isBoss()&&!UI.sheet&&!UI.grp&&!PO.la&&!pret&&conseils(1)[0];
   cls(e,'on',!!x);if(x){const t=x[2]();if(SUI.k!==t+LANG){SUI.k=t+LANG;SUI.x=x;e.innerHTML=trHTML(`${icon(x[3])}<b>${t}</b>`)}}
   if(UI.grp==='pousse'){
@@ -4676,9 +4679,9 @@ function suiteHud(){
 }
 const SUIQ={armes:['De nouveaux pandas dans ta bande'],skins:['Son bonus compte sans le porter'],boost:['Quelques minutes de bonus']};
 const on2=(b,l)=>on(b,()=>{const i=b.dataset.i;showGroup(null);
-  if(i==='g')openSheet('guide');else if(i==='m'){S.opt.sansP=true;sfx('ui');save();hud(true);toast('Pousse se repose. Rappelle-le dans les Réglages')}else suiteVa(l[+i])});
+  if(i==='g')openSheet('guide');else if(i==='m'){S.opt.sansP=true;sfx('ui');save();hud(true);toast('Pousse se repose. Pour le rappeler : Menu, tout en haut')}else suiteVa(l[+i])});
 const suiteVa=x=>{if(!x)return;SUI.vu[x[0]]=Date.now()+6e5;SUI.k='';if(x[4])x[4]();openSheet(x[3])};
-Object.assign(EN,{'graines':'seeds','Dans cet ordre, à ton rythme':'In this order, at your own pace','Rien d\'urgent : profite du jeu !':'Nothing urgent: enjoy the game!','Découvrir':'Discover','Masquer':'Hide','Pousse se repose. Rappelle-le dans les Réglages':'Sprout is resting. Call him back in Settings','De nouveaux pandas dans ta bande':'New pandas for your squad','Son bonus compte sans le porter':'Its bonus counts even if not worn','Quelques minutes de bonus':'A few minutes of bonuses','Conseils de Pousse':'Sprout\'s tips','Une chose à faire à la fois, en bas à gauche':'One thing to do at a time, bottom left','Prends tes cadeaux':'Collect your gifts','Prends tes récompenses':'Collect your rewards','Prends ton arme gratuite':'Take your free weapon','Prends tes plats gratuits':'Take your free dishes','Dépense tes graines':'Spend your seeds','Va à la mine : # jades et plus':'Go to the mine: # jade or more','Lance tes boosts avant la mine':'Start your boosts before the mine','Frappe le Titan avec ta guilde':'Strike the Titan with your guild','Renais plus fort : graines ×#':'Be reborn stronger: seeds ×#','Renais plus fort':'Be reborn stronger','Bats le dragon du jour':'Beat today\'s dragon','Gagne une arène : # jades':'Win an arena: # jade','Fusionne tes armes':'Merge your weapons','Achète un nouveau skin':'Buy a new skin','Achète une arme avec ton jade':'Buy a weapon with your jade','Tout est facultatif : choisis ce qui te plaît.':'Everything here is optional: pick what you like.'});
+Object.assign(EN,{'graines':'seeds','Dans cet ordre, à ton rythme':'In this order, at your own pace','Rien d\'urgent : profite du jeu !':'Nothing urgent: enjoy the game!','Découvrir':'Discover','Masquer':'Hide','Pousse se repose. Pour le rappeler : Menu, tout en haut':'Sprout is resting. To call him back: Menu, at the very top','Rappeler Pousse':'Call Sprout back','Ses conseils reviennent en bas à gauche':'His tips return at the bottom left','Pousse est de retour !':'Sprout is back!','De nouveaux pandas dans ta bande':'New pandas for your squad','Son bonus compte sans le porter':'Its bonus counts even if not worn','Quelques minutes de bonus':'A few minutes of bonuses','Conseils de Pousse':'Sprout\'s tips','Une chose à faire à la fois, en bas à gauche':'One thing to do at a time, bottom left','Prends tes cadeaux':'Collect your gifts','Prends tes récompenses':'Collect your rewards','Prends ton arme gratuite':'Take your free weapon','Prends tes plats gratuits':'Take your free dishes','Dépense tes graines':'Spend your seeds','Va à la mine : # jades et plus':'Go to the mine: # jade or more','Lance tes boosts avant la mine':'Start your boosts before the mine','Frappe le Titan avec ta guilde':'Strike the Titan with your guild','Renais plus fort : graines ×#':'Be reborn stronger: seeds ×#','Renais plus fort':'Be reborn stronger','Bats le dragon du jour':'Beat today\'s dragon','Gagne une arène : # jades':'Win an arena: # jade','Fusionne tes armes':'Merge your weapons','Achète un nouveau skin':'Buy a new skin','Achète une arme avec ton jade':'Buy a weapon with your jade','Tout est facultatif : choisis ce qui te plaît.':'Everything here is optional: pick what you like.'});
 for(const [f,e] of Object.values(LEB))EN[`Lance tes boosts contre ${f}`]=`Start your boosts against ${e}`;
 
 // ── 75-compte.js
@@ -5933,9 +5936,9 @@ Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'
 // L'ouverture : le film d'Alan (src/web/film), puis l'écran titre du jeu prend sa place image sur image.
 // Si le téléphone refuse la lecture, la même histoire est jouée par le jeu : dans la forêt, le panneau du studio tombe du ciel, les pandas s'y agrippent, le panda roux emporte la caméra ; le guide fait un looping sur sa fusée, le titre apparaît, puis la caméra le traverse et descend sur la partie.
 // Première visite : langue, puis Google, Discord ou invité. Ensuite : un seul bouton, Jouer. Images : art/ouverture.py et art/foret.py
-const OUV={actif:false,mode:0,ph:'',t:0,pret:0};// actif : montrée à tout le monde. Sinon, seulement par ?ouverture=1 (complète) ou ?ouverture=2 (joueur connu)
+const OUV={actif:true,mode:0,ph:'',t:0,pret:0};// actif : montrée à tout le monde. Sinon, seulement par ?ouverture=1 (complète) ou ?ouverture=2 (joueur connu)
 const OUVFORET=['ov_foret','ov_avant','ov_panneau','ov_roux_p','ov_court0_p','ov_court1_p','ov_pend_p','ov_assis_p'],OUVIMG=['ov_titre','ov_pilote_p','ov_nuage1','ov_nuage2','cite_fond','o_coton','p_classique','p_ninja','p_samourai','p_dragon','p_pirate'];
-const OUVFILM='<video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback><source src="film/ouverture.mp4?2708904" type="video/mp4"><source src="film/ouverture.webm?2708904" type="video/webm"></video><button class="opasse oson"></button>';
+const OUVFILM='<video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback><source src="film/ouverture.mp4?0" type="video/mp4"><source src="film/ouverture.webm?0" type="video/webm"></video>';
 function modeOuverture(){
   const q=new URLSearchParams(location.search),n=+q.get('ouverture');if(!PATE.ov_titre)return 0;if(n===1||n===2){OUV.essai=true;return n}
   if(!OUV.actif||q.get('test')==='1'||/[#&?](access_token|error_code|error)=/.test(location.href))return 0;
@@ -5944,7 +5947,7 @@ function modeOuverture(){
   return box.get('ouv')||store.load()?2:1;
 }
 function ouvre(mode){
-  OUV.mode=mode;let fin;OUV.fini=new Promise(r=>fin=r);const el=document.createElement('div');el.id='ouv';el.innerHTML=`<canvas></canvas>${mode===1?OUVFILM:''}<div class="obas"></div><button class="opasse"></button><div class="oband"></div>`;$('#app').append(el);$('#app').classList.add('douv');
+  OUV.mode=mode;let fin;OUV.fini=new Promise(r=>fin=r);const el=document.createElement('div');el.id='ouv';el.innerHTML=`<canvas></canvas>${mode===1?(+'0'?OUVFILM:'')+'<button class="opasse oson"></button>':''}<div class="obas"></div><button class="opasse"></button><div class="oband"></div>`;$('#app').append(el);$('#app').classList.add('douv');
   const cv=el.querySelector('canvas'),g=cv.getContext('2d'),I={},doux=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const charge=l=>{for(const k of l)if(!I[k]){const i=new Image();i.src=pateUrl(k);I[k]=i}};charge(OUVIMG);
   let W,H,D,mort=false;
@@ -5966,6 +5969,7 @@ function ouvre(mode){
   const COURSE=.95,SAUT=.5,UP=.00122,PIED=319;
   let feuilles=null,emporte=false;
   // ── Le film : temps comptés depuis sa fin. Il remplit l'écran, puis, dans le nuage, se cale sur la largeur pour que son titre tombe exactement sur celui du jeu ──
+  OUV.mt=()=>film&&film.parentNode?Math.max(0,film.currentTime-1.75):OUV.ph==='foret'?OUV.t:OUV.ph==='vol'&&emporte?FIN+OUV.t:0;
   const film=doux?null:el.querySelector('video'),son=el.querySelector('.oson');let cale=null,panne=!film,fond=false;OUV.film=film;
   if(film){film.muted=true;film.addEventListener('error',()=>panne=true);film.lastElementChild.addEventListener('error',()=>panne=true);film.load()}
   function filme(){
@@ -6045,7 +6049,7 @@ function ouvre(mode){
   }
   // ── Boutons ──
   const bas=el.querySelector('.obas'),passe=el.querySelector('.opasse:not(.oson)'),B=(l)=>{bas.innerHTML=trHTML(l.map((b,i)=>b[2]?`<button class="btn ${b[1]}" data-i="${i}">${b[0]}</button>`:`<p>${b[0]}</p>`).join(''));bas.classList.remove('la');void bas.offsetWidth;bas.classList.add('la');bas.querySelectorAll('[data-i]').forEach(e=>on(e,()=>l[+e.dataset.i][2](e)))};
-  if(son){son.textContent=tr('Son');son.style.display='none';on(son,()=>{audioOn();film.muted=!film.muted;cls(son,'la',!film.muted);if(film.paused)film.play().catch(()=>{})})}
+  if(son){son.textContent=tr('Son');son.style.display='none';on(son,()=>{audioOn();son.remove();if(film&&film.parentNode){film.muted=false;if(film.paused)film.play().catch(()=>{})}})}
   passe.textContent=tr('Passer');on(passe,()=>{sfx('ui');titre()});
   const va=e=>{audioOn();sfx('win');box.set('ouv',1);plonge()};
   const jouer=()=>{B([[OUV.pret<1?'Chargement…':'Jouer','g play',()=>{if(OUV.pret>=1)va()}]]);if(OUV.pret<1){const a=setInterval(()=>{if(mort||OUV.pret>=1){clearInterval(a);if(!mort&&OUV.ph==='titre')jouer()}},120)}};
@@ -6063,18 +6067,18 @@ function ouvre(mode){
   // La caméra bascule : le ciel part vers le haut, la partie monte d'en dessous, une bande de nuages cache la jonction
   function place2(r){$('#c').style.transform=r>0?`translateY(${(r**2.5*55).toFixed(2)}%)`:'';el.style.transform=r<1?`translateY(${(-(1-r)*122).toFixed(2)}%)`:''}
   const bd=el.querySelector('.oband');bd.innerHTML=[[-34,9,0],[28,11,1],[-12,0,1],[48,2,0],[-40,-8,1],[18,-9,0],[58,-7,1]].map(([x,y,k])=>`<img src="${pateUrl('ov_nuage'+(1+k))}" alt="" style="left:${x}%;bottom:${y}%">`).join('');
-  let last=performance.now(),debut=0;
+  let last=performance.now(),debut=0,tic=0;
   const pas=now=>{
     if(mort)return;requestAnimationFrame(pas);const dt=Math.min(.05,(now-last)/1e3);if(dt<.012)return;last=now;
     if(OUV.ph==='film'){// Une coupure du réseau en plein film ne bloque personne
-      if(film.currentTime!==cale){cale=film.currentTime;OUV.t=9}else OUV.t+=dt;if(OUV.t>13)return titre();filme();return}
+      if(film.currentTime!==cale){cale=film.currentTime;OUV.t=9}else OUV.t+=dt;if(OUV.t>13)return titre();son.style.display='';if((tic=(tic+1)%6)===0)music();filme();return}
     if(OUV.ph==='attente'){
-      if(!panne){if(film.readyState>=3&&ok('ov_titre')&&ok('cite_fond')){const lance=()=>{if(OUV.ph!=='attente')return;$('#boot').remove();OUV.ph='film';OUV.t=9;son.style.display='';filme()};if(!film.demande){film.demande=1;film.play().then(lance,()=>panne=true)}}
+      if(!panne){if(film.readyState>=3&&ok('ov_titre')&&ok('cite_fond')){const lance=()=>{if(OUV.ph!=='attente')return;$('#boot').remove();OUV.ph='film';OUV.t=9;filme()};if(!film.demande){film.demande=1;film.play().then(lance,()=>panne=true)}}
         if(!panne&&now-debut<9000)return;panne=true;if(OUV.ph!=='attente')return}
-      if(film&&film.parentNode){film.remove();son.remove();debut=now}
+      if(film&&film.parentNode){film.remove();debut=now}
       if(mode===1&&!doux)charge(OUVFORET);
       if((mode===1&&!doux?[...OUVIMG,...OUVFORET]:mode===1?['ov_titre']:['ov_titre','ov_pilote_p']).every(ok)||now-debut>7000){$('#boot').remove();emporte=mode===1&&ok('ov_foret')&&ok('ov_panneau');OUV.ph=emporte?'foret':'vol';OUV.t=0;if(doux)titre();else if(mode===2)passe.style.display=''}return}
-    OUV.t+=dt;
+    OUV.t+=dt;if(son&&son.style.display&&OUV.ph!=='titre')son.style.display='';if((tic=(tic+1)%6)===0)music();
     if(OUV.ph==='foret'&&OUV.t>=FIN){OUV.t-=FIN;OUV.ph='vol'}
     if(OUV.ph==='vol'&&OUV.t>V+.35){const t=OUV.t;titre();OUV.t=t;suivant=t+6}
     if(OUV.ph==='plonge'){OUV.d+=dt/(doux?.6:2.1);const e=lisse((OUV.d-.4)/.6);if(doux){el.style.opacity=1-OUV.d}else place2(1-e);$('#hud').style.opacity=lisse((OUV.d-.8)*5);
