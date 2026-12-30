@@ -66,7 +66,7 @@ button:focus-visible{outline:calc(5*var(--k)) solid #fff;outline-offset:2px}
 h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line-height:1.3;margin-bottom:calc(12*var(--k))}
 .stat{background:#fff;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(18*var(--k));padding:calc(8*var(--k)) calc(14*var(--k));text-align:center;margin-bottom:calc(12*var(--k))}
 .hero{text-align:center;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(28*var(--k));padding:calc(16*var(--k));margin-bottom:calc(16*var(--k));color:#fff}.hero b{font-weight:400;font-size:calc(38*var(--k));display:block}.hero svg{display:block;margin:0 auto}
-#modal{position:absolute;inset:0;background:rgba(42,32,53,.78);display:none;align-items:center;justify-content:center;padding:calc(30*var(--k));font-size:calc(27*var(--k));z-index:20}#modal.on{display:flex}
+#modal{position:absolute;inset:0;background:rgba(42,32,53,.78);display:none;align-items:center;justify-content:center;padding:calc(30*var(--k));font-size:calc(27*var(--k));z-index:20}#modal.on{display:flex}#modal .btn{transition:opacity .2s}#modal.garde .btn{opacity:.45}
 .box{background:var(--cream);border:calc(3*var(--k)) solid var(--ed);border-radius:calc(38*var(--k));padding:calc(26*var(--k));text-align:center;width:100%;max-height:92%;overflow-y:auto;animation:in .25s cubic-bezier(.2,1.6,.4,1)}@keyframes in{from{transform:scale(.7);opacity:0}}
 .box h2{font-weight:400;font-size:calc(46*var(--k));line-height:1.1;margin-bottom:calc(12*var(--k))}.box .btn{margin:calc(10*var(--k)) calc(6*var(--k)) calc(4*var(--k))}.big{font-size:calc(54*var(--k));display:flex;align-items:center;justify-content:center;gap:calc(10*var(--k));margin:calc(12*var(--k)) 0}.big svg{width:calc(74*var(--k));height:calc(74*var(--k))}
 .rev{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(8*var(--k));justify-content:center;margin:calc(14*var(--k)) 0}.rev.one{grid-template-columns:calc(230*var(--k))}.rev .card{animation:rev .35s backwards cubic-bezier(.2,1.7,.4,1)}@keyframes rev{from{transform:scale(0) rotate(-20deg)}}.new{position:absolute;top:calc(-12*var(--k));right:calc(-6*var(--k));background:#ff4b4b;color:#fff;border:calc(3*var(--k)) solid var(--ink);border-radius:calc(12*var(--k));padding:0 calc(8*var(--k));font-size:calc(18*var(--k))}
@@ -424,7 +424,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
 .tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}
 .tpic{position:relative;aspect-ratio:104/86;margin:0 auto calc(12*var(--k));border-radius:calc(26*var(--k));border:calc(3*var(--k)) solid var(--ed);overflow:hidden;background:#2b1f45 center 34%/118% url(pate/salle.webp?v=3d99a1)}
-</style><script>window.BUILD='98caa31d55'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='f3139b2dd1'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -460,7 +460,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.51.1';                                 // affichée en bas des réglages
+const VERSION='0.51.2';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -3410,7 +3410,7 @@ for(const [f,e] of Object.values(LEB))Object.assign(EN,{[`Bats ${f} !`]:`Beat ${
 Object.assign(EN,{'Touche pour passer':'Tap to skip','Prends un Boost, puis retente le boss':'Grab a Boost, then try the boss again','Un chef arrive !':'A chief is coming!'});
 Object.assign(EN,{'Super Renaître':'Super Rebirth','Ultra Renaître':'Ultra Rebirth','Super Renaître ?':'Super Rebirth?','Ultra Renaître ?':'Ultra Rebirth?','Autant de fois que tu veux':'As often as you like','Prêt ! Une fois par jour':'Ready! Once a day','Reviens demain':'Come back tomorrow','Tu en as #':'You have #','Quêtes : # jours sur #':'Quests: # days of #','Quêtes':'Quests','# jours sur #':'# days of #',
  'Finis tes # quêtes du jour pendant # jours dans la semaine : un Ultra Renaître offert.':'Finish your # daily quests on # days in a week: one free Ultra Rebirth.','À l\'unité : # €, bientôt.':'Single purchase: €#, coming soon.','Ton prochain Super Renaître arrive demain':'Your next Super Rebirth arrives tomorrow','Finis tes quêtes # jours dans la semaine pour en gagner un':'Finish your quests on # days this week to earn one',
- 'Ton Super Renaître du jour est prêt : il donnerait # graines.':'Today\'s Super Rebirth is ready: it would give # seeds.','Ultra Renaître de la semaine gagné !':'This week\'s Ultra Rebirth earned!','# jours sur # : un Ultra Renaître offert au bout':'# days of #: a free Ultra Rebirth at the end','Ultra Renaître gagné !':'Ultra Rebirth earned!','Voir':'See',
+ 'Ton Super Renaître du jour reste prêt : il donnerait # graines.':'Today\'s Super Rebirth stays ready: it would give # seeds.','Tu en as un seul par jour.':'You only get one a day.','Renaître ×#':'Rebirth ×#','Super Renaître ×#':'Super Rebirth ×#','Ultra Renaître ×#':'Ultra Rebirth ×#','Ultra Renaître de la semaine gagné !':'This week\'s Ultra Rebirth earned!','# jours sur # : un Ultra Renaître offert au bout':'# days of #: a free Ultra Rebirth at the end','Ultra Renaître gagné !':'Ultra Rebirth earned!','Voir':'See',
  'Bravo, tu as fini tes quêtes # jours cette semaine. Ta prochaine renaissance peut donner # fois plus de graines. Il reste à toi jusqu\'à ce que tu l\'utilises.':'Well done, you finished your quests on # days this week. Your next rebirth can give # times more seeds. It\'s yours until you use it.'});
 
 // ── 54-attaques.js
@@ -4071,18 +4071,20 @@ const ACT={
   if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
   if(k===2&&!S.ultra){sfx('no');toast('Finis tes quêtes 5 jours dans la semaine pour en gagner un');return}
   const va=k=>{if(k===1&&BOU.on&&pubLibre('super')){pub('super','Super Renaître',()=>vaa(1));return}vaa(k)},vaa=k=>{rebirth(k);startStage();syncSquad();R.flash=1;sfx('win');save();openSheetSafe('renaissance')};
-  // Un renaître normal rappelle que le Super du jour est encore là : personne ne le perd par oubli
-  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div>${bilan(g*x)}<p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour est prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}`,[...(k===0&&superPret()?[['Super Renaître','g',()=>va(1)]]:[]),[n,'v',()=>va(k)],['Pas encore','']])},
+  // La fenêtre ne propose que le Renaître touché. Le Super du jour y est rappelé en texte, jamais en bouton : Alan l'avait lancé sans le vouloir
+  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div>${bilan(g*x)}<p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour reste prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}${k===1?'<p>Tu en as un seul par jour.</p>':''}`,[[`${n} ×${x}`,k?'g':'v',()=>va(k)],['Pas encore','']],800)},
  lang(l){setLang(l);sfx('ui');buildHud();drawSheet();hud(true)},
  opt(k){S.opt[k]=!S.opt[k];volumes();sfx('ui');drawSheet()},
  wipe(){modal('<h2>Tout effacer ?</h2><p>Tu perdras tes skins, tes armes et ta progression. C\'est définitif.</p>',[['Garder ma partie','g'],['Effacer','r',()=>{store.clear();loadState();G.pandas=[];G.time=0;closeSheet();syncSquad();startStage();save()}]])}
 };
 const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
-function modal(html,btns){
-  if($('#modal').classList.contains('on')){modalQ.push([html,btns]);return}
+// garde : pendant ce temps (ms), les boutons sont pâles et ne répondent pas, pour qu'un double appui ne valide rien
+function modal(html,btns,garde=0){
+  if($('#modal').classList.contains('on')){modalQ.push([html,btns,garde]);return}
+  const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');
-  $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
+  $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
   modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${vir(s.every.toFixed(2))} s</div>${yy?`<p>Niveau ${S.yy[w.t]} sur ${PAG.max}. Son palier suit toujours ta meilleure arme.</p><p>Yin et Yang ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`:nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}

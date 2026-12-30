@@ -310,18 +310,20 @@ const ACT={
   if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
   if(k===2&&!S.ultra){sfx('no');toast('Finis tes quêtes 5 jours dans la semaine pour en gagner un');return}
   const va=k=>{if(k===1&&BOU.on&&pubLibre('super')){pub('super','Super Renaître',()=>vaa(1));return}vaa(k)},vaa=k=>{rebirth(k);startStage();syncSquad();R.flash=1;sfx('win');save();openSheetSafe('renaissance')};
-  // Un renaître normal rappelle que le Super du jour est encore là : personne ne le perd par oubli
-  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div>${bilan(g*x)}<p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour est prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}`,[...(k===0&&superPret()?[['Super Renaître','g',()=>va(1)]]:[]),[n,'v',()=>va(k)],['Pas encore','']])},
+  // La fenêtre ne propose que le Renaître touché. Le Super du jour y est rappelé en texte, jamais en bouton : Alan l'avait lancé sans le vouloir
+  modal(`<h2>${n} ?</h2><div class="big">${icon('graine')}+${fmt(g*x)}</div>${bilan(g*x)}<p>Tu repars de l'étape 1-1. Tes armes, skins, jade et sceaux restent.</p>${k===0&&superPret()?`<p>Ton Super Renaître du jour reste prêt : il donnerait ${fmt(g*RULES.superX)} graines.</p>`:''}${k===1?'<p>Tu en as un seul par jour.</p>':''}`,[[`${n} ×${x}`,k?'g':'v',()=>va(k)],['Pas encore','']],800)},
  lang(l){setLang(l);sfx('ui');buildHud();drawSheet();hud(true)},
  opt(k){S.opt[k]=!S.opt[k];volumes();sfx('ui');drawSheet()},
  wipe(){modal('<h2>Tout effacer ?</h2><p>Tu perdras tes skins, tes armes et ta progression. C\'est définitif.</p>',[['Garder ma partie','g'],['Effacer','r',()=>{store.clear();loadState();G.pandas=[];G.time=0;closeSheet();syncSquad();startStage();save()}]])}
 };
 const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
-function modal(html,btns){
-  if($('#modal').classList.contains('on')){modalQ.push([html,btns]);return}
+// garde : pendant ce temps (ms), les boutons sont pâles et ne répondent pas, pour qu'un double appui ne valide rien
+function modal(html,btns,garde=0){
+  if($('#modal').classList.contains('on')){modalQ.push([html,btns,garde]);return}
+  const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');
-  $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
+  $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
 function weaponModal(k,i=-1){const s=weaponStats(k,i),w=wpn(k),yy=isYY(k),nx=!yy&&w.r<RAR.length-1?upgraded(w.t,w.r):null;sfx('ui');
   modal(`<h2>${WTYPES[w.t].n}</h2><div class="rev one"><div class="card wc arm" style="${rc(w.r)}">${wIn(k)}</div></div><h3 style="margin:0">Palier ${w.r+1} · ${RAR[w.r][0]}</h3><p>${WTYPES[w.t].f} : ${WTYPES[w.t].d}</p><div class="stat">Dégâts ${fmt(s.dmg)} · un tir toutes les ${vir(s.every.toFixed(2))} s</div>${yy?`<p>Niveau ${S.yy[w.t]} sur ${PAG.max}. Son palier suit toujours ta meilleure arme.</p><p>Yin et Yang ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`:nx?`<p>Le palier au-dessus fait environ ×${String(WSTEP[w.r+1]).replace('.',',')} de dégâts.</p><p>Deux identiques donnent : ${wname(nx)}</p>`:'<p>Palier maximal !</p>'}`,[['Fermer','']])}
