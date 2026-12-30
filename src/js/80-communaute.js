@@ -43,7 +43,7 @@ function sparOver(o){
 async function loadLadder(k){
   if(LAD.busy||NET.state!=='ok'||!myRow())return;k=k===undefined?UI.lad===2?1:UI.by||0:k;LAD.busy=true;LAD.at=Date.now();LAD.err=false;const L=LADS[k],v=k?'wave':'stage';
   try{
-    const d=await rpc(k?'ladder':'steps');
+    if(UI.lad===2)LAD.g=await rpc('guild_top');const d=UI.lad===2?null:await rpc(k?'ladder':'steps');
     if(d){
       for(const r of d.l){const o=L.was[r.pid];if(o){if(o.rk!==r.rk)L.up[r.pid]={d:o.rk-r.rk,at:Date.now()};if(r[v]>o[v]&&!r.me)L.news.unshift({name:r.name,w:r[v],k})}L.was[r.pid]=r}
       L.news.length=Math.min(L.news.length,3);L.d=d;if(!k)LAD.rk=(d.l.find(r=>r.me)||{}).rk||0;
@@ -63,10 +63,10 @@ const byTabs=()=>`<div class="tabs in deux"><button data-a="by" data-v="0" class
 const byText=()=>`<div class="stat">${UI.by?'La meilleure vague au château, du lundi au dimanche.':'L\'étape la plus loin atteinte dans l\'aventure.'}</div>`;
 function ladderHtml(){
   if(NET.state==='absent'||!myRow())return boardHtml();
-  const v=UI.lad||0,tabs=`<div class="tabs in"><button data-a="lad" data-v="0" class="${v?'':'on'}">Amis</button><button data-a="lad" data-v="1" class="${v===1?'on':''}">Général</button><button data-a="lad" data-v="2" class="${v===2?'on':''}">Guildes</button></div>`,d=v===2?LADS[1].d:LAD.d;
+  const v=UI.lad||0,tabs=`<div class="tabs in"><button data-a="lad" data-v="0" class="${v?'':'on'}">Amis</button><button data-a="lad" data-v="1" class="${v===1?'on':''}">Général</button><button data-a="lad" data-v="2" class="${v===2?'on':''}">Guildes</button></div>`,d=v===2?LAD.g:LAD.d;
   if(!v)return tabs+boardHtml();
   if(!d)return `${tabs}${v===1?byTabs():''}<p>${LAD.err?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>`;
-  if(v===2)return `${tabs}<div class="stat">Une chasse gagnée rapporte des trophées, une chasse perdue en retire.</div>${d.guilds.map((g,i)=>`<div class="row gl rk ${g.me?'done':''} p${i}"><i>${i+1}</i>${flagPic(g.flag)}<div><b data-lg="${i}"></b>${g.bot?BOT:''}Force ${g.force} · ${g.n} sur ${GMAX}</div><span class="rw">${g.trophies}<small>trophées</small></span></div>`).join('')||'<p>Aucune guilde pour l\'instant.</p>'}`;
+  if(v===2){let last=0;return `${tabs}<div class="stat">Plus haut Titan vaincu, puis dégâts sur le Titan en cours.</div>${d.map((g,i)=>{const gap=g.pos>last+1?'<div class="gap">···</div>':'';last=g.pos;return `${gap}<div class="row gl rk ${g.me?'done':''} p${g.pos-1}"><i>${g.pos}</i>${flagPic(g.flag)}<div><b data-lg="${i}"></b>${g.bot?BOT:''}Niveau ${g.level} · ${g.n} sur ${GMAX}${g.lv?`<br>Affronte le Titan ${g.lv}`:''}</div><span class="rw">${g.best?`Titan ${g.best}`:'···'}<small>${g.best?'vaincu':''}</small></span></div>`}).join('')||'<p>Aucune guilde pour l\'instant.</p>'}`}
   const me=d.l.find(r=>r.me),top=d.l.length>2?3:0;let last=top;
   return `${tabs}${byTabs()}${byText()}${podiumHtml(d.l,(r,i)=>`data-lp="${i}"`)}
    <div class="row done"><div><b>Ta place : ${me.rk} sur ${d.total}</b>${d.pub?'Tous les joueurs te voient ici':'Pour l\'instant, toi seul te vois ici'}</div><button class="btn ${d.pub?'':'g'}" data-a="ladpub" data-v="${d.pub?'':1}">${d.pub?'Me cacher':'Participer'}</button></div>
@@ -76,9 +76,9 @@ function ladderHtml(){
 }
 // Noms posés comme du texte
 function fillPeople(){
-  const q=(s,f)=>$('#sheet').querySelectorAll(s).forEach(e=>{e.textContent=f(e)}),d=LAD.d;
+  const q=(s,f)=>$('#sheet').querySelectorAll(s).forEach(e=>{e.textContent=f(e)}),d=LAD.d;q('[data-lg]',e=>LAD.g[e.dataset.lg].name);
   q('[data-ask]',e=>ASK.l[e.dataset.ask].name);if(!d)return;
-  q('[data-lp]',e=>d.l[e.dataset.lp].name);q('[data-lg]',e=>LADS[1].d.guilds[e.dataset.lg].name);q('[data-news]',e=>{const n=LAD.news[e.dataset.news];return `${n.name} : ${tr(n.k?'Vague '+n.w:'Étape '+stageName(n.w))}`});
+  q('[data-lp]',e=>d.l[e.dataset.lp].name);q('[data-news]',e=>{const n=LAD.news[e.dataset.news];return `${n.name} : ${tr(n.k?'Vague '+n.w:'Étape '+stageName(n.w))}`});
 }
 Object.assign(ACT,{
  prof(pid){openProfile(pid)},

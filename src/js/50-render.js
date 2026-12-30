@@ -244,7 +244,7 @@ function scene(dt){
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
   const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
-  if(t.titan){drawTitan(t);return}
+  if(t.titan){const m=G.ti&&G.ti.mort;if(m){cx.save();cx.beginPath();cx.rect(0,-3000,WW,3000+toY(t.u,20)+55);cx.clip()}drawTitan(t);if(m)cx.restore();return}
   if(t.boss){
     const s=allure(t.lvl?'dg_'+dragonForm(t.lvl):'b_'+t.boss+(t.nuit?'_n':'')),b=Math.sin(G.time*3.2)*(s&&s.vb[5]?.35:1),inn=Math.min(1,age*2.2),z=1-dead;
     if(!dragonAtk(t,x,y,1.24*(1-b*.004),inn)&&s)drawBoss(s,G.time*(t.hp<t.max*.3?1.25:.9),x+sh,y,1.24*z*(1-b*.012+mou(t,.05)),1.24*z*(1+b*.016-mou(t,.05))*inn,(s.vb[5]?0:Math.sin(G.time*1.7)*.015)+dead*.9);

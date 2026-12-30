@@ -15,6 +15,8 @@ function fmt(n){
 }
 // Au-delà de +1000 %, un multiplicateur se lit mieux : « ×12,5 » au lieu de « +1.15K % »
 const pct=x=>x>=10?'×'+fmt(1+x):'+'+fmt(Math.round(x*100))+'\u00a0%';
+// Une longue attente se lit en jours
+const jours=s=>s>129600?Math.round(s/86400)+' jours':clock(s);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return s>=3600?Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const KEY='panda-boum.save',OLDKEY='bambou-baston.save';
@@ -23,7 +25,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.54';                                 // affichée en bas des réglages
+const VERSION='0.55';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';

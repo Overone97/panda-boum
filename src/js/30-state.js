@@ -73,7 +73,7 @@ function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.ma
 // Puissance permanente : la seule qui compte dans les raids
 const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p')*harmony()*(1+evBonus());
 const upMult=k=>Math.pow(RULES.up[k][2],S.lv[k]-1);
-const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r');
+const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r')*(1+guildBonus());
 const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v');
 const hitDamage=(raid)=>5*perma()*(raid?1:upMult('p')*boostMult('p'));
 

@@ -1,10 +1,16 @@
 // La Chasse au Titan : règles du combat de 30 secondes. Le géant suit une partition : runes à toucher, poings à esquiver, boule à casser.
-// Les dégâts ne dépendent que des pandas (arme, étoiles, skin) et de l'adresse du joueur : la même échelle pour toute la guilde, vérifiée par le serveur (migration 023)
+// Les dégâts ne dépendent que des pandas (arme, étoiles, skin) et de l'adresse du joueur : la même échelle pour toute la guilde, vérifiée par le serveur (migrations 023 et 025)
 const TITAN={time:30,tries:3,k:10,weak:1.5,sonne:2,sonneT:3.4,elan:10,rune:.028,poing:2.2,rayon:205,main:2.15,mainKo:1.9,tapS:5,tapK:.15,npc:.55};
-// Pièces d'armure : elles tombent quand la guilde atteint cette part de l'objectif, et chacune est un cadeau pour tous ses membres
-const TPIECES=[['gantg','Gantelet gauche',.1,{jade:15}],['epauled','Épaulière droite',.24,{jade:15,seal:2}],['gantd','Gantelet droit',.4,{jade:20}],['epauleg','Épaulière gauche',.58,{jade:20,seal:3}],['plastron','Plastron',.78,{jade:30}],['casque','Couronne',1,{jade:40,seal:5,box:1}]];
-const TPRIX={win:{jade:150,box:1},draw:{jade:110},lose:{jade:80},npcwin:{jade:100,box:1},npclose:{jade:60}};
-const piecesTombees=(pts,goal)=>TPIECES.filter(p=>pts>=p[2]*goal).length;
+// Niveaux : 60 000 points de vie, puis 10 % de plus par niveau (la même échelle que le serveur, migration 025)
+const TNIV={pv:60000,pas:1.1,bonus:.02,max:20},titanPV=l=>Math.round(TNIV.pv*TNIV.pas**(l-1));
+// Pièces d'armure : elles tombent quand il a perdu cette part de ses points de vie, et chacune est un cadeau pour toute la guilde
+const TPIECES=[['gantg','Gantelet gauche',.12,{jade:10}],['epauled','Épaulière droite',.26,{jade:10,seal:2}],['gantd','Gantelet droit',.42,{jade:15}],['epauleg','Épaulière gauche',.58,{jade:15,seal:3}],['plastron','Plastron',.75,{jade:20}],['casque','Couronne',.9,{jade:30,seal:5}]];
+const TPRIX={vaincu:{jade:100,box:1},jour:{jade:40}};
+// Ancienne chasse de 24 heures : ses derniers cadeaux restent dus jusqu'à fin janvier 2027
+const TVIEUX=[[.1,15,0,0],[.24,15,2,0],[.4,20,0,0],[.58,20,3,0],[.78,30,0,0],[1,40,5,1]],TVPRIX={win:{jade:150,box:1},draw:{jade:110},lose:{jade:80},npcwin:{jade:100,box:1},npclose:{jade:60}};
+const piecesTombees=(pts,pv)=>TPIECES.filter(p=>pts>=p[2]*pv).length;
+// Bonus de guilde : 2 % de récolte par niveau gagné, 40 % au plus
+const guildBonus=()=>Math.min(TNIV.max,Math.max(0,(S.guN||1)-1))*TNIV.bonus;
 // Une faiblesse par jour. Deux familles comptent ensemble quand l'une devient l'autre aux paliers plus élevés
 const TFAIBLE=[['jaderay'],['patate'],['sarbacane','fusee'],['baguettes'],['riz','dragon']];
 const faibleDuJour=()=>Math.floor(Date.now()/864e5)%5;
@@ -18,21 +24,23 @@ const titanHaut=(y,r)=>Math.max(y,G.ti&&G.ti.haut!==undefined?G.ti.haut+r:-9999)
 const titanTeam=()=>myTeam().reduce((a,f)=>a+duelPow(f.l),0);
 // Ce que la bande ferait en une seconde, sans toucher l'écran : sert d'étalon
 const titanDps=()=>S.eq.reduce((a,k,i)=>{if(!k)return a;const w=wpn(k),T=WTYPES[w.t];return a+hitDamage(true)*wMult(w.r)*T.k*RULES.baseRate*T.rate*wRate(w.r)*(1+starBonus(S.star[i]))*yyMult(w.t)*(w.t==='riz'?5:1)},0)*(1+critRate()*(critMult()-1));
-// o : guerre en cours (pts, goal, foe_pts, best, weak) ou rien pour l'essai
+// o : le Titan de la guilde (lv, hp, dealt, weak) ou rien pour l'essai
 function startTitan(o){
-  view(true);const ref=titanTeam()*TITAN.k,w=o||{trial:1,pts:0,goal:ref*2,foe_pts:Math.round(ref*1.25),best:0,weak:faibleDuJour(),used:0};
+  view(true);const ref=titanTeam()*TITAN.k,w=o||{trial:1,lv:0,dealt:0,hp:ref*6,weak:faibleDuJour(),used:0};
   Object.assign(G,{mode:'titan',trees:[],shots:[],throws:[],thief:null,timer:TITAN.time,clearT:0,over:null,atk:null,guest:null,cu:G.cam+MIDU,rad:2000,done:0,total:1,frenzy:0,gauge:0,steer:null,aim:null,aimT:0});
   G.pandas=G.pandas.filter(p=>p.i<4);
-  const p0=piecesTombees(w.pts,w.goal);
+  const p0=piecesTombees(w.dealt,w.hp);
   G.ti={w,ref,k:ref/(titanDps()*TITAN.time),dmg:0,elan:0,max:0,at:0,t:1.6,st:'pause',runes:[],poings:[],p0,p:p0,fall:[],stats:{rune:0,esquive:0,boule:0,pris:0},b:addTree(G.cu,20-TITANV,1e300,{boss:'titan',titan:true,r:60})};
   emit('titan',{});
 }
-const guildeEnDirect=()=>{const T=G.ti;return Math.round(T.w.pts+Math.max(0,T.dmg-T.w.best))};
+const guildeEnDirect=()=>{const T=G.ti;return Math.min(T.w.hp,Math.round(T.w.dealt+T.dmg))};
 const elanMult=()=>1+G.ti.elan/TITAN.elan;
 function elan(n){const T=G.ti;T.elan=clamp(T.elan+n,0,TITAN.elan);T.max=Math.max(T.max,T.elan)}
 function titanBlesse(d,crit,u,v){
-  const T=G.ti;d*=elanMult()*(G.atk&&G.atk.st==='sonne'?TITAN.sonne:1);T.dmg+=d;T.b.shake=1;emit('hit',{u:u===undefined?T.b.u:u,v:v===undefined?T.b.v:v,d,crit,boss:true,tr:T.b});
-  while(T.p<TPIECES.length&&guildeEnDirect()>=TPIECES[T.p][2]*T.w.goal){const k=TPIECES[T.p][0];T.p++;T.fall.push({k,at:G.time});emit('piece',{k,n:T.p})}
+  const T=G.ti;if(T.mort)return;d*=elanMult()*(G.atk&&G.atk.st==='sonne'?TITAN.sonne:1);T.dmg+=d;T.b.shake=1;emit('hit',{u:u===undefined?T.b.u:u,v:v===undefined?T.b.v:v,d,crit,boss:true,tr:T.b});
+  while(T.p<TPIECES.length&&guildeEnDirect()>=TPIECES[T.p][2]*T.w.hp){const k=TPIECES[T.p][0];T.p++;T.fall.push({k,at:G.time});emit('piece',{k,n:T.p})}
+  // Plus un point de vie : il s'effondre, et l'essai s'arrête là
+  if(!T.mort&&guildeEnDirect()>=T.w.hp){T.dmg=T.w.hp-T.w.dealt;T.mort=G.time;T.runes=[];T.poings=[];T.fini=1.9;G.atk=null;for(const p of G.pandas)p.ko=null;emit('titanMort',{})}
 }
 // Un coup réussi du joueur : une part fixe de l'étalon
 const titanCoup=(q,u,v)=>titanBlesse(G.ti.ref*q,true,u,v);
@@ -52,7 +60,7 @@ function mainNeuve(){
 // Un panda à cheval sur la ligne est sauvé : 30 pixels de marge pour le joueur
 const sousPoing=(p,x)=>p.moitie?(x.u-G.cu)*p.s>30:Math.hypot(x.u-p.u,(x.v-p.v)*1.25)<TITAN.rayon;
 function titanStep(dt){
-  const T=G.ti,a=G.atk;T.t-=dt;
+  const T=G.ti,a=G.atk;if(T.mort){if(T.fini>0&&(T.fini-=dt)<=0)titanEnd();return}T.t-=dt;
   for(const r of T.runes)r.t-=dt;T.runes=T.runes.filter(r=>r.t>0);
   for(const p of T.poings){
     p.t-=dt;if(p.t>0)continue;
@@ -86,6 +94,6 @@ function titanTap(u,v){
 }
 function titanEnd(tot){
   const T=G.ti;if(G.over)return;G.atk=null;for(const p of G.pandas)p.ko=null;G.steer=null;
-  G.over={kind:'titan',win:true,dmg:Math.round(T.dmg),w:T.w,p0:T.p0,p:T.p,pts:guildeEnDirect(),elan:T.max,stats:T.stats,stop:!!tot};emit('titanFin',{});
+  G.over={kind:'titan',win:true,dmg:Math.round(T.dmg),w:T.w,p0:T.p0,p:T.p,mort:!!T.mort,elan:T.max,stats:T.stats,stop:!!tot};emit('titanFin',{});
 }
 function endTitan(){G.ti=null;G.atk=null;G.pandas=[];G.shots=[];syncSquad()}

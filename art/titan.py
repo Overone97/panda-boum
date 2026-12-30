@@ -156,6 +156,11 @@ if __name__=='__main__':
     T=[n for n in CORPS if n!='cri']
     if q==['tout']:montre(T+list(PIECES),[]);prend('tt_tout',0,5.6,12.4,13.4,ground=False,**C);sys.exit()
     if q==['nu']:montre(['cri' if n=='tete' else n for n in T],[]);prend('tt_nu',0,5.6,12.4,13.4,ground=False,**C);sys.exit()
+    if q==['icones']:                                      # chaque pièce seule et entière : cadeaux et chute, sans l'ombre du corps
+        for n in PIECES:
+            avant_=set(bpy.data.objects);montre([n],[]);prend('tt_i'+n[1:],0,5.6,12.4,13.4,ground=False,**C)
+            for o in set(bpy.data.objects)-avant_:bpy.data.objects.remove(o)
+        sys.exit()
     for n in G:
         if q and n not in q:continue
         avant_=set(bpy.data.objects);c=n[-1];sous={'p_casque':['tete'],'p_plastron':['torse'],'p_epaule'+c:['bras'+c],'p_gant'+c:['avant'+c]}.get(n,[])
