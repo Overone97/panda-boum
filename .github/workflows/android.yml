@@ -1,6 +1,7 @@
 # Construit l'appli Android d'essai, installable sur un vrai téléphone, et la lance sur un Android simulé.
 name: Appli Android (essai)
 on:
+  workflow_dispatch:
   push:
     branches: [pate]
     paths: ['appli/android/**', '.github/workflows/android.yml']

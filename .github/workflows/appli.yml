@@ -1,6 +1,7 @@
 # Construit l'appli iPhone d'essai, sans compte Apple ni signature, et la lance sur un iPhone simulé.
 name: Appli iPhone (essai)
 on:
+  workflow_dispatch:
   push:
     branches: [pate]
     paths: ['appli/ios/**', '.github/workflows/appli.yml']
