@@ -265,3 +265,4 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .duo{display:grid;grid-template-columns:1fr auto;gap:calc(4*var(--k)) calc(12*var(--k));align-items:center;font-size:calc(22*var(--k))}.duo>span:first-child,.duo .pb,.duo small{grid-column:1}.duo .btn,.duo .ok{grid-column:2;grid-row:1/4;font-weight:400}.duo .ok{color:#2f8a3a}
 .mskin svg:first-child,.mbtn svg:first-child{flex:none}.mbtn{font:inherit;color:inherit;border:0;width:100%;text-align:left;cursor:pointer;position:relative}
 .mai~.stat .btn{margin-top:calc(10*var(--k))}
+.mcode{user-select:text;-webkit-user-select:text;font-size:1.25em;letter-spacing:.08em}

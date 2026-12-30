@@ -6,12 +6,20 @@ const spBits=n=>[0,1,2,3].filter(i=>n&1<<i),spDuo=r=>r.moi>=MAI.part&&r.lui>=MAI
 const spPret=()=>{const s=NET.sp;if(!s)return 0;const plein=s.n>=MAI.max;return (s.lien?s.l.reduce((n,d)=>n+(plein&&!d.paid?0:spBits(d.ready).length)+(d.paid&&d.lien&&spDuo(d)?1:0),0)+(s.m&&s.m.lien&&spDuo(s.m)?1:0):0)+(maitrePret()?1:0)};
 const maitrePret=()=>!S.skins.includes('maitre')&&((NET.sp?NET.sp.act:0)>=MAI.skin||(S.qjT||0)>=MAI.jours);
 async function loadSp(){if(!NET.sb||!myRow())return;try{NET.sp=await rpc('sponsor_json');if(UI.sheet==='parrain')drawSheet();hud(true)}catch(e){}}
+// iPhone : l'icône de l'écran d'accueil a sa propre mémoire, séparée de Safari. L'invitation n'y passe pas seule : on donne le code à taper.
+// Dans Messenger, Instagram ou Facebook, Google refuse la connexion et la mémoire est encore séparée : il faut ouvrir le vrai navigateur.
+const UAG=typeof navigator==='undefined'?'':navigator.userAgent,DANSAPP=/FBAN|FBAV|FB_IAB|Instagram|Messenger/.test(UAG),IPHWEB=!DANSAPP&&/iPhone|iPad|iPod/.test(UAG)&&navigator.standalone!==true;
+const maNote=c=>DANSAPP?`<div class="stat">Ouvre d'abord cette page dans ton vrai navigateur, avec le menu de l'écran. Ici, ta partie pourrait se perdre. Le code de ton maître est <b class="mcode">${c}</b></div>`
+ :IPHWEB?`<div class="stat">Tu veux l'icône du jeu ? Installe-la avant d'accepter : Partager, puis « Sur l'écran d'accueil ». Ouvre le jeu par l'icône, touche la roue des réglages, puis « J'ai un maître », et tape <b class="mcode">${c}</b></div>`:'';
+const peutMaitre=()=>S.max<15&&!S.rebirths&&!(NET.sp&&NET.sp.m)&&NET.state!=='absent';
+const maBtn=()=>peutMaitre()?'<div style="text-align:center;margin:calc(12*var(--k)) 0"><button class="btn" data-a="macode">J\'ai un maître</button></div>':'';
 // Le lien d'un maître attend que le joueur ait choisi un nom
 async function sponPending(){
   const c=box.get('maitre');if(c&&myRow()){
-    box.set('maitre',null);const r=await rpc('sponsor',{p_code:c}).catch(()=>'');
+    box.set('maitre',null);const r=await rpc('sponsor',{p_code:c}).catch(()=>'');if(r)box.set('mafait',c);else{box.set('maitre',c);toast('Connexion impossible, réessaie plus tard')}
     if(r==='ok'){NET.board=await rpc('board');await appliquer(await inbox(),true);sfx('win');modal(`${pandaPic('maitre',46)}<h2>Te voilà disciple !</h2><div class="big">${icon('jade')}+${MAI.bienvenue}</div><p>Ton maître est aussi ton ami. Son panda peut t'aider 30 minutes par jour pendant 7 jours.</p>`,[['Voir','g',()=>openSheetSafe('parrain')],['Jouer','']])}
     else if(r==='ancien'||r==='plein'){NET.board=await rpc('board');toast('Vous êtes maintenant amis')}
+    else if(r==='inconnu'||r==='soi'||r==='deja'){sfx('no');toast({inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Tu as déjà un maître'}[r])}
   }
   await loadSp();const n=spPret();if(n>(box.get('spvu')||0)&&!UI.sheet&&G.mode==='stage')modal(`${pandaPic('maitre',40)}<h2>Un cadeau de parrainage !</h2><p>Tes progrès ou ceux d'un disciple ont payé.</p>`,[['Voir','g',()=>openSheetSafe('parrain')],['Plus tard','']],800);box.set('spvu',n);
 }
@@ -19,11 +27,11 @@ const spDuoHtml=r=>`<div class="duo"><span>Quête à deux : ${MAI.duo} boss cett
 Object.assign(SHEETS,{parrain(){
   const s=NET.sp,me=myRow(),t=`<div class="hero mai">${pandaPic('maitre',44)}<div><b>Invite un ami, deviens son maître</b><span>Plus il progresse, plus tu gagnes.</span></div></div>`;
   if(NET.state==='absent')return ['Maître et Disciple',`<div class="body">${t}<p>Le parrainage marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];
-  if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un nom : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div></div>`];
+  if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un nom : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div>${maBtn()}</div>`];
   if(!s)return ['Maître et Disciple',`<div class="body">${t}<p>Connexion…</p></div>`];
   const lien=s.lien?'':'<div class="stat">Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.<br><button class="btn" data-a="spreg">Ouvrir les réglages</button></div>';
   const own=S.skins.includes('maitre'),q=S.qjT||0;
-  return ['Maître et Disciple',`<div class="body">${t}<div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn g play" data-a="spinvite">Inviter un disciple</button></div>${lien}
+  return ['Maître et Disciple',`<div class="body">${t}<div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn g play" data-a="spinvite">Inviter un disciple</button></div>${s.m?'':maBtn()}${lien}
    ${s.m?`<h3>Ton maître</h3><div class="row mdis"><b data-t="${encodeURIComponent(s.m.name)}"></b>${spDuoHtml(s.m)}</div>`:''}
    <h3>Tes disciples : ${s.n} sur ${MAI.max} récompensés</h3>
    ${s.l.length?s.l.map(d=>{const pl=s.n>=MAI.max&&!d.paid;return `<div class="row mdis ${pl?'off':''}"><b data-t="${encodeURIComponent(d.name)}"></b><small>Étape ${stageName(d.stage)} · jours joués : ${Math.min(7,d.days)} sur 7</small>${d.lien?'':'<small class="att">Compte Google ou Discord pas encore relié</small>'}
@@ -33,9 +41,12 @@ Object.assign(SHEETS,{parrain(){
 }});
 Object.assign(ACT,{
  parrain(){sfx('ui');UI.sheet='parrain';UI.view='inv';drawSheet();$('#sheet .body').scrollTop=0;loadSp();deja('parrain')},
+ macode(){sfx('ui');modal(`${pandaPic('maitre',34)}<h2>Le code de ton maître</h2>${field('mcod','','6 caractères',6)}<p>Il est dans le message d'invitation.</p>`,[['Valider','g',()=>{
+  const c=$('#mcod').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(c)){sfx('no');toast('Ce code n\'existe pas');return}
+  box.set('maitre',c);closeSheet();if(myRow())sponPending();else joinModal()}],['Fermer','']])},
  spreg(){openSheet('reglages')},
  async spinvite(){
-  const url=pageUrl()+'?maitre='+myRow().code,text=tr('Deviens mon disciple sur Bamboo Brigade !');
+  const url=pageUrl()+'?maitre='+myRow().code,text=tr('Deviens mon disciple sur Bamboo Brigade !')+' '+tr('Mon code de maître :')+' '+myRow().code;
   try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')modal(`<h2>Ton lien</h2><p style="user-select:text;-webkit-user-select:text;word-break:break-all">${url}</p>`,[['Fermer','']])}},
  async sptake(v){
   if(NET.spB)return;const [c,i]=v.split(','),s=NET.sp,d=s&&(s.l.find(x=>x.code===c)||s.m&&s.m.code===c&&s.m);if(!d)return;
@@ -46,7 +57,10 @@ Object.assign(ACT,{
  spskin(){if(!maitrePret()){sfx('no');toast(`Il faut ${MAI.skin} disciples au monde 6, ou ${MAI.jours} jours de quêtes`);return}
   S.skins.push('maitre');save();autoPush();sfx('win');R.flash=.5;drawSheet();modal(`<h2>${SKIN.maitre.n} rejoint la bande !</h2>${pandaPic('maitre',52)}<div class="big">${icon('puissance')}${pct(SKIN.maitre.b)}</div>`,[['Génial !','g']])}
 });
-Object.assign(EN,{'Maître et Disciple':'Master and Disciple','Maître':'Master','Invite un ami, deviens son maître':'Invite a friend, become their master','Plus il progresse, plus tu gagnes.':'The further they go, the more you earn.',
+Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'I have a master','Un ami t\'a invité ? Tape son code':'Invited by a friend? Enter their code','Le code de ton maître':'Your master\'s code','Il est dans le message d\'invitation.':'It is in the invitation message.','Tu as déjà un maître':'You already have a master',
+ 'Ouvre d\'abord cette page dans ton vrai navigateur, avec le menu de l\'écran. Ici, ta partie pourrait se perdre. Le code de ton maître est':'First open this page in your real browser, using the on-screen menu. Here, your game could be lost. Your master\'s code is',
+ 'Tu veux l\'icône du jeu ? Installe-la avant d\'accepter : Partager, puis « Sur l\'écran d\'accueil ». Ouvre le jeu par l\'icône, touche la roue des réglages, puis « J\'ai un maître », et tape':'Want the game icon? Install it before accepting: Share, then "Add to Home Screen". Open the game from the icon, tap the settings wheel, then "I have a master", and enter',
+ 'Maître et Disciple':'Master and Disciple','Maître':'Master','Invite un ami, deviens son maître':'Invite a friend, become their master','Plus il progresse, plus tu gagnes.':'The further they go, the more you earn.',
  'Le parrainage marche sur la page web du jeu, pas dans cet aperçu.':'Invitations work on the game\'s web page, not in this preview.','Choisis d\'abord un nom : ton ami saura qui l\'invite.':'Pick a name first, so your friend knows who is inviting.','Choisir un nom':'Pick a name',
  'Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.':'To receive gifts, link your Google or Discord account in the settings.','Ouvrir les réglages':'Open settings','Inviter un disciple':'Invite a disciple','Ton maître':'Your master',
  'Tes disciples : # sur # récompensés':'Your disciples: # of # rewarded','Étape # · jours joués : # sur #':'Stage # · days played: # of #','Compte Google ou Discord pas encore relié':'Google or Discord account not linked yet',

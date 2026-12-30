@@ -28,7 +28,7 @@ async function startNet(){
   // Lien d'invitation : le code attend que le joueur ait choisi un nom
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
-  const ma=(q.get('maitre')||'').toUpperCase();if(/^[A-Z2-9]{6}$/.test(ma)){box.set('maitre',ma);q.delete('maitre');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
+  const ma=(q.get('maitre')||'').toUpperCase();if(/^[A-Z2-9]{6}$/.test(ma)&&box.get('mafait')!==ma){box.set('maitre',ma);if(!DANSAPP)q.delete('maitre');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   const back=/[#&?](access_token|error_code|error)=/.test(location.href),err=/error_code=(\w+)/.exec(location.href);
   const gu=(q.get('guilde')||'').toUpperCase();if(/^G[A-Z2-9]{5}$/.test(gu)){box.set('guilde',gu);q.delete('guilde');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   NET.cfg=await netConfig();
@@ -43,7 +43,7 @@ async function startNet(){
     return modal(`<h2>Ce compte ${VIA[via]} a déjà sa partie</h2><p>Rien n'a changé : tu restes sur ta partie actuelle. Pour ouvrir l'autre, déconnecte-toi, puis connecte-toi avec ${VIA[via]}.</p>`,[['OK','g']])}
   if(err)toast(`La connexion ${VIA[via]} n'a pas abouti`);
   loadGuild();
-  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>`,[['Accepter','g',()=>joinModal()],['Plus tard','']]);
+  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',DANSAPP||IPHWEB?34:46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>${maNote(box.get('maitre'))}`,[['Accepter','g',()=>joinModal()],['Plus tard','']]);
   else if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
   else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la chasse au Titan avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
 }
