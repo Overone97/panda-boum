@@ -41,7 +41,7 @@ Adopte de petits compagnons : trois peuvent te suivre et t'aider.|Adopt little p
 La Pagode|The Pagoda
 Grimpe le plus haut possible. Des armes uniques t'attendent en chemin.|Climb as high as you can. Unique weapons await on the way.
 Les amis et la guilde|Friends and guild
-Ajoute tes amis, emprunte leur panda et rejoins une guilde.|Add your friends, borrow their panda and join a guild.
+Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.|Pick your nickname, add your friends, borrow their panda and join a guild.
 Le passe|The pass
 Tout ce que tu fais le remplit. Chaque niveau donne une récompense.|Everything you do fills it. Each level gives a reward.
 La renaissance|Rebirth
@@ -138,7 +138,10 @@ Invocation|Summon
 Il faut deux armes du même palier|You need two weapons of the same tier
 Glisse une arme du sac ici|Drag a weapon from the bag here
 Neuf : |New: 
-Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.|Drag a companion onto its twin to merge them, or to the top to equip it.
+Glisse-le où tu veux : en haut pour l'équiper, en bas pour le retirer, sur son jumeau pour fusionner.|Drag it anywhere: up to equip, down to remove, onto its twin to merge.
+Où veux-tu le mettre ?|Where do you want it?
+Place #|Slot #
+Récolte # · Marche #|Harvest # · Walk #
 Recettes|Recipes
 Retirer|Remove
 Retour à la cuisine|Back to the kitchen

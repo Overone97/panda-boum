@@ -1,0 +1,15 @@
+// Compagnons : glisser, échanger, retirer au doigt. Usage, depuis le dépôt : node tools/copains.mjs plus
+import {createRequire} from 'node:module';const {chromium}=createRequire('/')('playwright');const b=await chromium.launch();
+const c=await b.newContext({viewport:{width:440,height:956},hasTouch:true,isMobile:true,locale:'fr-BE'}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(`file://${process.cwd()}/dist/index.html?test=1`);await p.waitForSelector('#boot',{state:'detached',timeout:30000});
+await p.evaluate(()=>{const S=T.S;S.max=S.s=42;S.farm=true;S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;S.pets={5:1,7:1,3:1,2:2,1:1};S.petEq=[5,7,3];document.querySelector('#modal').classList.remove('on');T.openSheet('amis')});await p.waitForTimeout(500);
+const cdp=await c.newCDPSession(p);const mid=async s=>{const r=await p.locator(s).first().boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2}};
+const drag=async(a,z)=>{const A=await mid(a),Z=await mid(z);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[A]});for(let i=1;i<9;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:A.x+(Z.x-A.x)*i/8,y:A.y+(Z.y-A.y)*i/8}]});await p.waitForTimeout(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(250);return JSON.stringify(await p.evaluate(()=>[T.S.petEq,T.S.petBag.slice(0,8)]))};
+const cell=n=>`.cell[data-c="${n}"]`,slot=n=>`#sheet [data-slot="${n}"]`;
+console.log('0→1',await drag(slot(0),slot(1)));console.log('retirer 2→case 6',await drag(slot(2),cell(6)));console.log('0→2 vide',await drag(slot(0),slot(2)));
+console.log('haut→case occupée',await drag(slot(1),cell(0)));console.log('sac échange 0→1',await drag(cell(0),cell(1)));console.log('sac→vide',await drag(cell(1),slot(0)));
+await p.screenshot({path:'/tmp/pets.jpg',type:'jpeg'});if(process.argv[2]){await p.locator(slot(1)).tap();await p.waitForTimeout(300);await p.screenshot({path:'/tmp/pets2.jpg',type:'jpeg'});await p.locator('#modal button:has-text("Retirer")').click();console.log('bouton retirer',await p.evaluate(()=>JSON.stringify([T.S.petEq,T.S.petOut])));
+ await p.locator('.tile').first().tap();await p.waitForTimeout(300);await p.screenshot({path:'/tmp/pets3.jpg',type:'jpeg'});await p.locator('#modal button:has-text("Place 2")').click();console.log('bouton place 2',await p.evaluate(()=>JSON.stringify([T.S.petEq,T.S.petOut,T.S.petBag.slice(0,8)])));
+ console.log('fusion + vides gardés',await p.evaluate(()=>{const S=T.S;S.pets={2:2,5:1};S.petEq=[null,5,null];S.petOut=[0,2];T.mergePet(2);const a=[...S.petEq];S.petOut=[];T.fixPets();return JSON.stringify([a,S.petEq])}));
+ await p.evaluate(()=>{T.setLang('en');T.closeSheet();T.openSheet('amis')});await p.locator(slot(0)).tap();console.log('MISS',await p.evaluate(()=>{document.querySelector('#modal').classList.remove('on');return [...T.MISS]}));await p.locator('.tile').first().tap().catch(()=>{});console.log(await p.evaluate(()=>[...T.MISS]))}
+console.log(errs);await b.close();

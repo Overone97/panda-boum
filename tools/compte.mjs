@@ -6,11 +6,11 @@ sql(null,'truncate auth.users,panda_guilds cascade;');const R={};
 // 1. Alan rejoint le classement en invité
 const A=await phone(game(32,17,['classique','glouton','chef']));await wire(A);await A.goto(HOME+'?test=1');await ready(A);R.sansCompte=[await st(A),calls.length];
 await classement(A);await A.waitForTimeout(400);await A.screenshot({path:out+'/rang-vide.jpg',type:'jpeg'});
-await A.locator('[data-a=join]').click();await A.fill('#nom','A');await click(A,'Valider');await A.waitForTimeout(200);await A.fill('#nom','Alan <b>');await click(A,'Valider');await A.waitForTimeout(200);await A.fill('#nom','Alan');await click(A,'Valider');
+await A.waitForSelector('#nom');await A.fill('#nom','A');await click(A,'Valider');await A.waitForTimeout(200);await A.fill('#nom','Alan <b>');await click(A,'Valider');await A.waitForTimeout(200);await A.fill('#nom','Alan');await click(A,'Valider');
 await A.waitForFunction(()=>T.NET.board&&T.NET.board.length);R.alan=await st(A);const code=await A.evaluate(()=>T.NET.board[0].code);
 // 2. Une amie arrive par le lien d'invitation, toute nouvelle
 const B=await phone();await wire(B);await B.goto(HOME+'?test=1&ami='+code);await ready(B);R.lienNettoye=await B.evaluate(()=>location.search);await B.waitForSelector('#modal.on');await B.screenshot({path:out+'/invitation.jpg',type:'jpeg'});
-await click(B,'Rejoindre');await B.waitForTimeout(200);await B.fill('#nom','Zoé');await click(B,'Valider');await B.waitForFunction(()=>T.NET.board&&T.NET.board.length===2);R.zoe=await st(B);
+await click(B,'Accepter');await B.waitForTimeout(200);await B.fill('#nom','Zoé');await click(B,'Valider');await B.waitForFunction(()=>T.NET.board&&T.NET.board.length===2);R.zoe=await st(B);
 for(const [n,h,m,k,w] of [['Karim',23,41,'samourai','dragon_9'],['Lucie',9,14,'dj','riz_3']]){const u=mk(false);sql(u.id,`select panda_push(${lit({...game(m,h),eq:[k&&w],wear:[k],decoOn:{cadre:'or',titre:'empereur'}})},0);select panda_join('${n}');select panda_add('${code}');`)}
 await classement(A);await A.waitForFunction(()=>T.NET.board.length===4);await A.waitForTimeout(500);await A.screenshot({path:out+'/rang.jpg',type:'jpeg'});R.tableau=(await st(A)).rang;
 R.noms=await A.locator('#sheet [data-n]').allTextContents();

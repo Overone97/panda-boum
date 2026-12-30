@@ -26,7 +26,7 @@ function cadeauxTitan(){
   modal(`<h2>${f?(f[1]==='win'||f[1]==='npcwin'?'Ta guilde gagne la chasse !':f[1]==='draw'?'Égalité !':'La chasse est finie'):'Le Titan perd son armure !'}</h2>${f?`<p>${fmt(f[0].pts)} contre ${fmt(f[0].foe_pts)}</p>`:'<p>Ta guilde a brisé des pièces. Chaque membre reçoit un cadeau.</p>'}
    ${L.length?`<div class="tarm g">${L.slice(-6).map(i=>`<span>${pieceIco(TPIECES[i][0])}</span>`).join('')}</div>`:''}<div class="both huge">${cur('jade',sum.jade)}${sum.seal?cur('seal',sum.seal):''}${sum.box?`<span class="price">${icon('coffre')}${sum.box}</span>`:''}</div>`,[['Merci !','g',()=>sfx('jade')]]);
 }
-const GMSG={fiche:'Choisis d\'abord un nom',deja:'Tu as déjà une guilde',pris:'Ce nom est déjà pris',inconnu:'Ce code n\'existe pas',plein:'Cette guilde est complète',encours:'Une chasse est déjà en cours',
+const GMSG={fiche:'Choisis d\'abord un pseudo',deja:'Tu as déjà une guilde',pris:'Ce nom est déjà pris',inconnu:'Ce code n\'existe pas',plein:'Cette guilde est complète',encours:'Une chasse est déjà en cours',
  fini:'Cette chasse est finie',arrive:'Tu es arrivé pendant la chasse : tu frapperas à la prochaine',essais:'Tu as utilisé tes 3 essais',temps:'Cet essai a été interrompu trop longtemps',equipe:'Équipe au moins une arme',guilde:'Tu n\'es plus dans cette guilde'};
 async function guildDo(f,a,good){
   try{const r=await rpc(f,a);if(typeof r==='string'&&r!=='ok'){sfx('no');toast(GMSG[r])}else{sfx('win');if(good)toast(good)}await loadGuild();return r}
@@ -61,7 +61,7 @@ const trialBtn=()=>`<div style="text-align:center"><button class="btn" data-a="t
 function guildHtml(){
   const head='<div class="stat">Forme une guilde de 20 pandas au plus, et pars à la chasse au Titan contre une autre guilde.</div>'+titanPic(0);
   if(NET.state==='absent')return `${head}<p>Les guildes marchent sur la page web du jeu, pas dans cet aperçu. Tu peux déjà affronter le Titan ici.</p>${trialBtn()}${HOWTO}`;
-  if(!myRow())return `${head}${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div>${trialBtn()}${HOWTO}`;
+  if(!myRow())return `${head}${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>${trialBtn()}${HOWTO}`;
   if(!GU||GU.err)return `${head}<p>${GU?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>${trialBtn()}`;
   const g=GU.guild;
   if(!g)return `${head}<div style="text-align:center"><button class="btn g" data-a="gnew">Créer une guilde</button><button class="btn" data-a="gcode">Entrer un code</button></div>
@@ -140,7 +140,7 @@ Object.assign(ACT,{
 Object.assign(EN,{
  'Ton essai est bien arrivé':'Your try was received','Guilde':'Guild','Rapide':'Fast','Perçant':'Piercing','Explosif':'Explosive','Égalité !':'It\'s a draw!','Merci !':'Thanks!','Tu as déjà une guilde':'You already have a guild','Ce nom est déjà pris':'This name is taken','Cette guilde est complète':'This guild is full','Équipe au moins une arme':'Equip at least one weapon','Tu n\'es plus dans cette guilde':'You are no longer in this guild',
  'Ce nom n\'est pas possible':'This name isn\'t allowed','Vieux Bambou':'Old Bamboo','Ta guilde':'Your guild','contre':'vs','Attaquer':'Attack','# sur #':'# of #','# sur':'# of','Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide : # de dégâts en plus.':'Fast beats Explosive, Explosive beats Piercing, Piercing beats Fast: # more damage.',
- 'Choisir un nom':'Pick a name','Créer une guilde':'Create a guild','Guildes ouvertes':'Open guilds','Force #':'Strength #','Trophées':'Trophies','Victoires':'Wins','Régler':'Settings','Membres':'Members','Chef':'Leader','Code de la guilde':'Guild code','Quitter la guilde':'Leave guild',
+ 'Créer une guilde':'Create a guild','Guildes ouvertes':'Open guilds','Force #':'Strength #','Trophées':'Trophies','Victoires':'Wins','Régler':'Settings','Membres':'Members','Chef':'Leader','Code de la guilde':'Guild code','Quitter la guilde':'Leave guild',
  'Avantage':'Strong','Faible':'Weak','Égal':'Even','À l\'attaque !':'Attack!','Touche l\'écran pour accélérer':'Tap the screen to speed up','Touche deux pandas pour les échanger.':'Tap two pandas to swap them.','Annuler':'Cancel',
  '# à # lettres':'# to # letters','Créer':'Create','Guilde créée !':'Guild created!','Bienvenue dans la guilde !':'Welcome to the guild!','Retirer ce membre ?':'Remove this member?','Il pourra rejoindre une autre guilde.':'They can join another guild.','Quitter la guilde ?':'Leave the guild?','Quitter':'Leave','Régler la guilde':'Guild settings','Tout le monde peut rejoindre la guilde.':'Anyone can join the guild.','Il faut le code pour rejoindre la guilde.':'A code is needed to join the guild.','Fermer aux inconnus':'Close to strangers','Ouvrir à tous':'Open to all','Terminé':'Done',
  'Signaler ce nom ?':'Report this name?','S\'il est insultant ou choquant, il sera caché après plusieurs signalements.':'If it is offensive, it will be hidden after several reports.','Signaler':'Report','Signaler ce nom':'Report this name','Merci, c\'est noté':'Thanks, noted','Rejoins ma guilde sur Bamboo Brigade !':'Join my guild on Bamboo Brigade!','Donne le code à tes amis':'Give the code to your friends','Une guilde t\'invite !':'A guild invited you!','Duel amical':'Friendly duel',

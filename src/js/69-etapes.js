@@ -11,7 +11,7 @@ const NEWS=[
  ['chasse',9,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
  ['mine',10,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
  ['raid',12,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
- ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
+ ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['boost',18,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
  ['fete',18,2,'#b-fete'],
  ['passe',21,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],

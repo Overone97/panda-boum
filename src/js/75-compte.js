@@ -12,7 +12,7 @@ async function askDiscord(){
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
 const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
-const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages')drawSheet();hud(true)};
+const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages'||UI.sheet==='parrain')drawSheet();hud(true)};
 
 async function netConfig(){
   const q=new URLSearchParams(location.search);
@@ -43,9 +43,9 @@ async function startNet(){
     return modal(`<h2>Ce compte ${VIA[via]} a déjà sa partie</h2><p>Rien n'a changé : tu restes sur ta partie actuelle. Pour ouvrir l'autre, déconnecte-toi, puis connecte-toi avec ${VIA[via]}.</p>`,[['OK','g']])}
   if(err)toast(`La connexion ${VIA[via]} n'a pas abouti`);
   loadGuild();
-  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',DANSAPP||IPHWEB?34:46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>${maNote(box.get('maitre'))}`,[['Accepter','g',()=>joinModal()],['Plus tard','']]);
-  else if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
-  else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la chasse au Titan avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
+  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',DANSAPP||IPHWEB?34:46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>${maNote(box.get('maitre'))}`,[['Accepter','g',()=>myRow()?accepte():joinModal()],['Plus tard','']]);
+  else if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Deviens son ami : vous vous prêtez vos pandas et vous comparez vos progrès.</p>`,[['Accepter','g',()=>myRow()?accepte():joinModal()],['Plus tard','']]);
+  else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la chasse au Titan avec elle.</p>`,[['Rejoindre','g',()=>myRow()?accepte():joinModal()],['Plus tard','']]);
 }
 async function openClient(){
   await loadLib();
@@ -122,20 +122,31 @@ async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NE
 async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
 async function joinPending(){const c=box.get('guilde');if(!c||!myRow())return;box.set('guilde',null);await guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')}
 async function addFriend(c){
-  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
+  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un pseudo'}[r]);NET.board=await rpc('board')}
   catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
 }
 const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" value="${v}">`;
+const accepte=async()=>{await addPending();await joinPending();await sponPending()};
 const okName=n=>n.length>1&&n.length<15&&!/[<>&"@/\\]/.test(n);
-function joinModal(){regles(joinForm)}
-function joinForm(){
-  const r=myRow();
-  modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Les autres joueurs verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
-    const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
-    if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
-    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();const sp=!!box.get('maitre');UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();if(sp){closeSheet();await sponPending()}else openSheet('rang')}catch(e){sfx('no');toast(/nom/.test(e&&e.message)?'Ce nom n\'est pas possible':'Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+// Le pseudo : une seule fenêtre, règles comprises. « nom » garde ce qui était tapé quand il est refusé
+const PSEUDOS={fr:[['Panda','Bambou','Jade','Dojo','Patate','Mochi'],['Turbo','Zen','Ninja','Dodu','Royal','Rapide','Malin','Furax']],en:[['Panda','Bamboo','Jade','Dojo','Potato','Mochi'],['Turbo','Zen','Ninja','Chubby','Royal','Speedy','Lucky','Epic']]};
+const pseudoHasard=()=>PSEUDOS[LANG].map(l=>l[Math.random()*l.length|0]).join('')+(10+Math.random()*90|0);
+const pseudoManque=()=>!!NET.cfg&&(NET.state==='off'||NET.state==='ok'&&!!NET.board&&!myRow());
+const pseudoHtml=()=>`<div class="hero podium">${icon('rang',160)}</div><p>Pour jouer avec les autres, il te faut un pseudo : ton nom dans le classement, avec tes amis et dans ta guilde.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>`;
+function joinModal(nom){
+  const r=myRow(),neuf=box.get('regles')!==REGLES,inv=!r&&(box.get('maitre')||box.get('ami')||box.get('guilde'));
+  modal(`${r?'':pandaPic('classique',30)}<h2>${r?'Changer de pseudo':'Choisis ton pseudo'}</h2>${inv?'<p>Encore une étape pour accepter l\'invitation.</p>':''}${field('nom','','2 à 14 lettres',14)}<button class="btn" id="hasard" type="button">Au hasard</button><p>C'est le nom que les autres joueurs verront. Tu pourras le changer. N'écris pas ton vrai nom complet.</p>
+   ${neuf?'<div class="stat regl">En validant, tu acceptes les règles : pas d\'insulte, de haine, de contenu sexuel, de menace ni d\'arnaque, et aucune information personnelle.<br><a class="lien" href="regles.html" target="_blank" rel="noopener">Lire toutes les règles</a></div>':''}`,[['Valider','g',async()=>{
+    const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal(n);return}
+    box.set('regles',REGLES);if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
+    // Un compte déjà connu a peut-être retrouvé son pseudo pendant la connexion : celui qui vient d'être tapé le remplace
+    try{
+      await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');toast('Pseudo enregistré !');if(r)return redrawNet();
+      await addPending();const sp=!!box.get('maitre'),ici=!box.get('guilde')&&(UI.sheet==='reglages'||UI.sheet==='parrain');UI.ftab=box.get('guilde')?2:UI.ftab;await joinPending();
+      if(sp)closeSheet();else if(!ici)openSheet('rang');await sponPending();
+    }catch(e){sfx('no');const pris=/nom/.test(e&&e.message);toast(pris?'Ce pseudo n\'est pas possible':'Connexion impossible, réessaie plus tard');if(pris)joinModal(n)}redrawNet()}],[r?'Fermer':'Plus tard','']]);
   // Posé à part : un nom de joueur n'est jamais lu comme du code
-  if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
+  const e=$('#nom');if(e){e.value=nom||(r?r.name:'');e.style.textTransform='none';on($('#hasard'),()=>{sfx('ui');e.value=pseudoHasard()})}
 }
 const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
 const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
@@ -146,18 +157,18 @@ const boardRows=()=>[...(NET.board||[])].sort((a,b)=>UI.by?b.wave-a.wave||b.stag
 function boardHtml(){
   const l=boardRows(),me=myRow(),head=byText();
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
-  if(!me)return `${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`;
+  if(!me)return head+pseudoHtml();
   const n=l.length>2?3:0;
   return `${byTabs()}${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
-   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de nom</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
+   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de pseudo</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
 }
 function leaderHtml(){
   const n=leadSlot(),me=myRow(),l=mates();
   const list=NET.state==='absent'?'<p>Les amis marchent sur la page web du jeu, pas dans cet aperçu.</p>'
-   :!me?`<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`
+   :!me?pseudoHtml()
    :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
     ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
     ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
@@ -210,6 +221,8 @@ Object.assign(EN,{
  'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.':'Your game is saved online with a guest account. Link an account so you never lose it.','Se déconnecter':'Sign out','Changer de compte':'Switch account','Changer de compte ?':'Switch account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.':'Your game, name and friends move to the new account and leave the old one.','Supprimer mes données en ligne':'Delete my online data',
  'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
- 'Ton nom de panda':'Your panda name','Les autres joueurs verront ce nom. N\'écris pas ton vrai nom complet.':'Other players will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
+ 'Choisis ton pseudo':'Pick your nickname','Changer de pseudo':'Change nickname','Choisir mon pseudo':'Pick my nickname','Au hasard':'Random','Pseudo enregistré !':'Nickname saved!','Ce pseudo n\'est pas possible':'This nickname isn\'t allowed','Encore une étape pour accepter l\'invitation.':'One more step to accept the invitation.',
+ 'C\'est le nom que les autres joueurs verront. Tu pourras le changer. N\'écris pas ton vrai nom complet.':'This is the name other players will see. You can change it later. Don\'t use your full real name.','Pour jouer avec les autres, il te faut un pseudo : ton nom dans le classement, avec tes amis et dans ta guilde.':'To play with others you need a nickname: your name on the leaderboard, with friends and in your guild.',
+ 'En validant, tu acceptes les règles : pas d\'insulte, de haine, de contenu sexuel, de menace ni d\'arnaque, et aucune information personnelle.':'By tapping OK you accept the rules: no insults, hate, sexual content, threats or scams, and no personal information.','Deviens son ami : vous vous prêtez vos pandas et vous comparez vos progrès.':'Become friends: lend each other pandas and compare your progress.','Ton pseudo':'Your nickname','Pas encore choisi':'Not chosen yet','Choisir':'Pick','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un pseudo':'Pick a nickname first',
  'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',
  'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. Rien n\'est effacé : l\'autre reste en copie dans les réglages.':'Your account and this device each have a game. Nothing is deleted: the other one stays in Settings as a backup.','Sur ton compte':'On your account','Sur cet appareil':'On this device','La plus avancée':'Furthest ahead','Dernière partie':'Last played','Dernière partie : #':'Last played: #','Ta partie est sauvée sur ton compte':'Your game is saved to your account','Partie en copie':'Backup game','Venue du compte':'From your account','Venue de cet appareil':'From this device','Reprendre cette partie':'Use this game','Reprendre cette partie ?':'Use this game?','Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.':'Your current game will take its place in the backup. You can switch back.','Reprendre':'Use it','Le jeu est ouvert ailleurs':'The game is open somewhere else','Pour ne rien perdre, une seule fenêtre joue à la fois.':'To keep your progress safe, only one window plays at a time.','Jouer ici':'Play here','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});

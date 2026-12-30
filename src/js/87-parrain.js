@@ -27,7 +27,7 @@ const spDuoHtml=r=>`<div class="duo"><span>Quête à deux : ${MAI.duo} boss cett
 Object.assign(SHEETS,{parrain(){
   const s=NET.sp,me=myRow(),t=`<div class="hero mai">${pandaPic('maitre',44)}<div><b>Invite un ami, deviens son maître</b><span>Plus il progresse, plus tu gagnes.</span></div></div>`;
   if(NET.state==='absent')return ['Maître et Disciple',`<div class="body">${t}<p>Le parrainage marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];
-  if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un nom : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div>${maBtn()}</div>`];
+  if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un pseudo : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>${maBtn()}</div>`];
   if(!s)return ['Maître et Disciple',`<div class="body">${t}<p>Connexion…</p></div>`];
   const lien=s.lien?'':'<div class="stat">Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.<br><button class="btn" data-a="spreg">Ouvrir les réglages</button></div>';
   const own=S.skins.includes('maitre'),q=S.qjT||0;
@@ -61,7 +61,7 @@ Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'
  'Ouvre d\'abord cette page dans ton vrai navigateur, avec le menu de l\'écran. Ici, ta partie pourrait se perdre. Le code de ton maître est':'First open this page in your real browser, using the on-screen menu. Here, your game could be lost. Your master\'s code is',
  'Tu veux l\'icône du jeu ? Installe-la avant d\'accepter : Partager, puis « Sur l\'écran d\'accueil ». Ouvre le jeu par l\'icône, touche la roue des réglages, puis « J\'ai un maître », et tape':'Want the game icon? Install it before accepting: Share, then "Add to Home Screen". Open the game from the icon, tap the settings wheel, then "I have a master", and enter',
  'Maître et Disciple':'Master and Disciple','Maître':'Master','Invite un ami, deviens son maître':'Invite a friend, become their master','Plus il progresse, plus tu gagnes.':'The further they go, the more you earn.',
- 'Le parrainage marche sur la page web du jeu, pas dans cet aperçu.':'Invitations work on the game\'s web page, not in this preview.','Choisis d\'abord un nom : ton ami saura qui l\'invite.':'Pick a name first, so your friend knows who is inviting.','Choisir un nom':'Pick a name',
+ 'Le parrainage marche sur la page web du jeu, pas dans cet aperçu.':'Invitations work on the game\'s web page, not in this preview.','Choisis d\'abord un pseudo : ton ami saura qui l\'invite.':'Pick a nickname first, so your friend knows who is inviting.',
  'Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.':'To receive gifts, link your Google or Discord account in the settings.','Ouvrir les réglages':'Open settings','Inviter un disciple':'Invite a disciple','Ton maître':'Your master',
  'Tes disciples : # sur # récompensés':'Your disciples: # of # rewarded','Étape # · jours joués : # sur #':'Stage # · days played: # of #','Compte Google ou Discord pas encore relié':'Google or Discord account not linked yet',
  'Monde #':'World #','Première renaissance':'First rebirth','# jours joués':'# days played','Quête à deux : # boss cette semaine':'Duo quest: # bosses this week','Toi : # · en face : # · # chacun au moins':'You: # · partner: # · at least # each',

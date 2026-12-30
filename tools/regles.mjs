@@ -11,12 +11,12 @@ try{sql(null,'set role anon;select panda_account_end()');R.anonyme='PASSE'}catch
 // Jeu : règles demandées une seule fois, avant le nom
 N.regles=false;const L=await phone(game(12,3));await wire(L);await L.goto(HOME+'?test=1');await ready(L);
 const h2=()=>L.locator('#modal h2').innerText(),btn=t=>L.locator('#modal .btn',{hasText:t}).click();
-await L.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.ACT.join()});await L.waitForTimeout(300);R.regles=await h2();await L.screenshot({path:out+'/regles.jpg',type:'jpeg'});
-await btn('Non merci');R.refus=await L.evaluate(()=>document.querySelector('#modal').classList.contains('on'));
-await L.evaluate(()=>T.ACT.join());await btn("J'accepte");R.nom=await h2();await L.fill('#nom','Lou');await btn('Valider');await L.waitForTimeout(1500);
-await L.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.ACT.join()});R.uneFois=await h2();
+await L.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.ACT.join()});await L.waitForTimeout(300);R.regles=[await h2(),await L.locator('#modal .regl').count()===1];await L.screenshot({path:out+'/regles.jpg',type:'jpeg'});
+await btn('Plus tard');R.refus=await L.evaluate(()=>document.querySelector('#modal').classList.contains('on'));
+await L.evaluate(()=>T.ACT.join());await L.fill('#nom','Lou');await btn('Valider');await L.waitForTimeout(1500);
+await L.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.ACT.join()});R.uneFois=[await h2(),await L.locator('#modal .regl').count()===0];await btn('Fermer');await L.evaluate(()=>T.openSheet('reglages'));await L.locator('#sheet [data-a=join]').scrollIntoViewIfNeeded();await L.screenshot({path:out+'/pseudo-reglages.jpg',type:'jpeg'});await L.locator('#sheet [data-a=join]').click();await L.fill('#nom','Loulou');await btn('Valider');await L.waitForTimeout(1200);R.change=[await L.locator('#toast').innerText(),(await L.locator('#sheet').innerText()).includes('Loulou'),await L.evaluate(()=>T.UI.sheet)];await L.evaluate(()=>T.ACT.join());
 await L.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.openSheet('reglages')});await L.waitForTimeout(400);await L.locator('[data-a=forget]').scrollIntoViewIfNeeded();await L.screenshot({path:out+'/reglages.jpg',type:'jpeg'});
-await L.locator('[data-a=forget]').click();await L.waitForTimeout(300);await L.screenshot({path:out+'/suppr.jpg',type:'jpeg'});await btn('Supprimer');await L.waitForTimeout(1200);R.toast=await L.locator('#toast').innerText();R.lou=sql(null,`select count(*) from panda_players where name='Lou'`);
+await L.locator('[data-a=forget]').click();await L.waitForTimeout(300);await L.screenshot({path:out+'/suppr.jpg',type:'jpeg'});await btn('Supprimer');await L.waitForTimeout(1200);R.toast=await L.locator('#toast').innerText();R.lou=sql(null,`select count(*) from panda_players where name like 'Lou%'`);
 R.mode=await L.locator('[data-a=dieu]').count();
 R.manque=await L.evaluate(()=>{T.setLang('en');T.box.set('regles',null);T.openSheet('reglages');T.ACT.join();document.querySelector('#modal').classList.remove('on');T.ACT.forget();document.querySelector('#modal').classList.remove('on');return [...T.MISS]});
 // Liens des pages

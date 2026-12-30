@@ -137,7 +137,7 @@ function groups(){$('#b-guide').style.display=gOn()?'':'none';for(const g of ['c
 function openSheet(k){
   if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -188,8 +188,8 @@ const SHEETS={
   <div id="kitchen"><div class="cook">${pandaPic('chef',100)}</div><b class="o">${S.fish.length}/${PANS}</b><div class="pans">${Array.from({length:PANS},(_,i)=>{const r=S.fish[i];return `<div class="pan">${STEAMER}${r===undefined?'':`<div class="dish" data-i="${i}" data-r="${r}">${dishPic(r,100)}</div><i class="tier">${r+1}</i>`}</div>`}).join('')}</div></div></div>
   <div class="hint">Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.</div>
   <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<prixPlat()?'no':''}" data-a="dish" data-v="1">${sansHasard()?DISH[1]:'Épique'} ${cur('jade',prixPlat())}</button><button class="btn" data-a="view" data-v="col">Recettes</button></div>`]},
- amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" data-k="r${r}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
-  <div class="hint">Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</div>
+ amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" data-k="r${r}" data-a="petslot" data-v="${i}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
+  <div class="hint">Glisse-le où tu veux : en haut pour l'équiper, en bas pour le retirer, sur son jumeau pour fusionner.</div>
   <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
   <div class="hint">${sansHasard()?'Avec l\'ambre : ':''}${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
   <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<prixPet()?'no':'g'}" data-a="pet" data-v="jade">${sansHasard()?PETS[0]:'Invoquer'} ${cur('jade',prixPet())}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
@@ -258,7 +258,7 @@ const SHEETS={
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
   ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a><a class="lien" href="regles.html" target="_blank" rel="noopener">Règles du jeu en ligne</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div>${!SORTIE&&!BOU.on&&(NET.adm||/[?&]boutique=1/.test(location.search))?'<div class="row" style="text-align:left"><div><b>Essai de la boutique</b>Prix et pubs pour de faux, sur une copie de ta partie</div><button class="btn g" data-a="essaibou">Essayer</button></div>':''}${SORTIE?'':`<button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button>`}</div>`]}
+  <h3>Compte et sauvegarde</h3>${NET.cfg?`<div class="row" style="text-align:left"><div><b>Ton pseudo</b>${myRow()?`<span data-t="${encodeURIComponent(myRow().name)}"></span>`:'Pas encore choisi'}</div><button class="btn ${myRow()?'':'g'}" data-a="join">${myRow()?'Changer':'Choisir'}</button></div>`:''}${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a><a class="lien" href="regles.html" target="_blank" rel="noopener">Règles du jeu en ligne</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div>${!SORTIE&&!BOU.on&&(NET.adm||/[?&]boutique=1/.test(location.search))?'<div class="row" style="text-align:left"><div><b>Essai de la boutique</b>Prix et pubs pour de faux, sur une copie de ta partie</div><button class="btn g" data-a="essaibou">Essayer</button></div>':''}${SORTIE?'':`<button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button>`}</div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -383,12 +383,18 @@ function dragWeapons(){const B=()=>S.bag,H={
   slot(i,a){const k=B()[a],o=S.eq[i];
     // Même arme que celle équipée : fusion sur place ; sinon les deux échangent leur place
     if(o===k&&canMerge(k)){const n=merge(k);B()[a]=null;S.eq[i]=n;fixEquip();merged(n)}else{B()[a]=o;equip(i,k);sfx('buy')}}};dragCards(H)}
+// Sans glisser : toucher un compagnon propose de l'équiper à la place voulue, ou de le retirer
+function petModal(r,i){
+  const fin=()=>{syncPetBag();save();drawSheet();hud(true)},eq=i!==undefined;
+  modal(`${petPic(r,70)}<h2>${PETS[r]}</h2><div class="stat">Récolte ${pct(PMON[r])} · Marche ${pct(PMOVE(r))}</div>${eq?'':'<p>Où veux-tu le mettre ?</p>'}`,[...(eq?[['Retirer','r',()=>{unequipPet(i);sfx('ui');fin()}]]:[0,1,2].map(n=>[`Place ${n+1}`,S.petEq[n]===null?'g':'',()=>{equipPet(n,r);sfx('buy');fin()}])),['Fermer','']]);
+}
+ACT.petslot=i=>{const r=S.petEq[+i];if(r!==null){sfx('ui');petModal(r,+i)}};
 function dragPets(){const B=()=>S.petBag,R1=x=>+x.slice(1),up=r=>{const n=mergePet(r);if(n===null){sfx('no');return null}sfx('merge');toast(PETS[n]+' !');return 'r'+n};
-  const H={fit:(a,b)=>a===b,tap(x){toast(`${PETS[R1(x)]} : récolte ${pct(PMON[R1(x)])}`)},
-    drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}if(o!==k){sfx('no');return}const n=up(R1(k));if(n){B()[a]=null;B()[b]=n}},
-    swap(i,j){[S.petEq[i],S.petEq[j]]=[S.petEq[j],S.petEq[i]];sfx('buy')},
-    down(i,a){if(B()[a]!=null)H.slot(i,a);else sfx('no')},// un compagnon libre prend toujours la place vide
-    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n)B()[a]=null}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}};dragCards(H)}
+  const H={fit:(a,b)=>a===b,tap:x=>petModal(R1(x)),
+    drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}if(o!==k){B()[a]=o;B()[b]=k;sfx('ui');return}const n=up(R1(k));if(n){B()[a]=null;B()[b]=n}},
+    swap(i,j){swapPet(i,j);sfx('buy')},
+    down(i,a){if(B()[a]!=null)H.slot(i,a);else{const k='r'+S.petEq[i];unequipPet(i);syncPetBag();const c=B().lastIndexOf(k);if(c>=0&&c!==a)move(B(),c,a);sfx('ui')}},
+    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n){B()[a]=null;equipPet(i,R1(n))}}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}};dragCards(H)}
 // Cuisine : on glisse un plat d'un panier vapeur à l'autre ; les jumeaux s'éclairent pendant le geste
 function dragDishes(){
   const box=$('#kitchen'),all=[...box.querySelectorAll('.dish')];

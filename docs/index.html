@@ -434,7 +434,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .fam{display:flex;align-items:center;justify-content:center;gap:calc(12*var(--k));padding:calc(6*var(--k)) calc(20*var(--k));font-size:calc(26*var(--k))}.fam span{opacity:.75}.fam svg{width:calc(92*var(--k))!important;flex:none}.fam b{font-weight:400}.fml svg{flex:none;width:calc(96*var(--k))!important}.jd{grid-template-columns:1fr 1fr!important}.jd .card{background:#cdeedd}
 .tabs.cinq button{font-size:calc(22*var(--k));padding-left:0;padding-right:0}
 .tpic{position:relative;aspect-ratio:104/86;margin:0 auto calc(12*var(--k));border-radius:calc(26*var(--k));border:calc(3*var(--k)) solid var(--ed);overflow:hidden;background:#2b1f45 center 34%/118% url(pate/salle.webp?v=3d99a1)}
-</style><script>window.BUILD='84eaeda157'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='5572e2103d'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -470,7 +470,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.52.1';                                 // affichée en bas des réglages
+const VERSION='0.52.2';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -530,7 +530,7 @@ Adopte de petits compagnons : trois peuvent te suivre et t'aider.|Adopt little p
 La Pagode|The Pagoda
 Grimpe le plus haut possible. Des armes uniques t'attendent en chemin.|Climb as high as you can. Unique weapons await on the way.
 Les amis et la guilde|Friends and guild
-Ajoute tes amis, emprunte leur panda et rejoins une guilde.|Add your friends, borrow their panda and join a guild.
+Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.|Pick your nickname, add your friends, borrow their panda and join a guild.
 Le passe|The pass
 Tout ce que tu fais le remplit. Chaque niveau donne une récompense.|Everything you do fills it. Each level gives a reward.
 La renaissance|Rebirth
@@ -627,7 +627,10 @@ Invocation|Summon
 Il faut deux armes du même palier|You need two weapons of the same tier
 Glisse une arme du sac ici|Drag a weapon from the bag here
 Neuf : |New: 
-Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.|Drag a companion onto its twin to merge them, or to the top to equip it.
+Glisse-le où tu veux : en haut pour l'équiper, en bas pour le retirer, sur son jumeau pour fusionner.|Drag it anywhere: up to equip, down to remove, onto its twin to merge.
+Où veux-tu le mettre ?|Where do you want it?
+Place #|Slot #
+Récolte # · Marche #|Harvest # · Walk #
 Recettes|Recipes
 Retirer|Remove
 Retour à la cuisine|Back to the kitchen
@@ -1702,7 +1705,7 @@ let S;
 // S.fish garde son nom d'origine pour ne perdre aucune partie : ce sont les plats de la cuisine
 const fresh=()=>({v:1,gold:0,jade:0,seal:0,s:0,max:0,farm:false,lv:{p:1,v:1,r:1},skins:['classique'],wear:['classique','classique','classique','classique'],
  inv:{sarbacane_0:1},eq:['sarbacane_0',null,null,null],disc:{sarbacane_0:1},seeds:0,rb:{p:0,v:0,r:0},rebirths:0,raid:1,
- day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},nwT:999,warGot:0,titGot:{},titN:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
+ day:'',raidN:0,arena:1,arenaN:0,mineN:0,mine:0,fam:'',crateAt:0,last:Date.now(),gps:0,cut:0,taps:0,opt:{snd:true,mus:true,fx:true,eco:false},tuto:0,pass:{k:'',xp:0,f:[],p:[],pay:false},off:[0,0,0,0],bag:[],petBag:[],star:[0,0,0,0],luck:[0,0,0,0],week:'',weekN:0,weekC:[],dn:{},dc:[],giftN:0,giftDay:'',jadeBuy:0,amber:0,fish:[],fishDisc:{},fishAt:0,pets:{},petEq:[null,null,null],petOut:[],petDisc:{},hunt:1,huntN:0,boost:{p:0,v:0,r:0},autoUp:false,autoMerge:false,autoMergeOwned:false,castle:{t:0,p:0,b:0},huntW:0,bal:2,don:1,allyAt:0,allyS:1,allyOn:null,allyLeft:0,allyN:0,tu:{},pag:{k:'',n:0,h:0},pagMax:[0,0],yy:{yin:0,yang:0},perle:0,lead:0,guest:null,gT:{},nwT:999,warGot:0,titGot:{},titN:0,box:1,shard:0,deco:[],decoOn:{},fete:{k:'',p:0,g:[]},open:[],ev:[],superJ:'',ultra:0,qj:0,qjJ:'',g:{on:1,v:{},n:{},x:0},atkN:0,bou:{dort:[],conf:false,sem:'',jour:'',pub:[],parties:0,x4:0,autoT:0,force:false,x4p:false,autop:false}});
 function loadState(){
   const f=fresh(),d=store.load();
   S=d&&d.v===1?{...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:{...f.opt,...d.opt},boost:{...f.boost,...d.boost}}:f;
@@ -1907,13 +1910,16 @@ function mergeDish(i,j){
 
 
 const petFree=(r,skip=-1)=>(S.pets[r]||0)-S.petEq.filter((e,i)=>e===r&&i!==skip).length;
-function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
+// S.petOut : places vidées exprès par le joueur, elles restent vides jusqu'à ce qu'il y remette quelqu'un
+function fixPets(){for(let i=0;i<3;i++){if(S.petEq[i]!==null&&petFree(S.petEq[i],i)<=0)S.petEq[i]=null;if(S.petEq[i]===null&&!S.petOut.includes(i)){for(let r=PETS.length-1;r>=0;r--)if(petFree(r)>0){S.petEq[i]=r;break}}}}
 function drawPet(cur){
   const c=cur==='amber'?RULES.petAmber:prixPet();if(S[cur]<c)return null;S[cur]-=c;noteJade('copain');
   const r=cur==='jade'&&sansHasard()?0:draw3(PODDS,0,PETS.length-1),isNew=!S.petDisc[r];S.pets[r]=(S.pets[r]||0)+1;S.petDisc[r]=1;fixPets();return {r,isNew};
 }
 function mergePet(r){if((S.pets[r]||0)<2||r>=PETS.length-1)return null;S.pets[r]-=2;S.pets[r+1]=(S.pets[r+1]||0)+1;S.petDisc[r+1]=1;fixPets();return r+1}
-function equipPet(i,r){if(!(S.pets[r]>0))return false;if(petFree(r,i)<=0){const j=S.petEq.findIndex((e,n)=>n!==i&&e===r);S.petEq[j]=S.petEq[i]}S.petEq[i]=r;fixPets();return true}
+function equipPet(i,r){if(!(S.pets[r]>0))return false;if(petFree(r,i)<=0){const j=S.petEq.findIndex((e,n)=>n!==i&&e===r);S.petEq[j]=S.petEq[i]}S.petEq[i]=r;S.petOut=S.petOut.filter(x=>x!==i);fixPets();return true}
+function unequipPet(i){if(S.petEq[i]===null)return false;S.petEq[i]=null;if(!S.petOut.includes(i))S.petOut.push(i);return true}
+function swapPet(i,j){[S.petEq[i],S.petEq[j]]=[S.petEq[j],S.petEq[i]];S.petOut=S.petOut.map(x=>x===i?j:x===j?i:x)}
 // Amélioration automatique : achète toujours la moins chère
 function autoUpgrade(){let n=0;while(n<25){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break;n++}return n}
 
@@ -3748,7 +3754,7 @@ const NEWS=[
  ['chasse',9,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
  ['mine',10,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
  ['raid',12,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
- ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
+ ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['boost',18,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
  ['fete',18,2,'#b-fete'],
  ['passe',21,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
@@ -3925,7 +3931,7 @@ function groups(){$('#b-guide').style.display=gOn()?'':'none';for(const g of ['c
 function openSheet(k){
   if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks()}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -3976,8 +3982,8 @@ const SHEETS={
   <div id="kitchen"><div class="cook">${pandaPic('chef',100)}</div><b class="o">${S.fish.length}/${PANS}</b><div class="pans">${Array.from({length:PANS},(_,i)=>{const r=S.fish[i];return `<div class="pan">${STEAMER}${r===undefined?'':`<div class="dish" data-i="${i}" data-r="${r}">${dishPic(r,100)}</div><i class="tier">${r+1}</i>`}</div>`}).join('')}</div></div></div>
   <div class="hint">Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.</div>
   <div class="foot"><button class="btn g" id="ff" data-a="dish" data-v="0">${icon('cuisine')}<span></span></button><button class="btn v ${S.jade<prixPlat()?'no':''}" data-a="dish" data-v="1">${sansHasard()?DISH[1]:'Épique'} ${cur('jade',prixPlat())}</button><button class="btn" data-a="view" data-v="col">Recettes</button></div>`]},
- amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" data-k="r${r}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
-  <div class="hint">Glisse un compagnon sur son jumeau pour le fusionner, ou en haut pour l'équiper.</div>
+ amis(){const T=r=>RAR[r][1],l=syncPetBag();return ['Compagnons',`<div class="slots three">${S.petEq.map((r,i)=>r===null?`<div class="card slot empty" data-slot="${i}">Place libre</div>`:`<div class="card slot" data-slot="${i}" data-k="r${r}" data-a="petslot" data-v="${i}" style="background:${T(r)}"><i class="tier">${r+1}</i>${petPic(r,60)}<span>${PETS[r]}</span><em>Récolte ${pct(PMON[r])}</em><em>Marche ${pct(PMOVE(r))}</em></div>`).join('')}</div>
+  <div class="hint">Glisse-le où tu veux : en haut pour l'équiper, en bas pour le retirer, sur son jumeau pour fusionner.</div>
   <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
   <div class="hint">${sansHasard()?'Avec l\'ambre : ':''}${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
   <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<prixPet()?'no':'g'}" data-a="pet" data-v="jade">${sansHasard()?PETS[0]:'Invoquer'} ${cur('jade',prixPet())}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
@@ -4046,7 +4052,7 @@ const SHEETS={
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
   ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
   <h3>Ta partie</h3><div class="stat">Bambous coupés : ${fmt(S.cut)}<br>Étape la plus loin : ${stageName(S.max)}<br>Renaissances : ${S.rebirths}<br>Skins : ${S.skins.length} sur ${SKINS.length}</div>
-  <h3>Compte et sauvegarde</h3>${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a><a class="lien" href="regles.html" target="_blank" rel="noopener">Règles du jeu en ligne</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div>${!SORTIE&&!BOU.on&&(NET.adm||/[?&]boutique=1/.test(location.search))?'<div class="row" style="text-align:left"><div><b>Essai de la boutique</b>Prix et pubs pour de faux, sur une copie de ta partie</div><button class="btn g" data-a="essaibou">Essayer</button></div>':''}${SORTIE?'':`<button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button>`}</div>`]}
+  <h3>Compte et sauvegarde</h3>${NET.cfg?`<div class="row" style="text-align:left"><div><b>Ton pseudo</b>${myRow()?`<span data-t="${encodeURIComponent(myRow().name)}"></span>`:'Pas encore choisi'}</div><button class="btn ${myRow()?'':'g'}" data-a="join">${myRow()?'Changer':'Choisir'}</button></div>`:''}${accountHtml()}${copyHtml()}${NET.cfg?'<a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a><a class="lien" href="regles.html" target="_blank" rel="noopener">Règles du jeu en ligne</a>':''}<button class="btn r" data-a="wipe">Tout effacer</button><div class="stat">Version ${VERSION}<br><small>${mesures()}<br>${cadence()} · ${R.moteur==='gl'?1:2}${R.nf?`<br>Dessin, ${R.nf} : ${R.err}`:''}</small></div>${!SORTIE&&!BOU.on&&(NET.adm||/[?&]boutique=1/.test(location.search))?'<div class="row" style="text-align:left"><div><b>Essai de la boutique</b>Prix et pubs pour de faux, sur une copie de ta partie</div><button class="btn g" data-a="essaibou">Essayer</button></div>':''}${SORTIE?'':`<button data-a="dieu" aria-label="God mode" style="display:block;margin:0 auto;opacity:.35">${icon('boss',40)}</button>`}</div>`]}
 };
 // Ordre des missions : à prendre en tête, puis en cours, puis celles déjà prises tout en bas
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
@@ -4171,12 +4177,18 @@ function dragWeapons(){const B=()=>S.bag,H={
   slot(i,a){const k=B()[a],o=S.eq[i];
     // Même arme que celle équipée : fusion sur place ; sinon les deux échangent leur place
     if(o===k&&canMerge(k)){const n=merge(k);B()[a]=null;S.eq[i]=n;fixEquip();merged(n)}else{B()[a]=o;equip(i,k);sfx('buy')}}};dragCards(H)}
+// Sans glisser : toucher un compagnon propose de l'équiper à la place voulue, ou de le retirer
+function petModal(r,i){
+  const fin=()=>{syncPetBag();save();drawSheet();hud(true)},eq=i!==undefined;
+  modal(`${petPic(r,70)}<h2>${PETS[r]}</h2><div class="stat">Récolte ${pct(PMON[r])} · Marche ${pct(PMOVE(r))}</div>${eq?'':'<p>Où veux-tu le mettre ?</p>'}`,[...(eq?[['Retirer','r',()=>{unequipPet(i);sfx('ui');fin()}]]:[0,1,2].map(n=>[`Place ${n+1}`,S.petEq[n]===null?'g':'',()=>{equipPet(n,r);sfx('buy');fin()}])),['Fermer','']]);
+}
+ACT.petslot=i=>{const r=S.petEq[+i];if(r!==null){sfx('ui');petModal(r,+i)}};
 function dragPets(){const B=()=>S.petBag,R1=x=>+x.slice(1),up=r=>{const n=mergePet(r);if(n===null){sfx('no');return null}sfx('merge');toast(PETS[n]+' !');return 'r'+n};
-  const H={fit:(a,b)=>a===b,tap(x){toast(`${PETS[R1(x)]} : récolte ${pct(PMON[R1(x)])}`)},
-    drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}if(o!==k){sfx('no');return}const n=up(R1(k));if(n){B()[a]=null;B()[b]=n}},
-    swap(i,j){[S.petEq[i],S.petEq[j]]=[S.petEq[j],S.petEq[i]];sfx('buy')},
-    down(i,a){if(B()[a]!=null)H.slot(i,a);else sfx('no')},// un compagnon libre prend toujours la place vide
-    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n)B()[a]=null}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}};dragCards(H)}
+  const H={fit:(a,b)=>a===b,tap:x=>petModal(R1(x)),
+    drop(a,b){const k=B()[a],o=B()[b];if(o==null){move(B(),a,b);sfx('ui');return}if(o!==k){B()[a]=o;B()[b]=k;sfx('ui');return}const n=up(R1(k));if(n){B()[a]=null;B()[b]=n}},
+    swap(i,j){swapPet(i,j);sfx('buy')},
+    down(i,a){if(B()[a]!=null)H.slot(i,a);else{const k='r'+S.petEq[i];unequipPet(i);syncPetBag();const c=B().lastIndexOf(k);if(c>=0&&c!==a)move(B(),c,a);sfx('ui')}},
+    slot(i,a){const r=R1(B()[a]);if(S.petEq[i]===r){const n=up(r);if(n){B()[a]=null;equipPet(i,R1(n))}}else{B()[a]=S.petEq[i]===null?null:'r'+S.petEq[i];equipPet(i,r);sfx('buy')}}};dragCards(H)}
 // Cuisine : on glisse un plat d'un panier vapeur à l'autre ; les jumeaux s'éclairent pendant le geste
 function dragDishes(){
   const box=$('#kitchen'),all=[...box.querySelectorAll('.dish')];
@@ -4392,7 +4404,7 @@ async function askDiscord(){
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
 const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
-const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages')drawSheet();hud(true)};
+const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages'||UI.sheet==='parrain')drawSheet();hud(true)};
 
 async function netConfig(){
   const q=new URLSearchParams(location.search);
@@ -4423,9 +4435,9 @@ async function startNet(){
     return modal(`<h2>Ce compte ${VIA[via]} a déjà sa partie</h2><p>Rien n'a changé : tu restes sur ta partie actuelle. Pour ouvrir l'autre, déconnecte-toi, puis connecte-toi avec ${VIA[via]}.</p>`,[['OK','g']])}
   if(err)toast(`La connexion ${VIA[via]} n'a pas abouti`);
   loadGuild();
-  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',DANSAPP||IPHWEB?34:46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>${maNote(box.get('maitre'))}`,[['Accepter','g',()=>joinModal()],['Plus tard','']]);
-  else if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Rejoins son classement : la meilleure vague au château, chaque semaine.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
-  else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la chasse au Titan avec elle.</p>`,[['Rejoindre','g',()=>joinModal()],['Plus tard','']]);
+  if(box.get('maitre')&&!UI.sheet)modal(`${pandaPic('maitre',DANSAPP||IPHWEB?34:46)}<h2>Un maître t'invite !</h2><p>Deviens son disciple : ${MAI.bienvenue} jades en arrivant, et son panda pour t'aider.</p>${maNote(box.get('maitre'))}`,[['Accepter','g',()=>myRow()?accepte():joinModal()],['Plus tard','']]);
+  else if(box.get('ami')&&!UI.sheet)modal(`<h2>Un ami t'invite !</h2><p>Deviens son ami : vous vous prêtez vos pandas et vous comparez vos progrès.</p>`,[['Accepter','g',()=>myRow()?accepte():joinModal()],['Plus tard','']]);
+  else if(box.get('guilde')&&!UI.sheet)modal(`<h2>Une guilde t'invite !</h2><p>Pars à la chasse au Titan avec elle.</p>`,[['Rejoindre','g',()=>myRow()?accepte():joinModal()],['Plus tard','']]);
 }
 async function openClient(){
   await loadLib();
@@ -4502,20 +4514,31 @@ async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NE
 async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
 async function joinPending(){const c=box.get('guilde');if(!c||!myRow())return;box.set('guilde',null);await guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')}
 async function addFriend(c){
-  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un nom'}[r]);NET.board=await rpc('board')}
+  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un pseudo'}[r]);NET.board=await rpc('board')}
   catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
 }
 const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" value="${v}">`;
+const accepte=async()=>{await addPending();await joinPending();await sponPending()};
 const okName=n=>n.length>1&&n.length<15&&!/[<>&"@/\\]/.test(n);
-function joinModal(){regles(joinForm)}
-function joinForm(){
-  const r=myRow();
-  modal(`<h2>Ton nom de panda</h2>${field('nom','','2 à 14 lettres',14)}<p>Les autres joueurs verront ce nom. N'écris pas ton vrai nom complet.</p>`,[['Valider','g',async()=>{
-    const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal();return}
-    if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
-    try{await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');await addPending();const sp=!!box.get('maitre');UI.ftab=box.get('guilde')||UI.ftab===2?2:1;await joinPending();if(sp){closeSheet();await sponPending()}else openSheet('rang')}catch(e){sfx('no');toast(/nom/.test(e&&e.message)?'Ce nom n\'est pas possible':'Connexion impossible, réessaie plus tard')}redrawNet()}],['Fermer','']]);
+// Le pseudo : une seule fenêtre, règles comprises. « nom » garde ce qui était tapé quand il est refusé
+const PSEUDOS={fr:[['Panda','Bambou','Jade','Dojo','Patate','Mochi'],['Turbo','Zen','Ninja','Dodu','Royal','Rapide','Malin','Furax']],en:[['Panda','Bamboo','Jade','Dojo','Potato','Mochi'],['Turbo','Zen','Ninja','Chubby','Royal','Speedy','Lucky','Epic']]};
+const pseudoHasard=()=>PSEUDOS[LANG].map(l=>l[Math.random()*l.length|0]).join('')+(10+Math.random()*90|0);
+const pseudoManque=()=>!!NET.cfg&&(NET.state==='off'||NET.state==='ok'&&!!NET.board&&!myRow());
+const pseudoHtml=()=>`<div class="hero podium">${icon('rang',160)}</div><p>Pour jouer avec les autres, il te faut un pseudo : ton nom dans le classement, avec tes amis et dans ta guilde.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>`;
+function joinModal(nom){
+  const r=myRow(),neuf=box.get('regles')!==REGLES,inv=!r&&(box.get('maitre')||box.get('ami')||box.get('guilde'));
+  modal(`${r?'':pandaPic('classique',30)}<h2>${r?'Changer de pseudo':'Choisis ton pseudo'}</h2>${inv?'<p>Encore une étape pour accepter l\'invitation.</p>':''}${field('nom','','2 à 14 lettres',14)}<button class="btn" id="hasard" type="button">Au hasard</button><p>C'est le nom que les autres joueurs verront. Tu pourras le changer. N'écris pas ton vrai nom complet.</p>
+   ${neuf?'<div class="stat regl">En validant, tu acceptes les règles : pas d\'insulte, de haine, de contenu sexuel, de menace ni d\'arnaque, et aucune information personnelle.<br><a class="lien" href="regles.html" target="_blank" rel="noopener">Lire toutes les règles</a></div>':''}`,[['Valider','g',async()=>{
+    const n=$('#nom').value.trim();if(!okName(n)){sfx('no');toast('Il faut 2 à 14 lettres, sans symbole');joinModal(n);return}
+    box.set('regles',REGLES);if(NET.state!=='ok'&&!await connect(true)){toast('Connexion impossible, réessaie plus tard');return}
+    // Un compte déjà connu a peut-être retrouvé son pseudo pendant la connexion : celui qui vient d'être tapé le remplace
+    try{
+      await rpc('join',{p_name:n});await push();NET.board=await rpc('board');sfx('win');toast('Pseudo enregistré !');if(r)return redrawNet();
+      await addPending();const sp=!!box.get('maitre'),ici=!box.get('guilde')&&(UI.sheet==='reglages'||UI.sheet==='parrain');UI.ftab=box.get('guilde')?2:UI.ftab;await joinPending();
+      if(sp)closeSheet();else if(!ici)openSheet('rang');await sponPending();
+    }catch(e){sfx('no');const pris=/nom/.test(e&&e.message);toast(pris?'Ce pseudo n\'est pas possible':'Connexion impossible, réessaie plus tard');if(pris)joinModal(n)}redrawNet()}],[r?'Fermer':'Plus tard','']]);
   // Posé à part : un nom de joueur n'est jamais lu comme du code
-  if($('#nom')){if(r)$('#nom').value=r.name;$('#nom').style.textTransform='none'}
+  const e=$('#nom');if(e){e.value=nom||(r?r.name:'');e.style.textTransform='none';on($('#hasard'),()=>{sfx('ui');e.value=pseudoHasard()})}
 }
 const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
 const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
@@ -4526,18 +4549,18 @@ const boardRows=()=>[...(NET.board||[])].sort((a,b)=>UI.by?b.wave-a.wave||b.stag
 function boardHtml(){
   const l=boardRows(),me=myRow(),head=byText();
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
-  if(!me)return `${head}<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`;
+  if(!me)return head+pseudoHtml();
   const n=l.length>2?3:0;
   return `${byTabs()}${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
-   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de nom</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
+   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de pseudo</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
 }
 function leaderHtml(){
   const n=leadSlot(),me=myRow(),l=mates();
   const list=NET.state==='absent'?'<p>Les amis marchent sur la page web du jeu, pas dans cet aperçu.</p>'
-   :!me?`<div class="hero podium">${icon('rang',160)}</div><p>Choisis un nom, partage ton code, et compare-toi à tes amis.</p>${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Rejoindre</button></div>`
+   :!me?pseudoHtml()
    :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
     ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
     ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
@@ -4590,7 +4613,9 @@ Object.assign(EN,{
  'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.':'Your game is saved online with a guest account. Link an account so you never lose it.','Se déconnecter':'Sign out','Changer de compte':'Switch account','Changer de compte ?':'Switch account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.':'Your game, name and friends move to the new account and leave the old one.','Supprimer mes données en ligne':'Delete my online data',
  'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
- 'Ton nom de panda':'Your panda name','Les autres joueurs verront ce nom. N\'écris pas ton vrai nom complet.':'Other players will see this name. Don\'t use your full real name.','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un nom':'Pick a name first',
+ 'Choisis ton pseudo':'Pick your nickname','Changer de pseudo':'Change nickname','Choisir mon pseudo':'Pick my nickname','Au hasard':'Random','Pseudo enregistré !':'Nickname saved!','Ce pseudo n\'est pas possible':'This nickname isn\'t allowed','Encore une étape pour accepter l\'invitation.':'One more step to accept the invitation.',
+ 'C\'est le nom que les autres joueurs verront. Tu pourras le changer. N\'écris pas ton vrai nom complet.':'This is the name other players will see. You can change it later. Don\'t use your full real name.','Pour jouer avec les autres, il te faut un pseudo : ton nom dans le classement, avec tes amis et dans ta guilde.':'To play with others you need a nickname: your name on the leaderboard, with friends and in your guild.',
+ 'En validant, tu acceptes les règles : pas d\'insulte, de haine, de contenu sexuel, de menace ni d\'arnaque, et aucune information personnelle.':'By tapping OK you accept the rules: no insults, hate, sexual content, threats or scams, and no personal information.','Deviens son ami : vous vous prêtez vos pandas et vous comparez vos progrès.':'Become friends: lend each other pandas and compare your progress.','Ton pseudo':'Your nickname','Pas encore choisi':'Not chosen yet','Choisir':'Pick','Valider':'OK','Il faut # à # lettres, sans symbole':'Use # to # letters, no symbols','Ami ajouté !':'Friend added!','Ce code n\'existe pas':'This code doesn\'t exist','C\'est ton propre code':'That\'s your own code','Vous êtes déjà amis':'You\'re already friends','# amis au maximum':'# friends at most','Choisis d\'abord un pseudo':'Pick a nickname first',
  'Un ami t\'invite !':'A friend invited you!','Rejoins son classement : la meilleure vague au château, chaque semaine.':'Join their leaderboard: best castle wave, every week.','Plus tard':'Later','La connexion Google n\'a pas abouti':'Google sign-in didn\'t finish','Connexion Google impossible pour le moment':'Google sign-in isn\'t available right now',
  'Quelle partie garder ?':'Which game do you want to keep?','Ton compte et cet appareil ont chacun une partie. Rien n\'est effacé : l\'autre reste en copie dans les réglages.':'Your account and this device each have a game. Nothing is deleted: the other one stays in Settings as a backup.','Sur ton compte':'On your account','Sur cet appareil':'On this device','La plus avancée':'Furthest ahead','Dernière partie':'Last played','Dernière partie : #':'Last played: #','Ta partie est sauvée sur ton compte':'Your game is saved to your account','Partie en copie':'Backup game','Venue du compte':'From your account','Venue de cet appareil':'From this device','Reprendre cette partie':'Use this game','Reprendre cette partie ?':'Use this game?','Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.':'Your current game will take its place in the backup. You can switch back.','Reprendre':'Use it','Le jeu est ouvert ailleurs':'The game is open somewhere else','Pour ne rien perdre, une seule fenêtre joue à la fois.':'To keep your progress safe, only one window plays at a time.','Jouer ici':'Play here','Celle du compte':'The account\'s','Celle de cet appareil':'This device\'s','Partie récupérée !':'Game restored!','Château : vague #':'Castle: wave #','Compte et sauvegarde':'Account and save','Confidentialité':'Privacy'});
 
@@ -4623,7 +4648,7 @@ function cadeauxTitan(){
   modal(`<h2>${f?(f[1]==='win'||f[1]==='npcwin'?'Ta guilde gagne la chasse !':f[1]==='draw'?'Égalité !':'La chasse est finie'):'Le Titan perd son armure !'}</h2>${f?`<p>${fmt(f[0].pts)} contre ${fmt(f[0].foe_pts)}</p>`:'<p>Ta guilde a brisé des pièces. Chaque membre reçoit un cadeau.</p>'}
    ${L.length?`<div class="tarm g">${L.slice(-6).map(i=>`<span>${pieceIco(TPIECES[i][0])}</span>`).join('')}</div>`:''}<div class="both huge">${cur('jade',sum.jade)}${sum.seal?cur('seal',sum.seal):''}${sum.box?`<span class="price">${icon('coffre')}${sum.box}</span>`:''}</div>`,[['Merci !','g',()=>sfx('jade')]]);
 }
-const GMSG={fiche:'Choisis d\'abord un nom',deja:'Tu as déjà une guilde',pris:'Ce nom est déjà pris',inconnu:'Ce code n\'existe pas',plein:'Cette guilde est complète',encours:'Une chasse est déjà en cours',
+const GMSG={fiche:'Choisis d\'abord un pseudo',deja:'Tu as déjà une guilde',pris:'Ce nom est déjà pris',inconnu:'Ce code n\'existe pas',plein:'Cette guilde est complète',encours:'Une chasse est déjà en cours',
  fini:'Cette chasse est finie',arrive:'Tu es arrivé pendant la chasse : tu frapperas à la prochaine',essais:'Tu as utilisé tes 3 essais',temps:'Cet essai a été interrompu trop longtemps',equipe:'Équipe au moins une arme',guilde:'Tu n\'es plus dans cette guilde'};
 async function guildDo(f,a,good){
   try{const r=await rpc(f,a);if(typeof r==='string'&&r!=='ok'){sfx('no');toast(GMSG[r])}else{sfx('win');if(good)toast(good)}await loadGuild();return r}
@@ -4658,7 +4683,7 @@ const trialBtn=()=>`<div style="text-align:center"><button class="btn" data-a="t
 function guildHtml(){
   const head='<div class="stat">Forme une guilde de 20 pandas au plus, et pars à la chasse au Titan contre une autre guilde.</div>'+titanPic(0);
   if(NET.state==='absent')return `${head}<p>Les guildes marchent sur la page web du jeu, pas dans cet aperçu. Tu peux déjà affronter le Titan ici.</p>${trialBtn()}${HOWTO}`;
-  if(!myRow())return `${head}${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div>${trialBtn()}${HOWTO}`;
+  if(!myRow())return `${head}${wait()}<div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>${trialBtn()}${HOWTO}`;
   if(!GU||GU.err)return `${head}<p>${GU?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>${trialBtn()}`;
   const g=GU.guild;
   if(!g)return `${head}<div style="text-align:center"><button class="btn g" data-a="gnew">Créer une guilde</button><button class="btn" data-a="gcode">Entrer un code</button></div>
@@ -4737,7 +4762,7 @@ Object.assign(ACT,{
 Object.assign(EN,{
  'Ton essai est bien arrivé':'Your try was received','Guilde':'Guild','Rapide':'Fast','Perçant':'Piercing','Explosif':'Explosive','Égalité !':'It\'s a draw!','Merci !':'Thanks!','Tu as déjà une guilde':'You already have a guild','Ce nom est déjà pris':'This name is taken','Cette guilde est complète':'This guild is full','Équipe au moins une arme':'Equip at least one weapon','Tu n\'es plus dans cette guilde':'You are no longer in this guild',
  'Ce nom n\'est pas possible':'This name isn\'t allowed','Vieux Bambou':'Old Bamboo','Ta guilde':'Your guild','contre':'vs','Attaquer':'Attack','# sur #':'# of #','# sur':'# of','Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide : # de dégâts en plus.':'Fast beats Explosive, Explosive beats Piercing, Piercing beats Fast: # more damage.',
- 'Choisir un nom':'Pick a name','Créer une guilde':'Create a guild','Guildes ouvertes':'Open guilds','Force #':'Strength #','Trophées':'Trophies','Victoires':'Wins','Régler':'Settings','Membres':'Members','Chef':'Leader','Code de la guilde':'Guild code','Quitter la guilde':'Leave guild',
+ 'Créer une guilde':'Create a guild','Guildes ouvertes':'Open guilds','Force #':'Strength #','Trophées':'Trophies','Victoires':'Wins','Régler':'Settings','Membres':'Members','Chef':'Leader','Code de la guilde':'Guild code','Quitter la guilde':'Leave guild',
  'Avantage':'Strong','Faible':'Weak','Égal':'Even','À l\'attaque !':'Attack!','Touche l\'écran pour accélérer':'Tap the screen to speed up','Touche deux pandas pour les échanger.':'Tap two pandas to swap them.','Annuler':'Cancel',
  '# à # lettres':'# to # letters','Créer':'Create','Guilde créée !':'Guild created!','Bienvenue dans la guilde !':'Welcome to the guild!','Retirer ce membre ?':'Remove this member?','Il pourra rejoindre une autre guilde.':'They can join another guild.','Quitter la guilde ?':'Leave the guild?','Quitter':'Leave','Régler la guilde':'Guild settings','Tout le monde peut rejoindre la guilde.':'Anyone can join the guild.','Il faut le code pour rejoindre la guilde.':'A code is needed to join the guild.','Fermer aux inconnus':'Close to strangers','Ouvrir à tous':'Open to all','Terminé':'Done',
  'Signaler ce nom ?':'Report this name?','S\'il est insultant ou choquant, il sera caché après plusieurs signalements.':'If it is offensive, it will be hidden after several reports.','Signaler':'Report','Signaler ce nom':'Report this name','Merci, c\'est noté':'Thanks, noted','Rejoins ma guilde sur Bamboo Brigade !':'Join my guild on Bamboo Brigade!','Donne le code à tes amis':'Give the code to your friends','Une guilde t\'invite !':'A guild invited you!','Duel amical':'Friendly duel',
@@ -5185,7 +5210,7 @@ Object.assign(EN,{'Passe premium offert !':'Premium pass unlocked!','Les récomp
 const AVIS={txt:'',d:null,off:0,neuf:0};
 const AVISNON={vide:'Écris d\'abord ton message',long:'500 caractères au maximum',trop:'5 messages par jour au maximum. À demain !',banni:'Compte suspendu'};
 function avisModal(){
-  sfx('ui');modal(`<h2>Ton avis nous aide</h2><p>Une idée, un bug, quelque chose qui te plaît ou t'énerve ? L'équipe lit tout.</p><textarea class="field libre" id="avt" maxlength="500" rows="5" aria-label="Ton message"></textarea><p><small>Ton nom de panda, ton étape et la version du jeu partent avec. N'écris rien de personnel.${NET.state==='ok'?'':' Un compte invité est créé pour l\'envoyer.'}</small></p>`,[['Plus tard',''],['Envoyer','g',avisEnvoie]]);
+  sfx('ui');modal(`<h2>Ton avis nous aide</h2><p>Une idée, un bug, quelque chose qui te plaît ou t'énerve ? L'équipe lit tout.</p><textarea class="field libre" id="avt" maxlength="500" rows="5" aria-label="Ton message"></textarea><p><small>Ton pseudo, ton étape et la version du jeu partent avec. N'écris rien de personnel.${NET.state==='ok'?'':' Un compte invité est créé pour l\'envoyer.'}</small></p>`,[['Plus tard',''],['Envoyer','g',avisEnvoie]]);
   const e=$('#avt');if(e){e.value=AVIS.txt;e.addEventListener('input',()=>{AVIS.txt=e.value})}
 }
 async function avisEnvoie(){
@@ -5213,7 +5238,7 @@ Object.assign(ACT,{
  avpage(v){const n=AVIS.off+v*20;if(n<0||!AVIS.d||n>=AVIS.d.n)return;AVIS.off=n;sfx('ui');avisListe()},
  avvoir(id){openSheet('admin');ACT.admo(id)}
 });
-Object.assign(EN,{'Donner mon avis':'Give feedback','Une idée ou un problème ? L\'équipe lit tout':'An idea or a problem? The team reads everything','Écrire':'Write','Ton avis nous aide':'Your feedback helps','Une idée, un bug, quelque chose qui te plaît ou t\'énerve ? L\'équipe lit tout.':'An idea, a bug, something you love or hate? The team reads everything.','Ton nom de panda, ton étape et la version du jeu partent avec. N\'écris rien de personnel.':'Your panda name, stage and game version are sent with it. Don\'t write anything personal.','Ton nom de panda, ton étape et la version du jeu partent avec. N\'écris rien de personnel. Un compte invité est créé pour l\'envoyer.':'Your panda name, stage and game version are sent with it. Don\'t write anything personal. A guest account is created to send it.','Envoyer':'Send','Écris d\'abord ton message':'Write your message first','# caractères au maximum':'# characters at most','# messages par jour au maximum. À demain !':'# messages a day at most. See you tomorrow!','Message envoyé, merci !':'Message sent, thank you!','Connexion impossible, ton message est gardé : réessaie plus tard':'Can\'t connect, your message is kept: try again later'});
+Object.assign(EN,{'Donner mon avis':'Give feedback','Une idée ou un problème ? L\'équipe lit tout':'An idea or a problem? The team reads everything','Écrire':'Write','Ton avis nous aide':'Your feedback helps','Une idée, un bug, quelque chose qui te plaît ou t\'énerve ? L\'équipe lit tout.':'An idea, a bug, something you love or hate? The team reads everything.','Ton pseudo, ton étape et la version du jeu partent avec. N\'écris rien de personnel.':'Your panda name, stage and game version are sent with it. Don\'t write anything personal.','Ton pseudo, ton étape et la version du jeu partent avec. N\'écris rien de personnel. Un compte invité est créé pour l\'envoyer.':'Your panda name, stage and game version are sent with it. Don\'t write anything personal. A guest account is created to send it.','Envoyer':'Send','Écris d\'abord ton message':'Write your message first','# caractères au maximum':'# characters at most','# messages par jour au maximum. À demain !':'# messages a day at most. See you tomorrow!','Message envoyé, merci !':'Message sent, thank you!','Connexion impossible, ton message est gardé : réessaie plus tard':'Can\'t connect, your message is kept: try again later'});
 
 // ── 84-regles.js
 // Règles du jeu en ligne (regles.html) : acceptées une fois avant d'écrire quoi que ce soit que d'autres liront.
@@ -5451,7 +5476,7 @@ const spDuoHtml=r=>`<div class="duo"><span>Quête à deux : ${MAI.duo} boss cett
 Object.assign(SHEETS,{parrain(){
   const s=NET.sp,me=myRow(),t=`<div class="hero mai">${pandaPic('maitre',44)}<div><b>Invite un ami, deviens son maître</b><span>Plus il progresse, plus tu gagnes.</span></div></div>`;
   if(NET.state==='absent')return ['Maître et Disciple',`<div class="body">${t}<p>Le parrainage marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];
-  if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un nom : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir un nom</button></div>${maBtn()}</div>`];
+  if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un pseudo : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>${maBtn()}</div>`];
   if(!s)return ['Maître et Disciple',`<div class="body">${t}<p>Connexion…</p></div>`];
   const lien=s.lien?'':'<div class="stat">Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.<br><button class="btn" data-a="spreg">Ouvrir les réglages</button></div>';
   const own=S.skins.includes('maitre'),q=S.qjT||0;
@@ -5485,7 +5510,7 @@ Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'
  'Ouvre d\'abord cette page dans ton vrai navigateur, avec le menu de l\'écran. Ici, ta partie pourrait se perdre. Le code de ton maître est':'First open this page in your real browser, using the on-screen menu. Here, your game could be lost. Your master\'s code is',
  'Tu veux l\'icône du jeu ? Installe-la avant d\'accepter : Partager, puis « Sur l\'écran d\'accueil ». Ouvre le jeu par l\'icône, touche la roue des réglages, puis « J\'ai un maître », et tape':'Want the game icon? Install it before accepting: Share, then "Add to Home Screen". Open the game from the icon, tap the settings wheel, then "I have a master", and enter',
  'Maître et Disciple':'Master and Disciple','Maître':'Master','Invite un ami, deviens son maître':'Invite a friend, become their master','Plus il progresse, plus tu gagnes.':'The further they go, the more you earn.',
- 'Le parrainage marche sur la page web du jeu, pas dans cet aperçu.':'Invitations work on the game\'s web page, not in this preview.','Choisis d\'abord un nom : ton ami saura qui l\'invite.':'Pick a name first, so your friend knows who is inviting.','Choisir un nom':'Pick a name',
+ 'Le parrainage marche sur la page web du jeu, pas dans cet aperçu.':'Invitations work on the game\'s web page, not in this preview.','Choisis d\'abord un pseudo : ton ami saura qui l\'invite.':'Pick a nickname first, so your friend knows who is inviting.',
  'Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.':'To receive gifts, link your Google or Discord account in the settings.','Ouvrir les réglages':'Open settings','Inviter un disciple':'Invite a disciple','Ton maître':'Your master',
  'Tes disciples : # sur # récompensés':'Your disciples: # of # rewarded','Étape # · jours joués : # sur #':'Stage # · days played: # of #','Compte Google ou Discord pas encore relié':'Google or Discord account not linked yet',
  'Monde #':'World #','Première renaissance':'First rebirth','# jours joués':'# days played','Quête à deux : # boss cette semaine':'Duo quest: # bosses this week','Toi : # · en face : # · # chacun au moins':'You: # · partner: # · at least # each',
@@ -5619,7 +5644,7 @@ async function boot(){gradBox=$('#defs defs');gradBox.innerHTML=Object.values(GR
   last=performance.now();requestAnimationFrame(frame);startNet();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
