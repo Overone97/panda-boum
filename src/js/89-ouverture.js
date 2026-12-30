@@ -1,7 +1,9 @@
-// L'ouverture : dans la forêt, le panneau du studio tombe du ciel, les pandas s'y agrippent, le panda roux emporte la caméra ; le guide fait un looping sur sa fusée, le titre apparaît, puis la caméra le traverse et descend sur la partie.
+// L'ouverture : le film d'Alan (src/web/film), puis l'écran titre du jeu prend sa place image sur image.
+// Si le téléphone refuse la lecture, la même histoire est jouée par le jeu : dans la forêt, le panneau du studio tombe du ciel, les pandas s'y agrippent, le panda roux emporte la caméra ; le guide fait un looping sur sa fusée, le titre apparaît, puis la caméra le traverse et descend sur la partie.
 // Première visite : langue, puis Google, Discord ou invité. Ensuite : un seul bouton, Jouer. Images : art/ouverture.py et art/foret.py
 const OUV={actif:false,mode:0,ph:'',t:0,pret:0};// actif : montrée à tout le monde. Sinon, seulement par ?ouverture=1 (complète) ou ?ouverture=2 (joueur connu)
-const OUVIMG=['ov_titre','ov_foret','ov_avant','ov_panneau','ov_roux_p','ov_court0_p','ov_court1_p','ov_pend_p','ov_assis_p','ov_pilote_p','ov_nuage1','ov_nuage2','cite_fond','o_coton','p_classique','p_ninja','p_samourai','p_dragon','p_pirate'];
+const OUVFORET=['ov_foret','ov_avant','ov_panneau','ov_roux_p','ov_court0_p','ov_court1_p','ov_pend_p','ov_assis_p'],OUVIMG=['ov_titre','ov_pilote_p','ov_nuage1','ov_nuage2','cite_fond','o_coton','p_classique','p_ninja','p_samourai','p_dragon','p_pirate'];
+const OUVFILM='<video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback><source src="film/ouverture.mp4?@@FILM@@" type="video/mp4"><source src="film/ouverture.webm?@@FILM@@" type="video/webm"></video><button class="opasse oson"></button>';
 function modeOuverture(){
   const q=new URLSearchParams(location.search),n=+q.get('ouverture');if(!PATE.ov_titre)return 0;if(n===1||n===2){OUV.essai=true;return n}
   if(!OUV.actif||q.get('test')==='1'||/[#&?](access_token|error_code|error)=/.test(location.href))return 0;
@@ -10,11 +12,12 @@ function modeOuverture(){
   return box.get('ouv')||store.load()?2:1;
 }
 function ouvre(mode){
-  OUV.mode=mode;let fin;OUV.fini=new Promise(r=>fin=r);const el=document.createElement('div');el.id='ouv';el.innerHTML='<canvas></canvas><div class="obas"></div><button class="opasse"></button><div class="oband"></div>';$('#app').append(el);$('#app').classList.add('douv');
-  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),I={},doux=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,D,mort=false;
-  for(const k of OUVIMG){const i=new Image();i.src=pateUrl(k);I[k]=i}
+  OUV.mode=mode;let fin;OUV.fini=new Promise(r=>fin=r);const el=document.createElement('div');el.id='ouv';el.innerHTML=`<canvas></canvas>${mode===1?OUVFILM:''}<div class="obas"></div><button class="opasse"></button><div class="oband"></div>`;$('#app').append(el);$('#app').classList.add('douv');
+  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),I={},doux=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const charge=l=>{for(const k of l)if(!I[k]){const i=new Image();i.src=pateUrl(k);I[k]=i}};charge(OUVIMG);
+  let W,H,D,mort=false;
   const taille=()=>{W=el.clientWidth;H=el.clientHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D};taille();addEventListener('resize',taille);
-  const ok=k=>I[k].complete&&I[k].naturalWidth,larg=k=>PATE[k][2],haut=k=>PATE[k][3];
+  const ok=k=>I[k]&&I[k].complete&&I[k].naturalWidth,larg=k=>PATE[k][2],haut=k=>PATE[k][3];
   // Pose une image par son centre, à la largeur voulue
   const mets=(k,x,y,l,r=0,a=1,f=1)=>{if(!ok(k)||a<=0)return;const h=l*haut(k)/larg(k);g.globalAlpha=Math.min(1,a);g.save();g.translate(x,y);if(r)g.rotate(r);if(f<0)g.scale(-1,1);g.drawImage(I[k],-l/2,-h/2,l,h);g.restore();g.globalAlpha=1};
   const lisse=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},rebond=x=>{x=clamp(x,0,1)-1;return 1+x*x*(2.6*x+1.6)};
@@ -30,6 +33,15 @@ function ouvre(mode){
   const BANDE=[{v:0,a:[-.2,.5,1],b:[-225,203],p:'pend',t:1.35},{v:1,a:[1.2,.52,1],b:[262,-300],p:'assis',t:1.6},{v:1,a:[.56,1.12,.32],s:[.63,.4],p:'assis',t:1.75},{v:0,a:[1.25,.42,1],b:[222,203],p:'pend',t:1.95},{v:1,a:[-.25,.44,1],b:[-262,-300],p:'assis',t:2.2},{v:1,a:[.5,1.2,.3],s:[.37,.43],p:'assis',t:2.45}];
   const COURSE=.95,SAUT=.5,UP=.00122,PIED=319;
   let feuilles=null,emporte=false;
+  // ── Le film : temps comptés depuis sa fin. Il remplit l'écran, puis, dans le nuage, se cale sur la largeur pour que son titre tombe exactement sur celui du jeu ──
+  const film=doux?null:el.querySelector('video'),son=el.querySelector('.oson');let cale=null,panne=!film,fond=false;OUV.film=film;
+  if(film){film.muted=true;film.addEventListener('error',()=>panne=true);film.lastElementChild.addEventListener('error',()=>panne=true);film.load()}
+  function filme(){
+    const d=film.duration||15,reste=d-film.currentTime,e=lisse((2-reste)/1.05),h=W*16/9,plein=Math.max(1,H/h),z=plein+(1-plein)*e,y=(H-h*plein)/2+(H*.3-W*.5457-(H-h*plein)/2)*e;
+    film.style.cssText=`width:${W}px;height:${h}px;transform:translate(${W*(1-z)/2}px,${y}px) scale(${z});--m:${(e*7).toFixed(2)}%`;
+    if(reste<2.2){if(!fond){fond=true;for(const n of N)n.x-=1.23*(.5+n.s*.6)}dessine(0)}
+    if(film.ended||reste<.5)titre();
+  }
   const penche=t=>{let a=0;const k=t-POSE;if(k>0)a+=.03*Math.exp(-k*3.2)*Math.sin(k*17);for(const p of BANDE)if(p.b){const q=t-p.t-COURSE-SAUT;if(q>0)a+=(p.b[0]<0?-1:1)*(p.p==='pend'?.022:.016)*Math.exp(-q*2.4)*Math.sin(q*9)}return a+.004*Math.sin(t*1.7)};
   const monte=t=>{const e=clamp((t-ENVOL)/(FIN-ENVOL),0,1);return e*e*(1.9-.9*e)};// 0 au sol, 1 en plein ciel
   function foret(t){
@@ -92,15 +104,16 @@ function ouvre(mode){
     for(const n of N){n.x-=dt*vit*(.5+n.s*.6);if(n.x<-.75){n.x=1.6;if(ph==='vol')n.y=Math.random()*.75}const [x,y,k]=P(n.x*W,n.y*H,n.s);mets('ov_nuage'+n.k,x,y-(1-mo)*H*(1.2+n.s),W*.62*n.s*k,0,1-lisse((k-2.6)/1.4))}
     if(fo){foret(t);roux(t);return}
     fumee();
-    if(ph!=='vol'&&!doux){if(vol===null&&t>suivant){vol=t;suivant=t+11}if(vol!==null){const s=(t-vol)/4.6;if(s>1)vol=null;else if(!pl)pilote(s,.5,a=>[W*(-.3+1.6*a),H*(.17-.09*Math.sin(a*Math.PI)),.62])}}
+    if((ph==='titre'||ph==='plonge')&&!doux){if(vol===null&&t>suivant){vol=t;suivant=t+11}if(vol!==null){const s=(t-vol)/4.6;if(s>1)vol=null;else if(!pl)pilote(s,.5,a=>[W*(-.3+1.6*a),H*(.17-.09*Math.sin(a*Math.PI)),.62])}}
     const te=ph==='vol'?t-V*.7:9;if(te>0){const z=doux?1:rebond(te*1.7),[x,y,k]=P(W/2,H*.3,1);mets('ov_titre',x,y+Math.sin(t*1.6)*W*.006,W*.94*z*k,Math.sin(t*1.1)*.006,1-lisse((k-2)/1.6))}
     // La bande attend sur son nuage
-    const be=ph==='vol'?t-V*.86:9;if(be>0){const m2=lisse(be*1.3),y0=H*.665+(1-m2)*H*.5,K=['p_ninja','p_classique','p_dragon','p_samourai'];
+    const be=ph==='vol'?t-V*.86:9;if(be>0){const m2=lisse(be*1.3),y0=H*.665+(1-m2)*H*.5+(fond?(W*.793-H*.365)*(ph==='film'?1:1-lisse((t-9.6)/.8)):0),K=['p_ninja','p_classique','p_dragon','p_samourai'];
       const [nx,ny,nk]=P(W/2,y0+W*.13,.95);K.forEach((k,i)=>{const h=Math.abs(Math.sin(t*2.6+i*1.9)),u=(t*.37+i*.31)%1<.3?h*W*.05:0,[x,y,z]=P(W*(.17+.22*i),y0-u+(i%3?0:W*.02),.95);mets(k,x,y-W*.02*z,W*.27*z*larg(k)/215,0,1-lisse((z-2.4)/1.4),i>1?-1:1)});mets('ov_nuage1',nx,ny,W*1.3*nk,0,1-lisse((nk-2.6)/1.4))}
     if(ph==='vol'){pilote(t/V);if(emporte)roux(FIN+t)}
   }
   // ── Boutons ──
-  const bas=el.querySelector('.obas'),passe=el.querySelector('.opasse'),B=(l)=>{bas.innerHTML=trHTML(l.map((b,i)=>b[2]?`<button class="btn ${b[1]}" data-i="${i}">${b[0]}</button>`:`<p>${b[0]}</p>`).join(''));bas.classList.remove('la');void bas.offsetWidth;bas.classList.add('la');bas.querySelectorAll('[data-i]').forEach(e=>on(e,()=>l[+e.dataset.i][2](e)))};
+  const bas=el.querySelector('.obas'),passe=el.querySelector('.opasse:not(.oson)'),B=(l)=>{bas.innerHTML=trHTML(l.map((b,i)=>b[2]?`<button class="btn ${b[1]}" data-i="${i}">${b[0]}</button>`:`<p>${b[0]}</p>`).join(''));bas.classList.remove('la');void bas.offsetWidth;bas.classList.add('la');bas.querySelectorAll('[data-i]').forEach(e=>on(e,()=>l[+e.dataset.i][2](e)))};
+  if(son){son.textContent=tr('Son');son.style.display='none';on(son,()=>{audioOn();film.muted=!film.muted;cls(son,'la',!film.muted);if(film.paused)film.play().catch(()=>{})})}
   passe.textContent=tr('Passer');on(passe,()=>{sfx('ui');titre()});
   const va=e=>{audioOn();sfx('win');box.set('ouv',1);plonge()};
   const jouer=()=>{B([[OUV.pret<1?'Chargement…':'Jouer','g play',()=>{if(OUV.pret>=1)va()}]]);if(OUV.pret<1){const a=setInterval(()=>{if(mort||OUV.pret>=1){clearInterval(a);if(!mort&&OUV.ph==='titre')jouer()}},120)}};
@@ -113,15 +126,22 @@ function ouvre(mode){
   };
   const langue=()=>B([['Choisis ta langue · Choose your language'],['Français','g',()=>{setLang('fr');sfx('ui');suite()}],['English','v',()=>{setLang('en');sfx('ui');suite()}]]);
   const suite=()=>{buildHud();hud(true);comptes()};
-  function titre(){if(OUV.ph==='titre'||OUV.ph==='plonge')return;OUV.ph='titre';OUV.t=9;suivant=13;trace=[];passe.remove();mode===1?langue():jouer()}
+  function titre(){if(OUV.ph==='titre'||OUV.ph==='plonge')return;OUV.ph='titre';OUV.t=9;suivant=13;trace=[];passe.remove();if(son)son.remove();if(film){film.classList.add('fini');setTimeout(()=>{film.pause();film.remove()},650)}mode===1?langue():jouer()}
   function plonge(){if(OUV.ph==='plonge')return;OUV.ph='plonge';OUV.d=0;bas.classList.remove('la');bd.classList.add('la');try{sessionStorage.setItem('panda-boum.ouv','1')}catch(e){}$('#hud').style.opacity=0;place2(1);fin()}
   // La caméra bascule : le ciel part vers le haut, la partie monte d'en dessous, une bande de nuages cache la jonction
   function place2(r){$('#c').style.transform=r>0?`translateY(${(r**2.5*55).toFixed(2)}%)`:'';el.style.transform=r<1?`translateY(${(-(1-r)*122).toFixed(2)}%)`:''}
   const bd=el.querySelector('.oband');bd.innerHTML=[[-34,9,0],[28,11,1],[-12,0,1],[48,2,0],[-40,-8,1],[18,-9,0],[58,-7,1]].map(([x,y,k])=>`<img src="${pateUrl('ov_nuage'+(1+k))}" alt="" style="left:${x}%;bottom:${y}%">`).join('');
-  let last=performance.now();
+  let last=performance.now(),debut=0;
   const pas=now=>{
     if(mort)return;requestAnimationFrame(pas);const dt=Math.min(.05,(now-last)/1e3);if(dt<.012)return;last=now;
-    if(OUV.ph==='attente'){if((mode===1?OUVIMG:['ov_titre','ov_pilote_p']).every(ok)||now-debut>7000){$('#boot').remove();emporte=mode===1&&ok('ov_foret')&&ok('ov_panneau');OUV.ph=emporte?'foret':'vol';OUV.t=0;if(doux)titre();else if(mode===2)passe.style.display=''}return}
+    if(OUV.ph==='film'){// Une coupure du réseau en plein film ne bloque personne
+      if(film.currentTime!==cale){cale=film.currentTime;OUV.t=9}else OUV.t+=dt;if(OUV.t>13)return titre();filme();return}
+    if(OUV.ph==='attente'){
+      if(!panne){if(film.readyState>=3&&ok('ov_titre')&&ok('cite_fond')){const lance=()=>{if(OUV.ph!=='attente')return;$('#boot').remove();OUV.ph='film';OUV.t=9;son.style.display='';filme()};if(!film.demande){film.demande=1;film.play().then(lance,()=>panne=true)}}
+        if(!panne&&now-debut<9000)return;panne=true;if(OUV.ph!=='attente')return}
+      if(film&&film.parentNode){film.remove();son.remove();debut=now}
+      if(mode===1&&!doux)charge(OUVFORET);
+      if((mode===1&&!doux?[...OUVIMG,...OUVFORET]:mode===1?['ov_titre']:['ov_titre','ov_pilote_p']).every(ok)||now-debut>7000){$('#boot').remove();emporte=mode===1&&ok('ov_foret')&&ok('ov_panneau');OUV.ph=emporte?'foret':'vol';OUV.t=0;if(doux)titre();else if(mode===2)passe.style.display=''}return}
     OUV.t+=dt;
     if(OUV.ph==='foret'&&OUV.t>=FIN){OUV.t-=FIN;OUV.ph='vol'}
     if(OUV.ph==='vol'&&OUV.t>V+.35){const t=OUV.t;titre();OUV.t=t;suivant=t+6}
@@ -129,6 +149,6 @@ function ouvre(mode){
       if(OUV.d>=1){mort=true;removeEventListener('resize',taille);$('#c').style.transform='';$('#hud').style.opacity='';el.remove();$('#app').classList.remove('douv');OUV.ph='';OUV.d=0;return}}
     dessine(dt);
   };
-  const debut=performance.now();OUV.ph='attente';if(doux)$('#c').style.transform='';requestAnimationFrame(pas);return OUV.fini;
+  debut=performance.now();OUV.ph='attente';if(doux)$('#c').style.transform='';requestAnimationFrame(pas);return OUV.fini;
 }
-Object.assign(EN,{'Passer':'Skip','Chargement…':'Loading…','Garde ta partie sur tous tes appareils':'Keep your game on all your devices','Tout est prêt !':'All set!','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Jouer en invité':'Play as guest'});
+Object.assign(EN,{'Passer':'Skip','Son':'Sound','Chargement…':'Loading…','Garde ta partie sur tous tes appareils':'Keep your game on all your devices','Tout est prêt !':'All set!','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Jouer en invité':'Play as guest'});

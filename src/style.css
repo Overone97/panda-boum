@@ -307,3 +307,7 @@ h3{font-weight:400;font-size:calc(31*var(--k));margin:calc(12*var(--k)) 0}p{line
 .oband{position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateY(34%)}.oband.la{opacity:1;transform:none;transition:transform .85s cubic-bezier(.3,0,.3,1)}.oband img{position:absolute;width:86%}
 
 .douv #pousse,.douv #pousse *,.douv #fleche{visibility:hidden}
+
+#ouv video{position:absolute;left:0;top:0;max-width:none;object-fit:fill;transform-origin:0 0;pointer-events:none;background:none;transition:opacity .5s;-webkit-mask:linear-gradient(transparent,#000 var(--m),#000 calc(100% - var(--m)),transparent);mask:linear-gradient(transparent,#000 var(--m),#000 calc(100% - var(--m)),transparent)}
+#ouv video.fini{opacity:0}
+.oson{right:auto;left:calc(20*var(--k))}.oson.la{background:#3f8f3fcc}

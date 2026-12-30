@@ -1,6 +1,6 @@
 // Le jeu marche sans réseau après la première visite. Page : réseau d'abord, pour recevoir les mises à jour.
 // Les autres jeux du studio partagent ce domaine : on ne touche qu'aux caches « panda-boum- ».
-const CACHE = 'panda-boum-26d3f38216';
+const CACHE = 'panda-boum-0dad8f6772';
 const MUS = 'panda-mus-1';
 const PATE = 'panda-pate-1';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './vendor/supabase.js'];
@@ -8,7 +8,7 @@ self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) 
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('panda-boum-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || /(online-config|version)\.json$/.test(url.pathname)) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || /(online-config|version)\.json$/.test(url.pathname) || url.pathname.includes('/film/')) return;
   if (e.request.mode === 'navigate') {
     // Une seule copie de la page, sans les paramètres de connexion ou d'invitation
     const home = url.pathname.replace(/index\.html$/, '') === new URL('./', location).pathname;

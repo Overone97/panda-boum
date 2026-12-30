@@ -1,0 +1,5 @@
+// Petit serveur de fichiers qui accepte les demandes partielles, comme GitHub Pages (une vidéo en a besoin). Usage : node tools/serveur.mjs port dossier
+import {createServer} from 'node:http';import {readFileSync,existsSync} from 'node:fs';import {join,normalize,extname} from 'node:path';
+const [,,port,dir]=process.argv,T={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.json':'application/json'};
+createServer((q,r)=>{let f=join(dir,normalize(decodeURIComponent(q.url.split('?')[0])));if(f.endsWith('/'))f+='index.html';if(!existsSync(f)){r.writeHead(404);return r.end()}const d=readFileSync(f),h={'Content-Type':T[extname(f)]||'application/octet-stream','Accept-Ranges':'bytes'},m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');
+  if(m){const a=+m[1],b=m[2]?+m[2]:d.length-1;r.writeHead(206,{...h,'Content-Range':`bytes ${a}-${b}/${d.length}`,'Content-Length':b-a+1});r.end(d.subarray(a,b+1))}else{r.writeHead(200,{...h,'Content-Length':d.length});r.end(d)}}).listen(+port);
