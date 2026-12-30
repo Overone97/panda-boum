@@ -14,7 +14,7 @@ jobs:
       matrix:
         include: [{ mac: xcode-27, cap: 9.2.1 }, { mac: macos-26, cap: 8.7.2 }, { mac: macos-26-intel, cap: 8.7.2 }]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,6 +31,16 @@ jobs:
           npm install --no-audit --no-fund @capacitor/core@${{ matrix.cap }} @capacitor/ios@${{ matrix.cap }} @capacitor/cli@${{ matrix.cap }}
           npx cap add ios
           node ios-src/prepare.mjs
+      - name: Appli pour vrai iPhone, sans signature
+        working-directory: appli/ios/App
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/sortie"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/sortie/BambooBrigade.ipa" Payload && ls -la "$GITHUB_WORKSPACE/sortie"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'ipa-${{ matrix.mac }}', path: sortie, retention-days: 14 }
       - name: Appli pour iPhone simulé
         working-directory: appli/ios/App
         run: |
@@ -38,7 +48,7 @@ jobs:
           xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
       - name: Lancer et photographier
-        timeout-minutes: 8
+        timeout-minutes: 14
         continue-on-error: true
         run: |
           mkdir -p sortie
@@ -46,17 +56,10 @@ jobs:
           xcrun simctl boot "$U" && xcrun simctl bootstatus "$U" -b >/dev/null
           xcrun simctl install "$U" appli/ios/App/build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch --terminate-running-process "$U" io.github.overone97.bamboobrigade
-          for s in 15 30 45; do sleep 15; xcrun simctl io "$U" screenshot "sortie/$s.png"; done
-          xcrun simctl spawn "$U" launchctl list | grep bamboobrigade
-          xcrun simctl spawn "$U" log show --last 2m --predicate 'process == "App"' --style compact | grep -i "error\|⚡" | tail -40 > sortie/journal.txt || true
+          for s in 30 60 120 180; do sleep $((s<=60?30:60)); xcrun simctl io "$U" screenshot "sortie/$s.png"; done
+          xcrun simctl spawn "$U" launchctl list | grep bamboobrigade || echo "APPLI ARRÊTÉE"
+          xcrun simctl spawn "$U" log show --last 5m --predicate 'process == "App"' --style compact | grep -i "error\|⚡" | tail -40 > sortie/journal.txt || true
           cat sortie/journal.txt
-      - name: Appli pour vrai iPhone, sans signature
-        working-directory: appli/ios/App
-        run: |
-          set -o pipefail
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15
-          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry "$GITHUB_WORKSPACE/sortie/BambooBrigade.ipa" Payload && ls -la "$GITHUB_WORKSPACE/sortie"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'appli-iphone-${{ matrix.mac }}', path: sortie, retention-days: 14 }
