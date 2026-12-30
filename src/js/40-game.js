@@ -125,6 +125,8 @@ function stepAlly(dt){
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,
 // sans jamais s'éloigner de la tribu. Positions en unités du monde ; la caméra suit la bande en douceur.
+// Place de chaque compagnon autour de son panda, à l'écran : derrière lui, puis dessous
+const PETOU=[[78,6],[30,56],[108,58]];
 const VMIN=-190,VMAX=300,LEASH=230,SIGHT=600;
 const pandaAt=p=>({u:p.u===undefined?G.cam+POS[p.i][0]:p.u,v:p.v===undefined?POS[p.i][1]:p.v});
 const REACH={sarbacane:215,riz:130,baguettes:200,patate:165,jaderay:185,fusee:225,dragon:150,yin:215,yang:190};
@@ -192,8 +194,17 @@ function moveSquad(dt){
   });
   // Les compagnons trottinent derrière
   G.pets=G.pets||[{},{},{}];
-  G.pets.forEach((q,i)=>{const p=P[(i*2+1)%P.length],gu=p.u-46-i*8,gv=Math.min(G.round?1e9:VMAX+22,p.v+44+i*9);if(q.u===undefined||Math.abs(q.u-gu)>600){q.u=gu;q.v=gv}
-    const k=Math.min(1,dt*2.6),a=q.u,b=q.v;q.u+=(gu-q.u)*k;q.v+=(gv-q.v)*k;q.run=Math.hypot(q.u-a,q.v-b)>40*dt});
+  // Chacun a son panda : il part quand il est trop loin, s'arrête près de lui, regarde où il va, et garde ses distances avec les autres
+  G.pets.forEach((q,i)=>{const p=P[(i*2+1)%P.length],bas=G.round?1e9:VMAX+22,[ex,ey]=PETOU[i],gu=p.u-(p.face||1)*ex/VX,gv=Math.min(bas,p.v+ey-(p.face||1)*ex/VX*VY);
+    if(q.u===undefined||Math.hypot(q.u-gu,q.v-gv)>600){q.u=gu;q.v=gv;q.vu=q.vv=0}
+    let du=gu-q.u,dv=gv-q.v;const d=Math.hypot(du,dv);q.go=d>(q.go?20:62);
+    const s=q.go?Math.min(560,70+d*2.1):0;let wu=d?du/d*s:0,wv=d?dv/d*s:0;
+    for(const o of [...G.pets.filter((z,j)=>S.petEq[j]!==null&&S.petEq[j]!==undefined),...P]){if(o===q||o.u===undefined)continue;
+      const a=(q.u-o.u)*VX,b=(q.v-o.v-(q.u-o.u)*VY)*1.5,l=Math.hypot(a,b);if(l<62&&l>.1){const f=(62-l)*5;wu+=a/l*f/VX;wv+=b/l*f+a/l*f/VX*VY}}
+    const k=Math.min(1,dt*7);q.vu=(q.vu||0)+(wu-(q.vu||0))*k;q.vv=(q.vv||0)+(wv-(q.vv||0))*k;q.u+=q.vu*dt;q.v=Math.min(bas,q.v+q.vv*dt);
+    const w=Math.hypot(q.vu,q.vv);q.run=w>(q.run?16:34);if(Math.abs(q.vu)>24)q.face=q.vu<0?-1:1;
+    // Le pas suit la distance parcourue : les pattes ne glissent pas, et ne s'affolent pas non plus
+    q.pas=((q.pas||0)+(q.run?clamp(w/PETPAS[S.petEq[i]||0],1.3,3.1)*dt:0))%1});
   // Caméra : zone morte puis glissement lent, seulement le long du chemin
   if(G.mode==='titan'){G.cam=G.cu-MIDU;G.cv=0}else if(G.round){
     const e=G.mode==='hunt'?0:Math.max(0,G.rad-210),k=Math.min(1,dt*2.2);

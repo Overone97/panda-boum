@@ -215,7 +215,9 @@ function scene(dt){
   R.bars=G.trees.filter(t=>!t.boss&&!t.mob&&t.hp>0&&t.hp<t.max&&G.time-(t.vu||0)<.8).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,4);
   for(const t of G.trees)L.push([toY(t.u,t.v),()=>drawTree(t,i)]);
   for(const p of G.pandas){const a=pandaAt(p);L.push([toY(a.u,a.v),()=>drawPanda(p,a)])}
-(G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
+(G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const w=pate('pet'+r+'_p'),f=q.face||1;
+    L.push([toY(q.u,q.v),()=>{const x=toX(q.u),y=toY(q.u,q.v);if(q.run&&w)drawCase(w,Math.floor((q.pas||0)*8)%8,x,y,f,1,0);
+      else{const e=Math.sin(G.time*2.3+i*2)*.014;draw(s,x,y-(w?0:Math.abs(Math.sin(G.time*9+i*2))*q.wk*9),f*(1-e),1+e)}}])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
   if(G.ti)for(const p of G.ti.poings){drawCible(p);L.push([toY(p.u,p.v)+30,()=>drawPoing(p)])}
