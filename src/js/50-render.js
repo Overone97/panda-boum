@@ -37,7 +37,7 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 }
 // Rang d'un décor = numéro de ses images : la mine et la Pagode gardent 5 et 6, les mondes 6 à 8 suivent
 const LANDS=[...WORLDS.slice(0,5),CAVE,PAGODA,...WORLDS.slice(5)];
-const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:LANDS.indexOf(G.mode==='stage'?world():G.mode==='eveil'?WORLDS[G.evb]:G.mode==='arena'?WORLDS[(G.lvl-1)%WORLDS.length]:G.mode==='hunt'||G.mode==='guerre'?WORLDS[1]:WORLDS[4]);
+const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:LANDS.indexOf(G.mode==='stage'?world():G.mode==='eveil'?WORLDS[G.evb]:G.mode==='arena'?WORLDS[(G.lvl-1)%WORLDS.length]:G.mode==='hunt'||G.mode==='guerre'||G.mode==='titan'?WORLDS[1]:WORLDS[4]);
 const treeSprite=(i,n=1)=>pate(`tree${i===6?0:i}_${n}`);
 const pandaSprite=i=>pate('p_'+wearOf(i));
 const gunSprite=k=>pate('w_'+k);
@@ -125,7 +125,7 @@ const text=(x,y,s,c,z=30)=>{if(R.texts.length>7)R.texts.shift();R.texts.push({x:
 function burst(x,y,n,cols,sp=260,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=rand(.3,1)*sp;part({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,g:500,c:pick(cols),s:rand(4,9),life:rand(.3,.7),...o})}}
 // L'arme est tenue à hauteur du ventre, pivote vers la cible et recule au tir. Le panda, lui, ne bouge pas.
 const HOLD=[6,-36],aimOf=p=>p.ang===undefined?-.2:p.ang;
-const targetXY=t=>[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.mob?(t.king?95:(t.foe==='spore'&&t.saut?46+Math.sin(t.saut*Math.PI)*92:t.foe==='lanterne'||t.foe==='nuage'?62:46)):t.rock?52:75)];
+const targetXY=t=>t.titan?[toX(t.u)+Math.sin(G.time*1.7)*70,toY(t.u,t.v)-60+Math.cos(G.time*1.3)*60]:[toX(t.u),toY(t.u,t.v)-(t.boss?120:t.mob?(t.king?95:(t.foe==='spore'&&t.saut?46+Math.sin(t.saut*Math.PI)*92:t.foe==='lanterne'||t.foe==='nuage'?62:46)):t.rock?52:75)];
 // Un panda se tourne vers sa cible : face = 1 à droite, -1 à gauche. aimOf est l'angle dans son repère, realAim celui de l'écran
 const realAim=p=>p.face<0?Math.PI-aimOf(p):aimOf(p);
 const muzzle=i=>{const p=G.pandas.find(p=>p.i===i);if(!p)return [0,0];const a=pandaAt(p),r=realAim(p);return [toX(a.u)+HOLD[0]*(p.face||1)+Math.cos(r)*70,toY(a.u,a.v)+HOLD[1]+Math.sin(r)*70]};
@@ -144,7 +144,7 @@ function hurtText(e,x,y){
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
-  if(atkFx(e))return;
+  if(atkFx(e)||titanFx(e))return;
   const x=e.u===undefined?0:toX(e.u),y=e.u===undefined?0:toY(e.u,e.v);
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
@@ -207,7 +207,7 @@ function scene(dt){
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
-  cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.round)clearing(i);else ground(i);
+  cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.ti)drawSalle();else if(G.round)clearing(i);else ground(i);
   drawMarks(dt);
   const L=[];
   // Barres de vie : seulement les quatre bambous touchés les plus entamés
@@ -217,10 +217,11 @@ function scene(dt){
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const b=Math.abs(Math.sin(G.time*9+i*2))*q.wk*9;L.push([toY(q.u,q.v),()=>draw(s,toX(q.u),toY(q.u,q.v)-b)])});
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
+  if(G.ti)for(const p of G.ti.poings){drawCible(p);L.push([toY(p.u,p.v)+30,()=>drawPoing(p)])}
   drawMarques();L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
   drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
-  drawAttaque();
+  drawAttaque();if(G.ti)drawTitanHaut();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
   if(G.ally>0&&G.mode==='stage')drawAlly();
   drawParts(dt);drawLoot(dt);
@@ -238,6 +239,7 @@ function scene(dt){
 function drawTree(t,i){
   const x=toX(t.u),y=toY(t.u,t.v);if(x>WW+110||x<-120)return;
   const age=G.time-t.born,sh=0,dead=t.hp<=0?(G.time-t.dead)/.5:0;
+  if(t.titan){drawTitan(t);return}
   if(t.boss){
     const s=allure(t.lvl?'dg_'+dragonForm(t.lvl):'b_'+t.boss+(t.nuit?'_n':'')),b=Math.sin(G.time*3.2)*(s&&s.vb[5]?.35:1),inn=Math.min(1,age*2.2),z=1-dead;
     if(!dragonAtk(t,x,y,1.24*(1-b*.004),inn)&&s)drawBoss(s,G.time*(t.hp<t.max*.3?1.25:.9),x+sh,y,1.24*z*(1-b*.012+mou(t,.05)),1.24*z*(1+b*.016-mou(t,.05))*inn,(s.vb[5]?0:Math.sin(G.time*1.7)*.015)+dead*.9);
@@ -333,7 +335,7 @@ function drawFrenzy(){
 }
 function drawBanner(dt){
   const b=R.banner;b.t+=dt;const T=1.9;if(b.t>T){R.banner=null;return}
-  const i=Math.min(1,b.t*6),o=b.t>T-.25?(T-b.t)/.25:1,y=462;planche(y,112*i*o,b.a,b.b,b.c,1-Math.pow(1-i,3),b.t);
+  const i=Math.min(1,b.t*6),o=b.t>T-.25?(T-b.t)/.25:1,y=G.ti?318:462;planche(y,112*i*o,b.a,b.b,b.c,1-Math.pow(1-i,3),b.t);
 }
 // Une planche de bois cousue : titre et sous-titre glissent chacun d'un côté
 function planche(y,h,a,b,c,e,t){

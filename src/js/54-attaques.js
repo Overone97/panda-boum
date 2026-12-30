@@ -1,5 +1,5 @@
 // Dessin des attaques de boss : la boule qui se charge, son vol, et ce qui arrive aux pandas. Rien ne tremble : tout grossit, tourne ou tombe.
-const orbePX=b=>{const [x,y]=orbeXY(b),X=toX(b.u)+x,Y=toY(b.u,b.v)+y;return [clamp(X,110,WW-110),Math.max((R.top+70)/Z,Y)]};
+const orbePX=b=>{if(b.titan){const [x,y]=orbeXY(b);return [toX(b.u)+x,toY(b.u,b.v)+y]}const [x,y]=orbeXY(b),X=toX(b.u)+x,Y=toY(b.u,b.v)+y;return [clamp(X,110,WW-110),Math.max((R.top+70)/Z,Y)]};
 // Image de l'attaque : il se cabre, tient la pose, puis lance
 function poseAtk(a){
   if(a.st==='charge'){const e=a.dur-a.t;return e<.6?Math.floor(e/.1):5+[0,1,2,1][Math.floor((e-.6)*5)%4]}
@@ -44,7 +44,7 @@ function drawAttaque(){
     else for(const m of a.pts){const x1=toX(m.u),y1=toY(m.u,m.v)-(a.k===4?230:50),x=o+(x1-o)*e,y=w+(y1-w)*e-Math.sin(e*Math.PI)*120;if(s)draw(s,x,y,1.15-.3*e,1.15-.3*e,a.k===4?-.5*Math.sin(e*3.1):-e*9);if(Math.random()<.7)puff(x,y,13,pick(A[4]),.35)}
     if((S.atkN||0)<5&&A[2]!==9)ecrit(tr('Glisse le doigt pour esquiver !'),WW/2,toY(G.cam,0)+330,32,'#ffffff');
   }else if(a.st==='sonne'){
-    const x=toX(a.b.u),y=toY(a.b.u,a.b.v)-430;for(let i=0;i<4;i++){const t=G.time*3.4+i*1.571;star(x-60+Math.cos(t)*95,y+Math.sin(t)*26,21,'#ffe066',t)}
+    const x=toX(a.b.u),y=toY(a.b.u,a.b.v)-(a.b.titan?330:430);for(let i=0;i<4;i++){const t=G.time*3.4+i*1.571;star(x-60+Math.cos(t)*95,y+Math.sin(t)*26,21,'#ffe066',t)}
   }
 }
 // Derrière ou devant le panda pris. avant = false : avant de dessiner le panda

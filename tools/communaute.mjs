@@ -11,7 +11,7 @@ const [[A,nom],[B]]=await Promise.all([join('Alan'),join('Zoé')]);R.nomRefuse=n
 await tab(A,1,1);await A.waitForFunction(()=>T.LAD.d);await A.waitForTimeout(500);await pic(A,'general');
 R.general=await A.evaluate(()=>[T.LAD.d.total,T.LAD.d.l.length,T.LAD.d.l.filter(r=>r.bot).length,T.LAD.d.l.find(r=>r.me).rk,document.querySelectorAll('#sheet .row.rk .bot').length]);
 await tab(B,1,1);await B.waitForFunction(()=>T.LAD.d);R.cache=await B.evaluate(()=>T.LAD.d.l.some(r=>r.name==='Alan'));
-await A.locator('[data-a=pub]').click();await A.waitForTimeout(700);await B.evaluate(()=>T.loadLadder());await B.waitForTimeout(700);R.visible=await B.evaluate(()=>T.LAD.d.l.some(r=>r.name==='Alan'));R.sansCode=await B.evaluate(()=>JSON.stringify(T.LAD.d).includes(T.NET.board[0].code));
+await A.locator('[data-a=ladpub]').click();await A.waitForTimeout(700);await B.evaluate(()=>T.loadLadder());await B.waitForTimeout(700);R.visible=await B.evaluate(()=>T.LAD.d.l.some(r=>r.name==='Alan'));R.sansCode=await B.evaluate(()=>JSON.stringify(T.LAD.d).includes(T.NET.board[0].code));
 // Le temps passe : le classement bouge sous les yeux du joueur
 sql(null,"update panda_bots set until=now()+interval '1 hour',act=.9;update panda_ticks set at=now()-interval '25 minutes'");await A.evaluate(()=>T.loadLadder());await A.waitForTimeout(800);R.bouge=await A.evaluate(()=>[Object.keys(T.LAD.up).length,T.LAD.news.length]);await pic(A,'general-bouge');
 // La coupe de l'écran de jeu : ma place par étape, puis les deux classements

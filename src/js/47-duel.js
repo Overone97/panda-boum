@@ -1,5 +1,5 @@
 // Combat de guilde, 4 pandas contre 4. Mêmes règles que la migration 015 : en ligne, c'est le serveur qui calcule
-// et le jeu rejoue son journal. Ici, le calcul ne sert qu'à la guerre d'essai.
+// et le jeu rejoue son journal. Ici, le calcul ne sert qu'au duel amical hors ligne.
 const CLS=['Rapide','Perçant','Explosif'],CLSOF={sarbacane:0,riz:0,jaderay:0,baguettes:1,yin:1,patate:2,fusee:2,dragon:2,yang:2};
 const clsOf=w=>CLSOF[wpn(w).t],beats=(a,b)=>b===(a+2)%3;      // Rapide bat Explosif, Explosif bat Perçant, Perçant bat Rapide
 const duelPow=l=>{let p=1000;for(let i=0;i<Math.floor(l/10);i++)p=Math.floor(p*12/10);return p+Math.floor(p*2*(l%10)/100)};

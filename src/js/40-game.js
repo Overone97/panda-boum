@@ -19,7 +19,7 @@ function syncSquad(){
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){
-  if(G.duel)endDuel();
+  if(G.duel)endDuel();if(G.ti)endTitan();
   if(G.round)view(false);
   G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
@@ -147,7 +147,8 @@ function moveSquad(dt){
   P.forEach((p,n)=>{
     p.hold=Math.max(0,(p.hold||0)-dt);p.think=(p.think||0)-dt;
     let gu,gv,fast=205;if(p.ko&&p.ko.k!==1){p.vu=p.vv=0;p.run=false;return}
-    if(st){
+    if(G.mode==='titan'&&!st){const w=G.time*.45;gu=G.cu+Math.sin(w)*150+POS[p.i][0]*1.15;gv=340+Math.cos(w*1.3)*45+POS[p.i][1]*.95;p.goal=null}
+    else if(st){
       // Le chef suit le doigt, la tribu l'entoure
       const c=P[0];if(!n){gu=G.cam+st.u;gv=st.v}else{gu=c.u+(POS[p.i][0]-POS[0][0])*.95;gv=c.v+(POS[p.i][1]-POS[0][1])*.95}
       fast=440;p.goal=null;p.think=0;
@@ -173,6 +174,7 @@ function moveSquad(dt){
     }
     if(!G.round){gu=clamp(gu,G.cam-330,G.cam+520);gv=clamp(gv,VMIN,VMAX)}
     // Il a mangé le piment : il court en rond, sans tirer
+    if(G.mode==='titan'){gu=clamp(gu,G.cu-400,G.cu+400);gv=clamp(gv,215,525)}
     if(p.ko){const a=G.time*4.2+p.i*1.6;gu=m.u+Math.cos(a)*150;gv=clamp(m.v+Math.sin(a)*110,VMIN,VMAX);fast=430}
     // Écart entre pandas et contournement des bambous
     let pu=0,pv=0;
@@ -193,12 +195,12 @@ function moveSquad(dt){
   G.pets.forEach((q,i)=>{const p=P[(i*2+1)%P.length],gu=p.u-46-i*8,gv=Math.min(G.round?1e9:VMAX+22,p.v+44+i*9);if(q.u===undefined||Math.abs(q.u-gu)>600){q.u=gu;q.v=gv}
     const k=Math.min(1,dt*2.6),a=q.u,b=q.v;q.u+=(gu-q.u)*k;q.v+=(gv-q.v)*k;q.run=Math.hypot(q.u-a,q.v-b)>40*dt});
   // Caméra : zone morte puis glissement lent, seulement le long du chemin
-  if(G.round){
+  if(G.mode==='titan'){G.cam=G.cu-MIDU;G.cv=0}else if(G.round){
     const e=G.mode==='hunt'?0:Math.max(0,G.rad-210),k=Math.min(1,dt*2.2);
     G.cam+=(clamp(m.u-G.cu,-e,e)*.9+G.cu-MIDU-G.cam)*k;G.cv+=(clamp(m.v,-e,e)*.9-G.cv)*k;
   }else{const w=m.u+22,d=w-(G.camTo??G.cam);if(Math.abs(d)>34)G.camTo=w-Math.sign(d)*34;G.cam+=((G.camTo??G.cam)-G.cam)*Math.min(1,dt*2.4)}
 }
-const inRange=t=>t.cache?false:G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
+const inRange=t=>t.cache?false:t.titan?true:G.mode==='hunt'?Math.hypot(t.u-G.cu,t.v)<560:G.round?Math.hypot(t.u-(G.mid||{u:G.cu}).u,t.v-(G.mid||{v:0}).v)<SIGHT:t.u-G.cam<SIGHT;
 function target(p){
   let best=null,bd=1e9;
   if(G.aimT<=0&&p.goal&&p.goal.hp>0&&inRange(p.goal)&&G.trees.includes(p.goal))return p.goal;
@@ -210,7 +212,7 @@ function target(p){
   return best;
 }
 // Raid et chasse : seule la puissance permanente compte
-const flatMode=()=>G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode'||G.mode==='eveil';
+const flatMode=()=>G.mode==='titan'||G.mode==='raid'||G.mode==='hunt'||G.mode==='pagode'||G.mode==='eveil';
 function fire(p,extra){
   let t=eqOf(p.i)&&target(p);if(!t||p.stun>0||p.ko)return false;
   const w=wpn(eqOf(p.i));
@@ -218,12 +220,12 @@ function fire(p,extra){
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
   let d=hitDamage(flatMode())*wMult(w.r)*T.k*over;
   const crit=Math.random()<critRate();if(crit)d*=critMult();
-  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(p.i<4?1+starBonus(S.star[p.i]):guestMult())*yyMult(w.t)*pagHit(w.t);
+  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(p.i<4?1+starBonus(S.star[p.i]):guestMult())*yyMult(w.t)*pagHit(w.t);if(G.ti)d*=(TFAIBLE[G.ti.w.weak].includes(w.t)?TITAN.weak:1)*(extra?TITAN.tapK:1);
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
     p.beam={t,till:G.time+.5,r};
-    for(const o of alive().filter(inRange)){const ex=X(o)-ax,ey=Y(o)-ay;if(o===t||(ex*dx+ey*dy>0&&Math.abs(ex*dy-ey*dx)/n<46+r*3))hit(o,d*(o.boss?T.boss:1),crit)}
+    for(const o of alive().filter(inRange)){const ex=X(o)-ax,ey=Y(o)-ay;if(o===t||(ex*dx+ey*dy>0&&Math.abs(ex*dy-ey*dx)/n<46+r*3))hit(o,d*(o.boss&&!o.titan?T.boss:1),crit)}
     emit('burn',{u:t.u,v:t.v,r,big:!!t.boss});
   }else if(w.t==='riz'){
     const l=alive().filter(inRange).sort((x,y)=>Math.hypot(x.u-t.u,x.v-t.v)-Math.hypot(y.u-t.u,y.v-t.v)).slice(0,3);
@@ -233,6 +235,7 @@ function fire(p,extra){
   return true;
 }
 function hit(t,d,crit){
+  if(t.titan){titanBlesse(d*G.ti.k,crit);return}
   if(t.hp<=0)return;
   if(t.mob)d=encaisse(t,d);if(t.boss&&G.atk&&G.atk.st==='sonne')d*=ATKR.mult;t.hp-=d;t.shake=1;if(G.time-(t.ht===undefined?-9:t.ht)>.5)t.ht=G.time;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
   if(t.hp<=0)kill(t);
@@ -258,6 +261,7 @@ function kill(t){
 }
 function land(s){
   const t=s.t;emit('impact',{u:t.u,v:t.v,w:s.w,r:s.r});
+  if(t.titan){hit(t,s.d,s.crit);return}
   const area=(r,d)=>{for(const x of alive())if(Math.hypot(x.u-t.u,x.v-t.v)<r)hit(x,x===t?d*1.4:d,s.crit)};
   if(s.w==='patate')area(135,s.d);
   else if(s.w==='fusee')area(170,s.d*.9);
@@ -279,7 +283,7 @@ function land(s){
 let tapWin=[];
 function tap(u,v){
   if(G.over)return;if(G.duel){G.duel.fast=3;return}
-  if(atkTap(u,v))return;
+  if(atkTap(u,v))return;if(G.ti){titanTap(u,v);return}
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
     const m=G.thief;m.hp--;m.hurt=1;emit('impact',{u:m.u,v:m.v-30,w:'sarbacane'});
@@ -302,7 +306,7 @@ function step(dt){
   const L=alive();
   if(G.mode==='hunt'){moveFoes(dt);if(G.over)return}
   if(G.mode==='pagode')moveGuards(dt);
-  moveSquad(dt);
+  moveSquad(dt);if(G.ti)titanStep(dt);
   const sp=flatMode()?1:speedMult(),fz=G.frenzy>0?RULES.frenzyMult:1;
   for(const p of G.pandas){
     if(!eqOf(p.i))continue;
@@ -318,7 +322,7 @@ function step(dt){
   // Boss : il lance des noix de coco, un doigt suffit pour les éclater
   const b=L.find(t=>t.boss);
   atkStep(dt,b&&inRange(b)?b:null);
-  if(b&&inRange(b)&&(!G.atk||G.atk.st==='attend')){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'||G.mode==='eveil'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
+  if(b&&!b.titan&&inRange(b)&&(!G.atk||G.atk.st==='attend')){G.throwIn-=dt;if(G.throwIn<=0){G.throwIn=G.mode==='raid'||G.mode==='eveil'?2.4:3.4;const p=pick(G.pandas),a=pandaAt(p);p.hold=1.8;G.throws.push({p,q:0,su:b.u,sv:b.v-60,tu:a.u,tv:a.v-40,u:b.u,v:b.v})}}
   for(const c of G.throws){c.q+=dt/1.7;c.u=c.su+(c.tu-c.su)*c.q;c.v=c.sv+(c.tv-c.sv)*c.q-Math.sin(c.q*Math.PI)*90;if(c.q>=1&&!c.gone){c.gone=true;const a=pandaAt(c.p);if(Math.hypot(a.u-c.tu,a.v-40-c.tv)<75){c.p.stun=2.2;emit('stun',{p:c.p.i})}else emit('dodge',{u:c.tu,v:c.tv})}}
   G.throws=G.throws.filter(c=>!c.gone);
   if(G.mode==='stage'&&!isBoss()){
@@ -330,6 +334,7 @@ function step(dt){
     if(!b||inRange(b))G.timer-=dt;
     if(G.timer<=0){
       if(G.mode==='mine'){endMine();return}
+      if(G.mode==='titan'){titanEnd();return}
       if(G.mode==='pagode'){G.over={kind:'pagode',win:false,lvl:G.lvl,hard:G.hard,won:G.won,gain:G.gain};return}
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){raidEnd();return}
