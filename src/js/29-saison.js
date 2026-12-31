@@ -66,15 +66,20 @@ function flamme(){
 }
 function gagneLot(g){if(g.jade){S.jade+=g.jade;noteJade('roue')}if(g.box)S.box+=g.box;if(g.ultra)S.ultra+=g.ultra}
 // La Grande Roue. Dans l'ordre des parts, à partir de la part d'or : [nom, chance sur 100, image, texte, gain]. Le serveur tire, avec les mêmes chances
-const RECOLTE=3;
-const ROUE=[['jm1500',4,'jade','1500 jades',{jade:1500}],['js100',26,'jade','100 jades de saison',{sj:100}],['box',10,'coffre','1 coffre',{box:1}],['jm100',22,'jade','100 jades',{jade:100}],
- ['rec',16,'bambou','3 heures de récolte',{rec:1}],['js300',12,'jade','300 jades de saison',{sj:300}],['jm300',8,'jade','300 jades',{jade:300}],['ultra',2,'renaissance','1 Ultra Renaître',{ultra:1}]];
+// Les chances ne changent jamais ; les lots grandissent avec le rang atteint dans la saison (Alan, 31 décembre 2026). Un rang atteint n'est jamais reperdu
+// Par rang, d'aucun à Légende : jade normal (petit lot ; ×3 et ×15 pour les autres), jade de saison (petit lot, ×3), coffres, heures de récolte
+const ROUER=[[100,100,1,3],[110,120,1,3],[120,150,1,3],[140,180,2,4],[150,200,2,4],[170,230,2,5],[180,260,3,5],[200,300,3,6]];
+const roueLots=r=>{const [j,s,b,h]=ROUER[r];return [['jm15',4,'jade',`${j*15} jades`,{jade:j*15}],['js1',26,'jade',`${s} jades de saison`,{sj:s}],['box',10,'coffre',b>1?`${b} coffres`:'1 coffre',{box:b}],['jm1',22,'jade',`${j} jades`,{jade:j}],
+ ['rec',16,'bambou',`${h} heures de récolte`,{rec:h}],['js3',12,'jade',`${s*3} jades de saison`,{sj:s*3}],['jm3',8,'jade',`${j*3} jades`,{jade:j*3}],['ultra',2,'renaissance','1 Ultra Renaître',{ultra:1}]]};
+const ROUE=roueLots(0);
+// 0 = pas encore de rang, 7 = Légende
+const roueRang=()=>S.sk?rangDe(S.max)+1:0;
 const chanceDe=n=>Math.min(1,SAIS.base+Math.floor(n/3)*SAIS.pas);
-const recolte3=()=>avecMain(()=>Math.max(S.gps||0,RULES.gold(S.s)*goldMult()*RULES.trees/20)*3600*RECOLTE);
+const recolteH=h=>avecMain(()=>Math.max(S.gps||0,RULES.gold(S.s)*goldMult()*RULES.trees/20)*3600*h);
 // Donne le lot numéro i (8 = le Panda Doré) dans la bonne partie
-function roueDonne(i,n){
+function roueDonne(i,n,r=roueRang()){
   if(i===8){mainS().dore={at:Math.round(Date.now()/1000),n};S.orS=true;return}
-  const g=ROUE[i][4];if(g.sj){S.jade+=g.sj;noteJade('roue');return}if(g.rec){const r=recolte3();mainS().gold+=r;return r}avecMain(()=>gagneLot(g));
+  const g=roueLots(r)[i][4];if(g.sj){S.jade+=g.sj;noteJade('roue');return}if(g.rec){const q=recolteH(g.rec);mainS().gold+=q;return q}avecMain(()=>gagneLot(g));
 }
 const dore=()=>mainS().dore;
 function saisonNeuve(k){

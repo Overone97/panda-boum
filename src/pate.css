@@ -264,6 +264,11 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 /* En saison, tout l'écran le dit : lumière de feu sur le décor, plaques et panneaux rouges */
 #hud.sais::before{background:linear-gradient(rgba(255,120,30,.34),rgba(255,150,60,.12) 40%,rgba(200,50,20,.30))}
 .sais #sheet header{background:var(--grain) 0 0/calc(380*var(--k)),linear-gradient(100deg,#8e1f24,#e2702c);margin-bottom:calc(10*var(--k));padding-bottom:calc(14*var(--k));border-radius:calc(34*var(--k)) calc(34*var(--k)) 0 0}.sais #sheet header h2{color:#fff3d8}
+/* Lots de la roue selon le rang */
+.rgp{display:flex;align-items:center;justify-content:center;gap:calc(10*var(--k));font-size:calc(22*var(--k));line-height:1.2;margin:calc(8*var(--k)) auto;max-width:calc(620*var(--k))}
+.rgt{display:grid;gap:calc(5*var(--k));margin:0 0 calc(12*var(--k))}.rgt>div{display:grid;grid-template-columns:calc(36*var(--k)) 1.2fr 1.1fr .8fr .8fr;align-items:center;gap:calc(8*var(--k));padding:calc(3*var(--k)) calc(12*var(--k));border-radius:calc(14*var(--k));background:rgba(255,240,210,.14);font-size:calc(21*var(--k));text-align:left}
+.rgt .rgx,.rgp .rgx{display:block;width:calc(26*var(--k));height:calc(26*var(--k));border-radius:50%;background:var(--c);border:calc(3*var(--k)) solid #fff3d6;box-sizing:border-box;flex:none}
+.rgt .moi{outline:calc(3*var(--k)) solid #ffc83d}.rgt span{display:flex;align-items:center;gap:calc(5*var(--k))}.rgt span svg{width:calc(30*var(--k));height:calc(30*var(--k))}.rgt u{text-decoration:none}
 /* Mon profil (87-profil.js) */
 .pid{display:flex;align-items:center;gap:calc(20*var(--k));margin-bottom:calc(14*var(--k))}.pid>div{flex:1;min-width:0}.pav{flex:none;width:calc(170*var(--k));height:calc(170*var(--k));border-radius:calc(30*var(--k));background:var(--grain) 0 0/calc(380*var(--k)),#cfe3a6;display:grid;place-items:center;overflow:hidden}.pav:not(.fr){box-shadow:var(--rel),var(--omb)}
 .pnom b{display:block;font-weight:400;font-size:calc(46*var(--k));line-height:1.1;overflow-wrap:anywhere}.pnom .btn{font-size:calc(22*var(--k));padding:calc(8*var(--k)) calc(18*var(--k)) calc(11*var(--k));margin:calc(8*var(--k)) 0 0}
