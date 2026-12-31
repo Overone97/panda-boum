@@ -43,7 +43,7 @@ function news(){
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
     news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil')$(n[3]).style.display=isOpen(n[0])?'':'none';
-    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-veille',S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
+    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-veille',S.max>=3);show('#b-infos',S.max>=3);show('#b-disc',DISCORD&&S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
     const x=nextNews(),b=$('#b-next');show('#b-next',x&&S.max<36);if(x)b.innerHTML=trHTML(`${icon(x[5])}<span class="o">${x[4]}</span><small>S'ouvre à l'étape ${stageName(x[1])}</small>`);
   }
 }

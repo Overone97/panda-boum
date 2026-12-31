@@ -45,7 +45,7 @@ function buildHud(){SUI.k=SUI.l="";
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Missions')+sq('passe','Passe')+sq('cuisine','Cuisine')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-veille" data-p="veille">${icon('veille')}<span class="o">Veille</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Missions')+sq('passe','Passe')+sq('cuisine','Cuisine')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-veille" data-p="veille">${icon('veille')}<span class="o">Veille</span></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-disc" style="display:none">${icon('discord')}<span class="o">Discord</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -53,6 +53,7 @@ function buildHud(){SUI.k=SUI.l="";
     if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
     startStage();hud(true)});
   on($('#b-rappel'),()=>{showGroup(null);S.opt.sansP=false;sfx('ui');save();hud(true);toast('Pousse est de retour !')});
+  on($('#b-disc'),()=>{showGroup(null);ACT.discorde()});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));on($('#suite'),()=>suiteVa(SUI.x));
@@ -107,6 +108,7 @@ function hud(force){
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
+  marque('infos',false,S.max>=3?NOUV.length:0);
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
   news();groups();tuto();suiteHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}

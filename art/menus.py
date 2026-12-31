@@ -71,8 +71,17 @@ def veille(w):
         for k in range(5):
             a=k*2*math.pi/5+math.pi/2;ball(clay('#fbf3e2'),lambda q:q*[r*.62,r*.5,r*.34],parent=w,loc=(x+math.cos(a)*r*.62,-.1,z+math.sin(a)*r*.62),rot=(0,-a,0))
         ball(clay('#fbf3e2'),lambda q:q*r*.55,parent=w,loc=(x,-.12,z))
+def infos(w):
+    # Mégaphone de bambou : pavillon doré, corps rouge, poignée, trois éclats de voix
+    e=empty((-.12,0,-.05),(0,R(-18),0),1,w)
+    lathe([(0,-.95),(.3,-.95),(.34,-.7),(.42,-.2),(.62,.3),(.92,.72),(.98,.86),(.9,.92),(.7,.6),(.0,.3)],clay('#f0a02e'),parent=e,rot=(0,R(90),0))
+    lathe([(0,-1.02),(.34,-1.02),(.4,-.9),(.42,-.55),(.38,-.45),(0,-.45)],clay('#d8382f'),parent=e,rot=(0,R(90),0))
+    torus(.93,.1,clay('#fbf3e2'),parent=e,loc=(.84,0,0),rot=(0,R(90),0))
+    tube([(-.35,-.1,-.35),(-.42,-.1,-1.0)],[.17,.2],clay('#7a4a28'),parent=e)
+    for a in(-32,0,32):
+        t=math.radians(a+18);tube([(math.cos(t)*1.12,-.2,math.sin(t)*1.12),(math.cos(t)*1.42,-.2,math.sin(t)*1.42)],[.09,.1],clay('#6fae3c'),parent=w)
 if __name__=='__main__':
-    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique),('pub',pub),('barre',barre),('zero',zero),('auto',autom)):
+    for k,f in(('combats',combats),('menu',sac),('coupe',coupe),('veille',veille),('boutique',boutique),('pub',pub),('barre',barre),('zero',zero),('auto',autom),('infos',infos)):
         if len(sys.argv)>1 and k not in sys.argv[1].split(','):continue
         reset();r=empty((0,0,0),(0,0,0));f(r);prend('i_'+k,0,.1,3.0,3.0,units=25,pitch=10,res=3.4,samples=40,ground=False)
         q=68 if k in('barre','zero') else 76;json.dump(dict(x=-q/2,y=-q/2,w=q,h=q),open(RAW+f'i_{k}.json','w'))
