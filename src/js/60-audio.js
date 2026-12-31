@@ -54,7 +54,7 @@ function sfx(k,o){
     case 'fail':hear('j_perdu',.42,.92);break;
     case 'boss':hear('gong1',.5,.8);hear('rugit',.5,.9,.25);break;
     case 'frenzy':hear('j_fete',.34,1.15);hear('magie',.25);break;
-    case 'ally':hear('drone',.22,1.3);hear('j_arrive',.4,1.05,.35);break;
+    case 'ally':if(!S.sk)hear('drone',.22,1.3);hear('j_arrive',.4,1.05,.35);break;
     case 'parry':hear('metal',.28,.85*r);hear('bois4',.4,.8);break;
     case 'stun':hear('ressort',.25,.8);break;
     // La voix du Titan : 0 grogne, 1 s'énerve, 2 hurle. La musique s'efface un instant derrière lui

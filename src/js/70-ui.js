@@ -68,7 +68,7 @@ function buildHud(){SUI.k=SUI.l="";
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
   document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(k!=='pousse'&&l.length===1)openPanel(ongletDe(l[0].dataset.p));else {showGroup(UI.grp===k?null:k);hud(true)}}));
   on($('#b-renfort'),()=>{vuDe('renfort');if(S.max<RULES.allyFrom){sfx('no');toast('Atteins l\'étape 1-5 pour appeler le renfort');return}
-    const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
+    const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(SAI.on?o?'Le Phénix vient t\'aider : 30 secondes toutes les 10 minutes':'Le Phénix se repose : il attend en stock':o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
   on($('#auto'),()=>{if(!autoUpOpen()){openPanel('auto');return}S.autoUp=!S.autoUp;sfx('ui');toast(S.autoUp?'Améliorations automatiques':'Améliorations à la main');hud(true)});
   // Appui long : achète en continu

@@ -88,7 +88,7 @@ function roueDonne(i,n,r=roueRang()){
 const dore=()=>mainS().dore;
 function saisonNeuve(k){
   const m=S,s=fresh();
-  Object.assign(s,{sk:k,tuto:99,tuto4:1,taps:99,don:1,wear:['classique','classique','classique','classique'],tenue:m.tenue,deco:[...m.deco],decoOn:{...m.decoOn},fam:m.fam,bossVus:[...(m.bossVus||[])],embV:[...(m.embV||[])],allyOn:false,open:['armes'],superJ:today(),box:0,cx:0,cxg:0});
+  Object.assign(s,{sk:k,tuto:99,tuto4:1,taps:99,don:1,wear:['classique','classique','classique','classique'],tenue:m.tenue,deco:[...m.deco],decoOn:{...m.decoOn},fam:m.fam,bossVus:[...(m.bossVus||[])],embV:[...(m.embV||[])],allyOn:true,phx:1,open:['armes'],superJ:today(),box:0,cx:0,cxg:0});
   s.g.on=0;for(const x of ['regle','sac'])s.tu[x]=1;return s;
 }
 // Les récompenses de rang vont tout de suite dans la partie normale, une seule fois par saison
