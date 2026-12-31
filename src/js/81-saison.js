@@ -220,7 +220,7 @@ Object.assign(SHEETS,{
   <h3>Tes récompenses</h3>
   ${rel}
   ${d||SAI.run?fl:''}
-  <div class="row niv" data-a="chef" role="button">${nivMini()}<div><b>Mon chef</b><small>Niveau de compte et tenues gagnées</small></div><button class="btn" data-a="chef">Voir</button></div>
+  <div class="row niv" data-a="profil" role="button">${nivMini()}<div><b>Mon profil</b><small>Ton niveau, tes étapes, ta collection</small></div><button class="btn" data-a="profil">Voir</button></div>
   <div class="row" data-a="saiclass" role="button">${icon('coupe',62)}<div><b>Classement de la saison</b><small>Tes amis, tout le monde et leurs arbres de cartes</small></div><button class="btn" data-a="saiclass">Voir</button></div>
   ${SAI.local?'<div class="stat essai">Version d\'essai : ces boutons n\'existeront pas dans le jeu</div><button class="btn" data-a="essrang">Passer au rang suivant</button><button class="btn" data-a="essmiss">Finir les défis du jour</button><button class="btn" data-a="essdore">Trouver le Panda Doré au prochain tour</button><button class="btn" data-a="essann">Voir l\'annonce d\'un autre joueur</button><button class="btn" data-a="essfin">Finir la saison</button>':''}</div>
   <div class="foot foot2">${SAI.on?'<button class="btn" data-a="saiquitte">Ma partie normale</button><button class="btn g" data-a="saiferme">Continuer</button>':`<button class="btn ${pseudo?'no':'g'}" data-a="saientre">${d||SAI.run?'Reprendre ma saison':'Commencer ma saison'}</button>`}</div>`];
@@ -233,14 +233,13 @@ Object.assign(SHEETS,{
   <p>Touche un joueur pour voir son arbre de cartes.</p></div>${SAI.on?'<div class="foot"><button class="btn" data-a="versai">Voir mes défis</button></div>':'<div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>'}`];
  },
  chef(){
-  const m=mainS(),[n,a,b]=niveau(),c=nivCadeau(n);
-  return ['Mon chef',`<div class="body"><div class="row niv">${nivMini()}<div><b>Niveau de compte</b><small>Il ne repart jamais de zéro</small><span class="pb"><i style="width:${n>=NIVMAX?100:a/b*100}%"></i><em>${n>=NIVMAX?'Maximum':`${a} / ${b}`}</em></span></div></div>
-  ${c?`<div class="row">${icon(c[1]?'rang':'coffre')}<div><b>Cadeau au niveau ${c[0]}</b>${c[1]?`${c[1].k==='cadre'?'Cadre':'Titre'} : ${c[1].n}`:'Un coffre de décorations'}</div></div>`:''}
+  const m=mainS();
+  return ['Mes tenues',`<div class="body">
   <h3>Tenues de saison, pour ton chef</h3><div class="vet">${TENUES.map(([id,t,bg,rg])=>{const o=m.ten.includes(id);return `<button class="card ${o?'':'off'} ${m.tenue===id?'sel':''}" data-a="tenue" data-v="${id}" style="background:${bg}">${pandaPic(id,88)}<span>${t}</span><small>${o?m.tenue===id?'Portée':'Toucher pour porter':`Rang ${RANGS[rg][0]}`}</small></button>`}).join('')}</div>
   <p>Elles ne donnent aucune force. Une tenue manquée revient un an plus tard. Le reste de la brigade garde tes skins.</p>
   ${m.dore?`<div class="row lg">${orPic}<div><b>Panda Doré</b><small>Trouvé le ${new Date(m.dore.at*1000).toLocaleDateString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric'})}, tour de roue numéro ${m.dore.n}</small></div></div>`:`<div class="row lg off">${orPic}<div><b>Panda Doré</b><small>Il se cache dans la Grande Roue, pendant les saisons</small></div></div>`}
   ${relBonusM()?`<div class="row relr">${relPic(Math.max(...Object.values(m.rel)))}<div><b>Tes reliques : +${pct0(relBonusM())}</b><small>Dégâts et récolte de ta partie normale, pour toujours</small></div></div>`:''}
-  <h3>Comment monter de niveau</h3><div class="stat">Nouvelle étape : +${SAIS.xpEtape}<br>Mission du jour : +${SAIS.xpMission}<br>Nouvelle étape de saison : +${SAIS.xpSaison}<br>Gardien battu : +${SAIS.xpEssai}<br>Nouveau rang : +${SAIS.xpRang}</div></div>${saiVue()?'<div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>':''}`];
+</div><div class="foot"><button class="btn" data-a="profil">Retour au profil</button></div>`];
  },
  sreglages(){const o=(k,t,d='')=>`<div class="row"><div><b>${t}</b>${d}</div><button class="btn ${S.opt[k]?'g':'no'}" data-a="opt" data-v="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
   return ['Réglages',`<div class="body">${o('snd','Bruitages')}${o('mus','Musique')}${o('fx','Grands effets','Coupe-les si le jeu rame ou si ça clignote trop')}${o('eco','Économie de batterie','30 images par seconde au lieu de 60')}

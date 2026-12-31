@@ -6,20 +6,14 @@ const BOT='<em class="bot">Fictif</em>',ladOf=()=>({d:null,was:{},up:{},news:[]}
 const oops=()=>{sfx('no');toast('Connexion impossible, réessaie plus tard')};
 
 // ── Profil ──
+// L'écran est dans 87-profil.js. Mon propre nom ouvre « Mon profil »
 async function openProfile(pid){
+  const r=myRow();if(r&&(r.pid===pid||r.code===pid))return ACT.profil();
+  if(pseudoManque()){joinModal();return}
   let p;try{p=await rpc('profile',{p_id:pid})}catch(e){return oops()}
   if(!p){sfx('no');toast('Ce joueur n\'est plus là');return}
-  sfx('ui');const ok=okLead(p.lead),t=(p.team||[]).filter(f=>SKIN[f.s]),b=[];
-  if(!p.me&&!p.friend)b.push([p.asks?'Accepter en ami':p.asked?'Demande envoyée':'Demander en ami',p.asked?'no':'g',()=>{if(!p.asked)askFriend(p.pid)}]);
-  if(p.friend){const i=NET.board.findIndex(r=>r.pid===p.pid);if(i>=0)b.push(['Retirer cet ami','',()=>ACT.unfriend(i)])}
-  if(p.friend&&!p.bot)b.push(['Message','g',()=>regles(()=>openChat(p.code,p.name))]);
-  if(!p.me&&!p.bot)b.push(['Signaler ou bloquer','',()=>reportMenu(p)]);
-  modal(`<div class="prof">${ok?leadPic(p.lead):''}<div><h2 id="pname"></h2>${p.bot?BOT:p.on?'<em class="live">En ligne</em>':''}${titleOf(p.lead)}</div></div>
-   ${p.bot?'<p>Panda animé par le jeu, le temps que la communauté grandisse.</p>':''}
-   <div class="nums"><div><b>${p.force}</b>Force</div><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.best}</b>Record</div></div>
-   ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b id="pguild"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
-   ${t.length?`<h3>Son équipe</h3>${mini(t)}`:''}`,[...b,['Fermer','']]);
-  const n=$('#pname'),g=$('#pguild');if(n)n.textContent=p.name;if(g)g.textContent=p.guild.name;
+  if(p.me)return ACT.profil();
+  sfx('ui');if(UI.sheet!=='joueur')UI.joR=UI.sheet;UI.jo=p;UI.sheet='joueur';drawSheet();$('#sheet').classList.add('on');const c=$('#sheet .body');if(c)c.scrollTop=0;
 }
 function reportMenu(p){
   modal('<h2 id="mwho"></h2>',[['Signaler ce nom','',async()=>{try{await rpc('flag_name',{p_id:p.pid});toast('Merci, c\'est noté')}catch(e){oops()}}],['Bloquer ce joueur','r',()=>blockAsk(p.pid)],['Fermer','']]);$('#mwho').textContent=p.name;

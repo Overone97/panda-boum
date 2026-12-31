@@ -5,6 +5,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.66','31/12','skins','Ton profil, clair et complet','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.'],
  ['0.65','31/12','infos','Saison : plus de bambou venu d\'ailleurs','En entrant dans la saison, le bambou de ta partie normale pouvait te suivre. C\'est corrigé. Une saison gonflée par ce bug repart à zéro, et ta partie normale n\'est pas touchée.'],
  ['0.64','31/12','infos','Saison corrigée','Une sauvegarde en retard pouvait mettre ta partie normale dans la saison. C\'est réparé : les parties mélangées reprennent sur leur dernière bonne copie, et ta partie normale n\'est pas touchée.'],
  ['0.64','31/12','coupe','Un bouton pour changer de partie','En haut à droite, le bouton Saison t\'emmène dans la saison, et le même bouton te ramène dans ta partie normale. La coupe, en haut à gauche, est toujours le classement. En saison, tes pandas repartent sans skin et tout l\'écran change de couleur.'],
@@ -68,7 +69,8 @@ const pageInfos={
 SHEETS.infos=()=>{const t=UI.info||'nouv',b=(k,n)=>`<button data-a="infot" data-v="${k}" class="${t===k?'on':''}">${n}</button>`;
  return ['Infos',`<div class="tabs">${b('nouv','Nouveautés')}${b('astu','Astuces')}${b('vid','Vidéos')}</div><div class="body infos">${DISCORD?`<div class="row disc">${icon('discord',58)}<div><b>Le Discord de la Brigade</b>Tutos, annonces et entraide</div><button class="btn" data-a="discorde">Ouvrir</button></div>`:''}${pageInfos[t]()}</div>`]};
 Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .body');if(b)b.scrollTop=0},video(id){sfx('ui');vaVers(YT(id))},discorde(){sfx('ui');if(DISCORD)vaVers(DISCORD)}});
-Object.assign(EN,{
+Object.assign(EN,{'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
+ 
  'Infos':'Info','Arène':'Arena','Nouveautés':'News','Astuces':'Tips','Vidéos':'Videos',
  'La page Infos':'The Info page','Les nouveautés, les astuces et nos vidéos sont réunies ici, dans le Menu.':'News, tips and our videos all live here, in the Menu.',
  'Une nouvelle ouverture':'A new opening',

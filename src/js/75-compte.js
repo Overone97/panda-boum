@@ -12,7 +12,7 @@ async function askDiscord(){
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
 const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
-const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages'||UI.sheet==='parrain')drawSheet();hud(true)};
+const redrawNet=()=>{if(['rang','reglages','parrain','profil'].includes(UI.sheet))drawSheet();hud(true)};
 
 async function netConfig(){
   const q=new URLSearchParams(location.search);
