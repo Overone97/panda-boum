@@ -5,7 +5,7 @@ const OUV={actif:true,mode:0,ph:'',t:0,pret:0};// actif : montrée à tout le mo
 const OUVFORET=['ov_foret','ov_avant','ov_panneau','ov_roux_p','ov_court0_p','ov_court1_p','ov_pend_p','ov_assis_p'],OUVIMG=['ov_titre','ov_pilote_p','ov_nuage1','ov_nuage2','cite_fond','o_coton','p_classique','p_ninja','p_samourai','p_dragon','p_pirate'];
 const OUVFILM='<video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback><source src="film/ouverture.mp4?@@FILM@@" type="video/mp4"><source src="film/ouverture.webm?@@FILM@@" type="video/webm"></video>';
 function modeOuverture(){
-  const q=new URLSearchParams(location.search),n=+q.get('ouverture');if(!PATE.ov_titre)return 0;if(n===1||n===2){OUV.essai=true;return n}
+  const q=new URLSearchParams(location.search),n=+q.get('ouverture');if(!PATE.ov_titre||window.SAISON_ESSAI)return 0;if(n===1||n===2){OUV.essai=true;return n}
   if(!OUV.actif||q.get('test')==='1'||/[#&?](access_token|error_code|error)=/.test(location.href))return 0;
   // Une mise à jour ou un retour dans la même visite ne rejoue pas l'ouverture
   try{if(sessionStorage.getItem('panda-boum.ouv'))return 0}catch(e){}

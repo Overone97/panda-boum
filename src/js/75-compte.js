@@ -83,7 +83,7 @@ async function signVia(via,link){
 // ── Sauvegarde ──
 const seen=()=>{const m=box.get('sync');return m&&NET.user&&m.uid===NET.user.id?m:null};
 async function push(force){
-  const g=sig(S),rev=await rpc('push',{p_data:S,p_rev:(seen()||{rev:0}).rev,p_force:!!force});
+  const m=mainS(),g=sig(m),rev=await rpc('push',{p_data:m,p_rev:(seen()||{rev:0}).rev,p_force:!!force});
   if(rev===null)return false;
   box.set('sync',{uid:NET.user.id,rev,sig:g});NET.pushAt=Date.now();return true;
 }
@@ -111,11 +111,11 @@ function takeSave(r){useSave(r.data);box.set('sync',{uid:NET.user.id,rev:r.rev,s
 async function autoPush(){
   if(NET.state!=='ok'||NET.busy||!mine())return;NET.busy=true;
   // Une question ne coupe jamais une arène, une mine ou un raid : elle attend le retour à l'aventure
-  try{if(!await push()&&G.mode==='stage'&&!document.hidden)await syncSave()}catch(e){}
+  try{if(!await push()&&!SAI.on&&G.mode==='stage'&&!document.hidden)await syncSave()}catch(e){}
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
+const netTick=()=>{saisonTick();if(SAI.on)return;if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
@@ -159,7 +159,7 @@ function boardHtml(){
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
   if(!me)return head+pseudoHtml();
   const n=l.length>2?3:0;
-  return `${byTabs()}${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
+  return `${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>

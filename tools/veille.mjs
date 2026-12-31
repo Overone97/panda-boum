@@ -10,7 +10,7 @@ await etat();
 // Les mêmes 20 minutes : jeu affiché (60 pas par seconde) puis veille
 R.gains=await p.evaluate(()=>{const S=T.S,go=f=>{T.startStage();const c=S.cut,g=S.gold;f();return [S.cut-c,Math.round(S.gold-g)]},a=go(()=>{for(let i=0;i<72000;i++){T.step(1/60);T.G.events.length=0}});T.VEI.got={gold:0,jade:0,seal:0};const t=performance.now(),v=go(()=>{for(let i=0;i<72000;i++)T.veilleStep(1/60)});return {affiche:a,veille:v,ecart:((v[1]/a[1]-1)*100).toFixed(1)+' %',calculPour1s:((performance.now()-t)/1200).toFixed(3)+' ms'}});
 await etat();await p.waitForTimeout(400);
-await p.evaluate(()=>{document.querySelector('#b-menu').click()});await p.waitForTimeout(300);await p.screenshot({path:join(out,'menu.jpg'),type:'jpeg'});await p.evaluate(()=>document.querySelector('#b-veille').click());
+await p.evaluate(()=>{document.querySelector('#b-menu').click()});await p.waitForTimeout(300);await p.screenshot({path:join(out,'menu.jpg'),type:'jpeg'});await p.evaluate(()=>T.ACT.veillego());
 await p.waitForTimeout(500);const G0=await p.evaluate(()=>({t:T.G.time,g:T.S.gold,cut:T.S.cut}));let dessins=await p.evaluate(()=>{const x=document.querySelector('#c').getContext('2d'),d=x.drawImage;window.N=0;x.drawImage=function(...a){N++;return d.apply(this,a)};return 0});
 await p.waitForTimeout(6000);R.veille=await p.evaluate(g=>({on:T.VEI.on,titre:document.title,temps:+(T.G.time-g.t).toFixed(1),coupes:T.S.cut-g.cut,dessins:N,texte:document.querySelector('#veille').innerText,verrou:!!T.VEI.lock}),G0);await p.screenshot({path:join(out,'veille.jpg'),type:'jpeg'});
 await p.touchscreen.tap(200,500);await p.waitForTimeout(400);R.appuiSimple=await p.evaluate(()=>T.VEI.on);await p.screenshot({path:join(out,'consigne.jpg'),type:'jpeg'});

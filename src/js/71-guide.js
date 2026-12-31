@@ -10,18 +10,18 @@ const DECOUV=[
  ['skins','#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte'],
  ['cuisine','#b-cuisine','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
  ['chasse','#b-chasse','La chasse','chasse','Défends le château, autant de fois que tu veux'],
- ['mine','#b-mine','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
+ ['mine','#b-arene','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
  ['raid','#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux'],
  ['boost','#b-boost','Les boosts','boost','Des bonus gratuits : lance les trois ensemble'],
  ['pagode','#b-pagode','La Pagode','pagode','Grimpe la Pagode, des armes uniques t\'y attendent'],
- ['amis','#b-amis','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
+ ['amis','#b-cuisine','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
  ['coupe','#b-coupe','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
  ['renaissance','#b-renaissance','La renaissance','renaissance','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait'],
  ['rang','#b-rang','Les amis et la guilde','rang','Ajoute un ami : son panda viendra t\'aider'],
  ['parrain','#b-rang','Maître et Disciple','rang','Invite un ami : ses progrès te rapportent du jade'],
  ['titan','#b-rang','Le Titan des Guildes','titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous'],
- ['veille','#b-veille','La veille','veille','La veille laisse tes pandas travailler, écran presque éteint'],
- ['passe','#b-passe','Le passe','passe','Ton passe se remplit tout seul : prends tes récompenses'],
+ ['veille','#gear','La veille','veille','La veille laisse tes pandas travailler, écran presque éteint'],
+ ['passe','#b-missions','Le passe','passe','Ton passe se remplit tout seul : prends tes récompenses'],
  ['reglages','#gear','Les réglages','reglages','Le son, la batterie et la sauvegarde se règlent ici']];
 // Ce qu'il dit en ouvrant un panneau pour la première fois
 const COURS={

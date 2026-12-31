@@ -21,7 +21,7 @@ function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,..
 function startStage(){
   if(G.duel)endDuel();if(G.ti)endTitan();
   if(G.round)view(false);
-  G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
+  G.mode='stage';G.nid=false;G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
     G.total=1;G.timer=RULES.bossTime;G.throwIn=3;
     addTree(G.cam+440,20,RULES.bossHp(S.s),{boss:world().boss,nuit:nightLap(),r:95});emit('boss',{});
@@ -348,7 +348,7 @@ function step(dt){
     if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(eqOf(p.i),flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
   tickAlly();if(S.allyOn&&!(G.ally>0)&&allyReady())callAlly();
-  if(G.ally>0&&G.mode==='stage')stepAlly(dt);
+  if(G.ally>0&&G.mode==='stage')stepAlly(dt);stepDore(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
   for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);
@@ -384,7 +384,7 @@ function step(dt){
       if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;noteJade('boss');if(j)emit('first',{jade:j})}
     }
     else if((G.clearT-=dt)<=0){
-      if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}
+      if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max){S.max=S.s;etapeNeuve()}S.farm=false}
       syncSquad();const w=S.s%5===0;startStage();if(w&&!S.farm)emit('world',{});
     }
   }
