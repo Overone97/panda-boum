@@ -1,0 +1,23 @@
+// Écran « Mon profil » : partie normale, saison, joueur débutant, anglais, plusieurs iPhone. node tools/build.mjs && node tools/profil.mjs [dossier]
+import {createRequire} from 'node:module';import {mkdirSync} from 'node:fs';import {fileURLToPath} from 'node:url';
+const {chromium}=createRequire('/')('playwright'),out=process.argv[2]||'/tmp/profil';mkdirSync(out,{recursive:true});
+const b=await chromium.launch(),R={},errs=[],ok=(n,v,x)=>{R[n]=!!v;if(!v)console.log('ÉCHEC',n,JSON.stringify(x??''))};
+for(const [n,w,h,st,sb] of [['se',375,667,20,0],['pro',402,874,62,34]]){
+  const p=await(await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:2,locale:'fr-BE'})).newPage();p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+fileURLToPath(new URL('../dist/index.html',import.meta.url))+'?test=1&saison=1');await p.addStyleTag({content:`:root{--st:${st}px!important;--sb:${sb}px!important}`});await p.waitForSelector('#boot',{state:'detached',timeout:30000});
+  const ferme=async()=>{for(let i=0;i<12;i++){if(!await p.evaluate(()=>document.querySelector('#modal').classList.contains('on')))return;await p.waitForTimeout(150);await p.evaluate(()=>{const l=[...document.querySelectorAll('#modal [data-i]')];l[l.length-1].click()})}};
+  const voir=async t=>{await p.waitForTimeout(500);await p.screenshot({path:`${out}/${n}-${t}.png`});const r=await p.evaluate(()=>{const B=document.querySelector('#sheet .body'),q=B.getBoundingClientRect();return {defile:B.scrollHeight-B.clientHeight,coupe:[...B.querySelectorAll('b,p,small,span,h3,em,.btn')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<q.left-1||r.right>q.right+1||e.scrollWidth>e.clientWidth+2&&e.clientWidth&&getComputedStyle(e).display!=='inline')}).map(e=>e.textContent)}});ok(`${n}-${t}-coupe`,!r.coupe.length,r.coupe);console.log(n,t,'défile de',r.defile);return r};
+  await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:165,max:165,rebirths:4,cx:4000,cxg:30,tuto:99,taps:99,gold:1e9,jade:500,g:{on:0,v:{},n:{}},allyOn:false,skins:['classique','midas','samourai','ninja','sushi'],wear:['samourai','midas','ninja','sushi']});S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;S.eq=['patate_6','jaderay_5','fusee_5','riz_5'];S.inv={};for(const k of S.eq)S.inv[k]=1;T.syncSquad&&T.syncSquad();T.startStage();T.hud(true)});await ferme();
+  T:{await p.evaluate(()=>T.showGroup('menu'));await p.waitForTimeout(400);await p.screenshot({path:`${out}/${n}-menu.png`});await p.locator('#b-profil').click()}
+  ok(n+'-normale',await p.evaluate(()=>document.querySelector('.pnor b').textContent==='34-1'&&document.querySelector('.pnor').classList.contains('ici')));await voir('sans-saison-commencee');
+  await p.evaluate(()=>{T.closeSheet();return T.saisonEntre()});await p.waitForTimeout(500);await ferme();await p.evaluate(()=>{T.S.max=T.S.s=57;T.S.jade=0;T.hud(true);T.openSheet('profil')});
+  ok(n+'-saison',await p.evaluate(()=>document.querySelector('.psai b').textContent==='12-3'&&document.querySelector('.pnor b').textContent==='34-1'&&document.querySelector('.psai').classList.contains('ici')));await voir('en-saison');
+  await p.locator('[data-a=proxp]').click();await p.waitForTimeout(300);await p.screenshot({path:`${out}/${n}-xp.png`});await ferme();
+  await p.locator('.pcol [data-v=chef]').click();await voir('tenues');await p.locator('.foot [data-a=profil]').click();
+  await p.locator('.pnor .btn').click();await p.waitForTimeout(600);await ferme();ok(n+'-retour',await p.evaluate(()=>!T.SAI.on&&T.S.max===165));
+  await p.evaluate(()=>T.openSheet('profil'));ok(n+'-saison-gardee',await p.evaluate(()=>document.querySelector('.psai b').textContent==='12-3'));await voir('normale');
+  await p.evaluate(()=>{T.NET.cfg={};T.NET.board=[{me:true,name:'WWWWWWWWWWWWWW',code:'AAAAAA',pid:'moi'}];T.S.deco=['niv20','saison'];T.S.decoOn={titre:'niv20',cadre:'saison'};T.ACT.prof('moi')});await voir('pseudo-long');ok(n+'-moi',await p.evaluate(()=>T.UI.sheet==='profil'&&document.querySelector('.pnom b').textContent==='WWWWWWWWWWWWWW'));
+  await p.evaluate(()=>{T.NET.board[0].name='Alan';T.openSheet('profil')});await voir('pseudo');
+  await p.evaluate(()=>{T.S.rel={x:2};T.setLang('en');T.MISS.clear();T.openSheet('profil')});await voir('anglais');await p.locator('[data-a=proxp]').click();await ferme();await p.evaluate(()=>{T.closeSheet();T.hud(true)});const mq=await p.evaluate(()=>[...T.MISS]);ok(n+'-traductions',!mq.length,mq);await p.context().close();
+}
+ok('erreurs',!errs.length,errs);console.log(JSON.stringify(R));await b.close();process.exit(Object.values(R).every(Boolean)?0:1);

@@ -172,7 +172,7 @@ Object.assign(SHEETS,{
   ${roue}
   ${rel}
   ${d||SAI.run?fl:''}
-  <div class="row niv" data-a="chef" role="button">${nivMini()}<div><b>Mon chef</b><small>Niveau de compte et tenues gagnées</small></div><button class="btn" data-a="chef">Voir</button></div>
+  <div class="row niv" data-a="profil" role="button">${nivMini()}<div><b>Mon profil</b><small>Ton niveau, tes étapes, ta collection</small></div><button class="btn" data-a="profil">Voir</button></div>
   <div class="tabs in"><button class="${UI.sait?'':'on'}" data-a="sait" data-v="">Mes amis</button><button class="${UI.sait?'on':''}" data-a="sait" data-v="1">Tout le monde</button></div>
   ${SAI.top?SAI.top.length?SAI.top.map(saiLigne).join(''):'<p>Personne n\'est encore classé. À toi l\'honneur !</p>':'<p>Connexion…</p>'}
   ${SAI.on?'':isOpen('rang')?'<button class="btn" data-a="general">Classement général</button>':''}
@@ -180,14 +180,13 @@ Object.assign(SHEETS,{
   <div class="foot foot2">${SAI.on?'<button class="btn" data-a="saiquitte">Ma partie normale</button><button class="btn g" data-a="saiferme">Continuer</button>':`<button class="btn ${pseudo?'no':'g'}" data-a="saientre">${d||SAI.run?'Reprendre ma saison':'Commencer ma saison'}</button>`}</div>`];
  },
  chef(){
-  const m=mainS(),[n,a,b]=niveau(),c=nivCadeau(n);
-  return ['Mon chef',`<div class="body"><div class="row niv">${nivMini()}<div><b>Niveau de compte</b><small>Il ne repart jamais de zéro</small><span class="pb"><i style="width:${n>=NIVMAX?100:a/b*100}%"></i><em>${n>=NIVMAX?'Maximum':`${a} / ${b}`}</em></span></div></div>
-  ${c?`<div class="row">${icon(c[1]?'rang':'coffre')}<div><b>Cadeau au niveau ${c[0]}</b>${c[1]?`${c[1].k==='cadre'?'Cadre':'Titre'} : ${c[1].n}`:'Un coffre de décorations'}</div></div>`:''}
+  const m=mainS();
+  return ['Mes tenues',`<div class="body">
   <h3>Tenues de saison, pour ton chef</h3><div class="vet">${TENUES.map(([id,t,bg,rg])=>{const o=m.ten.includes(id);return `<button class="card ${o?'':'off'} ${m.tenue===id?'sel':''}" data-a="tenue" data-v="${id}" style="background:${bg}">${pandaPic(id,88)}<span>${t}</span><small>${o?m.tenue===id?'Portée':'Toucher pour porter':`Rang ${RANGS[rg][0]}`}</small></button>`}).join('')}</div>
   <p>Elles ne donnent aucune force. Une tenue manquée revient un an plus tard. Le reste de la brigade garde tes skins.</p>
   ${m.dore?`<div class="row lg">${orPic}<div><b>Panda Doré</b><small>Trouvé le ${new Date(m.dore.at*1000).toLocaleDateString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric'})}, tour de roue numéro ${m.dore.n}</small></div></div>`:`<div class="row lg off">${orPic}<div><b>Panda Doré</b><small>Il se cache dans la Grande Roue, pendant les saisons</small></div></div>`}
   ${relBonusM()?`<div class="row relr">${relPic(Math.max(...Object.values(m.rel)))}<div><b>Tes reliques : +${pct0(relBonusM())}</b><small>Dégâts et récolte de ta partie normale, pour toujours</small></div></div>`:''}
-  <h3>Comment monter de niveau</h3><div class="stat">Nouvelle étape : +${SAIS.xpEtape}<br>Mission du jour : +${SAIS.xpMission}<br>Nouvelle étape de saison : +${SAIS.xpSaison}<br>Gardien battu : +${SAIS.xpEssai}<br>Nouveau rang : +${SAIS.xpRang}</div></div>${saiVue()?'<div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>':''}`];
+</div><div class="foot"><button class="btn" data-a="profil">Retour au profil</button></div>`];
  },
  sreglages(){const o=(k,t,d='')=>`<div class="row"><div><b>${t}</b>${d}</div><button class="btn ${S.opt[k]?'g':'no'}" data-a="opt" data-v="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
   return ['Réglages',`<div class="body">${o('snd','Bruitages')}${o('mus','Musique')}${o('fx','Grands effets','Coupe-les si le jeu rame ou si ça clignote trop')}${o('eco','Économie de batterie','30 images par seconde au lieu de 60')}
