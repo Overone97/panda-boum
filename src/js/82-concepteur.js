@@ -14,7 +14,7 @@ async function inbox(){
 }
 const RESN={jade:'jade',seal:'sceau',amber:'ambre',gold:'bambou'};
 async function appliquer(r,muet){
-  if(!r||r.ban||GOD.on||!mine())return;
+  if(!r||r.ban||GOD.on||SAI.on||!mine())return;
   if(r.premium!==null&&!!S.pass.pay!==r.premium){S.pass.pay=r.premium;if(r.premium)modal(`<div class="big">${icon('passe',120)}</div><h2>Passe premium offert !</h2><p>Les récompenses de la voie premium t'attendent dans le passe.</p>`,[['Super !','g',()=>sfx('win')]]);save();hud(true)}
   const ord=S.ord||(S.ord=[]),finis=[],plus=[];let etape=0;
   for(const o of r.l){
