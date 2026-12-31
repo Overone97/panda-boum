@@ -10,7 +10,7 @@ const decoPic=d=>{
 const decoCard=(d,own=S.deco.includes(d.id))=>`<div class="card dc ${own?'':'off'} ${S.decoOn[d.k]===d.id?'sel':''}" data-a="deco" data-v="${d.id}" role="button" style="background:linear-gradient(#fff,${RARE[d.r][1]});border-color:${RARE[d.r][2]}">${decoPic(d)}<span>${d.n}</span><em style="background:${RARE[d.r][2]}">${own||!S.shard?RARE[d.r][0]:`${shardI}${RARE[d.r][5]}`}</em></div>`;
 const shardI='<svg viewBox="-16 -16 32 32" class="shd" aria-hidden="true"><path d="M-3 -14L9 -5L5 12L-8 9L-11 -4Z" fill="#8fe8ff" stroke="#1d5a78" stroke-width="2.500" stroke-linejoin="round"/><path d="M-3 -14L-1 0L5 12M-1 0L-11 -4" fill="none" stroke="#e6fbff" stroke-width="1.800"/></svg>';
 Object.assign(SHEETS,{deco(){
-  const k=UI.dk||'aura',l=DECO.filter(d=>d.k===k);
+  const k=UI.dk||'aura',l=[...DECOS.filter(d=>S.deco.includes(d.id)),...DECO].filter(d=>d.k===k);
   return ['Décorations',`<div class="body deco"><div class="row boxr">${icon('coffre',64)}<div><b>${S.box?`Coffres à ouvrir : ${S.box}`:'Aucun coffre à ouvrir'}</b>${S.box?'Gratuit : une décoration dans chacun':'Tu en gagnes en jouant'}</div><button class="btn ${S.box?'g':'no'}" data-a="box">Ouvrir</button></div>
   ${S.shard?`<div class="row"><span class="price">${shardI}${S.shard}</span><div><b>Tes éclats</b>Une décoration reçue en double en donne. Ils servent à choisir celle que tu veux</div></div>`:''}
   <div class="chips">${Object.keys(DKIND).map(x=>`<button class="chip ${x===k?'on':''}" data-a="dkind" data-v="${x}">${DKIND[x][0]}</button>`).join('')}</div>

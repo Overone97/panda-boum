@@ -22,7 +22,7 @@ const SUITE=[
  ['titan',()=>!!(GU&&GU.gt)&&bonMoment(TITAN.tries-GU.gt.used,TITAN.tries),()=>'Frappe le Titan avec ta guilde','rang',()=>{UI.ftab=2}],
  ['renaitre',()=>bonRenaitre(),()=>superPret()?`Renais plus fort : graines ×${RULES.superX}`:'Renais plus fort','renaissance']];
 const SUI={vu:{},k:''},SUITEDE=6;
-const pouOn=()=>S.max>=SUITEDE&&!S.opt.sansP;
+const pouOn=()=>!SAI.on&&S.max>=SUITEDE&&!S.opt.sansP;
 function conseils(n){
   // Assez fort pour le boss : le bouton rouge est déjà le bon conseil
   const t=Date.now(),vu=new Set(),l=SUITE.filter(x=>isOpen(x[3])&&x[1]()&&!vu.has(x[3])&&vu.add(x[3]));

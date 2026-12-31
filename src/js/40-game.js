@@ -21,7 +21,7 @@ function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,..
 function startStage(){
   if(G.duel)endDuel();if(G.ti)endTitan();
   if(G.round)view(false);
-  G.mode='stage';G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
+  G.mode='stage';G.nid=false;G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
     G.total=1;G.timer=RULES.bossTime;G.throwIn=3;
     addTree(G.cam+440,20,RULES.bossHp(S.s),{boss:world().boss,nuit:nightLap(),r:95});emit('boss',{});
@@ -384,7 +384,7 @@ function step(dt){
       if(S.s===S.max){const j=RULES.firstJade(S.s);S.jade+=j;noteJade('boss');if(j)emit('first',{jade:j})}
     }
     else if((G.clearT-=dt)<=0){
-      if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max)S.max=S.s;S.farm=false}
+      if(!(S.farm&&S.s%5===3)){S.s++;if(S.s>S.max){S.max=S.s;etapeNeuve()}S.farm=false}
       syncSquad();const w=S.s%5===0;startStage();if(w&&!S.farm)emit('world',{});
     }
   }

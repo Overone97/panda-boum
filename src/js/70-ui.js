@@ -26,7 +26,7 @@ const QUOI={
 const gains=l=>l?`<span class="gains">${l.map(k=>icon(k)).join('')}</span>`:'';
 // Un point rouge veut dire « il y a du nouveau » : il s'éteint quand on a ouvert le bouton, et revient quand la valeur monte
 let VU=null;const PV={},vus=()=>VU||(VU=box.get('vu')||{});
-const frais=(k,v)=>{PV[k]=v=+v||0;if(v<(vus()[k]||0)){VU[k]=v;box.set('vu',VU)}return v>(VU[k]||0)};
+const frais=(k,v)=>{if(SAI.on)return false;PV[k]=v=+v||0;if(v<(vus()[k]||0)){VU[k]=v;box.set('vu',VU)}return v>(VU[k]||0)};
 const vuDe=k=>{if(PV[k]&&PV[k]!==vus()[k]){VU[k]=PV[k];box.set('vu',VU)}};
 // L'étiquette « Gratuit » : quelque chose attend d'être pris, elle reste jusqu'à ce que ce soit fait
 const marque=(k,gratuit,v)=>{const b=$('#b-'+k),n=frais(k,v);cls(b,'offert',gratuit);cls(b,'dot',n&&!gratuit)};
@@ -51,13 +51,14 @@ function buildHud(){SUI.k=SUI.l="";
   on($('#exit'),()=>{sfx('ui');
     if(G.mode==='titan'){if(!G.over)modal('<h2>Quitter le combat ?</h2><p>Tes dégâts déjà faits comptent, mais cet essai est utilisé.</p>',[['Quitter','r',()=>titanEnd(1)],['Continuer','g']]);return}
     if(G.mode==='raid'){if(!G.over)modal(`<h2>Quitter le raid ?</h2><p>Tu gardes les sceaux déjà gagnés. Ce raid compte dans tes ${RULES.raidDay} du jour.</p>`,[['Quitter','r',()=>raidEnd()],['Continuer','g']]);return}
+    if(G.nid){if(!G.over)nidFin(false);return}
     startStage();hud(true)});
   on($('#b-rappel'),()=>{showGroup(null);S.opt.sansP=false;sfx('ui');save();hud(true);toast('Pousse est de retour !')});
   on($('#b-disc'),()=>{showGroup(null);ACT.discorde()});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));on($('#suite'),()=>suiteVa(SUI.x));
-  on($('#b-coupe'),openCup);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
+  on($('#b-coupe'),coupe);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#pj'),()=>{sfx('ui');jadeModal()});on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(b.dataset.p)}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
@@ -83,11 +84,11 @@ let hudT=0;
 function hud(force){
   const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
-  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:G.mode==='eveil'?EV.time:G.mode==='titan'?TITAN.time:RULES.bossTime;
+  const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:G.nid?SAIS.temps:G.mode==='eveil'?EV.time:G.mode==='titan'?TITAN.time:RULES.bossTime;
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid'||G.mode==='eveil');cls($('#hud'),'guerre',G.mode==='guerre');cls($('#hud'),'titan',G.mode==='titan');titanHud();
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.nid?'Le Nid du Phénix':G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   {const o=objectif();set($('#but'),o);$('#but').style.display=o?'':'none'}cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -110,7 +111,7 @@ function hud(force){
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
   marque('infos',false,S.max>=3?NOUV.length:0);
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
-  news();groups();tuto();suiteHud();
+  news();groups();tuto();suiteHud();saisonHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
@@ -163,6 +164,7 @@ function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.g
 function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
+  if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else return}
   if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
@@ -194,7 +196,7 @@ const SHEETS={
  skins(){
   const l=SKINS.filter(s=>s.t===UI.tier),open=tierOpen(UI.tier);
   return ['Skins',`<div class="tabs">${TIERS.map((n,i)=>`<button data-a="tier" data-v="${i+1}" class="${UI.tier===i+1?'on':''} ${SKINS.some(s=>s.t===i+1&&canBuy(s))?'dot':''}">${n}</button>`).join('')}</div>
-  <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Voir les synergies</button><button class="btn ${S.box?'g':''}" data-a="decos">${icon('coffre')}${S.box?`Décorations · ${S.box}`:'Décorations'}</button></div>
+  <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Synergies</button><button class="btn" data-a="chef">${pandaIcon(S.tenue||S.wear[0],40)}Mon chef</button><button class="btn ${S.box?'g':''}" data-a="decos">${icon('coffre')}${S.box?`Décorations · ${S.box}`:'Décorations'}</button></div>
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
   <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
  armes(){
@@ -273,8 +275,8 @@ const SHEETS={
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
   ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer l'arène ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>${left>0?'':`<div style="text-align:center">${pubBtn('arene')}</div>`}`:''}</div>`]},
  renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}</div></div>${g?bilan(g):''}
-  <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?BOU.on&&!S.bou.conf?pubMot('Une fois par jour'):'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
-  <div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>
+  <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?BOU.on&&!S.bou.conf?pubMot('Une fois par jour'):'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].slice(0,SAI.on?1:3).map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
+  ${SAI.on?'':`<div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>`}
   <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
   ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k)*RULES.rb[k][2])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
  reglages(){return ['Réglages',`<div class="body">${NET.cfg&&peutMaitre()?`<div class="row">${pandaPic('maitre',14)}<div><b>J'ai un maître</b>Un ami t'a invité ? Tape son code</div><button class="btn g" data-a="macode">Écrire</button></div>`:''}<div class="row">${pousseImg(.5)}<div><b>Conseils de Pousse</b>Une chose à faire à la fois, en bas à gauche</div><button class="btn ${S.opt.sansP?'no':'g'}" data-a="opt" data-v="sansP">${S.opt.sansP?'Non':'Oui'}</button></div>
@@ -446,6 +448,7 @@ function dragDishes(){
 }
 function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${weaponPic(n,100)}</span>${wname(n)} !`)}
 function overModal(o){
+  if(o.kind==='nid'){nidMontre(o);return}
   if(o.kind==='guerre'){sparOver(o);return}if(o.kind==='titan'){titanOver(o);return}
   if(o.kind==='arena'&&!o.pub&&pubDue()){o.pub=1;pubAuto(()=>overModal(o));return}
   const back=[['Continuer','g',()=>{startStage();hud(true)}]],x2=doubleBtn(o),fin=[...x2,...back];

@@ -184,7 +184,7 @@ function onEvent(e){
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
-    case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
+    case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.nid?entree('b_phenix','Le Phénix','Il garde le nid','#ffb04a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
     case 'bossdead':startDance();if(e.foe)morceaux(e.foe,x,y-120,true);R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,26,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
     case 'fail':banner('Trop costaud !',isOpen('boost')&&!Object.keys(BOOST).some(boostOn)?'Prends un Boost, puis retente le boss':'Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
@@ -232,6 +232,7 @@ function scene(dt){
 (G.pets||[]).forEach((q,i)=>{const r=S.petEq[i];if(r===null||r===undefined||q.u===undefined)return;const s=sprite('pet'+r,[-82,-108,164,122],()=>petSVG(r),.62);q.wk=(q.wk||0)+((q.run?1:0)-(q.wk||0))*.12;const w=pate('pet'+r+'_p'),f=q.face||1;
     L.push([toY(q.u,q.v),()=>{const x=toX(q.u),y=toY(q.u,q.v);if(q.run&&w)drawCase(w,Math.floor((q.pas||0)*8)%8,x,y,f,1,0);
       else{const e=Math.sin(G.time*2.3+i*2)*.014;draw(s,x,y-(w?0:Math.abs(Math.sin(G.time*9+i*2))*q.wk*9),f*(1-e),1+e)}}])});
+  doreDraw(L,dt);
   if(G.mode==='hunt')L.push([toY(G.cu,0)+30,()=>drawCastle()]);
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
   if(G.ti)for(const p of G.ti.poings){drawCible(p);L.push([toY(p.u,p.v)+30,()=>drawPoing(p)])}

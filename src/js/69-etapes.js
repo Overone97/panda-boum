@@ -23,11 +23,12 @@ const NEWSGAP=180;
 // La renaissance s'ouvre à la première défaite contre un boss (demande d'Alan), dès qu'elle rapporte des graines. L'étape 8-1 ne sert qu'à qui ne perd jamais
 const defaite=n=>n[0]==='renaissance'&&S.farm&&seedsNow()>0;
 const quand=n=>n[0]==='renaissance'?'S\'ouvre quand un boss te résiste':`S'ouvre à l'étape ${stageName(n[1])}`;
-const isOpen=k=>!NEWS.some(n=>n[0]===k)||S.open.includes(k);
+const isOpen=k=>SAI.on?SAIOUV.includes(k):!NEWS.some(n=>n[0]===k)||S.open.includes(k);
 // Une partie commencée avant la v0.18 garde tout ce qu'elle avait déjà ouvert
 const keepOpen=()=>{S.open=S.max?NEWS.filter(n=>S.max>=n[2]).map(n=>n[0]):[]};
 const nextNews=()=>NEWS.find(n=>n[4]&&n[0]!=='renaissance'&&!S.open.includes(n[0])&&S.max<n[1]);
 function news(){
+  if(SAI.on){saisonVue();return}
   // Venu par le lien d'un ami ou d'une guilde : il le retrouve tout de suite
   if(!isOpen('rang')&&(box.get('ami')||box.get('guilde')||box.get('maitre')))S.open.push('rang');
   const vu=Date.now();S.nwT=(S.nwT||0)+Math.min(2,Math.max(0,(vu-(news.at||vu))/1000));news.at=vu;
