@@ -586,8 +586,20 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 /* Lots de la roue selon le rang */
 .rgp{display:flex;align-items:center;justify-content:center;gap:calc(10*var(--k));font-size:calc(22*var(--k));line-height:1.2;margin:calc(8*var(--k)) auto;max-width:calc(620*var(--k))}
 .rgt{display:grid;gap:calc(5*var(--k));margin:0 0 calc(12*var(--k))}.rgt>div{display:grid;grid-template-columns:calc(36*var(--k)) 1.2fr 1.1fr .8fr .8fr;align-items:center;gap:calc(8*var(--k));padding:calc(3*var(--k)) calc(12*var(--k));border-radius:calc(14*var(--k));background:rgba(255,240,210,.14);font-size:calc(21*var(--k));text-align:left}
+.rgt .rgx,.rgp .rgx{display:block;width:calc(26*var(--k));height:calc(26*var(--k));border-radius:50%;background:var(--c);border:calc(3*var(--k)) solid #fff3d6;box-sizing:border-box;flex:none}
 .rgt .moi{outline:calc(3*var(--k)) solid #ffc83d}.rgt span{display:flex;align-items:center;gap:calc(5*var(--k))}.rgt span svg{width:calc(30*var(--k));height:calc(30*var(--k))}.rgt u{text-decoration:none}
-</style><script>window.BUILD='ed393551c5'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+/* Mon profil (87-profil.js) */
+.pid{display:flex;align-items:center;gap:calc(20*var(--k));margin-bottom:calc(14*var(--k))}.pid>div{flex:1;min-width:0}.pav{flex:none;width:calc(170*var(--k));height:calc(170*var(--k));border-radius:calc(30*var(--k));background:var(--grain) 0 0/calc(380*var(--k)),#cfe3a6;display:grid;place-items:center;overflow:hidden}.pav:not(.fr){box-shadow:var(--rel),var(--omb)}
+.pnom b{display:block;font-weight:400;font-size:calc(46*var(--k));line-height:1.1;overflow-wrap:anywhere}.pnom .btn{font-size:calc(22*var(--k));padding:calc(8*var(--k)) calc(18*var(--k)) calc(11*var(--k));margin:calc(8*var(--k)) 0 0}
+.pniv .nivi{width:calc(100*var(--k));height:calc(100*var(--k));font-size:calc(46*var(--k))}.pniv b{font-size:calc(34*var(--k))}.pniv small{margin-top:calc(6*var(--k))}
+.pdeux{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--k));margin-bottom:calc(16*var(--k))}
+.pcar{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:var(--rd);padding:calc(14*var(--k)) calc(10*var(--k)) calc(16*var(--k));background:var(--grain) 0 0/calc(380*var(--k)),var(--c);color:#fffaf0;box-shadow:var(--rel),var(--omb)}.pnor{--c:#4b7f35}.psai{--c:#a83a2a}.pcar.off{--c:#8c7a68}
+.pcar h3{margin:0 0 calc(8*var(--k));color:inherit;font-weight:400;font-size:calc(28*var(--k))}.pcar small{font-size:calc(20*var(--k))}.pcar b{font-weight:400;font-size:calc(66*var(--k));line-height:1}.pcar p{margin:calc(4*var(--k)) 0 0;color:inherit;font-size:calc(22*var(--k));line-height:1.15}.pcar em,.pcar .btn{margin:auto 0 0;font-size:calc(22*var(--k))}.pcar em{font-style:normal;background:#fff6dc;color:#4a2c1c;border-radius:99px;padding:calc(7*var(--k)) calc(18*var(--k)) calc(9*var(--k))}.pcar p:last-of-type{margin-bottom:calc(12*var(--k))}
+.pcol{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(12*var(--k))}.pcol button{border:0;font:inherit;color:inherit;font-size:calc(21*var(--k));background:var(--grain) 40% 20%/calc(380*var(--k)),#fbf3de;border-radius:var(--rd);box-shadow:var(--rel),var(--omb);padding:calc(10*var(--k)) calc(4*var(--k)) calc(12*var(--k))}.pcol svg{display:block;margin:0 auto;width:calc(64*var(--k));height:calc(64*var(--k))}.pcol b{display:block;font-weight:400;font-size:calc(30*var(--k))}
+.pxp{display:grid;gap:calc(8*var(--k));margin:calc(12*var(--k)) 0}.pxp div{display:flex;justify-content:space-between}.pxp b{font-weight:400;color:#1f8a56}
+.pban .card{padding:calc(6*var(--k)) calc(4*var(--k)) calc(10*var(--k));cursor:default}.parm{position:relative;display:grid;place-items:center;width:calc(116*var(--k));height:calc(72*var(--k));border-radius:calc(16*var(--k));background:linear-gradient(var(--r1),var(--r2))}.parm svg{max-height:100%}.parm .tier{left:calc(-6*var(--k));top:calc(-8*var(--k));transform:scale(.8);transform-origin:0 0}
+.pami{display:inline-block;margin-top:calc(8*var(--k));background:#cfe3a6;color:#2c5a1c;border-radius:99px;padding:calc(6*var(--k)) calc(18*var(--k)) calc(8*var(--k));font-size:calc(22*var(--k))}.pnom .btn.g{font-size:calc(27*var(--k));padding:calc(12*var(--k)) calc(26*var(--k)) calc(15*var(--k))}.pbas{text-align:center}.pbas .btn{font-size:calc(21*var(--k))}.parb{display:block;margin:calc(12*var(--k)) auto 0}
+</style><script>window.BUILD='b1de72fb79'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -625,7 +637,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.66';                                 // affichée en bas des réglages
+const VERSION='0.67';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -4314,7 +4326,7 @@ function news(){
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
     news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil'){const h=foyer(n[0]);if(!h||h===n[0])$(n[3]).style.display=(h?FOYER[h][1].some(x=>isOpen(x[0])):isOpen(n[0]))?'':'none'}
-    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-infos',S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
+    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-infos',S.max>=3);show('#b-profil',S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
     const x=nextNews(),b=$('#b-next');show('#b-next',x&&S.max<36);if(x)b.innerHTML=trHTML(`${icon(x[5])}<span class="o">${x[4]}</span><small>S'ouvre à l'étape ${stageName(x[1])}</small>`);
   }
 }
@@ -4372,7 +4384,7 @@ function buildHud(){SUI.k=SUI.l="";
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -5035,7 +5047,7 @@ async function askDiscord(){
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
 const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
-const redrawNet=()=>{if(UI.sheet==='rang'||UI.sheet==='reglages'||UI.sheet==='parrain')drawSheet();hud(true)};
+const redrawNet=()=>{if(['rang','reglages','parrain','profil'].includes(UI.sheet))drawSheet();hud(true)};
 
 async function netConfig(){
   const q=new URLSearchParams(location.search);
@@ -5675,20 +5687,14 @@ const BOT='<em class="bot">Fictif</em>',ladOf=()=>({d:null,was:{},up:{},news:[]}
 const oops=()=>{sfx('no');toast('Connexion impossible, réessaie plus tard')};
 
 // ── Profil ──
+// L'écran est dans 87-profil.js. Mon propre nom ouvre « Mon profil »
 async function openProfile(pid){
+  const r=myRow();if(r&&(r.pid===pid||r.code===pid))return ACT.profil();
+  if(pseudoManque()){joinModal();return}
   let p;try{p=await rpc('profile',{p_id:pid})}catch(e){return oops()}
   if(!p){sfx('no');toast('Ce joueur n\'est plus là');return}
-  sfx('ui');const ok=okLead(p.lead),t=(p.team||[]).filter(f=>SKIN[f.s]),b=[];
-  if(!p.me&&!p.friend)b.push([p.asks?'Accepter en ami':p.asked?'Demande envoyée':'Demander en ami',p.asked?'no':'g',()=>{if(!p.asked)askFriend(p.pid)}]);
-  if(p.friend){const i=NET.board.findIndex(r=>r.pid===p.pid);if(i>=0)b.push(['Retirer cet ami','',()=>ACT.unfriend(i)])}
-  if(p.friend&&!p.bot)b.push(['Message','g',()=>regles(()=>openChat(p.code,p.name))]);
-  if(!p.me&&!p.bot)b.push(['Signaler ou bloquer','',()=>reportMenu(p)]);
-  modal(`<div class="prof">${ok?leadPic(p.lead):''}<div><h2 id="pname"></h2>${p.bot?BOT:p.on?'<em class="live">En ligne</em>':''}${titleOf(p.lead)}</div></div>
-   ${p.bot?'<p>Panda animé par le jeu, le temps que la communauté grandisse.</p>':''}
-   <div class="nums"><div><b>${p.force}</b>Force</div><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.best}</b>Record</div></div>
-   ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b id="pguild"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
-   ${t.length?`<h3>Son équipe</h3>${mini(t)}`:''}`,[...b,['Fermer','']]);
-  const n=$('#pname'),g=$('#pguild');if(n)n.textContent=p.name;if(g)g.textContent=p.guild.name;
+  if(p.me)return ACT.profil();
+  sfx('ui');if(UI.sheet!=='joueur')UI.joR=UI.sheet;UI.jo=p;UI.sheet='joueur';drawSheet();$('#sheet').classList.add('on');const c=$('#sheet .body');if(c)c.scrollTop=0;
 }
 function reportMenu(p){
   modal('<h2 id="mwho"></h2>',[['Signaler ce nom','',async()=>{try{await rpc('flag_name',{p_id:p.pid});toast('Merci, c\'est noté')}catch(e){oops()}}],['Bloquer ce joueur','r',()=>blockAsk(p.pid)],['Fermer','']]);$('#mwho').textContent=p.name;
@@ -6076,7 +6082,7 @@ Object.assign(SHEETS,{
   <h3>Tes récompenses</h3>
   ${rel}
   ${d||SAI.run?fl:''}
-  <div class="row niv" data-a="chef" role="button">${nivMini()}<div><b>Mon chef</b><small>Niveau de compte et tenues gagnées</small></div><button class="btn" data-a="chef">Voir</button></div>
+  <div class="row niv" data-a="profil" role="button">${nivMini()}<div><b>Mon profil</b><small>Ton niveau, tes étapes, ta collection</small></div><button class="btn" data-a="profil">Voir</button></div>
   <div class="row" data-a="saiclass" role="button">${icon('coupe',62)}<div><b>Classement de la saison</b><small>Tes amis, tout le monde et leurs arbres de cartes</small></div><button class="btn" data-a="saiclass">Voir</button></div>
   ${SAI.local?'<div class="stat essai">Version d\'essai : ces boutons n\'existeront pas dans le jeu</div><button class="btn" data-a="essrang">Passer au rang suivant</button><button class="btn" data-a="essmiss">Finir les défis du jour</button><button class="btn" data-a="essdore">Trouver le Panda Doré au prochain tour</button><button class="btn" data-a="essann">Voir l\'annonce d\'un autre joueur</button><button class="btn" data-a="essfin">Finir la saison</button>':''}</div>
   <div class="foot foot2">${SAI.on?'<button class="btn" data-a="saiquitte">Ma partie normale</button><button class="btn g" data-a="saiferme">Continuer</button>':`<button class="btn ${pseudo?'no':'g'}" data-a="saientre">${d||SAI.run?'Reprendre ma saison':'Commencer ma saison'}</button>`}</div>`];
@@ -6089,14 +6095,13 @@ Object.assign(SHEETS,{
   <p>Touche un joueur pour voir son arbre de cartes.</p></div>${SAI.on?'<div class="foot"><button class="btn" data-a="versai">Voir mes défis</button></div>':'<div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>'}`];
  },
  chef(){
-  const m=mainS(),[n,a,b]=niveau(),c=nivCadeau(n);
-  return ['Mon chef',`<div class="body"><div class="row niv">${nivMini()}<div><b>Niveau de compte</b><small>Il ne repart jamais de zéro</small><span class="pb"><i style="width:${n>=NIVMAX?100:a/b*100}%"></i><em>${n>=NIVMAX?'Maximum':`${a} / ${b}`}</em></span></div></div>
-  ${c?`<div class="row">${icon(c[1]?'rang':'coffre')}<div><b>Cadeau au niveau ${c[0]}</b>${c[1]?`${c[1].k==='cadre'?'Cadre':'Titre'} : ${c[1].n}`:'Un coffre de décorations'}</div></div>`:''}
+  const m=mainS();
+  return ['Mes tenues',`<div class="body">
   <h3>Tenues de saison, pour ton chef</h3><div class="vet">${TENUES.map(([id,t,bg,rg])=>{const o=m.ten.includes(id);return `<button class="card ${o?'':'off'} ${m.tenue===id?'sel':''}" data-a="tenue" data-v="${id}" style="background:${bg}">${pandaPic(id,88)}<span>${t}</span><small>${o?m.tenue===id?'Portée':'Toucher pour porter':`Rang ${RANGS[rg][0]}`}</small></button>`}).join('')}</div>
   <p>Elles ne donnent aucune force. Une tenue manquée revient un an plus tard. Le reste de la brigade garde tes skins.</p>
   ${m.dore?`<div class="row lg">${orPic}<div><b>Panda Doré</b><small>Trouvé le ${new Date(m.dore.at*1000).toLocaleDateString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric'})}, tour de roue numéro ${m.dore.n}</small></div></div>`:`<div class="row lg off">${orPic}<div><b>Panda Doré</b><small>Il se cache dans la Grande Roue, pendant les saisons</small></div></div>`}
   ${relBonusM()?`<div class="row relr">${relPic(Math.max(...Object.values(m.rel)))}<div><b>Tes reliques : +${pct0(relBonusM())}</b><small>Dégâts et récolte de ta partie normale, pour toujours</small></div></div>`:''}
-  <h3>Comment monter de niveau</h3><div class="stat">Nouvelle étape : +${SAIS.xpEtape}<br>Mission du jour : +${SAIS.xpMission}<br>Nouvelle étape de saison : +${SAIS.xpSaison}<br>Gardien battu : +${SAIS.xpEssai}<br>Nouveau rang : +${SAIS.xpRang}</div></div>${saiVue()?'<div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>':''}`];
+</div><div class="foot"><button class="btn" data-a="profil">Retour au profil</button></div>`];
  },
  sreglages(){const o=(k,t,d='')=>`<div class="row"><div><b>${t}</b>${d}</div><button class="btn ${S.opt[k]?'g':'no'}" data-a="opt" data-v="${k}">${S.opt[k]?'Oui':'Non'}</button></div>`;
   return ['Réglages',`<div class="body">${o('snd','Bruitages')}${o('mus','Musique')}${o('fx','Grands effets','Coupe-les si le jeu rame ou si ça clignote trop')}${o('eco','Économie de batterie','30 images par seconde au lieu de 60')}
@@ -6111,7 +6116,7 @@ Object.assign(ACT,{
  chef(){sfx('ui');UI.sheet='chef';drawSheet()},saiclass(){sfx('ui');UI.sheet='saiclass';drawSheet();if(!SAI.top)saiTop()},versai(){sfx('ui');UI.carA=0;UI.arb=null;UI.sheet='saison';drawSheet()},versreg(){openSheet('reglages')},general(){openCup()},
  sait(v){sfx('ui');UI.sait=!!v;SAI.top=null;drawSheet();saiTop()},
  rangs(){sfx('ui');modal(`<h2>Les rangs</h2><div class="rgl">${RANGS.map((r,i)=>`<div>${rangRond(i)}<span><b>${r[0]}</b><small>Monde ${r[1]}</small></span><em>${gainRang(i,46)}<u>+${pct0(relDe(i))}</u></em></div>`).join('')}</div><p>À la fin de la saison, ton rang te donne une relique : le pourcentage à droite s'ajoute à tes dégâts et à ta récolte, pour toujours, dans ta partie normale.</p>`,[['OK','g']])},
- roueinfo(){sfx('ui');modal(`<h2>La Grande Roue</h2><p>Chaque jour, 3 défis donnent 3 tours : 2 dans la saison, 1 dans ta partie normale. Un tour gagné t'attend aussi longtemps qu'il faut.</p><p>Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.</p>${rouePlus(roueRang())}<div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].map(i=>`<span class="${i===8?'or':''}">${icon(i===8?'etoile':ROUE[i][2])}<b>${lotNom(i,roueLots(roueRang()))}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div><p>Tous les 3 tours, ta chance de Panda Doré monte de ${pctFin(SAIS.pas)}, pour toujours. Les tours ne se vendent pas.</p><h3>Les lots grandissent avec ton rang</h3><div class="rgt">${ROUER.map((x,i)=>`<div class="${i===roueRang()?'moi':''}">${i?`<i class="rgx" style="--c:${RANGS[i-1][2]}"></i>`:'<i></i>'}<b>${i?RANGS[i-1][0]:'Départ'}</b><span>${icon('jade')}<u>${x[0]*15}</u></span><span>${icon('coffre')}<u>×${x[2]}</u></span><span>${icon('bambou')}<u>${x[3]} h</u></span></div>`).join('')}</div><p>Les chances restent les mêmes à tous les rangs.</p>`,[['OK','g']])},
+ roueinfo(){sfx('ui');modal(`<h2>La Grande Roue</h2><p>Chaque jour, 3 défis donnent 3 tours : 2 dans la saison, 1 dans ta partie normale. Un tour gagné t'attend aussi longtemps qu'il faut.</p><p>Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.</p><div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].map(i=>`<span class="${i===8?'or':''}">${icon(i===8?'etoile':ROUE[i][2])}<b>${lotNom(i,roueLots(roueRang()))}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div><p>Tous les 3 tours, ta chance de Panda Doré monte de ${pctFin(SAIS.pas)}, pour toujours. Les tours ne se vendent pas.</p><p><b>Les lots grandissent avec ton rang, les chances restent les mêmes</b></p><div class="rgt">${ROUER.map((x,i)=>`<div class="${i===roueRang()?'moi':''}">${i?`<i class="rgx" style="--c:${RANGS[i-1][2]}"></i>`:'<i></i>'}<b>${i?RANGS[i-1][0]:'Départ'}</b><span>${icon('jade')}<u>${x[0]*15}</u></span><span>${icon('coffre')}<u>×${x[2]}</u></span><span>${icon('bambou')}<u>${x[3]} h</u></span></div>`).join('')}</div>`,[['OK','g']])},
  tenue(id){const m=mainS();if(!m.ten.includes(id)){sfx('no');toast('Gagne-la en montant de rang dans une saison');return}m.tenue=S.tenue=m.tenue===id?'':id;pate('p_'+wearOf(chefI()));sfx('buy');save();drawSheet();hud(true)},
  essrang(){if(!SAI.on){toast('Commence d\'abord ta saison');return}const r=RANGS[rangDe(S.max)+1];if(!r)return;S.max=S.s=(r[1]-1)*5;S.farm=false;{const n=Math.min(9,2+rangDe(S.max));S.eq=['patate_','jaderay_','fusee_','riz_'].map(w=>w+n);S.bag=[];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;S.lv={p:1,v:1,r:1};while(bandDps()*4<RULES.hp(S.max)*RULES.trees&&S.lv.p<9999)for(const k in S.lv)S.lv[k]++}closeSheet();etapeNeuve();startStage();save();hud(true)},
  essmiss(){if(!SAI.on){toast('Commence d\'abord ta saison');return}for(const [k,n] of TOURS)if(k!=='main')S.dn[k]=n;S.day=today();{const m=mainS();m.day=today();m.dc=[0,1,2]}toursPrend();save();drawSheet();hud(true)},
@@ -6156,7 +6161,7 @@ Object.assign(EN,{'Roue':'Wheel','Roue ×#':'Wheel ×#','Grande Roue':'Great Whe
  'À son tour de roue numéro #':'On their wheel spin number #','Il se cache dans la Grande Roue, pendant les saisons':'It hides in the Great Wheel during seasons','Trouvé le #, tour de roue numéro #':'Found on #, wheel spin number #','Gardien battu':'Guardian beaten','Finir les défis du jour':'Finish today\'s challenges','Trouver le Panda Doré au prochain tour':'Find the Golden Panda on the next spin','tourne la roue':'spin the wheel','Finir la saison':'End the season','Tourner':'Spin',
  'Chaque jour, # défis donnent # tours':'Every day, # challenges give # spins','# dans la saison, # dans ta partie normale. Un tour gagné t\'attend aussi longtemps qu\'il faut.':'# in the season, # in your normal game. A spin you earn waits as long as needed.','Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.':'To spin, beat the season guardian. It always matches your strength, and losing costs nothing.','Tous les # tours, ta chance de Panda Doré monte de #, pour toujours. Les tours ne se vendent pas.':'Every # spins, your Golden Panda chance rises by #, forever. Spins are never sold.',
  'À la fin de la saison, ton rang te donne une relique':'When the season ends, your rank gives you a relic','le pourcentage à droite s\'ajoute à tes dégâts et à ta récolte, pour toujours, dans ta partie normale.':'the percentage on the right is added to your damage and harvest, forever, in your normal game.'});
-Object.assign(EN,{'Les lots grandissent avec ton rang':'Prizes grow with your rank','Départ':'Start','Les chances restent les mêmes à tous les rangs.':'The odds stay the same at every rank.','Tes lots de départ.':'Your starting prizes.',...Object.fromEntries(RANGS.flatMap(([n],i)=>{const e=EN[n]||n;return [[`Tes lots de rang ${n}.`,`Your ${e} prizes.`],[`Au monde #, rang ${n}`,`At world #, ${e} rank`],[`Tes lots de rang ${n}`,`Your ${e} prizes`]]})),'jusqu\'à # jades.':'up to # jade.','les plus gros de la roue.':'the biggest on the wheel.'});
+Object.assign(EN,{'Les lots grandissent avec ton rang, les chances restent les mêmes':'Prizes grow with your rank, the odds stay the same','Départ':'Start','Tes lots de départ.':'Your starting prizes.',...Object.fromEntries(RANGS.flatMap(([n],i)=>{const e=EN[n]||n;return [[`Tes lots de rang ${n}.`,`Your ${e} prizes.`],[`Au monde #, rang ${n}`,`At world #, ${e} rank`],[`Tes lots de rang ${n}`,`Your ${e} prizes`]]})),'jusqu\'à # jades.':'up to # jade.','les plus gros de la roue.':'the biggest on the wheel.'});
 
 // ── 81-veille.js
 // Mode veille : écran noir, heure et trois chiffres gris, son coupé. La partie continue au même rythme, sans rien dessiner.
@@ -6390,7 +6395,7 @@ Object.assign(SHEETS,{
  cartes(){
   if(!SAI.def)return ['Cartes de pouvoir','<div class="body"><p>La prochaine saison arrive bientôt.</p></div>'];
   const a=UI.arb,d=saiD(),mien=d?{cl:clNet(d.cl),cr:crNet(d.cr)}:{cl:'',cr:[]};
-  if(a)return ['Son arbre',`<div class="body"><div class="row">${SKIN[a.skin]?pandaIcon(a.skin,62):''}<div><b data-t="${encodeURIComponent(a.name)}"></b><small>Étape ${stageName(+a.stage||0)}</small></div></div>${mesCartes(clNet(a.cl),crNet(a.cr))||'<p>Ce joueur n\'a pas encore choisi de carte.</p>'}<p>Le mot Toi marque les cartes que tu as prises.</p>${arbreHtml({cl:clNet(a.cl),cr:crNet(a.cr),mien})}</div><div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>`];
+  if(a)return ['Son arbre',`<div class="body"><div class="row">${SKIN[a.skin]?pandaIcon(a.skin,62):''}<div><b data-t="${encodeURIComponent(a.name)}"></b><small>Étape ${stageName(+a.stage||0)}</small></div></div>${mesCartes(clNet(a.cl),crNet(a.cr))||'<p>Ce joueur n\'a pas encore choisi de carte.</p>'}<p>Le mot Toi marque les cartes que tu as prises.</p>${arbreHtml({cl:clNet(a.cl),cr:crNet(a.cr),mien})}</div><div class="foot"><button class="btn" data-a="${a.pro?'jorev':'versai'}">${a.pro?'Retour au profil':'Retour à la saison'}</button></div>`];
   const ch=SAI.on&&cartesDues()?choixHtml():'',rp=SAI.on?reprises():0;
   return ['Cartes de pouvoir',`<div class="body">${ch}${rp&&!ch?`<div class="row lg"><div><b>${rp>1?`${rp} cartes à reprendre`:'1 carte à reprendre'}</b><small>Touche dans ton arbre une carte que tu avais laissée</small></div></div>`:''}${mesCartes(mien.cl,mien.cr)}
   <p>L'arbre est le même pour tous cette saison : une carte par monde, les deux autres restent en gris. Touche une carte pour la lire.</p>${arbreHtml({...mien,moi:1})}</div><div class="foot"><button class="btn" data-a="versai">Retour à la saison</button></div>`];
@@ -6778,6 +6783,66 @@ Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'
  'Deviens son disciple : # jades en arrivant, et son panda pour t\'aider.':'Become their disciple: # jade on arrival, and their panda to help you.','Accepter':'Accept','Cadeau de parrainage !':'Invitation gift!','Parrainage':'Invitations',
  'Invite un ami : ses progrès te rapportent du jade':'Invite a friend: their progress earns you jade','Gagne-le avec le parrainage, ou en finissant tes quêtes du jour # jours.':'Earn it by inviting friends, or by finishing your daily quests on # days.','Comment l\'avoir':'How to get it','Pas de synergie : son bonus compte seul.':'No synergy: its bonus counts on its own.'});
 
+// ── 87-profil.js
+// Mon profil : qui je suis, mon niveau de compte, puis mes deux parties côte à côte. Demande d'Alan, 31 décembre 2026 : « très clair, facile à comprendre ».
+// Un seul écran sans défiler. Le détail (tenues, reliques, Panda Doré) reste dans « Mes tenues », l'explication de l'XP derrière le « ? ».
+SAIECR.push('profil','joueur');
+// La partie de saison vue d'ici, en jeu ou non : l'étape atteinte, ou null si elle n'est pas commencée
+const proSai=()=>{if(!SAI.def)return null;if(SAI.on)return S.max;const r=saiRec();return r&&r.k===SAI.def.k?Math.max(r.d.max,SAI.run?+SAI.run.stage||0:0):SAI.run?+SAI.run.stage||0:null};
+const proCarte=(c,ici,t,h,b)=>`<div class="pcar ${c} ${ici?'ici':''}"><h3>${t}</h3>${h}${ici?'<em>Tu joues ici</em>':b||''}</div>`;
+function proSaison(){
+  const m=proSai(),i=m===null?-1:rangDe(m),nx=RANGS[i+1],voir=t=>`<button class="btn" data-a="versai">${t}</button>`;
+  if(!SAI.on&&(!SAI.def||!saiOuverte()))return proCarte('psai off',0,'Saison','<p>Pas de saison en ce moment</p>');
+  if(m===null&&mainS().max<SAIS.de)return proCarte('psai off',0,'Saison',`<p>S'ouvre à l'étape ${stageName(SAIS.de)}</p>`);
+  if(m===null)return proCarte('psai',0,'Saison','<p>Pas encore commencée</p>',voir('Découvrir'));
+  return proCarte('psai',SAI.on,'Saison',`<small>Étape atteinte</small><b>${stageName(m)}</b><p>${i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`}</p><p>Fin dans ${jours(SAI.def.end-saiTemps())}</p>`,voir('Voir'));
+}
+// La bande : chaque panda avec son arme. Un fictif peut porter une arme qui n'existe pas à ce palier : elle est dessinée en arbalète. l = [{s: skin, w: arme}]
+const proBande=l=>`<div class="leads pban">${l.map(f=>`<div class="card arm" style="background:${TIERBG[SKIN[f.s].t-1]}">${pandaPic(f.s,84)}<span class="parm" style="${rc(wpn(f.w).r)}"><i class="tier">${wpn(f.w).r+1}</i>${weaponPic(PATE['w_'+f.w]?f.w:'baguettes_'+wpn(f.w).r,86)}</span></div>`).join('')}</div>`;
+SHEETS.profil=()=>{
+  const m=mainS(),r=myRow(),[n,a,b]=niveau(),max=n>=NIVMAX,c=nivCadeau(n),f=DEC[m.decoOn.cadre],t=DEC[m.decoOn.titre],sk=SKINS.filter(s=>m.skins.includes(s.id)).length,q=relBonusM(),bas=m.s<m.max&&!m.farm;
+  const tuile=(k,v,x,ic)=>`<button data-a="prova" data-v="${k}">${ic}<b>${v}</b>${x}</button>`;
+  return ['Mon profil',`<div class="body pro"><div class="pid"><span class="pav ${f&&f.k==='cadre'?'fr f-'+f.id:''}">${pandaPic(m.tenue||m.wear[0],92)}</span><div><div class="pnom"><b ${r?`data-t="${encodeURIComponent(r.name)}"`:''}>${r?'':'Mon panda'}</b>${t&&t.k==='titre'?`<span class="tit">${t.n}</span>`:''}${NET.cfg?`<button class="btn ${r?'':'g'}" data-a="join">${r?'Changer':'Choisir un pseudo'}</button>`:''}</div></div></div>
+  <div class="row pniv">${nivMini()}<div><b>Niveau ${n}</b><span class="pb"><i style="width:${max?100:a/b*100}%"></i><em>${max?'Maximum':`${a} / ${b} XP`}</em></span>${c?`<small>Cadeau au niveau ${c[0]} : ${c[1]?c[1].k==='cadre'?'un cadre':'un titre':'un coffre'}</small>`:''}</div><button class="btn" data-a="proxp" aria-label="Comment gagner de l'XP ?">?</button></div>
+  <div class="pdeux">${proCarte('pnor',!SAI.on,'Partie normale',`<small>Étape atteinte</small><b>${stageName(m.max)}</b><p>${bas?`En ce moment : ${stageName(m.s)}`:world(m.max).n}</p><p>Renaissances : ${m.rebirths}</p>`,'<button class="btn" data-a="saiquitte">Y retourner</button>')}${proSaison()}</div>
+  ${q?`<div class="row relr">${relPic(Math.max(...Object.values(m.rel)))}<div><b>Reliques : +${pct0(q)}</b><small>Dégâts et récolte de ta partie normale, pour toujours</small></div></div>`:''}
+  <h3>Mon équipe</h3>${proBande(myTeam())}
+  ${proSai()&&clNet(saiD()&&saiD().cl)?'<button class="btn parb" data-a="cartes">Voir mon arbre de cartes</button>':''}
+  <h3>Ma collection</h3><div class="pcol">${tuile('skins',`${sk} / ${SKINS.length}`,'Skins',icon('skins'))}${tuile('chef',`${m.ten.length} / ${TENUES.length}`,'Tenues',icon('coupe'))}${tuile('deco',m.deco.length,'Décorations',icon('coffre'))}</div></div>`];
+};
+// ── Le profil d'un autre joueur ── UI.jo : la fiche du serveur, UI.joR : l'écran d'où l'on vient
+SHEETS.joueur=()=>{
+  const p=UI.jo,ok=okLead(p.lead),L=ok?p.lead:{},f=DEC[L.f],t=(p.team||[]).filter(x=>SKIN[x.s]&&typeof x.w==='string'&&WKEY.test(x.w)),q=p.sai,m=q&&q.stage!==null?+q.stage||0:null,i=m===null?-1:rangDe(m),ten=SKIN[p.ten]&&p.ten;
+  const ami=p.friend?'<span class="pami">Vous êtes amis</span>':p.asked?'<button class="btn no" data-a="jono">Demande envoyée</button>':`<button class="btn g" data-a="joami">${p.asks?'Accepter en ami':'Ajouter en ami'}</button>`;
+  return ['Profil',`<div class="body pro"><div class="pid"><span class="pav ${f&&f.k==='cadre'?'fr f-'+f.id:''}">${pandaPic(ten||(ok?L.skin:'classique'),92)}</span><div><div class="pnom"><b id="pname" data-t="${encodeURIComponent(p.name)}"></b>${p.bot?BOT:p.on?'<em class="live">En ligne</em>':''}${titleOf(p.lead)}${ami}</div></div></div>
+  ${p.bot?'<p>Panda animé par le jeu, le temps que la communauté grandisse.</p>':''}
+  <div class="pdeux">${proCarte('pnor',0,'Partie normale',`<small>Étape atteinte</small><b>${stageName(p.stage)}</b><p>Renaissances : ${p.rebirths}</p>${p.cx===undefined||p.cx===null?'':`<p>Niveau de compte ${nivDe(+p.cx||0)[0]}</p>`}`)}${m!==null?proCarte('psai',0,'Saison',`<small>Étape atteinte</small><b>${stageName(m)}</b><p>${i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`}</p>`,SAI.def&&SAI.def.k===q.k&&clNet(q.cl)?'<button class="btn" data-a="joarb">Son arbre</button>':''):proCarte('psai off',0,'Saison',`<p>${p.bot?'Les fictifs n\'y jouent pas':q?'Pas encore commencée':'Rien à montrer'}</p>`)}</div>
+  ${t.length?`<h3>Son équipe</h3>${proBande(t)}`:''}
+  ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b data-t="${encodeURIComponent(p.guild.name)}"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
+  <div class="pbas">${p.friend?'<button class="btn" data-a="joret">Retirer cet ami</button>':''}${p.bot?'':'<button class="btn" data-a="josig">Signaler ou bloquer</button>'}</div></div>
+  <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot&&!SAI.on?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
+};
+Object.assign(ACT,{
+ async joami(){const p=UI.jo;if(UI.joN)return;UI.joN=true;await askFriend(p.pid);try{const n=await rpc('profile',{p_id:p.pid});if(n&&UI.jo===p)UI.jo=n}catch(e){}UI.joN=false;if(UI.sheet==='joueur')drawSheet()},
+ jono(){sfx('no');toast('Il doit encore accepter ta demande')},
+ joret(){const i=NET.board.findIndex(r=>r.pid===UI.jo.pid);if(i>=0){ACT.jofin();ACT.unfriend(i)}},
+ josig(){sfx('ui');reportMenu(UI.jo)},
+ jomsg(){const p=UI.jo;regles(()=>openChat(p.code,p.name))},
+ joarb(){const p=UI.jo;sfx('ui');UI.arb={pro:1,name:p.name,stage:p.sai.stage,cl:p.sai.cl,cr:p.sai.cr,skin:p.ten||okLead(p.lead)&&p.lead.skin};UI.sheet='cartes';drawSheet();$('#sheet .body').scrollTop=0},
+ jorev(){sfx('ui');UI.sheet='joueur';drawSheet()},
+ jofin(){sfx('ui');if(!UI.joR)return closeSheet();UI.sheet=UI.joR;drawSheet()}
+});
+Object.assign(ACT,{
+ profil(){sfx('ui');UI.sheet='profil';drawSheet();$('#sheet').classList.add('on')},
+ prova(k){if(k==='chef')return ACT.chef();if(SAI.on){sfx('no');toast('C\'est dans ta partie normale');return}if(k==='deco')return ACT.decos();openSheet(k)},
+ proxp(){sfx('ui');const l=[['Nouvelle étape',SAIS.xpEtape],['Mission du jour',SAIS.xpMission],['Nouvelle étape de saison',SAIS.xpSaison],['Gardien battu',SAIS.xpEssai],['Nouveau rang',SAIS.xpRang]];
+  modal(`<h2>Gagner de l'XP</h2><div class="pxp">${l.map(([t,v])=>`<div><span>${t}</span><b>+${v}</b></div>`).join('')}</div><p>Ton niveau monte dans les deux parties et ne repart jamais de zéro.</p>`,[['OK','g']])}
+});
+Object.assign(EN,{'Mon équipe':'My team','Voir mon arbre de cartes':'See my card tree','Ajouter en ami':'Add friend','Vous êtes amis':'You are friends','Son arbre':'Their tree','Les fictifs n\'y jouent pas':'Bots do not play it','Rien à montrer':'Nothing to show','Il doit encore accepter ta demande':'They still have to accept your request','Niveau de compte #':'Account level #','Retour':'Back',
+ 'Mon profil':'My profile','Ton niveau, tes étapes, ta collection':'Your level, stages and collection','Mon panda':'My panda','Choisir un pseudo':'Pick a nickname','Niveau #':'Level #','# / # XP':'# / # XP','Cadeau au niveau # : un coffre':'Gift at level #: a chest','Cadeau au niveau # : un cadre':'Gift at level #: a frame','Cadeau au niveau # : un titre':'Gift at level #: a title',
+ 'Partie normale':'Normal game','Étape atteinte':'Stage reached','Tu joues ici':'You\'re playing here','Y retourner':'Go back','En ce moment : #-#':'Right now: #-#','Renaissances : #':'Rebirths: #','Pas de saison en ce moment':'No season right now','S\'ouvre à l\'étape #-#':'Opens at stage #-#','Pas encore commencée':'Not started yet','Découvrir':'Discover',
+ 'Ma collection':'My collection','Tenues':'Outfits','Skins':'Skins','Reliques':'Relics','Gagner de l\'XP':'Earn XP','Comment gagner de l\'XP ?':'How to earn XP?','C\'est dans ta partie normale':'That\'s in your normal game','Ton niveau monte dans les deux parties et ne repart jamais de zéro.':'Your level rises in both games and never resets.','Nouvelle étape':'New stage','Mission du jour':'Daily mission','Nouvelle étape de saison':'New season stage','Gardien battu':'Guardian beaten','Nouveau rang':'New rank','Mes tenues':'My outfits','Retour au profil':'Back to profile'});
+
 // ── 88-infos.js
 // Page « Infos » (Menu) : nouveautés, astuces, vidéos et Discord. Demande d'Alan, 31 décembre 2026.
 // Pour ajouter une nouveauté ou une vidéo : une ligne EN HAUT de la liste, et sa traduction plus bas.
@@ -6786,6 +6851,8 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.67','31/12','coupe','La roue grandit avec ton rang','Plus ton rang de saison est haut, plus les lots de la Grande Roue sont gros : jusqu\'au double de jade et 3 coffres au rang Légende. Les chances ne changent pas.'],
+ ['0.66','31/12','skins','Ton profil, clair et complet','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.'],
  ['0.65','31/12','infos','Saison : plus de bambou venu d\'ailleurs','En entrant dans la saison, le bambou de ta partie normale pouvait te suivre. C\'est corrigé. Une saison gonflée par ce bug repart à zéro, et ta partie normale n\'est pas touchée.'],
  ['0.64','31/12','infos','Saison corrigée','Une sauvegarde en retard pouvait mettre ta partie normale dans la saison. C\'est réparé : les parties mélangées reprennent sur leur dernière bonne copie, et ta partie normale n\'est pas touchée.'],
  ['0.64','31/12','coupe','Un bouton pour changer de partie','En haut à droite, le bouton Saison t\'emmène dans la saison, et le même bouton te ramène dans ta partie normale. La coupe, en haut à gauche, est toujours le classement. En saison, tes pandas repartent sans skin et tout l\'écran change de couleur.'],
@@ -6849,7 +6916,8 @@ const pageInfos={
 SHEETS.infos=()=>{const t=UI.info||'nouv',b=(k,n)=>`<button data-a="infot" data-v="${k}" class="${t===k?'on':''}">${n}</button>`;
  return ['Infos',`<div class="tabs">${b('nouv','Nouveautés')}${b('astu','Astuces')}${b('vid','Vidéos')}</div><div class="body infos">${DISCORD?`<div class="row disc">${icon('discord',58)}<div><b>Le Discord de la Brigade</b>Tutos, annonces et entraide</div><button class="btn" data-a="discorde">Ouvrir</button></div>`:''}${pageInfos[t]()}</div>`]};
 Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .body');if(b)b.scrollTop=0},video(id){sfx('ui');vaVers(YT(id))},discorde(){sfx('ui');if(DISCORD)vaVers(DISCORD)}});
-Object.assign(EN,{
+Object.assign(EN,{'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
+ 
  'Infos':'Info','Arène':'Arena','Nouveautés':'News','Astuces':'Tips','Vidéos':'Videos',
  'La page Infos':'The Info page','Les nouveautés, les astuces et nos vidéos sont réunies ici, dans le Menu.':'News, tips and our videos all live here, in the Menu.',
  'Une nouvelle ouverture':'A new opening',
@@ -6917,6 +6985,7 @@ Object.assign(EN,{'Cadeaux':'Gifts','Équipe':'Team','Des défis d\'une minute':
 Object.assign(EN,{'Saison : plus de bambou venu d\'ailleurs':'Season: no more outside bamboo','En entrant dans la saison, le bambou de ta partie normale pouvait te suivre. C\'est corrigé. Une saison gonflée par ce bug repart à zéro, et ta partie normale n\'est pas touchée.':'Entering the season could bring bamboo from your normal game along. This is fixed. A season inflated by this bug restarts from zero, and your normal game is untouched.',
  'Ta saison repart à zéro':'Your season restarts','Un bug avait versé le bambou de ta partie normale dans ta saison : tu avançais sans effort. C\'est corrigé, et tu repars avec les mêmes chances que tout le monde.':'A bug had poured bamboo from your normal game into your season, so you moved up without effort. It is fixed, and you restart with the same chances as everyone.','Ta partie normale n\'a pas bougé.':'Your normal game has not changed.','Ta saison repart à zéro : rouvre-la avec le bouton Saison':'Your season restarts: open it again with the Season button',
  'Saison corrigée':'Season fixed','Une sauvegarde en retard pouvait mettre ta partie normale dans la saison. C\'est réparé':'A late save could put your normal game into the season. It is fixed','les parties mélangées reprennent sur leur dernière bonne copie, et ta partie normale n\'est pas touchée.':'mixed games resume from their last good copy, and your normal game is untouched.','Un bouton pour changer de partie':'One button to switch games','En haut à droite, le bouton Saison t\'emmène dans la saison, et le même bouton te ramène dans ta partie normale. La coupe, en haut à gauche, est toujours le classement. En saison, tes pandas repartent sans skin et tout l\'écran change de couleur.':'At the top right, the Season button takes you to the season, and the same button brings you back to your normal game. The cup at the top left is always the ranking. In the season, your pandas start without skins and the whole screen changes color.','La Saison du Phénix':'The Phoenix Season','Touche le bouton Saison, en haut à droite, dès l\'étape #':'Tap the Season button at the top right, from stage #','tout le monde repart de zéro pendant un mois. Bats le Phénix pour tourner la Grande Roue, jusqu\'à # fois par jour, et cherche le Panda Doré. À la fin, ton rang te donne une relique qui rend ta partie normale plus forte pour toujours.':'everyone starts from zero for a month. Beat the Phoenix to spin the Great Wheel, up to # times a day, and look for the Golden Panda. At the end, your rank gives you a relic that makes your normal game stronger forever.','Des menus plus courts':'Shorter menus','Missions, passe et fêtes sont réunis dans « Cadeaux », avec un bouton pour tout prendre. Cuisine et copains sont dans « Équipe », Jouer et la mine dans « Jade ». La veille se lance depuis les réglages.':'Missions, pass and festivals now live in "Gifts", with a button to claim everything. Kitchen and buddies are in "Team", Play and the mine in "Jade". Standby starts from the settings.'});
+Object.assign(EN,{'La roue grandit avec ton rang':'The wheel grows with your rank','Plus ton rang de saison est haut, plus les lots de la Grande Roue sont gros':'The higher your season rank, the bigger the Great Wheel prizes','jusqu\'au double de jade et # coffres au rang Légende. Les chances ne changent pas.':'up to double jade and # chests at Legend rank. The odds do not change.'});
 
 // ── 89-ouverture.js
 // L'ouverture : le film d'Alan (src/web/film), puis l'écran titre du jeu prend sa place image sur image.
