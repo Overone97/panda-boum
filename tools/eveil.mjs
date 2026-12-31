@@ -12,7 +12,7 @@ info.annonce=await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:23,max:24,tuto
 // L'annonce des boss éveillés (étape 9-3) est vérifiée par nouveautes.mjs
 await p.waitForTimeout(400);await p.evaluate(()=>{T.S.open.push('eveil');document.querySelector('#modal').classList.remove('on');T.RULES.hp=()=>400});
 for(const [s,n] of [[26,'marais'],[31,'lagon'],[36,'nuages']]){await p.evaluate(s=>{T.S.s=T.S.max=s;T.startStage()},s);await p.waitForTimeout(1700);await shot(n)}
-await p.evaluate(()=>{T.RULES.bossHp=()=>1e12});
+await p.evaluate(()=>{T.box.set('ouvu',1);T.RULES.bossHp=()=>1e12});
 for(const [s,n] of [[29,'crapaud'],[34,'kraken'],[39,'phenix'],[44,'renard'],[49,'guimauve'],[54,'vapeur'],[59,'tour2']]){await p.evaluate(s=>{T.S.s=T.S.max=s;T.startStage()},s);await p.waitForTimeout(3300);await shot(n)}
 await p.evaluate(()=>{T.S.arena=6;T.startArena()});await p.waitForTimeout(2500);await shot('arene');await p.evaluate(()=>T.startStage());
 // Combat : on fait tomber les niveaux à la main, puis le temps s'écoule
