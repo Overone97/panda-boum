@@ -155,6 +155,7 @@ if __name__=='__main__':
     C=dict(key=.74,units=82,pitch=14,res=.45 if E else 1.05,samples=14 if E else 48)
     T=[n for n in CORPS if n!='cri']
     if q==['tout']:montre(T+list(PIECES),[]);prend('tt_tout',0,5.6,12.4,13.4,ground=False,**C);sys.exit()
+    if q==['mini']:montre(['cri' if n=='tete' else n for n in T if n!='halo']+[n for n in PIECES if n!='p_casque'],[]);C.update(pitch=3,units=100,res=1 if E else 3.6,samples=14 if E else 28);lib.RAW='/tmp/mini/';prend('titan',0,5.0,5.8,5.8,ground=False,**C);sys.exit()   # gros plan pour les miniatures
     if q==['nu']:montre(['cri' if n=='tete' else n for n in T],[]);prend('tt_nu',0,5.6,12.4,13.4,ground=False,**C);sys.exit()
     if q==['icones']:                                      # chaque pièce seule et entière : cadeaux et chute, sans l'ombre du corps
         for n in PIECES:
