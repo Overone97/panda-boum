@@ -79,7 +79,7 @@ await A.evaluate(()=>{T.S.jade=8000;T.openSheet('reglages')});await A.waitForTim
 {N.known=false;const E=await phone({...game(1,0),jade:12});await wire(E);await E.goto(HOME+'?test=1');await ready(E);await E.evaluate(()=>T.openSheet('reglages'));await E.locator('[data-a=google]').click();await E.waitForSelector('#modal.on',{timeout:15000});R.petitJoueur=await E.locator('#modal h2').innerText();await click(E,'Celle du compte');await E.waitForTimeout(800);await E.close()}
 // 6. Sans réseau, puis effacement
 N.offline=true;await C.goto(HOME+'?test=1');await ready(C);R.coupure=(await st(C)).etat;errs.length&&(R.coupureMsg=errs.splice(0));N.offline=false;
-await C.evaluate(()=>T.openSheet('reglages'));await C.locator('[data-a=retry]').click();await C.waitForFunction(()=>T.NET.state==='ok'||document.querySelector('#modal.on'));
+await C.evaluate(()=>{T.box.set('ouvu',1);document.querySelector('#modal').classList.remove('on');T.openSheet('reglages')});await C.locator('[data-a=retry]').click();await C.waitForFunction(()=>T.NET.state==='ok'||document.querySelector('#modal.on'));
 // Reconnexion tardive : la partie d'ici a avancé, le jeu demande au lieu de la remplacer en silence
 R.reprise=await C.evaluate(()=>document.querySelector('#modal.on h2')?.textContent||'');if(R.reprise)await click(C,'Celle de cet appareil');await C.waitForFunction(()=>T.NET.state==='ok');await C.evaluate(()=>{T.closeSheet();T.openSheet('reglages')});await C.locator('[data-a=forget]').click();await click(C,'Supprimer');await C.waitForTimeout(1200);R.efface=[(await st(C)).etat,sql(null,`select count(*) from panda_players where name='Alan'`),sql(null,`select count(*) from panda_saves where user_id='${N.gUser.id}'`)];
 // 7. Anglais : aucun texte oublié
