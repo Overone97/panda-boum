@@ -61,7 +61,7 @@ function saisonTick(){
 // ── Entrer et sortir ──
 function saiCharge(d){
   const f=fresh(),m=SAI.on?SAI.main:S;
-  return {...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:m.opt,wear:['classique','classique','classique','classique'],tenue:m.tenue,deco:[...m.deco],decoOn:{...m.decoOn}};
+  return {...f,...d,lv:{...f.lv,...d.lv},rb:{...f.rb,...d.rb},opt:m.opt,wear:wearSai(d.wear,d.sks),tenue:m.tenue,deco:[...m.deco],decoOn:{...m.decoOn}};
 }
 function saiScene(){
   SUI.k=SUI.l='';if(typeof MO!=='undefined'){MO.p=undefined;MO.pT=MO.t}
@@ -114,15 +114,16 @@ function saisonBoot(){
 }
 // Saison finie : le bilan et la relique, une seule fois par saison, sur n'importe quel appareil. Les récompenses de rang sont déjà dans la partie normale
 function saisonBilan(){
-  if(SAI.on||GOD.on||BOU.on)return;const r=saiRec();
-  if(r&&saiTemps()>=r.end){box.set('saison',SAI.mem=null);box.set('saimode',null);relique({k:r.k,name:r.name,stage:r.d.max})}
-  const l=SAI.past||[];SAI.past=[];l.forEach(relique);
+  if(SAI.on||GOD.on||BOU.on)return;const r=saiRec();let neuf=(SAI.past||[]).length;
+  if(r&&saiTemps()>=r.end){neuf=1;box.set('saison',SAI.mem=null);box.set('saimode',null);relique({k:r.k,name:r.name,stage:r.d.max,sks:r.d.sks})}
+  const l=SAI.past||[];SAI.past=[];l.forEach(relique);if(!neuf&&!$('#modal').classList.contains('on'))gardeModal();
 }
 function relique(p){
   // Les récompenses de rang manquantes, si la fin de la saison a été jouée sur un autre appareil
   rangsDonne(p.k,+p.stage||0);const i=rangDe(+p.stage||0),av=S.rel[p.k];if(av!==undefined){if(i>av){S.rel[p.k]=i;save()}return}
+  if(p.sks){const q=S.skq||(S.skq={});q[p.k]=[...new Set([...(q[p.k]||[]),...p.sks])]}const aSk=sksChoix(p.k).length;if(aSk)S.skc=[...new Set([...(S.skc||[]),p.k])];
   const t0=relBonus();S.rel[p.k]=i;save();autoPush();
-  modal(`<h2>Saison terminée !</h2>${i<0?icon('coupe',110):relPic(i)}<p>${p.name}${i<0?'':` · Rang ${RANGS[i][0]}`}<br>Étape ${stageName(+p.stage||0)}</p>${i<0?'<p>Atteins le monde 3 à la prochaine saison pour gagner ta première relique.</p>':`<div class="stat rel"><b>Relique : +${pct0(relDe(i))}</b>Dégâts et récolte de ta partie normale, pour toujours</div>${t0?`<p>Toutes tes reliques ensemble : +${pct0(relBonus())}</p>`:''}`}`,[['Merci !','g',()=>{sfx('win');R.flash=.6;hud(true)}]],900);if(i>=0)sfx('gong');
+  modal(`<h2>Saison terminée !</h2>${i<0?icon('coupe',110):relPic(i)}<p>${p.name}${i<0?'':` · Rang ${RANGS[i][0]}`}<br>Étape ${stageName(+p.stage||0)}</p>${i<0?'<p>Atteins le monde 3 à la prochaine saison pour gagner ta première relique.</p>':`<div class="stat rel"><b>Relique : +${pct0(relDe(i))}</b>Dégâts et récolte de ta partie normale, pour toujours</div>${t0?`<p>Toutes tes reliques ensemble : +${pct0(relBonus())}</p>`:''}`}${bilanSai(p.k)}`,[[aSk>GARDE?'Choisir mes skins':'Merci !','g',()=>{sfx('win');R.flash=.6;hud(true);gardeModal()}]],900);if(i>=0)sfx('gong');
 }
 // Une seule fois, pour ceux qui jouaient avant le rangement des boutons : où est passé quoi (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
 const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('coupe',46),'La coupe','En haut à gauche : seulement le classement'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
@@ -154,7 +155,7 @@ function saisonHud(){
   const sb=$('#b-sai');sb.style.display=saiVue()&&G.mode==='stage'?'':'none';{const k=(SAI.on?wearOf0():'phenix')+SAI.on+LANG;if(sb._k!==k){sb._k=k;sb.innerHTML=trHTML(`<i>${pandaPic(SAI.on?wearOf0():'phenix',100)}</i><span class="o">${SAI.on?'Partie normale':'Saison'}</span>`);cls(sb,'norm',SAI.on)}}
   if(!GOD.on&&!BOU.on)toursPrend();cls($('#b-coupe'),'dot',false);cls(sb,'dot',saiVue()&&!SAI.on&&(!!S.flam||stagne())&&!!mainS().tours&&(mainS().tours.n>0||!!mainS().tours.sp));
   cls(h,'nidon',!!G.nid);let a=$('#nid');if(G.nid&&!G.over){if(!a){a=document.createElement('div');a.id='nid';$('#app').append(a)}const t='Bats-le pour tourner la roue !';if(a._t!==t+LANG){a._t=t+LANG;a.textContent=tr(t)}}else if(a)a.remove();
-  if(!SAI.on)return;
+  if(!SAI.on)return;cls($('#b-skins'),'offert',false);cls($('#b-skins'),'dot',saiSkins(S.sk).some(x=>peutSks(x[0])));
   cls($('#b-nid'),'offert',false);{const t=toursM(),n=t.n+(t.sp?1:0);cls($('#b-nid'),'dot',n>0||saisonAPrendre());set($('#b-nid .o'),'Défis')}$('#b-ren').style.display=S.max>=RULES.rebirthAt?'':'none';cls($('#b-ren'),'dot',S.farm&&bonRenaitre()||Object.keys(S.rb).some(k=>S.seeds>=rbCost(k)));
 }
 const coupe=()=>{if(SAI.on){openSheet('saiclass');saiTop()}else openCup()};
@@ -263,7 +264,7 @@ Object.assign(ACT,{
  essrang(){if(!SAI.on){toast('Commence d\'abord ta saison');return}const r=RANGS[rangDe(S.max)+1];if(!r)return;S.max=S.s=(r[1]-1)*5;S.farm=false;{const n=Math.min(9,2+rangDe(S.max));S.eq=['patate_','jaderay_','fusee_','riz_'].map(w=>w+n);S.bag=[];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;S.lv={p:1,v:1,r:1};while(bandDps()*4<RULES.hp(S.max)*RULES.trees&&S.lv.p<9999)for(const k in S.lv)S.lv[k]++}closeSheet();etapeNeuve();startStage();save();hud(true)},
  essmiss(){if(!SAI.on){toast('Commence d\'abord ta saison');return}for(const [k,n] of TOURS)if(k!=='main')S.dn[k]=n;S.day=today();{const m=mainS();m.day=today();m.dc=[0,1,2]}toursPrend();save();drawSheet();hud(true)},
  essdore(){SLOC.sur=true;const o=SLOC.lit();o.at=0;SLOC.garde(o);mainS().dore=null;S.orS=false;SAI.luck.at=0;toast('C\'est noté : tourne la roue');drawSheet()},
- essfin(){if(SAI.on)saisonQuitte();closeSheet();const x=saiRec();if(!x){toast('Commence d\'abord ta saison');return}box.set('saison',SAI.mem=null);box.set('saimode',null);delete S.rel[x.k];relique({k:x.k,name:x.name,stage:x.d.max})},
+ essfin(){if(SAI.on)saisonQuitte();closeSheet();const x=saiRec();if(!x){toast('Commence d\'abord ta saison');return}box.set('saison',SAI.mem=null);box.set('saimode',null);delete S.rel[x.k];relique({k:x.k,name:x.name,stage:x.d.max,sks:x.d.sks})},
  essann(){ANN.push({n:'Exemple',e:38});closeSheet();annonceSuite()}
 });
 // Montées de niveau et de rang, annoncées par les règles

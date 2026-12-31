@@ -57,7 +57,7 @@ const slots=()=>RULES.squadAt.filter(x=>S.max>=x).length;
 const squad=()=>S.eq.filter(Boolean).length;
 const wpn=k=>{const [t,r]=k.split('_');return {t,r:+r,k}};
 
-const skinBonus=()=>S.skins.reduce((a,k)=>a+(skinDort(k)?0:SKIN[k].b),0);
+const skinBonus=()=>S.skins.reduce((a,k)=>a+(skinDort(k)?0:SKIN[k].b),0)+sksBonus();
 const synDone=y=>y.l.every(skinActif);
 const synBonus=()=>SYN.reduce((a,y)=>a+(synDone(y)?y.b:0),0);
 const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);

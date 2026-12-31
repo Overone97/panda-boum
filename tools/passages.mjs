@@ -43,7 +43,7 @@ await q.locator('[data-a=ftab][data-v="1"]').click();await w(q,1200);ok('classem
 await q.locator('[data-a=ftab][data-v="2"]').click();await w(q,600);await q.locator('[data-a=gnew]').click();await w(q,300);await q.fill('#gnom','Les Phénix');await q.locator('#modal button',{hasText:'Créer'}).click();await w(q,1800);ok('guilde',/Les Phénix/.test(await q.locator('#sheet').innerText()));await pic(q,'guilde');
 ok('guildeRien',await E(q,()=>T.S.guN===undefined||T.S.guN===1));
 await q.locator('[data-a=frappe]').click();await w(q,400);ok('titanPrevient',/partie normale/.test(await q.locator('#modal').innerText())&&await E(q,()=>T.SAI.on));await pic(q,'titan');await q.locator('#modal button',{hasText:'Rester'}).click();await w(q,300);
-await E(q,()=>T.closeSheet());for(const k of ['raid','arene','skins','boost','cuisine'])ok('ferme-'+k,await E(q,k=>{T.openSheet(k);const v=!T.UI.sheet;T.closeSheet();return v},k));
+await E(q,()=>T.closeSheet());for(const k of ['raid','arene','boost','cuisine'])ok('ferme-'+k,await E(q,k=>{T.openSheet(k);const v=!T.UI.sheet;T.closeSheet();return v},k));
 await q.locator('#b-menu').click();await q.locator('#b-infos').click();await w(q,300);ok('infos',await E(q,()=>T.UI.sheet==='infos'));await E(q,()=>T.closeSheet());await q.locator('#b-menu').click();await q.locator('#b-profil').click();await w(q,300);ok('monProfil',await E(q,()=>T.UI.sheet==='profil'));await E(q,()=>T.closeSheet());
 ok('normaleIntacte',await E(q,()=>JSON.stringify([T.mainS().jade,T.mainS().max,T.mainS().last]))===main0,[main0,await E(q,()=>JSON.stringify([T.mainS().jade,T.mainS().max,T.mainS().last]))]);
 ok('saisonIntacte',await E(q,()=>JSON.stringify([T.S.jade,T.S.max,T.S.skins]))===sai0,sai0);await calme();ok('fringaleApresSocial',await tape());

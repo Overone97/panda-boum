@@ -7,7 +7,11 @@ const mainS=()=>SAI.on?SAI.main:S;
 // Une partie de saison porte la clé de sa saison, et n'a ni skin, ni niveau de compte : tout le reste est refusé
 const saiPure=(d,k)=>!!d&&d.v===1&&!!d.sk&&(!k||d.sk===k)&&!(+d.cx>0)&&(d.skins||[]).length<2;
 // Un gain pour la partie normale pendant la saison : toutes les règles habituelles s'appliquent, sur la bonne partie
-function avecMain(f){const s=S;S=mainS();try{return f()}finally{S=s}}
+// Pendant la saison, ce qu'elle rapporte est compté dans S.sab, pour l'écran de fin
+function avecMain(f){
+  const s=S;S=mainS();if(S===s)return f();const m=S,a=[m.jade,m.box,m.ultra];
+  try{return f()}finally{S=s;const d=[m.jade-a[0],m.box-a[1],m.ultra-a[2]];if(d.some(x=>x>0)){const b=m.sab||(m.sab={}),g=b[s.sk]||(b[s.sk]={jade:0,box:0,ultra:0});['jade','box','ultra'].forEach((k,i)=>{if(d[i]>0)g[k]+=d[i]})}}
+}
 // Rangs : nom, monde à atteindre, couleur, récompenses gardées pour toujours. Mesuré avec tools/saison.mjs (45 min par jour : monde 31)
 const RANGS=[['Bronze',3,'#b9774a',{jade:100}],['Argent',6,'#a9b3c2',{deco:'saison'}],['Or',12,'#e8ab2e',{ten:'phenix'}],['Jade',20,'#3fae7a',{jade:300,box:2}],
  ['Rubis',28,'#cf3f55',{ten:'phenixb'}],['Dragon',40,'#e2682a',{deco:'feu27'}],['Légende',55,'#7a5cc0',{ten:'phenixo'}]];
