@@ -8,7 +8,7 @@ let GU=null;   // réponse du serveur
 // ── Réseau ──
 async function loadGuild(){
   if(NET.state!=='ok'||!myRow())return;
-  try{GU=await rpc('guild');if(GU.gt)GU.gt.at0=Date.now();S.guN=GU.guild?GU.guild.level:1;if(!GU.guild)GU.list=await rpc('guild_list');cadeauxTitan();if(GU.guild)await loadCite()}catch(e){GU=GU||{err:1}}
+  try{GU=await rpc('guild');if(GU.gt)GU.gt.at0=Date.now();mainS().guN=GU.guild?GU.guild.level:1;if(!GU.guild)GU.list=await rpc('guild_list');if(!SAI.on)cadeauxTitan();if(GU.guild)await loadCite()}catch(e){GU=GU||{err:1}}
   if(UI.sheet==='rang')drawSheet();
 }
 // Cadeaux : chaque pièce d'armure tombée paie une fois toute la guilde, et le Titan vaincu paie ceux qui l'ont frappé. Annoncés dès l'arrivée dans le jeu
@@ -55,7 +55,7 @@ function titanHtml(w){
    <div class="tbars"><div class="tbar foe"><i style="width:${Math.max(1.5,100-w.dealt/w.hp*100)}%"></i>${TPIECES.map((p,i)=>`<em class="${i<n?'ok':''}" style="left:${100-p[2]*100}%"></em>`).join('')}</div></div></div>
    <div style="text-align:center">${left>0?`<button class="btn r play" data-a="frappe">Frapper le Titan</button><div class="stat">Essais du jour : ${left} sur ${TITAN.tries} · Il s'enfuit dans ${jours(w.left-(Date.now()-w.at0)/1000)}</div>`:'<p>Tu as utilisé tes 3 essais du jour. Le Titan reste blessé : reviens demain !</p>'}</div>
    ${titanPic(n)}
-   <div class="row tfa">${fa.map(t=>weaponPic(t+'_'+Math.max(bestTier(),t==='fusee'?4:t==='dragon'?8:0),16)).join('')}<div><b>Faiblesse du jour</b>${fa.map(t=>`<span>${WTYPES[t].n}</span>`).join(', ')} : dégâts ×1,5<br>Dans ta bande : ${bon} sur ${squad()}</div><button class="btn" data-a="tarmes">Armes</button></div>
+   <div class="row tfa">${fa.map(t=>weaponPic(t+'_'+Math.max(bestTier(),t==='fusee'?4:t==='dragon'?8:0),16)).join('')}<div><b>Faiblesse du jour</b>${fa.map(t=>`<span>${WTYPES[t].n}</span>`).join(', ')} : dégâts ×1,5<br>Dans ta bande : ${bon} sur ${squad()}</div>${SAI.on?'':'<button class="btn" data-a="tarmes">Armes</button>'}</div>
    <div class="row gl">${x?flagPic(x.flag):icon('coupe')}<div><b>Ta guilde : ${w.pos} sur ${w.total}</b>${x?`À dépasser : <span data-n="foe"></span>${x.bot?BOT:''}<br>${x.best?`Titan niveau ${x.best} vaincu`:'Aucun Titan vaincu'}`:'Aucune guilde devant toi !'}</div><button class="btn" data-a="gtop">Classement</button></div>
    <h3>Armure du Titan</h3><div class="stat">Chaque pièce brisée donne un cadeau à toute la guilde.</div><div class="tgifts">${TPIECES.map((p,i)=>`<div class="${i<n?'ok':''}"><span>${pieceIco(p[0])}</span><b>${p[1]}</b><div>${giftHtml(p[3])}</div><small>${i<n?'Brisé ✓':fmt(p[2]*w.hp-w.dealt)}</small></div>`).join('')}</div>
    <div class="row"><div><b>Titan vaincu</b>Pour tous ceux qui l'ont frappé</div><div class="both">${giftHtml(TPRIX.vaincu)}</div></div>
@@ -110,6 +110,7 @@ async function frappe(){
     Object.assign(w,{id:r.id,lv:r.lv,hp:r.hp,dealt:r.dealt,used:r.try});closeSheet();toast('Le Titan se réveille…');if(A.ctx&&S.opt.mus)loadMus('antre');pret(TOUT_TITAN,()=>{deja('titan');startTitan(w);hud(true)});
   }catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}finally{frappe.on=false}
 }
+const titanNormal=()=>versNormale('Le Titan t\'attend','Il se combat avec les pandas de ta partie normale. Ta saison est gardée.',versGuilde);
 function essaiTitan(){sfx('ui');if(!S.eq.some(Boolean)){toast(GMSG.equipe);return}closeSheet();toast('Le Titan se réveille…');if(A.ctx&&S.opt.mus)loadMus('antre');pret(TOUT_TITAN,()=>{deja('titan');startTitan();hud(true)})}
 const versGuilde=()=>{startStage();hud(true);UI.ftab=2;openSheet('rang')};
 async function titanOver(o){
@@ -131,8 +132,8 @@ function guildForm(){
 }
 const sure=(t,p,b,f)=>modal(`<h2>${t}</h2><p>${p}</p>`,[['Annuler',''],[b,'r',f]]);
 Object.assign(ACT,{
- trial(){essaiTitan()},
- frappe(){sfx('ui');frappe()},
+ trial(){if(SAI.on)return titanNormal();essaiTitan()},
+ frappe(){sfx('ui');if(SAI.on)return titanNormal();frappe()},
  gtop(){sfx('ui');UI.ftab=1;UI.lad=2;drawSheet();loadLadder()},
  tarmes(){openSheet('armes')},
  gnew(){sfx('ui');regles(guildForm)},

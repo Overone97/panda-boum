@@ -107,13 +107,13 @@ function hud(force){
   marque('fete',isOpen('fete')&&!!feteNow()&&FPRIZE.some((_,i)=>feteCan(i)));
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',frais('renfort',!S.allyOn&&n>0&&!shut&&!flat));set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',S.max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
+  marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',!SAI.on&&S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',mainS().max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',mainS().max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
   marque('cuisine',S.max>=4&&freeDish()>0&&S.fish.length<PANS);marque('amis',false,isOpen('amis')&&S.amber>=RULES.petAmber);marque('chasse',false,S.max>=7&&!S.huntN?jour:0);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',frais('boost',!l.length?jour:0));cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length&&S.farm);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='auto'&&$('#bta'))set($('#bta'),S.bou.autop?'Pour toujours':autoUpOpen()?clock((S.bou.autoT-Date.now())/1000):'Inactif');if(UI.sheet==='boost'&&BOU.on&&$('#btx'))set($('#btx'),S.bou.x4p?'Pour toujours':x4On()?clock((S.bou.x4-Date.now())/1000):'Inactif');if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
-  marque('infos',false,S.max>=3?NOUV.length:0);
+  avecMain(()=>marque('infos',false,S.max>=3?NOUV.length:0));
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
   news();groups();tuto();suiteHud();saisonHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
@@ -167,20 +167,21 @@ const cadeaux=()=>(giftReady()?1:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isO
 const ongletsHtml=k=>{const l=onglets(k);if(l.length<2||UI.view==='col')return '';const n=foyer(k)==='missions'?cadeaux():0;
   return `<div class="tabs foy">${l.map(([o,t])=>`<button data-a="onglet" data-v="${o}" class="${o===k?'on':''} ${(MQ[o]||[])[0]&&o!==k?'dot':''}">${t}</button>`).join('')}</div>${n>1?`<div class="tout"><button class="btn g" data-a="toutprendre">Tout prendre (${n})</button></div>`:''}`};
 const openPanel=k=>k!=='veille'?openSheet(k):G.mode==='stage'?startVeille():(sfx('no'),toast('Termine d\'abord ton défi'));
-const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p);
+const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p&&(!SAI.on||SAIMENU.includes(e.id)));
 function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))for(const o of foyer(e.id.slice(2))?FOYER[e.id.slice(2)][1]:[[e.id.slice(2)]])vuDe(o[0]);UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
 // Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
 function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
   if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else return}
-  if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
+  if(!(enSocial(k)?avecMain(()=>isOpen(k)):isOpen(k))){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');if(SAI.on&&(enSocial(k)||k==='infos'))avecMain(()=>vuDe(k));else vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
 function drawSheet(){
+  if(enSocial(UI.sheet)&&S!==SAI.main)return avecMain(drawSheet);
   if(UI.sheet==='chat'&&$('#say')){fillChat();return}// le texte en cours d'écriture reste en place
   if(UI.drag){UI.redraw=true;return}UI.redraw=false;if(!UI.sheet)return;
   const b=$('#sheet .body'),y=b?b.scrollTop:0,el=$('#sheet'),same=el._k===UI.sheet+UI.tier+UI.view;el._k=UI.sheet+UI.tier+UI.view;

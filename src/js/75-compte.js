@@ -108,7 +108,7 @@ const when=at=>new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'num
 const ahead=(a,b)=>{for(const f of [d=>+d.rebirths||0,d=>+d.max||0,d=>(d.skins||[]).length,d=>+d.jade||0])if(f(a)!==f(b))return f(a)>f(b);return false};
 const saveCard=(t,d,o,at)=>`<div class="row sav"><div><b>${t}</b>${ahead(d,o)?'<em class="live">La plus avancée</em>':''}<div class="grid2"><span>Étape ${stageName(+d.max||0)}</span><span>${icon('jade',18)} ${fmt(+d.jade||0)}</span><span>Skins : ${(d.skins||[]).length}</span><span>Renaissances : ${+d.rebirths||0}</span><span>Château : vague ${+d.hunt||1}</span><span>${icon('sceau',18)} ${fmt(+d.seal||0)}</span></div>Dernière partie : ${when(at)}</div></div>`;
 const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. Rien n'est effacé : l'autre reste en copie dans les réglages.</p>${saveCard('Sur ton compte',r.data,S,+r.data.last||r.updated_at)}${saveCard('Sur cet appareil',S,r.data,S.last)}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
-function useSave(d){if(SAI.on||d.sk)return false;const a=skinJade();store.save(d);loadState();S.jv=a;noteJade('echange');G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
+function useSave(d){if(SAI.on||d.sk)return false;const a=skinJade();store.save(d);loadState();S.jv=a;noteJade('echange');changeScene();save();hud(true)}
 function takeSave(r){if(useSave(r.data)===false)return;box.set('sync',{uid:NET.user.id,rev:r.rev,sig:sig(S)});welcome();toast('Partie récupérée !')}
 async function autoPush(){
   if(NET.state!=='ok'||NET.busy||!mine())return;NET.busy=true;
@@ -117,7 +117,7 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{saisonTick();if(SAI.on)return;if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
+const netTick=()=>{saisonTick();if(SAI.on){if(NET.state==='ok'&&Date.now()-(NET.socAt||0)>60000){NET.socAt=Date.now();loadTalks()}inboxTick();chatTick();if(UI.sheet==='rang')ladderTick();return}if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
@@ -173,9 +173,9 @@ function leaderHtml(){
    :!me?pseudoHtml()
    :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
     ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
-    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
-  return `<button class="row mbtn ${spPret()?'dot':''}" data-a="parrain">${pandaPic('maitre',20)}<div><b>Maître et Disciple</b>Invite un ami : ses progrès te rapportent du jade</div></button><div class="stat">Chaque ami te prête son panda 15 minutes par jour. Plus tu as d'amis, plus tu as de renfort.</div>${list}
-   <p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>
+    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}${SAI.on?'':`<br>Reste ${clock(left)}`}</div><div class="two">${ok&&!SAI.on?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
+  return `<button class="row mbtn ${spPret()?'dot':''}" data-a="parrain">${pandaPic('maitre',20)}<div><b>Maître et Disciple</b>Invite un ami : ses progrès te rapportent du jade</div></button><div class="stat">${SAI.on?'Tes amis sont les mêmes dans tes deux parties. Leur renfort t\'attend dans ta partie normale.':'Chaque ami te prête son panda 15 minutes par jour. Plus tu as d\'amis, plus tu as de renfort.'}</div>${list}
+   ${SAI.on?'':'<p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>'}
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
@@ -197,7 +197,7 @@ Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet();if(+v===1)loadLadder()},
  borrow(c){const f=lenders().find(f=>f.code===c);if(f&&callGuest(f)){sfx('ally');save();drawSheet()}else{sfx('no');toast('Reviens demain : tu as utilisé les 15 minutes de cet ami')}},
  sendback(){dropGuest();sfx('ui');save();drawSheet()},
- setlead(v){S.lead=+v;sfx('buy');save();autoPush();drawSheet()},
+ setlead(v){mainS().lead=+v;sfx('buy');save();autoPush();drawSheet()},
  join(){sfx('ui');joinModal()},
  google(){sfx('ui');signVia('google',true)},
  discord(){sfx('ui');signVia('discord',true)},

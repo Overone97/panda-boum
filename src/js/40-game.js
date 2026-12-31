@@ -316,6 +316,12 @@ function land(s){
 }
 // Le doigt : vise, déclenche une salve, remplit la jauge de fringale
 let tapWin=[];
+// Changer de partie (saison, sauvegarde en ligne) : rien de ce qui est en cours ne suit. L'horloge G.time ne revient jamais en arrière :
+// les touchers, les images et les pandas gardent leur heure, et une horloge remise à zéro bloquait la fringale (Alan, 31 décembre 2026)
+function changeScene(){
+  tapWin=[];Object.assign(G,{earn:0,earnT:0,thief:null,thiefIn:25,atk:null,echo:null,aim:null,aimT:0,steer:null,frenzy:0,gauge:0,ally:0,guest:null,shots:[],throws:[],pandas:[],over:null});
+  syncSquad();startStage();G.events=G.events.filter(e=>e.t==='boss');
+}
 function tap(u,v){
   if(G.over)return;if(G.duel){G.duel.fast=3;return}
   if(atkTap(u,v))return;if(G.ti){titanTap(u,v);return}
