@@ -253,7 +253,7 @@ function fire(p,extra){
   const T=WTYPES[w.t],sp=flatMode()?1:speedMult(),raw=RULES.baseRate*sp*T.rate*wRate(w.r),over=Math.max(1,raw/RULES.maxRate);
   let d=hitDamage(flatMode())*wMult(w.r)*T.k*over;
   const crit=Math.random()<critRate();if(crit)d*=critMult();
-  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(p.i<4?1+starBonus(S.star[p.i]):guestMult())*yyMult(w.t)*pagHit(w.t);if(G.ti)d*=(TFAIBLE[G.ti.w.weak].includes(w.t)?TITAN.weak:1)*(extra?TITAN.tapK:1);
+  const a=pandaAt(p),r=w.r;p.kick=1;p.tgt=t;d*=(p.i<4?1+starBonus(S.star[p.i]):guestMult())*yyMult(w.t)*pagHit(w.t)*carteArme(w.t);if(G.ti)d*=(TFAIBLE[G.ti.w.weak].includes(w.t)?TITAN.weak:1)*(extra?TITAN.tapK:1);
   if(w.t==='jaderay'){
     // Rayon : touche tout ce qui se trouve sur la ligne panda → cible
     const X=o=>o.u*VX,Y=o=>o.v-o.u*VY,ax=X(a),ay=Y(a),dx=X(t)-ax,dy=Y(t)-ay,n=Math.hypot(dx,dy)||1;
@@ -270,8 +270,9 @@ function fire(p,extra){
 function hit(t,d,crit){
   if(t.titan){titanBlesse(d*G.ti.k,crit);return}
   if(t.hp<=0)return;
-  if(t.mob)d=encaisse(t,d);if(t.boss&&G.atk&&G.atk.st==='sonne')d*=ATKR.mult;t.hp-=d;t.shake=1;if(G.time-(t.ht===undefined?-9:t.ht)>.5)t.ht=G.time;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
+  if(S.sk)d=carteHit(t,d);if(t.mob)d=encaisse(t,d);if(t.boss&&G.atk&&G.atk.st==='sonne')d*=ATKR.mult;t.hp-=d;t.shake=1;if(G.time-(t.ht===undefined?-9:t.ht)>.5)t.ht=G.time;emit('hit',{u:t.u,v:t.v,d,crit,boss:!!t.boss,tr:t});
   if(t.hp<=0)kill(t);
+  if(S.sk&&t.hp<=0&&!t.boss)carteCoupe();
 }
 function gain(g,u,v,n){S.gold+=g;G.earn+=g;emit('loot',{u,v,g,n})}
 function kill(t){
@@ -294,7 +295,7 @@ function kill(t){
   S.cut++;daily('cut');gain(RULES.gold(S.s)*goldMult(),t.u,t.v,5);emit('cut',{u:t.u,v:t.v});
 }
 function land(s){
-  const t=s.t;emit('impact',{u:t.u,v:t.v,w:s.w,r:s.r});
+  const t=s.t;emit('impact',{u:t.u,v:t.v,w:s.w,r:s.r});carteLand(s);
   if(t.titan){hit(t,s.d,s.crit);return}
   const area=(r,d)=>{for(const x of alive())if(Math.hypot(x.u-t.u,x.v-t.v)<r)hit(x,x===t?d*1.4:d,s.crit)};
   if(s.w==='patate')area(135,s.d);
@@ -328,7 +329,7 @@ function tap(u,v){
   tapWin=tapWin.filter(x=>G.time-x<1);if(tapWin.length>=14)return;tapWin.push(G.time);
   for(const p of G.pandas)fire(p,true);
   emit('tap',{u,v});
-  if(G.frenzy<=0){G.gauge+=1/45;if(G.gauge>=1){G.gauge=0;G.frenzy=RULES.frenzyTime;daily('frenzy');emit('frenzy',{})}}
+  if(G.frenzy<=0){G.gauge+=fringP()/45;if(G.gauge>=1){G.gauge=0;G.frenzy=fringT();daily('frenzy');emit('frenzy',{})}}
 }
 function step(dt){
   G.time+=dt;if(G.duel){if(!G.over)duelStep(dt);return}
@@ -348,7 +349,7 @@ function step(dt){
     if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(eqOf(p.i),flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
   tickAlly();if(S.allyOn&&!(G.ally>0)&&allyReady())callAlly();
-  if(G.ally>0&&G.mode==='stage')stepAlly(dt);stepDore(dt);
+  if(G.ally>0&&G.mode==='stage')stepAlly(dt);stepDore(dt);stepCartes(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
   for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);
@@ -373,7 +374,7 @@ function step(dt){
       if(G.mode==='arena'){G.over={kind:'arena',win:false,n:G.lvl,left:alive().length};return}
       if(G.mode==='raid'){raidEnd();return}
       if(G.mode==='eveil'){eveilEnd();return}
-      emit('fail',{});S.farm=true;S.s--;startStage();return;
+      emit('fail',{});if(!S.sk&&!S.mxAt)S.mxAt=Date.now();S.farm=true;S.s--;startStage();return;
     }
   }
   if(G.mode==='arena'&&!alive().length){winArena();return}

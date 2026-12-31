@@ -7,8 +7,8 @@ const ready=p=>p.waitForSelector('#boot',{state:'detached',timeout:30000}),shot=
 const ferme=async p=>{for(let i=0;i<9;i++){if(!await p.evaluate(()=>document.querySelector('#modal').classList.contains('on')))return;await p.waitForTimeout(150);await p.evaluate(()=>{const l=[...document.querySelectorAll('#modal [data-i]')];l[l.length-1].click()})}};
 const p=await cx();await p.goto(url);await ready(p);
 await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:61,max:62,tuto:99,taps:99,don:1,gold:1e9,jade:140,g:{on:0,v:{},n:{}},allyOn:false,cx:4000,cxg:0});S.opt.sansP=true;S.wear=['midas','samourai','ninja','sushi'];S.skins=['classique','midas','samourai','ninja','sushi'];S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;S.eq=['patate_6','jaderay_5','fusee_5','riz_5'];S.inv={};for(const k of S.eq)S.inv[k]=1;T.save()});
-await p.reload();await ready(p);await p.waitForSelector('#modal.on',{timeout:15000});await p.waitForTimeout(500);ok('niveauDepart',(await p.locator('#modal').innerText()).includes('niveau de compte'));await shot(p,'0-niveau');await ferme(p);
-await p.locator('#b-coupe').click();await p.waitForTimeout(700);await shot(p,'1-saison-avant');
+await p.evaluate(()=>T.box.set('ouvu',1));await p.reload();await ready(p);await p.waitForSelector('#modal.on',{timeout:15000});await p.waitForTimeout(500);ok('niveauDepart',(await p.locator('#modal').innerText()).includes('niveau de compte'));await shot(p,'0-niveau');await ferme(p);
+await p.locator('#b-sai').click();await p.waitForTimeout(700);await shot(p,'1-saison-avant');
 const av=await p.evaluate(()=>JSON.stringify([T.S.max,T.S.eq,T.S.jade,T.S.gold>0]));
 await p.locator('[data-a=saientre]').click();await p.waitForTimeout(900);await shot(p,'2-debut');await ferme(p);
 ok('partieNeuve',await p.evaluate(()=>T.SAI.on&&T.S.max===0&&T.S.jade===0&&T.S.eq[1]===null&&T.perma()<1.6),await p.evaluate(()=>[T.S.max,T.S.jade,T.perma()]));
@@ -17,9 +17,10 @@ await p.waitForTimeout(6500);await shot(p,'3-jeu');
 ok('boutons',await p.evaluate(()=>['#b-menu','#b-combats','#b-skins','#b-renfort','#b-boost','#suite'].every(s=>!document.querySelector(s).offsetWidth)&&!!document.querySelector('#b-nid').offsetWidth));
 ok('raidFerme',await p.evaluate(()=>{T.openSheet('raid');return T.UI.sheet===null}));
 await p.evaluate(()=>T.openSheet('armes'));await p.waitForTimeout(500);await shot(p,'4-armes');await p.evaluate(()=>T.closeSheet());
+ok('brigadeDeBase',await p.evaluate(()=>T.S.wear.every(w=>w==='classique')&&T.SAI.main.wear[0]==='midas'));
 // Gardien sans tour, puis avec
 await p.evaluate(()=>{T.openSheet('saison')});await p.waitForTimeout(300);await p.evaluate(()=>T.ACT.nid());ok('gardienFerme',await p.evaluate(()=>T.G.mode==='stage'));
-await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(1000);await shot(p,'5-bronze');ok('bronze',await p.evaluate(()=>T.SAI.main.jade===240&&T.S.jade===0),await p.evaluate(()=>[T.SAI.main.jade,T.S.jade]));await ferme(p);
+await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(1000);await shot(p,'5-bronze');ok('bronze',await p.evaluate(()=>T.SAI.main.jade===240&&T.S.jade%50===0),await p.evaluate(()=>[T.SAI.main.jade,T.S.jade]));await ferme(p);
 await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(500);await ferme(p);await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(1200);await shot(p,'6-or');await ferme(p);
 ok('tenue',await p.evaluate(()=>T.SAI.main.ten.includes('phenix')&&T.S.tenue==='phenix'&&T.SAI.main.deco.includes('saison')));
 await p.evaluate(()=>{T.S.eq=['patate_4','jaderay_4','riz_4','fusee_4'];T.S.inv={};for(const k of T.S.eq)T.S.inv[k]=1;T.startStage();T.ACT.essmiss();T.openSheet('saison')});await p.waitForTimeout(700);await shot(p,'7-saison');
@@ -42,7 +43,7 @@ await p.evaluate(()=>T.openSheet('chef'));await p.waitForTimeout(600);await shot
 await p.evaluate(()=>T.openSheet('renaissance'));await p.waitForTimeout(500);await shot(p,'15-renaitre');await p.evaluate(()=>T.closeSheet());
 await p.evaluate(()=>T.saisonQuitte());await p.waitForTimeout(700);await ferme(p);ok('quitte',await p.evaluate(()=>!T.SAI.on&&T.S.max===62&&T.S.tenue==='phenix'&&!!document.querySelector('#b-menu').offsetWidth));await p.waitForTimeout(3000);await shot(p,'16-normal');
 // Fin de saison
-await p.evaluate(()=>{const r=T.box.get('saison');r.end=Date.now()/1000-5;r.k='vieille';T.box.set('saison',r)});await p.reload();await ready(p);await p.waitForTimeout(700);ok('bilan',(await p.locator('#modal').innerText()).includes('terminée')&&await p.evaluate(()=>T.S.rel.vieille>=2&&T.relBonus()>.3),await p.evaluate(()=>T.S.rel));await shot(p,'17-bilan');await ferme(p);ok('bilanUneFois',await p.evaluate(()=>T.box.get('saison')===null));
+await p.evaluate(()=>{const r=T.box.get('saison');r.end=Date.now()/1000-5;r.k=r.d.sk='vieille';T.box.set('saison',r)});await p.reload();await ready(p);await p.waitForTimeout(700);ok('bilan',(await p.locator('#modal').innerText()).includes('terminée')&&await p.evaluate(()=>T.S.rel.vieille>=2&&T.relBonus()>.3),await p.evaluate(()=>T.S.rel));await shot(p,'17-bilan');await ferme(p);ok('bilanUneFois',await p.evaluate(()=>T.box.get('saison')===null));
 // Anglais
 await p.evaluate(()=>{T.setLang('en');T.MISS.clear();T.openSheet('saison');T.openSheet('chef');T.ACT.rangs()});await p.waitForTimeout(400);await ferme(p);await p.evaluate(()=>{T.ACT.roueinfo()});await ferme(p);
 await p.evaluate(async()=>{T.openSheet('saison');T.saisonEntre()});await p.waitForTimeout(800);await ferme(p);

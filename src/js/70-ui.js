@@ -43,6 +43,7 @@ function buildHud(){SUI.k=SUI.l="";
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
    <div class="pill" id="pg">${icon('bambou')}<span></span></div><div class="pill" id="pj" data-a="jade">${icon('jade')}<span></span></div><div class="pill" id="ps">${icon('sceau')}<span></span></div></div>
   <button id="b-coupe" aria-label="Classement">${icon('coupe')}<span class="o"></span></button>
+  <button id="b-sai" aria-label="Changer de partie" style="display:none"></button>
   <button id="b-boost" aria-label="Boosts">${icon('boost')}<span class="o"></span></button>
   <div id="stage"><div id="ligne"><div class="o" id="sname"></div><div id="dots"></div></div><div id="prog"><i></i><b class="o"></b></div><div class="o" id="but"></div><button class="btn r" id="bossbtn">${icon('boss')}Défier le boss</button></div>
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}<button class="sq" id="b-pousse" data-g="pousse"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Pousse</span></button></div><button id="suite"></button>
@@ -61,7 +62,7 @@ function buildHud(){SUI.k=SUI.l="";
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));on($('#suite'),()=>suiteVa(SUI.x));
-  on($('#b-coupe'),coupe);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
+  on($('#b-coupe'),coupe);on($('#b-sai'),changePartie);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#pj'),()=>{sfx('ui');jadeModal()});on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
   document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(ongletDe(b.dataset.p))}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
@@ -91,14 +92,14 @@ function hud(force){
   const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid'||G.mode==='eveil');cls($('#hud'),'guerre',G.mode==='guerre');cls($('#hud'),'titan',G.mode==='titan');titanHud();
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.nid?'Le gardien de la saison':G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:'Étape '+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.nid?'Le gardien de la saison':G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:(SAI.on?'Saison · ':'Étape ')+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   {const o=objectif();set($('#but'),o);$('#but').style.display=o?'':'none'}cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
   const vals={p:fmt(hitDamage()),v:speedMult()<100?'×'+vir(speedMult().toFixed(2)):'×'+fmt(speedMult()),r:'×'+(goldMult()<100?vir(goldMult().toFixed(2)):fmt(goldMult()))};
   document.querySelectorAll('.up').forEach(b=>{const k=b.dataset.k,n=upCount(k,UI.mode),c=upCost(k,n);set(b.querySelector('small'),UPN[k][0]+' '+S.lv[k]);set(b.querySelector('b'),vals[k]);set(b.querySelector('u span'),fmt(c));cls(b,'ok',S.gold>=c)});
   set($('#mode'),UI.mode==='max'?'Max':'×'+UI.mode);
-  const z=G.frenzy>0;cls($('#fz'),'on',z);$('#fz i').style.transform=`scaleX(${z?G.frenzy/RULES.frenzyTime:G.gauge})`;set($('#fz b'),z?'FRINGALE ! ×3':'Tape l\'écran : fringale');
+  const z=G.frenzy>0;cls($('#fz'),'on',z);$('#fz i').style.transform=`scaleX(${z?G.frenzy/fringT():G.gauge})`;set($('#fz b'),z?'FRINGALE ! ×3':'Tape l\'écran : fringale');
   const jour=Math.floor(Date.now()/864e5);
   marque('armes',crateReady()&&!bagFull(),S.jade>=RULES.cratePrice&&!bagFull());
   marque('skins',false,(S.max>=2?S.box:0)+SKINS.filter(canBuy).length);
@@ -159,7 +160,7 @@ function tuto(){
 }
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
-  const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
+  const d=document.createElement('div');d.innerHTML=trHTML(html);d.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
 // Le bouton réuni ouvre l'onglet qui a quelque chose à prendre, sinon le premier
 const ongletDe=k=>FOYER[k]?(onglets(k).find(o=>(MQ[o[0]]||[])[0])||onglets(k).find(o=>(MQ[o[0]]||[])[1])||[k])[0]:k;
 const cadeaux=()=>(giftReady()?1:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isOpen('passe')?PASSF.reduce((n,_,i)=>n+passCan(i,0)+passCan(i,1),0):0)+(isOpen('fete')&&feteNow()?FPRIZE.filter((_,i)=>feteCan(i)).length:0);

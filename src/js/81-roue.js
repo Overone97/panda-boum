@@ -35,11 +35,11 @@ function roueOuvre(){
 }
 function roueFerme(){const e=$('#roue');if(e)e.remove();ROU.on=false;ROU.d=null;hud(true)}
 async function roueTourne(){
-  if(ROU.et!=='pret')return;const t=toursM(),sp=t.sp,b=$('#rtour');if(!sp){roueFerme();return}ROU.et='lance';ROU.t0=performance.now();cls(b,'no',true);sfx('charge');
+  if(ROU.et!=='pret')return;const t=toursM(),sp=t.sp,b=$('#rtour');if(!sp){roueFerme();return}ROU.et='lance';ROU.t0=performance.now();cls(b,'no',true);sfx('charge');{const m=$('#roue .refus');if(m){m.className='';m.innerHTML=trHTML(`${LeBoss()} est vaincu : à toi de tourner !`)}}
   let r=null,no='';try{if(!SAI.local&&!SAI.rev)await saisonPush();r=await saiNet('season_spin',{p_k:SAI.def.k,p_id:sp.id});if(r&&r.no){no=r.no;r=null}}catch(e){no='net'}
   if(!ROU.on)return;
-  if(!r){ROU.et='stop';toast(no==='essais'?'Tes tours du jour sont déjà joués : celui-ci t\'attend demain':no==='saison'?'La roue est fermée pour le moment':'Connexion impossible : ton tour est gardé');
-    setTimeout(()=>{const f=$('#rtour');if(!f)return;ROU.et='pret';cls(f,'no',false);if(no){const x=document.createElement('button');x.className='btn';x.id='rplus';x.textContent=tr('Plus tard');on(x,roueFerme);if(!$('#rplus'))f.after(x)}},900);return}
+  if(!r){ROU.et='stop';sfx('no');{const m=$('#roue p');m.className='refus';m.innerHTML=trHTML(no==='essais'?'Tes tours du jour sont déjà joués. Celui-ci t\'attend demain.':no==='saison'?'La saison est en pause. Ton tour est gardé, reviens bientôt.':'Connexion impossible. Ton tour est gardé, réessaie.')}
+    setTimeout(()=>{const f=$('#rtour');if(!f)return;ROU.et='pret';ROU.v=0;if(no==='net')cls(f,'no',false);else f.remove();if(no){const x=document.createElement('button');x.className='btn';x.id='rplus';x.textContent=tr('Plus tard');on(x,roueFerme);if(!$('#rplus'))$('#roue .chan').before(x)}},900);return}
   // Le lot est donné et sauvegardé avant l'animation : fermer le jeu pendant que la roue tourne ne fait rien perdre
   SAI.luck.n=r.n;ROU.i=r.i;t.sp=null;ROU.g=roueDonne(r.i,r.n);save();if(r.i===8){SAI.luck.at=mainS().dore.at;autoPush()}saisonPush();
   // La roue s'arrête au hasard dans la part tirée, jamais exprès au bord de la part d'or
