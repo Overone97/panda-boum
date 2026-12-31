@@ -40,6 +40,7 @@ async function saisonPush(){
       if(saiPure(r.data,k)&&saiDevant(r.data,S)){if(G.mode==='stage'){SAI.rev=r.srv;S=saiCharge(r.data);saiScene();toast('Saison reprise de ton autre appareil')}else SAI.sale=true}
       else r=await rpc('season_push',{p_k:k,p_data:S,p_rev:r.srv})}
     if(r&&r.rev&&SAI.on)SAI.rev=r.rev;
+    if(r&&r.no==='repart'&&SAI.on&&SAI.def.k===k&&G.mode==='stage'){SAI.envoi=false;SAI.run=null;saisonQuitte();toast('Ta saison repart à zéro : rouvre-la avec le bouton Saison')}
   }catch(e){SAI.sale=true}
   SAI.envoi=false;
 }
@@ -60,7 +61,8 @@ function saiCharge(d){
 }
 function saiScene(){
   SUI.k=SUI.l='';if(typeof MO!=='undefined'){MO.p=undefined;MO.pT=MO.t}
-  G.pandas=[];G.guest=null;G.ally=0;G.time=0;G.frenzy=0;G.gauge=0;G.events.length=0;R.banner=null;news.k='';shownOver=null;for(const s of STEPS)if(SAI.on)S.tu[s[0]]=1;
+  // Rien ne passe d'une partie à l'autre : la récolte mesurée ici donne les gains d'absence
+  G.earn=G.earnT=0;G.thief=null;G.pandas=[];G.guest=null;G.ally=0;G.time=0;G.frenzy=0;G.gauge=0;G.events.length=0;R.banner=null;news.k='';shownOver=null;for(const s of STEPS)if(SAI.on)S.tu[s[0]]=1;
   newDay();syncSquad();startStage();preload();cls($('#app'),'sais',SAI.on);cls($('#hud'),'sais',SAI.on);hud(true);passage();
 }
 async function saisonEntre(){
@@ -71,11 +73,14 @@ async function saisonEntre(){
   const occupe=()=>NET.busy||NET.sync||NET.state==='attente'||SAI.busy;if(occupe())toast('Ta sauvegarde arrive…');for(let i=0;i<80&&occupe();i++)await new Promise(r=>setTimeout(r,100));
   if(occupe()){sfx('no');toast('Ta sauvegarde n\'est pas encore arrivée : réessaie dans un instant');return}
   if(!saiOuverte()){toast('La saison est en pause, elle rouvre très vite');return}
-  let r=saiRec();if(r&&r.k!==SAI.def.k)r=null;let d=r&&r.d,rev=r?r.rev:0;
-  if(!SAI.local&&SAI.run&&SAI.run.rev!==rev)try{const x=await rpc('season_load',{p_k:SAI.def.k});if(x&&saiPure(x.data,SAI.def.k)&&(!d||saiDevant(x.data,d)))d=x.data;if(x)rev=x.rev}catch(e){}
+  let r=saiRec();if(r&&r.k!==SAI.def.k)r=null;let d=r&&r.d,rev=r?r.rev:0,zero=false;
+  if(!SAI.local&&(SAI.run||rev>0)&&(!SAI.run||SAI.run.rev!==rev))try{const x=await rpc('season_load',{p_k:SAI.def.k});if(x===null&&rev>0){d=null;rev=0;zero=true}if(x&&saiPure(x.data,SAI.def.k)&&(!d||saiDevant(x.data,d)))d=x.data;if(x)rev=x.rev}catch(e){}
   if(SAI.on||NET.busy||NET.sync||G.mode!=='stage')return;closeSheet();showGroup(null);save();const neuve=!d,s=d?saiCharge(d):saisonNeuve(SAI.def.k);
   SAI.main=S;SAI.on=true;S=s;SAI.rev=rev;SAI.sale=true;SAI.pushAt=0;saiScene();
-  if(neuve){S.last=Date.now();modal(`<h2>${SAI.def.name}</h2>${pandaPic('phenix',50)}<p>Ici, tout le monde repart de l'étape 1-1, avec des pandas de base. Ta partie normale t'attend, et tes pandas y travaillent sans toi.</p><p>Monte le plus haut possible : ton rang final décide de la force de ta relique, pour toujours.</p>`,[['C\'est parti !','g',()=>sfx('win')]])}
+  // Avant la 0.65, la vitesse de récolte de la partie normale pouvait rester dans la saison
+  if(!S.gv){S.gps=0;S.gv=1}
+  if(zero){S.last=Date.now();modal(`<h2>Ta saison repart à zéro</h2>${pandaPic('phenix',50)}<p>Un bug avait versé le bambou de ta partie normale dans ta saison : tu avançais sans effort. C'est corrigé, et tu repars avec les mêmes chances que tout le monde.</p><p>Ta partie normale n'a pas bougé.</p>`,[['C\'est parti !','g',()=>sfx('win')]])}
+  else if(neuve){S.last=Date.now();modal(`<h2>${SAI.def.name}</h2>${pandaPic('phenix',50)}<p>Ici, tout le monde repart de l'étape 1-1, avec des pandas de base. Ta partie normale t'attend, et tes pandas y travaillent sans toi.</p><p>Monte le plus haut possible : ton rang final décide de la force de ta relique, pour toujours.</p>`,[['C\'est parti !','g',()=>sfx('win')]])}
   else{welcome();S.last=Date.now()}
   if(S.nv===undefined)S.nv=SAI.luck.n||0;S.ct=niveaux(S.cl,S.cr);UI.carV=undefined;UI.carA=0;RIVN.at=0;box.set('saimode',1);save();rangsPrend();flamme();
 }
