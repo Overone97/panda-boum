@@ -4,7 +4,7 @@ const MAI={max:10,skin:3,jours:30,duo:20,part:5,duoJade:60,bienvenue:200,pas:[['
 const spBits=n=>[0,1,2,3].filter(i=>n&1<<i),spDuo=r=>r.moi>=MAI.part&&r.lui>=MAI.part&&r.moi+r.lui>=MAI.duo&&!r.pris;
 // Combien de cadeaux attendent, côté maître et côté disciple
 const spPret=()=>{const s=NET.sp;if(!s)return 0;const plein=s.n>=MAI.max;return (s.lien?s.l.reduce((n,d)=>n+(plein&&!d.paid?0:spBits(d.ready).length)+(d.paid&&d.lien&&spDuo(d)?1:0),0)+(s.m&&s.m.lien&&spDuo(s.m)?1:0):0)+(maitrePret()?1:0)};
-const maitrePret=()=>!S.skins.includes('maitre')&&((NET.sp?NET.sp.act:0)>=MAI.skin||(S.qjT||0)>=MAI.jours);
+const maitrePret=()=>!mainS().skins.includes('maitre')&&((NET.sp?NET.sp.act:0)>=MAI.skin||(mainS().qjT||0)>=MAI.jours);
 async function loadSp(){if(!NET.sb||!myRow())return;try{NET.sp=await rpc('sponsor_json');if(UI.sheet==='parrain')drawSheet();hud(true)}catch(e){}}
 // iPhone : l'icône de l'écran d'accueil a sa propre mémoire, séparée de Safari. L'invitation n'y passe pas seule : on donne le code à taper.
 // Dans Messenger, Instagram ou Facebook, Google refuse la connexion et la mémoire est encore séparée : il faut ouvrir le vrai navigateur.
@@ -52,9 +52,9 @@ Object.assign(ACT,{
   if(NET.spB)return;const [c,i]=v.split(','),s=NET.sp,d=s&&(s.l.find(x=>x.code===c)||s.m&&s.m.code===c&&s.m);if(!d)return;
   if(!s.lien){sfx('no');toast('Relie d\'abord ton compte Google ou Discord');return}
   if(+i===4?!spDuo(d):!(d.ready&1<<i)){sfx('no');toast(+i===4?'La quête à deux n\'est pas finie':s.l.includes(d)&&!d.lien?'Compte Google ou Discord pas encore relié':'Ton disciple n\'y est pas encore');return}
-  NET.spB=true;try{const j=await rpc('sponsor_take',{p_code:c,p_step:+i});if(j>0){await appliquer(await inbox())}else{sfx('no');toast(j<0?'10 disciples récompensés au plus':'Pas encore disponible')}}catch(e){toast('Connexion impossible, réessaie plus tard')}
+  NET.spB=true;try{const j=await rpc('sponsor_take',{p_code:c,p_step:+i});if(j>0){if(SAI.on){sfx('win');toast('Reçu ! Ton jade t\'attend dans ta partie normale')}else await appliquer(await inbox())}else{sfx('no');toast(j<0?'10 disciples récompensés au plus':'Pas encore disponible')}}catch(e){toast('Connexion impossible, réessaie plus tard')}
   NET.spB=false;await loadSp();box.set('spvu',spPret())},
- spskin(){if(!maitrePret()){sfx('no');toast(`Il faut ${MAI.skin} disciples au monde 6, ou ${MAI.jours} jours de quêtes`);return}
+ spskin(){if(SAI.on){sfx('no');toast('Il t\'attend dans ta partie normale');return}if(!maitrePret()){sfx('no');toast(`Il faut ${MAI.skin} disciples au monde 6, ou ${MAI.jours} jours de quêtes`);return}
   S.skins.push('maitre');save();autoPush();sfx('win');R.flash=.5;drawSheet();modal(`<h2>${SKIN.maitre.n} rejoint la bande !</h2>${pandaPic('maitre',52)}<div class="big">${icon('puissance')}${pct(SKIN.maitre.b)}</div>`,[['Génial !','g']])}
 });
 Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'I have a master','Un ami t\'a invité ? Tape son code':'Invited by a friend? Enter their code','Le code de ton maître':'Your master\'s code','Il est dans le message d\'invitation.':'It is in the invitation message.','Tu as déjà un maître':'You already have a master',

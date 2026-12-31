@@ -14,7 +14,7 @@ await p.locator('[data-a=saientre]').click();await p.waitForTimeout(900);await s
 ok('partieNeuve',await p.evaluate(()=>T.SAI.on&&T.S.max===0&&T.S.jade===0&&T.S.eq[1]===null&&T.perma()<1.6),await p.evaluate(()=>[T.S.max,T.S.jade,T.perma()]));
 ok('normaleIntacte',av===await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('panda-boum.save'));return JSON.stringify([m.max,m.eq,m.jade,m.gold>0])}));
 await p.waitForTimeout(6500);await shot(p,'3-jeu');
-ok('boutons',await p.evaluate(()=>['#b-menu','#b-combats','#b-skins','#b-renfort','#b-boost','#suite'].every(s=>!document.querySelector(s).offsetWidth)&&!!document.querySelector('#b-nid').offsetWidth));
+ok('boutons',await p.evaluate(()=>['#b-combats','#b-skins','#b-renfort','#b-boost','#suite'].every(s=>!document.querySelector(s).offsetWidth)&&['#b-nid','#b-menu'].every(s=>!!document.querySelector(s).offsetWidth)));
 ok('raidFerme',await p.evaluate(()=>{T.openSheet('raid');return T.UI.sheet===null}));
 await p.evaluate(()=>T.openSheet('armes'));await p.waitForTimeout(500);await shot(p,'4-armes');await p.evaluate(()=>T.closeSheet());
 ok('brigadeDeBase',await p.evaluate(()=>T.S.wear.every(w=>w==='classique')&&T.SAI.main.wear[0]==='midas'));

@@ -18,7 +18,7 @@ function chemins(t){
 async function loadCite(id){
   try{const d=await rpc('city',id?{p_id:id}:{});if(d){d.at=Date.now();CIT[id||'moi']=d;if(d.mine)CIT.moi=d}
     // Un palier de plus : on le fête une seule fois
-    if(d&&d.mine){const t=citeTier(d.force);if(S.citeT&&t>S.citeT&&S.citeG===d.id){sfx('win');toast(`<b>${CITES[t-1]}</b> <span>La cité de ta guilde a grandi !</span>`)}S.citeT=t;S.citeG=d.id}
+    if(d&&d.mine){const S=mainS(),t=citeTier(d.force);if(S.citeT&&t>S.citeT&&S.citeG===d.id){sfx('win');toast(`<b>${CITES[t-1]}</b> <span>La cité de ta guilde a grandi !</span>`)}S.citeT=t;S.citeG=d.id}
     return d}catch(e){return null}
 }
 const cimg=(k,s='')=>{const b=PATE[k];return b?`<img src="${pateUrl(k)}" alt="" draggable="false" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px;${s}">`:''};

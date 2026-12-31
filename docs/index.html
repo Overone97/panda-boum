@@ -516,7 +516,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .vid i{position:absolute;left:50%;top:50%;width:calc(96*var(--k));height:calc(96*var(--k));margin:calc(-48*var(--k));border-radius:50%;background:#d8382f;box-shadow:var(--rel),var(--omb)}.vid i::after{content:'';position:absolute;left:39%;top:29%;border:calc(20*var(--k)) solid transparent;border-left:calc(33*var(--k)) solid #fff;border-right:0}.vid:active .mini{filter:brightness(.92)}.vid b{display:block;font-weight:400;font-size:calc(28*var(--k));margin-top:calc(10*var(--k))}.vid small{font-size:calc(22*var(--k));color:#7a5533}
 .notes{display:flex;gap:calc(26*var(--k));margin-top:calc(8*var(--k))}.notes u{display:flex;align-items:center;gap:calc(8*var(--k));text-decoration:none;font-size:calc(21*var(--k));color:#8a5f2f}.notes i{display:flex;gap:calc(4*var(--k))}.notes s{width:calc(17*var(--k));height:calc(17*var(--k));border-radius:50%;background:#e0cfa6}.notes .on{background:#e8902c;box-shadow:inset 0 calc(-2.5*var(--k)) 0 rgba(120,60,0,.3)}
 /* Saison classée */
-.sais .side.l #b-skins,.sais #b-pousse,.sais #b-combats,.sais #b-menu,.sais #b-renfort,.sais #b-boost,.sais #suite,.sais #ps,.sais .grp,#hud:not(.sais) .sonly{display:none!important}
+.sais .side.l #b-skins,.sais #b-pousse,.sais #b-combats,.sais #b-renfort,.sais #b-boost,.sais #suite,.sais #ps,.sais #g-combats,.sais #g-pousse,.sais #g-menu>:not(#b-profil,#b-rang,#b-infos),#hud:not(.sais) .sonly{display:none!important}
 .sh{position:relative;overflow:hidden;text-align:left;background:linear-gradient(100deg,#7d1f2c,#e2702c)!important;min-height:calc(224*var(--k));padding:calc(18*var(--k)) calc(20*var(--k))!important}.sh .pan{position:absolute;right:calc(-12*var(--k));bottom:calc(-34*var(--k));width:calc(262*var(--k))!important;height:auto!important}.sh b{font-size:calc(38*var(--k))!important;line-height:1.05;max-width:64%}.sh p{margin:calc(5*var(--k)) 0;font-size:calc(24*var(--k));max-width:60%;color:#fff;text-align:left}
 .rg{display:flex;justify-content:space-between;margin:calc(4*var(--k)) 0 calc(12*var(--k))}.rg button{flex:1;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;font-size:calc(18*var(--k))}.rg i{display:block;margin:0 auto calc(3*var(--k));width:calc(54*var(--k));height:calc(54*var(--k));line-height:calc(54*var(--k));font-size:calc(24*var(--k))}
 .rg i,.rgr,.nivi{font-style:normal;border-radius:52% 48% 50% 50%/48% 52% 48% 52%;background:var(--grain) 0 0/calc(260*var(--k)),var(--c,#7a5cc0);box-shadow:var(--rel),var(--omb);color:#fff8e8;text-shadow:0 2px 0 rgba(50,20,10,.5)}.rg .no{opacity:.5}.rg .ici i{outline:calc(5*var(--k)) solid #2fae5f;outline-offset:calc(3*var(--k))}
@@ -599,7 +599,7 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 .pxp{display:grid;gap:calc(8*var(--k));margin:calc(12*var(--k)) 0}.pxp div{display:flex;justify-content:space-between}.pxp b{font-weight:400;color:#1f8a56}
 .pban .card{padding:calc(6*var(--k)) calc(4*var(--k)) calc(10*var(--k));cursor:default}.parm{position:relative;display:grid;place-items:center;width:calc(116*var(--k));height:calc(72*var(--k));border-radius:calc(16*var(--k));background:linear-gradient(var(--r1),var(--r2))}.parm svg{max-height:100%}.parm .tier{left:calc(-6*var(--k));top:calc(-8*var(--k));transform:scale(.8);transform-origin:0 0}
 .pami{display:inline-block;margin-top:calc(8*var(--k));background:#cfe3a6;color:#2c5a1c;border-radius:99px;padding:calc(6*var(--k)) calc(18*var(--k)) calc(8*var(--k));font-size:calc(22*var(--k))}.pnom .btn.g{font-size:calc(27*var(--k));padding:calc(12*var(--k)) calc(26*var(--k)) calc(15*var(--k))}.pbas{text-align:center}.pbas .btn{font-size:calc(21*var(--k))}.parb{display:block;margin:calc(12*var(--k)) auto 0}
-</style><script>window.BUILD='b1de72fb79'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='c1d5d5e8ce'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -637,7 +637,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.67';                                 // affichée en bas des réglages
+const VERSION='0.68';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -2656,6 +2656,12 @@ function land(s){
 }
 // Le doigt : vise, déclenche une salve, remplit la jauge de fringale
 let tapWin=[];
+// Changer de partie (saison, sauvegarde en ligne) : rien de ce qui est en cours ne suit. L'horloge G.time ne revient jamais en arrière :
+// les touchers, les images et les pandas gardent leur heure, et une horloge remise à zéro bloquait la fringale (Alan, 31 décembre 2026)
+function changeScene(){
+  tapWin=[];Object.assign(G,{earn:0,earnT:0,thief:null,thiefIn:25,atk:null,echo:null,aim:null,aimT:0,steer:null,frenzy:0,gauge:0,ally:0,guest:null,shots:[],throws:[],pandas:[],over:null});
+  syncSquad();startStage();G.events=G.events.filter(e=>e.t==='boss');
+}
 function tap(u,v){
   if(G.over)return;if(G.duel){G.duel.fast=3;return}
   if(atkTap(u,v))return;if(G.ti){titanTap(u,v);return}
@@ -4441,13 +4447,13 @@ function hud(force){
   marque('fete',isOpen('fete')&&!!feteNow()&&FPRIZE.some((_,i)=>feteCan(i)));
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',frais('renfort',!S.allyOn&&n>0&&!shut&&!flat));set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i)));
-  marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',S.max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
+  marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',!SAI.on&&S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',mainS().max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',mainS().max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
   marque('cuisine',S.max>=4&&freeDish()>0&&S.fish.length<PANS);marque('amis',false,isOpen('amis')&&S.amber>=RULES.petAmber);marque('chasse',false,S.max>=7&&!S.huntN?jour:0);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',frais('boost',!l.length?jour:0));cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length&&S.farm);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='auto'&&$('#bta'))set($('#bta'),S.bou.autop?'Pour toujours':autoUpOpen()?clock((S.bou.autoT-Date.now())/1000):'Inactif');if(UI.sheet==='boost'&&BOU.on&&$('#btx'))set($('#btx'),S.bou.x4p?'Pour toujours':x4On()?clock((S.bou.x4-Date.now())/1000):'Inactif');if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
-  marque('infos',false,S.max>=3?NOUV.length:0);
+  avecMain(()=>marque('infos',false,S.max>=3?NOUV.length:0));
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
   news();groups();tuto();suiteHud();saisonHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
@@ -4501,20 +4507,21 @@ const cadeaux=()=>(giftReady()?1:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isO
 const ongletsHtml=k=>{const l=onglets(k);if(l.length<2||UI.view==='col')return '';const n=foyer(k)==='missions'?cadeaux():0;
   return `<div class="tabs foy">${l.map(([o,t])=>`<button data-a="onglet" data-v="${o}" class="${o===k?'on':''} ${(MQ[o]||[])[0]&&o!==k?'dot':''}">${t}</button>`).join('')}</div>${n>1?`<div class="tout"><button class="btn g" data-a="toutprendre">Tout prendre (${n})</button></div>`:''}`};
 const openPanel=k=>k!=='veille'?openSheet(k):G.mode==='stage'?startVeille():(sfx('no'),toast('Termine d\'abord ton défi'));
-const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p);
+const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p&&(!SAI.on||SAIMENU.includes(e.id)));
 function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))for(const o of foyer(e.id.slice(2))?FOYER[e.id.slice(2)][1]:[[e.id.slice(2)]])vuDe(o[0]);UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
 // Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
 function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
   if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else return}
-  if(!isOpen(k)){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
+  if(!(enSocial(k)?avecMain(()=>isOpen(k)):isOpen(k))){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  sfx('ui');if(SAI.on&&(enSocial(k)||k==='infos'))avecMain(()=>vuDe(k));else vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
 function drawSheet(){
+  if(enSocial(UI.sheet)&&S!==SAI.main)return avecMain(drawSheet);
   if(UI.sheet==='chat'&&$('#say')){fillChat();return}// le texte en cours d'écriture reste en place
   if(UI.drag){UI.redraw=true;return}UI.redraw=false;if(!UI.sheet)return;
   const b=$('#sheet .body'),y=b?b.scrollTop:0,el=$('#sheet'),same=el._k===UI.sheet+UI.tier+UI.view;el._k=UI.sheet+UI.tier+UI.view;
@@ -5143,7 +5150,7 @@ const when=at=>new Date(at).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'num
 const ahead=(a,b)=>{for(const f of [d=>+d.rebirths||0,d=>+d.max||0,d=>(d.skins||[]).length,d=>+d.jade||0])if(f(a)!==f(b))return f(a)>f(b);return false};
 const saveCard=(t,d,o,at)=>`<div class="row sav"><div><b>${t}</b>${ahead(d,o)?'<em class="live">La plus avancée</em>':''}<div class="grid2"><span>Étape ${stageName(+d.max||0)}</span><span>${icon('jade',18)} ${fmt(+d.jade||0)}</span><span>Skins : ${(d.skins||[]).length}</span><span>Renaissances : ${+d.rebirths||0}</span><span>Château : vague ${+d.hunt||1}</span><span>${icon('sceau',18)} ${fmt(+d.seal||0)}</span></div>Dernière partie : ${when(at)}</div></div>`;
 const choose=r=>new Promise(ok=>modal(`<h2>Quelle partie garder ?</h2><p>Ton compte et cet appareil ont chacun une partie. Rien n'est effacé : l'autre reste en copie dans les réglages.</p>${saveCard('Sur ton compte',r.data,S,+r.data.last||r.updated_at)}${saveCard('Sur cet appareil',S,r.data,S.last)}`,[['Celle du compte','g',()=>ok('net')],['Celle de cet appareil','',()=>ok('ici')]]));
-function useSave(d){if(SAI.on||d.sk)return false;const a=skinJade();store.save(d);loadState();S.jv=a;noteJade('echange');G.pandas=[];G.time=0;syncSquad();startStage();save();hud(true)}
+function useSave(d){if(SAI.on||d.sk)return false;const a=skinJade();store.save(d);loadState();S.jv=a;noteJade('echange');changeScene();save();hud(true)}
 function takeSave(r){if(useSave(r.data)===false)return;box.set('sync',{uid:NET.user.id,rev:r.rev,sig:sig(S)});welcome();toast('Partie récupérée !')}
 async function autoPush(){
   if(NET.state!=='ok'||NET.busy||!mine())return;NET.busy=true;
@@ -5152,7 +5159,7 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{saisonTick();if(SAI.on)return;if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
+const netTick=()=>{saisonTick();if(SAI.on){if(NET.state==='ok'&&Date.now()-(NET.socAt||0)>60000){NET.socAt=Date.now();loadTalks()}inboxTick();chatTick();if(UI.sheet==='rang')ladderTick();return}if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
@@ -5208,9 +5215,9 @@ function leaderHtml(){
    :!me?pseudoHtml()
    :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
     ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
-    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}<br>Reste ${clock(left)}</div><div class="two">${ok?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
-  return `<button class="row mbtn ${spPret()?'dot':''}" data-a="parrain">${pandaPic('maitre',20)}<div><b>Maître et Disciple</b>Invite un ami : ses progrès te rapportent du jade</div></button><div class="stat">Chaque ami te prête son panda 15 minutes par jour. Plus tu as d'amis, plus tu as de renfort.</div>${list}
-   <p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>
+    ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}${SAI.on?'':`<br>Reste ${clock(left)}`}</div><div class="two">${ok&&!SAI.on?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
+  return `<button class="row mbtn ${spPret()?'dot':''}" data-a="parrain">${pandaPic('maitre',20)}<div><b>Maître et Disciple</b>Invite un ami : ses progrès te rapportent du jade</div></button><div class="stat">${SAI.on?'Tes amis sont les mêmes dans tes deux parties. Leur renfort t\'attend dans ta partie normale.':'Chaque ami te prête son panda 15 minutes par jour. Plus tu as d\'amis, plus tu as de renfort.'}</div>${list}
+   ${SAI.on?'':'<p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>'}
    <h3>Ton panda leader</h3><p>C'est lui que tes amis peuvent appeler.</p>
    <div class="leads">${S.eq.map((k,i)=>k?`<button class="card arm ${i===n?'sel':''}" data-a="setlead" data-v="${i}" style="background:${TIERBG[SKIN[S.wear[i]].t-1]}">${pandaPic(S.wear[i],84)}${weaponPic(k,80)}</button>`:'').join('')}</div>`;
 }
@@ -5232,7 +5239,7 @@ Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet();if(+v===1)loadLadder()},
  borrow(c){const f=lenders().find(f=>f.code===c);if(f&&callGuest(f)){sfx('ally');save();drawSheet()}else{sfx('no');toast('Reviens demain : tu as utilisé les 15 minutes de cet ami')}},
  sendback(){dropGuest();sfx('ui');save();drawSheet()},
- setlead(v){S.lead=+v;sfx('buy');save();autoPush();drawSheet()},
+ setlead(v){mainS().lead=+v;sfx('buy');save();autoPush();drawSheet()},
  join(){sfx('ui');joinModal()},
  google(){sfx('ui');signVia('google',true)},
  discord(){sfx('ui');signVia('discord',true)},
@@ -5275,7 +5282,7 @@ let GU=null;   // réponse du serveur
 // ── Réseau ──
 async function loadGuild(){
   if(NET.state!=='ok'||!myRow())return;
-  try{GU=await rpc('guild');if(GU.gt)GU.gt.at0=Date.now();S.guN=GU.guild?GU.guild.level:1;if(!GU.guild)GU.list=await rpc('guild_list');cadeauxTitan();if(GU.guild)await loadCite()}catch(e){GU=GU||{err:1}}
+  try{GU=await rpc('guild');if(GU.gt)GU.gt.at0=Date.now();mainS().guN=GU.guild?GU.guild.level:1;if(!GU.guild)GU.list=await rpc('guild_list');if(!SAI.on)cadeauxTitan();if(GU.guild)await loadCite()}catch(e){GU=GU||{err:1}}
   if(UI.sheet==='rang')drawSheet();
 }
 // Cadeaux : chaque pièce d'armure tombée paie une fois toute la guilde, et le Titan vaincu paie ceux qui l'ont frappé. Annoncés dès l'arrivée dans le jeu
@@ -5322,7 +5329,7 @@ function titanHtml(w){
    <div class="tbars"><div class="tbar foe"><i style="width:${Math.max(1.5,100-w.dealt/w.hp*100)}%"></i>${TPIECES.map((p,i)=>`<em class="${i<n?'ok':''}" style="left:${100-p[2]*100}%"></em>`).join('')}</div></div></div>
    <div style="text-align:center">${left>0?`<button class="btn r play" data-a="frappe">Frapper le Titan</button><div class="stat">Essais du jour : ${left} sur ${TITAN.tries} · Il s'enfuit dans ${jours(w.left-(Date.now()-w.at0)/1000)}</div>`:'<p>Tu as utilisé tes 3 essais du jour. Le Titan reste blessé : reviens demain !</p>'}</div>
    ${titanPic(n)}
-   <div class="row tfa">${fa.map(t=>weaponPic(t+'_'+Math.max(bestTier(),t==='fusee'?4:t==='dragon'?8:0),16)).join('')}<div><b>Faiblesse du jour</b>${fa.map(t=>`<span>${WTYPES[t].n}</span>`).join(', ')} : dégâts ×1,5<br>Dans ta bande : ${bon} sur ${squad()}</div><button class="btn" data-a="tarmes">Armes</button></div>
+   <div class="row tfa">${fa.map(t=>weaponPic(t+'_'+Math.max(bestTier(),t==='fusee'?4:t==='dragon'?8:0),16)).join('')}<div><b>Faiblesse du jour</b>${fa.map(t=>`<span>${WTYPES[t].n}</span>`).join(', ')} : dégâts ×1,5<br>Dans ta bande : ${bon} sur ${squad()}</div>${SAI.on?'':'<button class="btn" data-a="tarmes">Armes</button>'}</div>
    <div class="row gl">${x?flagPic(x.flag):icon('coupe')}<div><b>Ta guilde : ${w.pos} sur ${w.total}</b>${x?`À dépasser : <span data-n="foe"></span>${x.bot?BOT:''}<br>${x.best?`Titan niveau ${x.best} vaincu`:'Aucun Titan vaincu'}`:'Aucune guilde devant toi !'}</div><button class="btn" data-a="gtop">Classement</button></div>
    <h3>Armure du Titan</h3><div class="stat">Chaque pièce brisée donne un cadeau à toute la guilde.</div><div class="tgifts">${TPIECES.map((p,i)=>`<div class="${i<n?'ok':''}"><span>${pieceIco(p[0])}</span><b>${p[1]}</b><div>${giftHtml(p[3])}</div><small>${i<n?'Brisé ✓':fmt(p[2]*w.hp-w.dealt)}</small></div>`).join('')}</div>
    <div class="row"><div><b>Titan vaincu</b>Pour tous ceux qui l'ont frappé</div><div class="both">${giftHtml(TPRIX.vaincu)}</div></div>
@@ -5377,6 +5384,7 @@ async function frappe(){
     Object.assign(w,{id:r.id,lv:r.lv,hp:r.hp,dealt:r.dealt,used:r.try});closeSheet();toast('Le Titan se réveille…');if(A.ctx&&S.opt.mus)loadMus('antre');pret(TOUT_TITAN,()=>{deja('titan');startTitan(w);hud(true)});
   }catch(e){sfx('no');toast('Connexion impossible, réessaie plus tard')}finally{frappe.on=false}
 }
+const titanNormal=()=>versNormale('Le Titan t\'attend','Il se combat avec les pandas de ta partie normale. Ta saison est gardée.',versGuilde);
 function essaiTitan(){sfx('ui');if(!S.eq.some(Boolean)){toast(GMSG.equipe);return}closeSheet();toast('Le Titan se réveille…');if(A.ctx&&S.opt.mus)loadMus('antre');pret(TOUT_TITAN,()=>{deja('titan');startTitan();hud(true)})}
 const versGuilde=()=>{startStage();hud(true);UI.ftab=2;openSheet('rang')};
 async function titanOver(o){
@@ -5398,8 +5406,8 @@ function guildForm(){
 }
 const sure=(t,p,b,f)=>modal(`<h2>${t}</h2><p>${p}</p>`,[['Annuler',''],[b,'r',f]]);
 Object.assign(ACT,{
- trial(){essaiTitan()},
- frappe(){sfx('ui');frappe()},
+ trial(){if(SAI.on)return titanNormal();essaiTitan()},
+ frappe(){sfx('ui');if(SAI.on)return titanNormal();frappe()},
  gtop(){sfx('ui');UI.ftab=1;UI.lad=2;drawSheet();loadLadder()},
  tarmes(){openSheet('armes')},
  gnew(){sfx('ui');regles(guildForm)},
@@ -5455,7 +5463,7 @@ function chemins(t){
 async function loadCite(id){
   try{const d=await rpc('city',id?{p_id:id}:{});if(d){d.at=Date.now();CIT[id||'moi']=d;if(d.mine)CIT.moi=d}
     // Un palier de plus : on le fête une seule fois
-    if(d&&d.mine){const t=citeTier(d.force);if(S.citeT&&t>S.citeT&&S.citeG===d.id){sfx('win');toast(`<b>${CITES[t-1]}</b> <span>La cité de ta guilde a grandi !</span>`)}S.citeT=t;S.citeG=d.id}
+    if(d&&d.mine){const S=mainS(),t=citeTier(d.force);if(S.citeT&&t>S.citeT&&S.citeG===d.id){sfx('win');toast(`<b>${CITES[t-1]}</b> <span>La cité de ta guilde a grandi !</span>`)}S.citeT=t;S.citeG=d.id}
     return d}catch(e){return null}
 }
 const cimg=(k,s='')=>{const b=PATE[k];return b?`<img src="${pateUrl(k)}" alt="" draggable="false" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px;${s}">`:''};
@@ -5863,6 +5871,10 @@ Object.assign(EN,{'Le gardien de la saison':'The season guardian'});
 // Saison classée : entrée, sortie, sauvegarde à part, écrans, niveau de compte, Panda Doré et annonces. Les règles sont dans 29-saison.js.
 // Rien ne s'affiche tant que le serveur n'annonce pas de saison. Essai sans serveur : ?saison=1, ou la page d'aperçu (SAISON_ESSAI).
 const SAIECR=['armes','renaissance','saison','chef','sreglages','cartes','route','saiclass'],SAIOUV=SAIECR;
+// Le côté social est le même dans les deux parties : ces écrans se lisent et agissent toujours avec la partie normale (demande d'Alan, 31 décembre 2026).
+// Un cadeau reçu pendant la saison attend le retour. Le Titan et le renfort d'un ami restent dans la partie normale
+const SAISOC=['rang','chat','parrain'],SAIMENU=['b-profil','b-rang','b-infos'],enSocial=k=>SAI.on&&SAISOC.includes(k);SAIECR.push(...SAISOC,'infos');
+const versNormale=(t,p,f)=>modal(`<h2>${t}</h2><p>${p}</p>`,[['Y aller','g',()=>{saisonQuitte();if(!SAI.on)f()}],['Rester en saison','']]);
 const SAILOCAL=typeof window!=='undefined'&&(window.SAISON_ESSAI||/[?&]saison=1/.test(location.search));
 const saiTemps=()=>Date.now()/1000,saiOuverte=()=>!!SAI.def&&saiTemps()>=SAI.def.at&&saiTemps()<SAI.def.end;
 const saiVue=()=>SAI.on||saiOuverte()&&saiDroit();
@@ -5924,8 +5936,8 @@ function saiCharge(d){
 function saiScene(){
   SUI.k=SUI.l='';if(typeof MO!=='undefined'){MO.p=undefined;MO.pT=MO.t}
   // Rien ne passe d'une partie à l'autre : la récolte mesurée ici donne les gains d'absence
-  G.earn=G.earnT=0;G.thief=null;G.pandas=[];G.guest=null;G.ally=0;G.time=0;G.frenzy=0;G.gauge=0;G.events.length=0;R.banner=null;news.k='';shownOver=null;for(const s of STEPS)if(SAI.on)S.tu[s[0]]=1;
-  newDay();syncSquad();startStage();preload();cls($('#app'),'sais',SAI.on);cls($('#hud'),'sais',SAI.on);hud(true);passage();
+  R.banner=null;R.intro=null;news.k='';shownOver=null;for(const s of STEPS)if(SAI.on)S.tu[s[0]]=1;
+  newDay();changeScene();preload();cls($('#app'),'sais',SAI.on);cls($('#hud'),'sais',SAI.on);hud(true);passage();
 }
 async function saisonEntre(){
   if(SAI.on||GOD.on||BOU.on||!mine()||!saiOuverte()||!saiDroit()&&!SAI.local)return;
@@ -6134,6 +6146,8 @@ function saisonEvent(e){
     modal(`<h2>Rang ${r[0]} !</h2>${g.ten?pandaPic(g.ten,52):rangRond(e.i,1)}<p>${g.ten?`Nouvelle tenue : ${SKIN[g.ten].n}. Ton chef la porte déjà, ici et dans ta partie normale.`:g.deco?`${DEC[g.deco].k==='cadre'?'Nouveau cadre':'Nouveau titre'} : ${DEC[g.deco].n}.`:'C\'est déjà rangé dans ta partie normale.'}</p>${g.jade||g.box?`<div class="both huge">${gainRang(e.i)}</div>`:''}`,[['Super !','g']],600)}
 }
 JWHY.saison='Rang de saison';JWHY.nid='Gardien de la saison';JWHY.roue='Grande Roue';
+Object.assign(EN,{'Rester en saison':'Stay in the season','Y aller':'Go there','Le Titan t\'attend':'The Titan awaits you','Il se combat avec les pandas de ta partie normale. Ta saison est gardée.':'You fight it with the pandas from your normal game. Your season is saved.',
+ 'Tes amis sont les mêmes dans tes deux parties. Leur renfort t\'attend dans ta partie normale.':'Your friends are the same in both games. Their backup awaits you in your normal game.','Il t\'attend dans ta partie normale':'It awaits you in your normal game','Reçu ! Ton jade t\'attend dans ta partie normale':'Received! Your jade awaits you in your normal game'});
 Object.assign(EN,{'La saison t\'est ouverte':'The season is open to you','Une deuxième partie, où tout le monde repart de zéro. Rien ne t\'oblige à y aller':'A second game where everyone starts from zero. You do not have to go','si tu avances bien ici, continue':'if you are doing well here, keep going','Mais le jour où tu bloques, elle peut te débloquer':'But the day you get stuck, it can get you moving again','tu y gagnes du jade, des coffres et une relique pour ta partie normale.':'you win jade, chests and a relic for your normal game.','Saison · #':'Season · #','Ici, tes pandas repartent sans skin.':'Here, your pandas start without skins.','Tes tours du jour sont déjà joués. Celui-ci t\'attend demain.':'You have used today\'s spins. This one waits for you tomorrow.','La saison est en pause. Ton tour est gardé, reviens bientôt.':'The season is paused. Your spin is kept, come back soon.','Connexion impossible. Ton tour est gardé, réessaie.':'No connection. Your spin is kept, try again.','Ta sauvegarde arrive…':'Your save is arriving…','Ta sauvegarde n\'est pas encore arrivée':'Your save has not arrived yet','réessaie dans un instant':'try again in a moment','La saison est en pause, elle rouvre très vite':'The season is paused, it reopens very soon','Une partie plus avancée':'A more advanced game','La saison avait gardé une version plus avancée de ta partie normale. Elle est en copie dans tes réglages':'The season had kept a more advanced version of your normal game. It is a copy in your settings','tu peux la reprendre.':'you can take it back.','Ta saison a été réparée':'Your season has been repaired','À faire maintenant':'To do now','Chaque jour':'Every day','# tours de roue':'# wheel spins','Tes récompenses':'Your rewards','Où est passé quoi ?':'Where did everything go?','C\'est clair':'Got it','Bouton Saison':'Season button','En haut à droite. Le même bouton te ramène dans ta partie normale':'At the top right. The same button takes you back to your normal game','La coupe':'The cup','En haut à gauche':'At the top left','seulement le classement':'only the ranking','Menu, puis Cadeaux':'Menu, then Gifts','Missions, passe de combat et fête':'Missions, battle pass and festival','Menu, puis Équipe':'Menu, then Team','Cuisine et copains':'Kitchen and buddies','Combats, puis Jade':'Battles, then Jade','Les parties « Jouer » et la mine':'The Play rounds and the mine','Le mode veille':'The sleep mode','Menu, puis Infos':'Menu, then Info','Nouveautés, astuces et ce rappel':'News, tips and this reminder','Partie normale':'Normal game','Ta partie normale':'Your normal game','Défis':'Challenges','Voir mes défis':'See my challenges','Classement de la saison':'Season ranking','Tes amis, tout le monde et leurs arbres de cartes':'Your friends, everyone and their card trees','Touche un joueur pour voir son arbre de cartes.':'Tap a player to see their card tree.','Touche le bouton Saison, en haut à droite, pour y aller. Le même bouton te ramène dans ta partie normale.':'Tap the Season button at the top right to go there. The same button takes you back to your normal game.','Saison du Phénix':'Phoenix Season','Saison':'Season','Rang de saison':'Season rank','Nid du Phénix':'Phoenix Nest','Nid':'Nest','La prochaine saison arrive bientôt.':'The next season is coming soon.','Tout le monde repart de zéro':'Everyone starts from zero','Ta partie normale ne change pas':'Your normal game stays as it is','Fin dans # jours':'Ends in # days','Fin dans #':'Ends in #',
  'Pas encore de rang':'No rank yet','Étape # · prochain rang au monde #':'Stage # · next rank at world #','prochain rang au monde #':'next rank at world #','prochain rang au monde':'next rank at world','Bronze':'Bronze','Argent':'Silver','Jade':'Jade','Rubis':'Ruby','Dragon':'Dragon','Légende':'Legend',
  'Il te faut un pseudo':'You need a nickname','C\'est ton nom dans le classement':'It is your name in the ranking','Relie ton compte pour être classé':'Link your account to be ranked','Google ou Discord, dans les réglages de ta partie normale':'Google or Discord, in your normal game\'s settings','Relier':'Link',
@@ -6713,7 +6727,7 @@ const MAI={max:10,skin:3,jours:30,duo:20,part:5,duoJade:60,bienvenue:200,pas:[['
 const spBits=n=>[0,1,2,3].filter(i=>n&1<<i),spDuo=r=>r.moi>=MAI.part&&r.lui>=MAI.part&&r.moi+r.lui>=MAI.duo&&!r.pris;
 // Combien de cadeaux attendent, côté maître et côté disciple
 const spPret=()=>{const s=NET.sp;if(!s)return 0;const plein=s.n>=MAI.max;return (s.lien?s.l.reduce((n,d)=>n+(plein&&!d.paid?0:spBits(d.ready).length)+(d.paid&&d.lien&&spDuo(d)?1:0),0)+(s.m&&s.m.lien&&spDuo(s.m)?1:0):0)+(maitrePret()?1:0)};
-const maitrePret=()=>!S.skins.includes('maitre')&&((NET.sp?NET.sp.act:0)>=MAI.skin||(S.qjT||0)>=MAI.jours);
+const maitrePret=()=>!mainS().skins.includes('maitre')&&((NET.sp?NET.sp.act:0)>=MAI.skin||(mainS().qjT||0)>=MAI.jours);
 async function loadSp(){if(!NET.sb||!myRow())return;try{NET.sp=await rpc('sponsor_json');if(UI.sheet==='parrain')drawSheet();hud(true)}catch(e){}}
 // iPhone : l'icône de l'écran d'accueil a sa propre mémoire, séparée de Safari. L'invitation n'y passe pas seule : on donne le code à taper.
 // Dans Messenger, Instagram ou Facebook, Google refuse la connexion et la mémoire est encore séparée : il faut ouvrir le vrai navigateur.
@@ -6761,9 +6775,9 @@ Object.assign(ACT,{
   if(NET.spB)return;const [c,i]=v.split(','),s=NET.sp,d=s&&(s.l.find(x=>x.code===c)||s.m&&s.m.code===c&&s.m);if(!d)return;
   if(!s.lien){sfx('no');toast('Relie d\'abord ton compte Google ou Discord');return}
   if(+i===4?!spDuo(d):!(d.ready&1<<i)){sfx('no');toast(+i===4?'La quête à deux n\'est pas finie':s.l.includes(d)&&!d.lien?'Compte Google ou Discord pas encore relié':'Ton disciple n\'y est pas encore');return}
-  NET.spB=true;try{const j=await rpc('sponsor_take',{p_code:c,p_step:+i});if(j>0){await appliquer(await inbox())}else{sfx('no');toast(j<0?'10 disciples récompensés au plus':'Pas encore disponible')}}catch(e){toast('Connexion impossible, réessaie plus tard')}
+  NET.spB=true;try{const j=await rpc('sponsor_take',{p_code:c,p_step:+i});if(j>0){if(SAI.on){sfx('win');toast('Reçu ! Ton jade t\'attend dans ta partie normale')}else await appliquer(await inbox())}else{sfx('no');toast(j<0?'10 disciples récompensés au plus':'Pas encore disponible')}}catch(e){toast('Connexion impossible, réessaie plus tard')}
   NET.spB=false;await loadSp();box.set('spvu',spPret())},
- spskin(){if(!maitrePret()){sfx('no');toast(`Il faut ${MAI.skin} disciples au monde 6, ou ${MAI.jours} jours de quêtes`);return}
+ spskin(){if(SAI.on){sfx('no');toast('Il t\'attend dans ta partie normale');return}if(!maitrePret()){sfx('no');toast(`Il faut ${MAI.skin} disciples au monde 6, ou ${MAI.jours} jours de quêtes`);return}
   S.skins.push('maitre');save();autoPush();sfx('win');R.flash=.5;drawSheet();modal(`<h2>${SKIN.maitre.n} rejoint la bande !</h2>${pandaPic('maitre',52)}<div class="big">${icon('puissance')}${pct(SKIN.maitre.b)}</div>`,[['Génial !','g']])}
 });
 Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'I have a master','Un ami t\'a invité ? Tape son code':'Invited by a friend? Enter their code','Le code de ton maître':'Your master\'s code','Il est dans le message d\'invitation.':'It is in the invitation message.','Tu as déjà un maître':'You already have a master',
@@ -6820,7 +6834,7 @@ SHEETS.joueur=()=>{
   ${t.length?`<h3>Son équipe</h3>${proBande(t)}`:''}
   ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b data-t="${encodeURIComponent(p.guild.name)}"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
   <div class="pbas">${p.friend?'<button class="btn" data-a="joret">Retirer cet ami</button>':''}${p.bot?'':'<button class="btn" data-a="josig">Signaler ou bloquer</button>'}</div></div>
-  <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot&&!SAI.on?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
+  <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
 };
 Object.assign(ACT,{
  async joami(){const p=UI.jo;if(UI.joN)return;UI.joN=true;await askFriend(p.pid);try{const n=await rpc('profile',{p_id:p.pid});if(n&&UI.jo===p)UI.jo=n}catch(e){}UI.joN=false;if(UI.sheet==='joueur')drawSheet()},
@@ -6851,6 +6865,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.68','31/12','rang','Tes amis te suivent en saison','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.'],
  ['0.67','31/12','coupe','La roue grandit avec ton rang','Plus ton rang de saison est haut, plus les lots de la Grande Roue sont gros : jusqu\'au double de jade et 3 coffres au rang Légende. Les chances ne changent pas.'],
  ['0.66','31/12','skins','Ton profil, clair et complet','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.'],
  ['0.65','31/12','infos','Saison : plus de bambou venu d\'ailleurs','En entrant dans la saison, le bambou de ta partie normale pouvait te suivre. C\'est corrigé. Une saison gonflée par ce bug repart à zéro, et ta partie normale n\'est pas touchée.'],
@@ -6916,7 +6931,8 @@ const pageInfos={
 SHEETS.infos=()=>{const t=UI.info||'nouv',b=(k,n)=>`<button data-a="infot" data-v="${k}" class="${t===k?'on':''}">${n}</button>`;
  return ['Infos',`<div class="tabs">${b('nouv','Nouveautés')}${b('astu','Astuces')}${b('vid','Vidéos')}</div><div class="body infos">${DISCORD?`<div class="row disc">${icon('discord',58)}<div><b>Le Discord de la Brigade</b>Tutos, annonces et entraide</div><button class="btn" data-a="discorde">Ouvrir</button></div>`:''}${pageInfos[t]()}</div>`]};
 Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .body');if(b)b.scrollTop=0},video(id){sfx('ui');vaVers(YT(id))},discorde(){sfx('ui');if(DISCORD)vaVers(DISCORD)}});
-Object.assign(EN,{'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
+Object.assign(EN,{'Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
+ 'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
  
  'Infos':'Info','Arène':'Arena','Nouveautés':'News','Astuces':'Tips','Vidéos':'Videos',
  'La page Infos':'The Info page','Les nouveautés, les astuces et nos vidéos sont réunies ici, dans le Menu.':'News, tips and our videos all live here, in the Menu.',
@@ -7148,7 +7164,7 @@ Object.assign(EN,{'Passer':'Skip','Son':'Sound','Chargement…':'Loading…','Ga
 // Démarrage et boucle principale
 // Une seule fenêtre du jeu écrit la partie : un vieil onglet resté ouvert remettait sinon une ancienne sauvegarde
 const TAB=Math.random().toString(36).slice(2),mine=()=>{const t=box.get('tab');return !t||t===TAB};
-const save=()=>{if(!mine())return;noteJade('autre');S.last=Date.now();if(SAI.on){saisonRange();return}if(S.sk){console.warn('partie de saison refusée ici');return}store.save(S)};
+const save=()=>{if(!mine())return;noteJade('autre');if(!SAI.on||S!==SAI.main)S.last=Date.now();if(SAI.on){saisonRange();return}if(S.sk){console.warn('partie de saison refusée ici');return}store.save(S)};
 let parti=false;
 function elsewhere(){if(parti||mine())return;parti=true;running=false;stopVeille();UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}

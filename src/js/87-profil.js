@@ -34,7 +34,7 @@ SHEETS.joueur=()=>{
   ${t.length?`<h3>Son équipe</h3>${proBande(t)}`:''}
   ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b data-t="${encodeURIComponent(p.guild.name)}"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
   <div class="pbas">${p.friend?'<button class="btn" data-a="joret">Retirer cet ami</button>':''}${p.bot?'':'<button class="btn" data-a="josig">Signaler ou bloquer</button>'}</div></div>
-  <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot&&!SAI.on?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
+  <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
 };
 Object.assign(ACT,{
  async joami(){const p=UI.jo;if(UI.joN)return;UI.joN=true;await askFriend(p.pid);try{const n=await rpc('profile',{p_id:p.pid});if(n&&UI.jo===p)UI.jo=n}catch(e){}UI.joN=false;if(UI.sheet==='joueur')drawSheet()},

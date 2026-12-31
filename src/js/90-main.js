@@ -1,7 +1,7 @@
 // Démarrage et boucle principale
 // Une seule fenêtre du jeu écrit la partie : un vieil onglet resté ouvert remettait sinon une ancienne sauvegarde
 const TAB=Math.random().toString(36).slice(2),mine=()=>{const t=box.get('tab');return !t||t===TAB};
-const save=()=>{if(!mine())return;noteJade('autre');S.last=Date.now();if(SAI.on){saisonRange();return}if(S.sk){console.warn('partie de saison refusée ici');return}store.save(S)};
+const save=()=>{if(!mine())return;noteJade('autre');if(!SAI.on||S!==SAI.main)S.last=Date.now();if(SAI.on){saisonRange();return}if(S.sk){console.warn('partie de saison refusée ici');return}store.save(S)};
 let parti=false;
 function elsewhere(){if(parti||mine())return;parti=true;running=false;stopVeille();UI.sheet&&closeSheet();if(A.ctx)A.ctx.suspend().catch(()=>{});if(document.hidden){return}
   modalQ.length=0;$('#modal').classList.remove('on');modal('<h2>Le jeu est ouvert ailleurs</h2><p>Pour ne rien perdre, une seule fenêtre joue à la fois.</p>',[['Jouer ici','g',()=>location.reload()]])}
