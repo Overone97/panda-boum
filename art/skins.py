@@ -166,7 +166,7 @@ def panda(k):
         ball(c('#2f9a7a'),lambda d:headf(d,.1)*np.where((d[:,1]<-.25)&(d[:,2]<.62)&(d[:,2]>-.95),.8,1.075)[:,None]*[1,1,1],nu=300,nv=160,parent=H,loc=(0,.05,.03));e=empty((0,-.55,.86),(R(16),0,0),1,H);ball(c('#35ab88'),lambda d:d*[.62,.62,.26],parent=e)
         for s in(-1,1):
             ball(c('#1f6f5a'),lambda d:d*[.09,.06,.06],nu=20,nv=12,parent=e,loc=(s*.2,-.56,.1));ball(c('#ffd84a'),lambda d:d*[.15,.14,.17],parent=e,loc=(s*.42,-.05,.25));ball(mat('#1c1424',.12),lambda d:d*[.035,.05,.12],nu=16,nv=12,parent=e,loc=(s*.44,-.18,.27))
-            tube([(s*.45,.5,.25),(s*.65,.8,.7),(s*.55,1.2,1.0)],[.15,.12,.01],c('#eab23f'),parent=e);tube([(s*.55,.7,.5),(s*.95,.7,.75)],[.08,.01],c('#eab23f'),parent=e)
+            tube([(s*.4,.34,-.3),(s*.45,.5,.25),(s*.65,.8,.7),(s*.55,1.2,1.0)],[.17,.16,.12,.01],c('#eab23f'),parent=e);tube([(s*.55,.7,.5),(s*.95,.7,.75)],[.08,.01],c('#eab23f'),parent=e)
             for x in(.16,.34,.5):tube([(s*x,-.5+x*.45,-.16),(s*x,-.55+x*.45,-.34)],[.07,.008],c('#fff6e0'),parent=e)
             tube([(s*1.12,.1,.1),(s*1.5,.35,.3),(s*1.6,.6,.1)],[.2,.16,.01],c('#e8653a'),parent=H)
         for i in range(5):a=R(-15+i*32);tube([(0,1.03*math.sin(a),1.0*math.cos(a)),(0,1.25*math.sin(a+.1),1.25*math.cos(a+.1)),(0,1.42*math.sin(a+.3),1.4*math.cos(a+.3))],[.17,.13,.01],c('#e8653a'),parent=H)

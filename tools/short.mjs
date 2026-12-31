@@ -23,6 +23,30 @@ if(plan==='seul'||plan==='titan'){
 }else if(plan.startsWith('monde')){
   const m=+plan.slice(5);await p.evaluate(s=>{T.S.s=s;const S=T.S;S.s=s;S.max=Math.max(s,54);S.eq=['sarbacane_5','patate_4','jaderay_4','fusee_4'];S.inv={};for(const k of S.eq)S.inv[k]=1;T.syncSquad();T.startStage();for(const t of T.G.trees){t.max=1e30;t.hp=.3e30}},m*5+4);
   await p.waitForTimeout(1500);await p.evaluate(()=>fige());await saute(av||150);await p.evaluate(()=>{T.R.banner=null;T.G.atk=null});await film(N,i=>i===15&&p.evaluate(()=>T.hitBoss()));
+}else if(plan==='cite'){
+  // La cité de guilde (NIV = palier), plein écran, avec tous les pandas aux remparts
+  await p.addStyleTag({content:'#sheet{display:block!important;position:fixed!important;inset:0!important;height:auto!important;max-height:none!important;transform:none!important;background:#a582d8!important;border:0!important;overflow:hidden!important}#sheet>*{padding:0!important;margin:0!important}#sheet .cite{position:fixed!important;width:122vw!important;left:-11vw!important;top:0!important;border-radius:0!important;box-shadow:none!important;z-index:9}.cp b,.cp span,.cp em{visibility:'+(process.env.NOMS?'visible':'hidden')+'}'});
+  await p.evaluate(n=>{const N=['Bouba','Li Mei','Tao','Gourmand','Zoé','Ninja','Pépin','Kiwi','Moka','Yuzu','Sakura','Bao','Pandi','Croc','Miso','Oslo','Tigrou','Pousse','Zen','Nori'],K=Object.keys(T.SKIN),W=['riz_3','patate_5','dragon_9','fusee_6','jaderay_7','baguettes_4','sarbacane_2'],F=[60,200,500,900,1500,2600],C=[4,6,9,14,20,20];
+    T.CIT[n]={id:n,name:'Les Pandas',flag:n-1,force:F[n-1],pos:[11,8,4,2,3,1][n-1],total:20,best:3,at:Date.now(),members:N.slice(0,C[n-1]).map((name,j)=>({name,pid:'x'+j,chief:!j,me:false,lead:{skin:K[(j*5+20)%K.length],w:W[j%7]}}))};T.UI.cite=n;T.UI.sheet='cite';document.querySelector('#sheet').classList.add('on');T.drawSheet()},+(process.env.NIV||6));
+  await p.waitForTimeout(2500);await p.evaluate(()=>fige());await saute(60);await film(N);
+}else if(plan==='niv'){
+  // Une seule famille d'arme, un palier (NIV) par monde (MONDE), contre un mur de bambous
+  const niv=+process.env.NIV,m=+(process.env.MONDE||niv),fam=process.env.FAM||'patate',bande=+(process.env.BANDE||1);
+  await p.evaluate(([niv,m,fam,bande])=>{const S=T.S;S.s=m*5-5;S.max=54;S.eq=[0,1,2,3].map(i=>i<bande?fam+'_'+(niv-1):null);S.inv={[fam+'_'+(niv-1)]:bande};S.bag=[];S.lv={p:1,v:1,r:1};S.wear=[['classique','glouton','chef','sushi','kungfu','pirate','dj','ninja','viking','samourai','gardien','midas'][niv-1],'dragon','astro','celeste'];S.skins=S.wear.slice();T.syncSquad();T.startStage();T.G.trees=[];const c=T.G.cam;for(let i=0;i<48;i++)T.addTree(c+300+(i%8)*66+(i%2)*20,-190+Math.floor(i/8)*88+(i%3)*14,1)},[niv,m,fam,bande]);
+  // Chaque palier abat davantage de bambous à la fois : les dégâts affichés restent ceux du jeu
+  await p.evaluate(n=>{for(const t of T.G.trees)t.hp=t.max=1e-9+(n<3?1e30:1e-3)},niv);
+  await p.waitForTimeout(1300);await p.evaluate(()=>fige());await saute(av||70);await film(N,()=>p.evaluate(()=>{T.R.banner=null}));
+}else if(plan==='raid'){
+  // Raid : RAID = numéro du dragon, FAIBLE=1 pour l'équipe du début
+  await p.evaluate(([r,f])=>{const S=T.S;S.raid=r+3;S.raidN=0;S.eq=f?['sarbacane_2','riz_2','baguettes_2','patate_2']:['dragon_11','jaderay_11','patate_11','fusee_11'];S.inv={};for(const k of S.eq)S.inv[k]=1;S.wear=f?['classique','glouton','chef','sushi']:['gardien','midas','celeste','cyborg'];S.skins=S.wear.slice();T.syncSquad();T.startRaid();T.G.lvl=r;const t=T.G.trees[0];t.lvl=r;t.max=1e30;t.hp=1e30*(f?.0095:1)},[+(process.env.RAID||5),!!process.env.FAIBLE]);
+  await p.waitForTimeout(1500);await p.evaluate(()=>fige());await saute(av||120);const KO=+(process.env.MORT||0);
+  await film(N,async i=>{await p.evaluate(()=>{T.R.banner=null});if(KO&&i<KO)await p.evaluate(q=>{const b=T.G.trees[0];b.hp=b.max*q},1-i/KO*.97);if(KO&&i===KO)await p.evaluate(()=>T.hitBoss())});
+}else if(plan==='chasse'){
+  await p.evaluate(()=>{const S=T.S;S.hunt=S.huntW=38;S.eq=['dragon_9','jaderay_9','patate_8','fusee_9'];S.inv={};for(const k of S.eq)S.inv[k]=1;S.wear=['pirate','viking','ninja','sorcier'];S.skins=S.wear.slice();S.castle=S.castle||{};T.syncSquad();T.startHunt()});
+  await p.waitForTimeout(1500);await p.evaluate(()=>fige());await saute(av||240);await film(N,()=>p.evaluate(()=>{T.R.banner=null}));
+}else if(plan==='mine'||plan==='arene'){
+  await p.evaluate(m=>{const S=T.S;S.mine=6;S.mineN=0;S.eq=['fusee_7','jaderay_7','patate_7','riz_7'];S.inv={};for(const k of S.eq)S.inv[k]=1;S.wear=['kungfu','pirate','ninja','dj'];S.skins=S.wear.slice();S.lv={p:120,v:90,r:80};T.syncSquad();if(m)T.startMine();else T.startArena(12)},plan==='mine');
+  await p.waitForTimeout(1500);await p.evaluate(()=>fige());await saute(av||60);await film(N,()=>p.evaluate(()=>{T.R.banner=null;if(T.G.timer<20)T.G.timer=50}));
 }else if(plan==='brigade'){
   // La bande s'agrandit d'un panda par demi-temps, en pleine forêt
   await p.evaluate(()=>{const S=T.S;S.s=S.max=2;S.max=54;S.eq=['sarbacane_3',null,null,null];S.inv={sarbacane_3:1};S.bag=[];T.syncSquad();T.startStage();const c=T.G.cam;for(let i=0;i<54;i++)T.addTree(c+230+(i%9)*62+(i%2)*20,-190+Math.floor(i/9)*92+(i%3)*14,1);for(const t of T.G.trees)t.hp=t.max=1e30});
