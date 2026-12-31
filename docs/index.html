@@ -583,7 +583,11 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 /* En saison, tout l'écran le dit : lumière de feu sur le décor, plaques et panneaux rouges */
 #hud.sais::before{background:linear-gradient(rgba(255,120,30,.34),rgba(255,150,60,.12) 40%,rgba(200,50,20,.30))}
 .sais #sheet header{background:var(--grain) 0 0/calc(380*var(--k)),linear-gradient(100deg,#8e1f24,#e2702c);margin-bottom:calc(10*var(--k));padding-bottom:calc(14*var(--k));border-radius:calc(34*var(--k)) calc(34*var(--k)) 0 0}.sais #sheet header h2{color:#fff3d8}
-</style><script>window.BUILD='e1a420afcc'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+/* Lots de la roue selon le rang */
+.rgp{display:flex;align-items:center;justify-content:center;gap:calc(10*var(--k));font-size:calc(22*var(--k));line-height:1.2;margin:calc(8*var(--k)) auto;max-width:calc(620*var(--k))}
+.rgt{display:grid;gap:calc(5*var(--k));margin:0 0 calc(12*var(--k))}.rgt>div{display:grid;grid-template-columns:calc(36*var(--k)) 1.2fr 1.1fr .8fr .8fr;align-items:center;gap:calc(8*var(--k));padding:calc(3*var(--k)) calc(12*var(--k));border-radius:calc(14*var(--k));background:rgba(255,240,210,.14);font-size:calc(21*var(--k));text-align:left}
+.rgt .moi{outline:calc(3*var(--k)) solid #ffc83d}.rgt span{display:flex;align-items:center;gap:calc(5*var(--k))}.rgt span svg{width:calc(30*var(--k));height:calc(30*var(--k))}.rgt u{text-decoration:none}
+</style><script>window.BUILD='ed393551c5'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -621,7 +625,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.65';                                 // affichée en bas des réglages
+const VERSION='0.66';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -1932,15 +1936,20 @@ function flamme(){
 }
 function gagneLot(g){if(g.jade){S.jade+=g.jade;noteJade('roue')}if(g.box)S.box+=g.box;if(g.ultra)S.ultra+=g.ultra}
 // La Grande Roue. Dans l'ordre des parts, à partir de la part d'or : [nom, chance sur 100, image, texte, gain]. Le serveur tire, avec les mêmes chances
-const RECOLTE=3;
-const ROUE=[['jm1500',4,'jade','1500 jades',{jade:1500}],['js100',26,'jade','100 jades de saison',{sj:100}],['box',10,'coffre','1 coffre',{box:1}],['jm100',22,'jade','100 jades',{jade:100}],
- ['rec',16,'bambou','3 heures de récolte',{rec:1}],['js300',12,'jade','300 jades de saison',{sj:300}],['jm300',8,'jade','300 jades',{jade:300}],['ultra',2,'renaissance','1 Ultra Renaître',{ultra:1}]];
+// Les chances ne changent jamais ; les lots grandissent avec le rang atteint dans la saison (Alan, 31 décembre 2026). Un rang atteint n'est jamais reperdu
+// Par rang, d'aucun à Légende : jade normal (petit lot ; ×3 et ×15 pour les autres), jade de saison (petit lot, ×3), coffres, heures de récolte
+const ROUER=[[100,100,1,3],[110,120,1,3],[120,150,1,3],[140,180,2,4],[150,200,2,4],[170,230,2,5],[180,260,3,5],[200,300,3,6]];
+const roueLots=r=>{const [j,s,b,h]=ROUER[r];return [['jm15',4,'jade',`${j*15} jades`,{jade:j*15}],['js1',26,'jade',`${s} jades de saison`,{sj:s}],['box',10,'coffre',b>1?`${b} coffres`:'1 coffre',{box:b}],['jm1',22,'jade',`${j} jades`,{jade:j}],
+ ['rec',16,'bambou',`${h} heures de récolte`,{rec:h}],['js3',12,'jade',`${s*3} jades de saison`,{sj:s*3}],['jm3',8,'jade',`${j*3} jades`,{jade:j*3}],['ultra',2,'renaissance','1 Ultra Renaître',{ultra:1}]]};
+const ROUE=roueLots(0);
+// 0 = pas encore de rang, 7 = Légende
+const roueRang=()=>S.sk?rangDe(S.max)+1:0;
 const chanceDe=n=>Math.min(1,SAIS.base+Math.floor(n/3)*SAIS.pas);
-const recolte3=()=>avecMain(()=>Math.max(S.gps||0,RULES.gold(S.s)*goldMult()*RULES.trees/20)*3600*RECOLTE);
+const recolteH=h=>avecMain(()=>Math.max(S.gps||0,RULES.gold(S.s)*goldMult()*RULES.trees/20)*3600*h);
 // Donne le lot numéro i (8 = le Panda Doré) dans la bonne partie
-function roueDonne(i,n){
+function roueDonne(i,n,r=roueRang()){
   if(i===8){mainS().dore={at:Math.round(Date.now()/1000),n};S.orS=true;return}
-  const g=ROUE[i][4];if(g.sj){S.jade+=g.sj;noteJade('roue');return}if(g.rec){const r=recolte3();mainS().gold+=r;return r}avecMain(()=>gagneLot(g));
+  const g=roueLots(r)[i][4];if(g.sj){S.jade+=g.sj;noteJade('roue');return}if(g.rec){const q=recolteH(g.rec);mainS().gold+=q;return q}avecMain(()=>gagneLot(g));
 }
 const dore=()=>mainS().dore;
 function saisonNeuve(k){
@@ -5762,7 +5771,9 @@ const roueIco=()=>`<svg ${roueP()} aria-hidden="true">${pateImg('sa_roue')}${pat
 const ORDEG=16,PARTDEG=(360-ORDEG)/ROUE.length;
 // Milieu de la part i, en degrés depuis le haut ; 8 = la part d'or, tout en haut
 const partA=i=>i===8?0:ORDEG/2+PARTDEG*(i+.5);
-const lotNom=i=>i===8?'Le Panda Doré':ROUE[i][3];
+const lotNom=(i,l=ROUE)=>i===8?'Le Panda Doré':l[i][3];
+// Les lots de mon rang, et ce que donne le rang suivant
+const rouePlus=r=>r<RANGS.length?`<p class="rgp"><i class="rgx" style="--c:${RANGS[r][2]}"></i><span>${r?`Tes lots de rang ${RANGS[r-1][0]}.`:'Tes lots de départ.'}<br>Au monde ${RANGS[r][1]}, rang ${RANGS[r][0]} : jusqu'à ${ROUER[r+1][0]*15} jades.</span></p>`:`<p class="rgp"><span>Tes lots de rang ${RANGS[r-1][0]} : les plus gros de la roue.</span></p>`;
 const chanceLot=i=>{const p=dore()?0:chanceDe(SAI.luck.n);return i===8?p:ROUE[i][1]/100*(1-p)};
 const pctLot=x=>x?x<.01?pctFin(x):vir((x*100).toFixed(1).replace(/\.0$/,''))+' %':'0 %';
 
@@ -5782,12 +5793,12 @@ function nidMontre(o){
 // ── La Grande Roue ──
 const ROU={on:false,a:0,v:0,et:'',i:-1};
 function roueOuvre(){
-  const t=toursM();if(!SAI.on||!t.sp||ROU.on)return;closeSheet();ROU.on=true;ROU.et='pret';ROU.i=-1;pate('sa_or');
+  const t=toursM();if(!SAI.on||!t.sp||ROU.on)return;closeSheet();ROU.on=true;ROU.et='pret';ROU.rg=roueRang();const lots=ROU.l=roueLots(ROU.rg);ROU.i=-1;pate('sa_or');
   const e=document.createElement('div');e.id='roue';
   e.innerHTML=trHTML(`<h2 class="o">La Grande Roue</h2><p>${LeBoss()} est vaincu : à toi de tourner !</p>
-   <div class="rou"><i class="hal"></i><svg id="rdisc" viewBox="-126 -126 252 252">${pateImg('sa_roue')}${ROUE.map((l,i)=>{const a=partA(i);return `<g transform="rotate(${a.toFixed(2)}) translate(0 -84)"><svg x="-19" y="-25" width="38" height="38" viewBox="-32 -32 64 64">${pateImg('i_'+l[2])}</svg><text y="${l[4].sj?22:25}" text-anchor="middle">${{jm1500:'1500',js100:'100',box:'×1',jm100:'100',rec:'3 h',js300:'300',jm300:'300',ultra:'Ultra'}[l[0]]}</text>${l[4].sj?'<text y="33" text-anchor="middle" style="font-size:9.5px">saison</text>':''}</g>`}).join('')}<g transform="translate(0 -92)"><path d="M0-13 4-4 13-4 6 2 8 11 0 6-8 11-6 2-13-4-4-4Z" fill="#fffbe0" stroke="#a8620a" stroke-width="2"/></g></svg><svg class="cad" ${roueP()}>${pateImg('sa_cadre')}</svg></div>
-   <button class="btn g" id="rtour">Tourner !</button>
-   <div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].filter(i=>i!==8||!dore()).map(i=>`<span class="${i===8?'or':''}">${i===8?icon('etoile'):icon(ROUE[i][2])}<b>${lotNom(i)}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div>`);
+   <div class="rou"><i class="hal"></i><svg id="rdisc" viewBox="-126 -126 252 252">${pateImg('sa_roue')}${lots.map((l,i)=>{const a=partA(i);return `<g transform="rotate(${a.toFixed(2)}) translate(0 -84)"><svg x="-19" y="-25" width="38" height="38" viewBox="-32 -32 64 64">${pateImg('i_'+l[2])}</svg><text y="${l[4].sj?22:25}" text-anchor="middle">${l[4].jade||l[4].sj||(l[4].box?'×'+l[4].box:l[4].rec?l[4].rec+' h':'Ultra')}</text>${l[4].sj?'<text y="33" text-anchor="middle" style="font-size:9.5px">saison</text>':''}</g>`}).join('')}<g transform="translate(0 -92)"><path d="M0-13 4-4 13-4 6 2 8 11 0 6-8 11-6 2-13-4-4-4Z" fill="#fffbe0" stroke="#a8620a" stroke-width="2"/></g></svg><svg class="cad" ${roueP()}>${pateImg('sa_cadre')}</svg></div>
+   <button class="btn g" id="rtour">Tourner !</button>${rouePlus(ROU.rg)}
+   <div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].filter(i=>i!==8||!dore()).map(i=>`<span class="${i===8?'or':''}">${i===8?icon('etoile'):icon(ROUE[i][2])}<b>${lotNom(i,lots)}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div>`);
   $('#app').append(e);on(e.querySelector('#rtour'),roueTourne);sfx('chest');ROU.at=performance.now();ROU.d=e.querySelector('#rdisc');requestAnimationFrame(rouePas);
 }
 function roueFerme(){const e=$('#roue');if(e)e.remove();ROU.on=false;ROU.d=null;hud(true)}
@@ -5795,10 +5806,10 @@ async function roueTourne(){
   if(ROU.et!=='pret')return;const t=toursM(),sp=t.sp,b=$('#rtour');if(!sp){roueFerme();return}ROU.et='lance';ROU.t0=performance.now();cls(b,'no',true);sfx('charge');{const m=$('#roue .refus');if(m){m.className='';m.innerHTML=trHTML(`${LeBoss()} est vaincu : à toi de tourner !`)}}
   let r=null,no='';try{if(!SAI.local&&!SAI.rev)await saisonPush();r=await saiNet('season_spin',{p_k:SAI.def.k,p_id:sp.id});if(r&&r.no){no=r.no;r=null}}catch(e){no='net'}
   if(!ROU.on)return;
-  if(!r){ROU.et='stop';sfx('no');{const m=$('#roue p');m.className='refus';m.innerHTML=trHTML(no==='essais'?'Tes tours du jour sont déjà joués. Celui-ci t\'attend demain.':no==='saison'?'La saison est en pause. Ton tour est gardé, reviens bientôt.':'Connexion impossible. Ton tour est gardé, réessaie.')}
+  if(!r){ROU.et='stop';sfx('no');{const m=$('#roue>p');m.className='refus';m.innerHTML=trHTML(no==='essais'?'Tes tours du jour sont déjà joués. Celui-ci t\'attend demain.':no==='saison'?'La saison est en pause. Ton tour est gardé, reviens bientôt.':'Connexion impossible. Ton tour est gardé, réessaie.')}
     setTimeout(()=>{const f=$('#rtour');if(!f)return;ROU.et='pret';ROU.v=0;if(no==='net')cls(f,'no',false);else f.remove();if(no){const x=document.createElement('button');x.className='btn';x.id='rplus';x.textContent=tr('Plus tard');on(x,roueFerme);if(!$('#rplus'))$('#roue .chan').before(x)}},900);return}
   // Le lot est donné et sauvegardé avant l'animation : fermer le jeu pendant que la roue tourne ne fait rien perdre
-  SAI.luck.n=r.n;ROU.i=r.i;t.sp=null;ROU.g=roueDonne(r.i,r.n);save();if(r.i===8){SAI.luck.at=mainS().dore.at;autoPush()}saisonPush();
+  SAI.luck.n=r.n;ROU.i=r.i;t.sp=null;ROU.g=roueDonne(r.i,r.n,ROU.rg);save();if(r.i===8){SAI.luck.at=mainS().dore.at;autoPush()}saisonPush();
   // La roue s'arrête au hasard dans la part tirée, jamais exprès au bord de la part d'or
   const demi=(r.i===8?ORDEG:PARTDEG)/2-3,but=-partA(r.i)+(Math.random()*2-1)*demi,tours=Math.max(0,600-(performance.now()-ROU.t0));
   setTimeout(()=>{ROU.a0=ROU.a;let d=(but-ROU.a)%360;if(d<0)d+=360;ROU.da=d+1440;ROU.t0=performance.now();ROU.et='frein'},tours);
@@ -5813,7 +5824,7 @@ function rouePas(n){
 }
 function roueGain(){
   if(!ROU.on)return;const i=ROU.i,t=toursM();if(i===8){doreArrive();return}
-  const l=ROUE[i],e=document.createElement('div');e.className='rgain';sfx(l[1]<=8?'win':'chest');if(l[1]<=8)R.flash=.6;
+  const l=ROU.l[i],e=document.createElement('div');e.className='rgain';sfx(l[1]<=8?'win':'chest');if(l[1]<=8)R.flash=.6;
   const ou=l[4].sj?'Pour ta partie de saison':'Dans ta partie normale';
   e.innerHTML=trHTML(`<div class="carte ${l[1]<=8?'or':''}">${icon(l[2],90)}<b>${l[3]}</b>${l[4].rec?`<span>+${fmt(ROU.g)}</span>`:''}<small>${ou}</small></div><div class="act">${t.n?`<button class="btn r" data-r="1">Encore un tour (${t.n})</button>`:''}<button class="btn g" data-r="0">Continuer</button></div>`);
   $('#roue').append(e);e.querySelectorAll('[data-r]').forEach(b=>on(b,()=>{const x=b.dataset.r==='1';sfx('ui');roueFerme();if(x)nidVa();else if(toursM().l.length<TOURS.length)toast('Un autre tour t\'attend : finis un défi du jour')}));
@@ -5835,7 +5846,7 @@ function doreEclairDraw(dt){
   for(const t of R.orL){const dx=t.x-R.orX,dy=t.y-R.orY,L=Math.hypot(dx,dy)||1;cx.beginPath();cx.moveTo(R.orX,R.orY);for(let i=1;i<6;i++){const s=(i%2?1:-1)*Math.min(26,L*.07);cx.lineTo(R.orX+dx*i/6-dy/L*s,R.orY+dy*i/6+dx/L*s)}cx.lineTo(t.x,t.y);cx.strokeStyle='#ffb21e';cx.lineWidth=13;cx.stroke();cx.strokeStyle='#fff8d0';cx.lineWidth=5;cx.stroke()}
   cx.restore();
 }
-Object.assign(EN,{'# h':'# h','Ultra':'Ultra','saison':'season','La Grande Roue':'The Great Wheel','# est vaincu : à toi de tourner !':'# is beaten: time to spin!','à toi de tourner':'time to spin','Tourner':'Spin','# jades':'# jade','# jades de saison':'# season jade','# coffre':'# chest','# heures de récolte':'# hours of harvest','# Ultra Renaître':'# Ultra Rebirth','Mais tu l\'as blessé : il a perdu # de sa vie pour ton prochain combat.':'But you wounded it: it lost # of its health for your next fight.','Mais tu l\'as blessé':'But you wounded it','il a perdu # de sa vie pour ton prochain combat.':'it lost # of its health for your next fight.','Tu gardes ton tour de roue':'You keep your spin','Recommencer':'Try again',
+Object.assign(EN,{'# coffres':'# chests','# h':'# h','Ultra':'Ultra','saison':'season','La Grande Roue':'The Great Wheel','# est vaincu : à toi de tourner !':'# is beaten: time to spin!','à toi de tourner':'time to spin','Tourner':'Spin','# jades':'# jade','# jades de saison':'# season jade','# coffre':'# chest','# heures de récolte':'# hours of harvest','# Ultra Renaître':'# Ultra Rebirth','Mais tu l\'as blessé : il a perdu # de sa vie pour ton prochain combat.':'But you wounded it: it lost # of its health for your next fight.','Mais tu l\'as blessé':'But you wounded it','il a perdu # de sa vie pour ton prochain combat.':'it lost # of its health for your next fight.','Tu gardes ton tour de roue':'You keep your spin','Recommencer':'Try again',
  'Finis un défi du jour pour gagner un tour':'Finish a daily challenge to earn a spin','Reviens demain pour # nouveaux tours':'Come back tomorrow for # new spins','Tes tours du jour sont déjà joués : celui-ci t\'attend demain':'Today\'s spins are used up: this one waits for tomorrow','Tes tours du jour sont déjà joués':'Today\'s spins are used up','celui-ci t\'attend demain':'this one waits for tomorrow','La roue est fermée pour le moment':'The wheel is closed for now','Connexion impossible':'No connection','ton tour est gardé':'your spin is kept',
  'Pour ta partie de saison':'For your season game','Dans ta partie normale':'In your normal game','Encore un tour (#)':'Another spin (#)','Un autre tour t\'attend':'Another spin awaits','finis un défi du jour':'finish a daily challenge',
  'LÉGENDAIRE':'LEGENDARY','LE PANDA DORÉ':'THE GOLDEN PANDA','Trouvé à ton tour de roue numéro #':'Found on your wheel spin number #','Il se bat à tes côtés pour toujours':'It fights by your side forever','toutes les # secondes, son éclair frappe tous les ennemis.':'every # seconds, its lightning strikes every enemy.','Tous les joueurs vont l\'apprendre.':'Every player will hear about it.','Incroyable':'Incredible'});
@@ -6100,7 +6111,7 @@ Object.assign(ACT,{
  chef(){sfx('ui');UI.sheet='chef';drawSheet()},saiclass(){sfx('ui');UI.sheet='saiclass';drawSheet();if(!SAI.top)saiTop()},versai(){sfx('ui');UI.carA=0;UI.arb=null;UI.sheet='saison';drawSheet()},versreg(){openSheet('reglages')},general(){openCup()},
  sait(v){sfx('ui');UI.sait=!!v;SAI.top=null;drawSheet();saiTop()},
  rangs(){sfx('ui');modal(`<h2>Les rangs</h2><div class="rgl">${RANGS.map((r,i)=>`<div>${rangRond(i)}<span><b>${r[0]}</b><small>Monde ${r[1]}</small></span><em>${gainRang(i,46)}<u>+${pct0(relDe(i))}</u></em></div>`).join('')}</div><p>À la fin de la saison, ton rang te donne une relique : le pourcentage à droite s'ajoute à tes dégâts et à ta récolte, pour toujours, dans ta partie normale.</p>`,[['OK','g']])},
- roueinfo(){sfx('ui');modal(`<h2>La Grande Roue</h2><p>Chaque jour, 3 défis donnent 3 tours : 2 dans la saison, 1 dans ta partie normale. Un tour gagné t'attend aussi longtemps qu'il faut.</p><p>Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.</p><div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].map(i=>`<span class="${i===8?'or':''}">${icon(i===8?'etoile':ROUE[i][2])}<b>${lotNom(i)}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div><p>Tous les 3 tours, ta chance de Panda Doré monte de ${pctFin(SAIS.pas)}, pour toujours. Les tours ne se vendent pas.</p>`,[['OK','g']])},
+ roueinfo(){sfx('ui');modal(`<h2>La Grande Roue</h2><p>Chaque jour, 3 défis donnent 3 tours : 2 dans la saison, 1 dans ta partie normale. Un tour gagné t'attend aussi longtemps qu'il faut.</p><p>Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.</p>${rouePlus(roueRang())}<div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].map(i=>`<span class="${i===8?'or':''}">${icon(i===8?'etoile':ROUE[i][2])}<b>${lotNom(i,roueLots(roueRang()))}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div><p>Tous les 3 tours, ta chance de Panda Doré monte de ${pctFin(SAIS.pas)}, pour toujours. Les tours ne se vendent pas.</p><h3>Les lots grandissent avec ton rang</h3><div class="rgt">${ROUER.map((x,i)=>`<div class="${i===roueRang()?'moi':''}">${i?`<i class="rgx" style="--c:${RANGS[i-1][2]}"></i>`:'<i></i>'}<b>${i?RANGS[i-1][0]:'Départ'}</b><span>${icon('jade')}<u>${x[0]*15}</u></span><span>${icon('coffre')}<u>×${x[2]}</u></span><span>${icon('bambou')}<u>${x[3]} h</u></span></div>`).join('')}</div><p>Les chances restent les mêmes à tous les rangs.</p>`,[['OK','g']])},
  tenue(id){const m=mainS();if(!m.ten.includes(id)){sfx('no');toast('Gagne-la en montant de rang dans une saison');return}m.tenue=S.tenue=m.tenue===id?'':id;pate('p_'+wearOf(chefI()));sfx('buy');save();drawSheet();hud(true)},
  essrang(){if(!SAI.on){toast('Commence d\'abord ta saison');return}const r=RANGS[rangDe(S.max)+1];if(!r)return;S.max=S.s=(r[1]-1)*5;S.farm=false;{const n=Math.min(9,2+rangDe(S.max));S.eq=['patate_','jaderay_','fusee_','riz_'].map(w=>w+n);S.bag=[];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;S.lv={p:1,v:1,r:1};while(bandDps()*4<RULES.hp(S.max)*RULES.trees&&S.lv.p<9999)for(const k in S.lv)S.lv[k]++}closeSheet();etapeNeuve();startStage();save();hud(true)},
  essmiss(){if(!SAI.on){toast('Commence d\'abord ta saison');return}for(const [k,n] of TOURS)if(k!=='main')S.dn[k]=n;S.day=today();{const m=mainS();m.day=today();m.dc=[0,1,2]}toursPrend();save();drawSheet();hud(true)},
@@ -6145,6 +6156,7 @@ Object.assign(EN,{'Roue':'Wheel','Roue ×#':'Wheel ×#','Grande Roue':'Great Whe
  'À son tour de roue numéro #':'On their wheel spin number #','Il se cache dans la Grande Roue, pendant les saisons':'It hides in the Great Wheel during seasons','Trouvé le #, tour de roue numéro #':'Found on #, wheel spin number #','Gardien battu':'Guardian beaten','Finir les défis du jour':'Finish today\'s challenges','Trouver le Panda Doré au prochain tour':'Find the Golden Panda on the next spin','tourne la roue':'spin the wheel','Finir la saison':'End the season','Tourner':'Spin',
  'Chaque jour, # défis donnent # tours':'Every day, # challenges give # spins','# dans la saison, # dans ta partie normale. Un tour gagné t\'attend aussi longtemps qu\'il faut.':'# in the season, # in your normal game. A spin you earn waits as long as needed.','Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.':'To spin, beat the season guardian. It always matches your strength, and losing costs nothing.','Tous les # tours, ta chance de Panda Doré monte de #, pour toujours. Les tours ne se vendent pas.':'Every # spins, your Golden Panda chance rises by #, forever. Spins are never sold.',
  'À la fin de la saison, ton rang te donne une relique':'When the season ends, your rank gives you a relic','le pourcentage à droite s\'ajoute à tes dégâts et à ta récolte, pour toujours, dans ta partie normale.':'the percentage on the right is added to your damage and harvest, forever, in your normal game.'});
+Object.assign(EN,{'Les lots grandissent avec ton rang':'Prizes grow with your rank','Départ':'Start','Les chances restent les mêmes à tous les rangs.':'The odds stay the same at every rank.','Tes lots de départ.':'Your starting prizes.',...Object.fromEntries(RANGS.flatMap(([n],i)=>{const e=EN[n]||n;return [[`Tes lots de rang ${n}.`,`Your ${e} prizes.`],[`Au monde #, rang ${n}`,`At world #, ${e} rank`],[`Tes lots de rang ${n}`,`Your ${e} prizes`]]})),'jusqu\'à # jades.':'up to # jade.','les plus gros de la roue.':'the biggest on the wheel.'});
 
 // ── 81-veille.js
 // Mode veille : écran noir, heure et trois chiffres gris, son coupé. La partie continue au même rythme, sans rien dessiner.

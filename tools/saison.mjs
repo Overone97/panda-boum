@@ -1,5 +1,5 @@
 // Simule une saison classée de 30 jours : partie neuve, sans skin, plat, compagnon, boost, guilde ni achat.
-// Usage : node tools/saison.mjs minutesParJour visitesParJour [jourDeDépart] ; JADE = jade de l'Antre par essai, FORCE = multiplicateur de dégâts
+// Usage : node tools/saison.mjs minutesParJour visitesParJour [jourDeDépart] ; LOTS=1 = lots de la roue selon le rang, JADE = jade de l'Antre par essai, FORCE = multiplicateur de dégâts
 import fs from 'fs';import vm from 'vm';import path from 'path';import {fileURLToPath} from 'url';
 const dir=path.join(path.dirname(fileURLToPath(import.meta.url)),'../src/js');
 const mpj=+process.argv[2]||60,vis=+process.argv[3]||3,debut=+process.argv[4]||1,JADE=+(process.env.JADE??100),FORCE=+(process.env.FORCE||1),CR=process.env.CREN==='0'?0:1;
@@ -16,7 +16,7 @@ function manage(){while(CA&&cartesDues()){const o=carteOffre(),pr=['force','vite
  for(let i=0;i<99;i++){const k=['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0];if(!buyRb(k))break}}
 for(let j=${debut};j<=30;j++){for(let v=0;v<vis;v++){
   gap=((j-${debut})*86400+v*50400/vis)-t;newDay();const o=offlineGain();if(o)S.gold+=o.gold;
-  if(v===0)S.jade+=3*${JADE};
+  if(v===0)S.jade+=3*(${process.env.LOTS==='1'?1:0}?.62*ROUER[roueRang()][1]:${JADE});
   const end=t+len;while(t<end){t+=dt;tap0+=dt*2;while(tap0>1){tap0--;tap(G.cam+300,0)}step(dt);if(G.over){G.over=null;startStage()}G.events=[];if(t>=nx){nx=t+5;manage()}}
   S.last=Date.now()}
  if([1,2,3,5,7,10,14,18,22,26,30].includes(j))marks.push('j'+j+' '+stageName(S.max)+'('+S.max+')');if(process_det)console.log('  j'+j,'max',S.max,'cut',S.cut,'ren',S.rebirths,'palier',Math.max(...Object.keys(S.inv).filter(k=>S.inv[k]>0).map(k=>wpn(k).r+1)),'niv',S.lv.p,'rb',S.rb.p,'dps',bandDps().toExponential(1))}

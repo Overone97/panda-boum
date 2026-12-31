@@ -45,7 +45,7 @@ await p.evaluate(()=>T.saisonQuitte());await p.waitForTimeout(700);await ferme(p
 // Fin de saison
 await p.evaluate(()=>{const r=T.box.get('saison');r.end=Date.now()/1000-5;r.k=r.d.sk='vieille';T.box.set('saison',r)});await p.reload();await ready(p);await p.waitForTimeout(700);ok('bilan',(await p.locator('#modal').innerText()).includes('terminée')&&await p.evaluate(()=>T.S.rel.vieille>=2&&T.relBonus()>.3),await p.evaluate(()=>T.S.rel));await shot(p,'17-bilan');await ferme(p);ok('bilanUneFois',await p.evaluate(()=>T.box.get('saison')===null));
 // Anglais
-await p.evaluate(()=>{T.setLang('en');T.MISS.clear();T.openSheet('saison');T.openSheet('chef');T.ACT.rangs()});await p.waitForTimeout(400);await ferme(p);await p.evaluate(()=>{T.ACT.roueinfo()});await ferme(p);
+await p.evaluate(()=>{T.setLang('en');T.MISS.clear();T.openSheet('saison');T.openSheet('chef');T.ACT.rangs()});await p.waitForTimeout(400);await ferme(p);await p.evaluate(()=>{window.__m=T.S.max});for(const m of [3,60,300]){await p.evaluate(m=>{T.S.max=m;T.ACT.roueinfo()},m);await p.waitForTimeout(250);await shot(p,'7c-lots-rang'+m);await ferme(p)}await p.evaluate(()=>{T.S.max=window.__m});
 await p.evaluate(async()=>{T.openSheet('saison');T.saisonEntre()});await p.waitForTimeout(800);await ferme(p);
 for(let i=0;i<7;i++){await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(250);await ferme(p)}
 await p.evaluate(()=>{T.ACT.essmiss();T.openSheet('saison');T.openSheet('chef');T.openSheet('renaissance');T.openSheet('reglages');T.hud(true)});await p.waitForTimeout(400);
