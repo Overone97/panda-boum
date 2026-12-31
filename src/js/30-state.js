@@ -64,18 +64,18 @@ const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);
 const wSynBonus=()=>RAR.reduce((a,_,r)=>a+(wSynDone(r)?wSyn(r):0),0);
 const rbMult=k=>Math.pow(RULES.rb[k][2],S.rb[k]);
 const dishPow=()=>S.fish.reduce((a,r)=>a+FPOW(r),0);
-const critRate=()=>Math.min(.85,.08+S.fish.reduce((a,r)=>a+FCRIT(r),0));
-const critMult=()=>4*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
+const critRate=()=>Math.min(.85,.08+cN('crit')*.04+S.fish.reduce((a,r)=>a+FCRIT(r),0));
+const critMult=()=>4*(1+cN('critd')*.2)*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
 const petSum=f=>S.petEq.reduce((a,r)=>a+(r===null?0:f(r)),0);
 const boostOn=k=>S.boost[k]>Date.now();
 const boostAll=()=>boostOn('p')&&boostOn('v')&&boostOn('r');
 const boostMult=k=>BOU.on?x4On()?4:boostOn(k)?2:1:boostOn(k)?(boostAll()?4:2):1;
 function addBoost(k){const n=Date.now(),t=Math.min(n+RULES.boostMax*1000,Math.max(n,S.boost[k])+RULES.boostStep*1000);const ok=t-S.boost[k]>1000;S.boost[k]=t;return ok}
 // Puissance permanente : la seule qui compte dans les raids
-const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p')*harmony()*(1+evBonus())*(1+relBonus());
+const perma=()=>(1+dishPow())*(1+skinBonus())*(1+synBonus())*(1+wSynBonus())*rbMult('p')*harmony()*(1+evBonus())*(1+relBonus())*(1+cN('force')*.12);
 const upMult=k=>Math.pow(RULES.up[k][2],S.lv[k]-1);
-const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r')*(1+guildBonus())*(1+relBonus());
-const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v');
+const goldMult=()=>upMult('r')*rbMult('r')*(1+skinBonus()*.25)*(1+petSum(r=>PMON[r]))*boostMult('r')*(1+guildBonus())*(1+relBonus())*carteOr();
+const speedMult=()=>upMult('v')*rbMult('v')*boostMult('v')*(1+cN('vite')*.08);
 const hitDamage=(raid)=>5*perma()*(raid?1:upMult('p')*boostMult('p'));
 
 // Cadence brute, puis fiche d'une arme : au-delà de la cadence maximale, le surplus passe en dégâts
@@ -94,7 +94,7 @@ function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]
 // Graines gagnées depuis le début : celles en poche et celles déjà dépensées en niveaux
 const seedsTot=()=>Object.keys(S.rb).reduce((n,k)=>{const [a,b]=RULES.rb[k];return n+a*(Math.pow(b,S.rb[k])-1)/(b-1)},S.seeds);
 // Ce que rapporte un Renaître ici. Les niveaux coûtent toujours plus cher : sans la part du total, recommencer finissait par payer un seul niveau
-const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor(Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
+const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor((1+cN('graines')*.1)*Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
 // Ce que ces graines permettront d'acheter, en prenant toujours le niveau le moins cher : [niveaux, dégâts par seconde, récolte]
 function seedsBuy(g){const l={...S.rb},c=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],l[k]));let r=S.seeds+g,n=0;
   for(;n<200;n++){const k=['p','v','r'].sort((a,b)=>c(a)-c(b))[0];if(c(k)>r)break;r-=c(k);l[k]++}

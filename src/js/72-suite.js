@@ -20,7 +20,9 @@ const SUITE=[
  ['mine',()=>mineOk()&&boosts1(),()=>`Va à la mine : ${RULES.mineJade(mineStart())} jades et plus`,'mine'],
  ['raid',()=>bonMoment(RULES.raidDay-S.raidN,RULES.raidDay),()=>'Bats le dragon du jour','raid'],
  ['titan',()=>!!(GU&&GU.gt)&&bonMoment(TITAN.tries-GU.gt.used,TITAN.tries),()=>'Frappe le Titan avec ta guilde','rang',()=>{UI.ftab=2}],
- ['renaitre',()=>bonRenaitre(),()=>superPret()?`Renais plus fort : graines ×${RULES.superX}`:'Renais plus fort','renaissance']];
+ ['renaitre',()=>bonRenaitre(),()=>superPret()?`Renais plus fort : graines ×${RULES.superX}`:'Renais plus fort','renaissance'],
+ // En dernier : la saison, seulement quand la partie normale n'avance plus, ne passe jamais devant ce qui fait avancer la partie normale
+ ['saison',()=>saiVue()&&stagne()&&(toursM().n>0||!!toursM().sp),()=>'Un tour de roue t\'attend dans la saison','saison']];
 const SUI={vu:{},k:''},SUITEDE=6;
 const pouOn=()=>!SAI.on&&S.max>=SUITEDE&&!S.opt.sansP;
 function conseils(n){
