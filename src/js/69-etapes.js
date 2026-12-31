@@ -9,14 +9,14 @@ const NEWS=[
  ['skins',6,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
  ['cuisine',8,4,'#b-cuisine','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
  ['chasse',9,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
- ['mine',10,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
+ ['mine',10,4,'#b-arene','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
  ['raid',12,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
  ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['boost',18,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
- ['fete',18,2,'#b-fete'],
- ['passe',21,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
+ ['fete',18,2,'#b-missions'],
+ ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
- ['amis',30,7,'#b-amis','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
+ ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const NEWSGAP=180;
@@ -43,8 +43,8 @@ function news(){
   }}
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
-    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil')$(n[3]).style.display=isOpen(n[0])?'':'none';
-    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-veille',S.max>=3);show('#b-infos',S.max>=3);show('#b-disc',DISCORD&&S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
+    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil'){const h=foyer(n[0]);if(!h||h===n[0])$(n[3]).style.display=(h?FOYER[h][1].some(x=>isOpen(x[0])):isOpen(n[0]))?'':'none'}
+    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-infos',S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
     const x=nextNews(),b=$('#b-next');show('#b-next',x&&S.max<36);if(x)b.innerHTML=trHTML(`${icon(x[5])}<span class="o">${x[4]}</span><small>S'ouvre à l'étape ${stageName(x[1])}</small>`);
   }
 }

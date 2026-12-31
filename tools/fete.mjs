@@ -7,6 +7,6 @@ await p.evaluate(()=>{T.openSheet('fete')});await p.clock.runFor(600);await p.sc
 r.prises=await p.evaluate(()=>[...T.FPRIZE.map((_,i)=>T.claimFete(i)),T.claimFete(0)]);r.etat=await p.evaluate(()=>[T.S.deco,T.S.box,T.S.jade,T.feteLeft(T.feteNow()),T.S.fete.k]);
 r.en=await p.evaluate(()=>{T.setLang('en');T.closeSheet();T.openSheet('fete');return [...T.MISS]});
 r.nouvelAn=await p.evaluate(()=>{T.S.fete.g=[0,1];T.S.jade=0;return T.S.fete.k});await p.clock.setSystemTime(new Date('2027-01-05T12:00:00'));r.janvier=await p.evaluate(()=>{T.newDay();return [T.S.fete.k,T.S.fete.g.length,T.feteLeft(T.feteNow())]});
-await p.clock.setSystemTime(new Date('2027-01-11T00:01:00'));r.fini=await p.evaluate(()=>{T.newDay();return [T.S.fete,T.S.jade,T.feteNow()]});await p.clock.runFor(500);r.bouton=await p.locator('#b-fete').isVisible();
+await p.clock.setSystemTime(new Date('2027-01-11T00:01:00'));r.fini=await p.evaluate(()=>{T.newDay();return [T.S.fete,T.S.jade,T.feteNow()]});await p.clock.runFor(500);r.bouton=await p.locator('[data-v=fete]').isVisible();
 r.dates=await p.evaluate(()=>1);for(const d of ['2027-03-20T00:01','2027-04-11T00:01','2027-07-21T23:59','2027-09-20T01:00','2027-12-19T23:00']){await p.clock.setSystemTime(new Date(d));r[d]=await p.evaluate(()=>{const f=T.feteNow();return f&&[f.id,T.feteKey(f),T.feteLeft(f)]})}
 console.log(JSON.stringify(r),E);await b.close();

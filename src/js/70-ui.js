@@ -12,13 +12,13 @@ const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 // À quoi sert chaque mode et ce qu'on y gagne, en une phrase : dans les listes Combats et Menu, puis en haut de l'écran du mode
 // (demande des premiers testeurs, 30 décembre 2026). [dans la liste, dans l'écran, gains]
 const QUOI={
- arene:['Coupe tout en 60 secondes','Coupe tous les bambous en 60 secondes. Le jade sert à acheter des armes.',['jade']],
+ arene:['Des défis d\'une minute','Coupe tous les bambous en 60 secondes. Le jade sert à acheter des armes.',['jade']],
  mine:['Casse des cristaux, 2 fois par jour','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.',['jade']],
  raid:['Bats le dragon chaque jour','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.',['sceau']],
  pagode:['Grimpe le plus haut possible','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.',['jade','perle']],
  chasse:['Défends ton château','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.',['ambre']],
- missions:['Un cadeau par jour et du jade'],passe:['Des récompenses rien qu\'en jouant'],boutique:['Skins et bonus'],fete:['Des cadeaux, pour quelques jours'],
- cuisine:['Des plats qui augmentent tes dégâts','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.'],
+ missions:['Missions, passe et fêtes'],passe:['Des récompenses rien qu\'en jouant'],boutique:['Skins et bonus'],fete:['Des cadeaux, pour quelques jours'],
+ cuisine:['Tes plats et tes copains','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.'],
  amis:['De petits animaux qui t\'aident','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.'],
  rang:['Tes amis, ta guilde et le Titan'],
  renaissance:['Repartir du début, mais plus fort','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.'],
@@ -29,11 +29,15 @@ let VU=null;const PV={},vus=()=>VU||(VU=box.get('vu')||{});
 const frais=(k,v)=>{if(SAI.on)return false;PV[k]=v=+v||0;if(v<(vus()[k]||0)){VU[k]=v;box.set('vu',VU)}return v>(VU[k]||0)};
 const vuDe=k=>{if(PV[k]&&PV[k]!==vus()[k]){VU[k]=PV[k];box.set('vu',VU)}};
 // L'étiquette « Gratuit » : quelque chose attend d'être pris, elle reste jusqu'à ce que ce soit fait
-const marque=(k,gratuit,v)=>{const b=$('#b-'+k),n=frais(k,v);cls(b,'offert',gratuit);cls(b,'dot',n&&!gratuit)};
+// Un bouton peut réunir plusieurs écrans, affichés en onglets (accord d'Alan, 31 décembre 2026) : [nom du bouton, ses onglets]. Le premier donne son nom au bouton
+const FOYER={missions:['Cadeaux',[['missions','Missions'],['passe','Passe'],['fete','Fête']]],cuisine:['Équipe',[['cuisine','Cuisine'],['amis','Copains']]],arene:['Jade',[['arene','Jouer'],['mine','Mine']]]};
+const foyer=k=>Object.keys(FOYER).find(f=>FOYER[f][1].some(o=>o[0]===k)),MQ={};
+const onglets=k=>foyer(k)?FOYER[foyer(k)][1].filter(o=>isOpen(o[0])&&(o[0]!=='fete'||feteNow())):[];
+const marque=(k,gratuit,v)=>{const n=frais(k,v),h=foyer(k);MQ[k]=[!!gratuit,n&&!gratuit];const l=h?onglets(k).map(o=>MQ[o[0]]||[]):[MQ[k]],b=$('#b-'+(h||k)),g=l.some(x=>x[0]);cls(b,'offert',g);cls(b,'dot',!g&&l.some(x=>x[1]))};
 Object.assign(EN,{'Coupe tout en # secondes':'Cut everything in # seconds','Coupe tous les bambous en # secondes. Le jade sert à acheter des armes.':'Cut every bamboo in # seconds. Jade buys weapons.','Casse des cristaux, # fois par jour':'Break crystals, # times a day','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.':'Break as many crystals as you can in a minute. It\'s your biggest source of jade.','Bats le dragon chaque jour':'Beat the dragon every day','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.':'Beat the dragon. Seals strengthen your weapons and unlock the finest skins.','Grimpe le plus haut possible':'Climb as high as you can','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.':'Beat the guardians, floor after floor. Unique weapons await on the way.','Défends ton château':'Defend your castle','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.':'Keep enemies away from your castle. Amber lets you adopt buddies.','Un cadeau par jour et du jade':'A daily gift and some jade','Des récompenses rien qu\'en jouant':'Rewards just for playing','Skins et bonus':'Skins and bonuses','Des cadeaux, pour quelques jours':'Gifts, for a few days only','Des plats qui augmentent tes dégâts':'Dishes that boost your damage','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.':'Every dish makes your whole squad stronger. Two identical dishes make a better one.','De petits animaux qui t\'aident':'Little animals that help you','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.':'Three animals follow you: you harvest more and walk faster.','Tes amis, ta guilde et le Titan':'Your friends, your guild and the Titan','Repartir du début, mais plus fort':'Start over, but stronger','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.':'You start again from the first stage with permanent bonuses. Do it when a boss blocks you.','Des effets pour le style : ils changent l\'apparence de ta bande, jamais sa force.':'Style effects: they change how your squad looks, never its strength.','Tu gagnes':'You earn','Tout lancer':'Start all'});
 function buildHud(){SUI.k=SUI.l="";
   document.documentElement.lang=LANG;
-  const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon(k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
+  const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon({arene:"jade",missions:"coffre"}[k]||k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
   // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
   const grp=(k,h)=>`<div class="grp" id="g-${k}">${h}</div>`;
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
@@ -44,8 +48,8 @@ function buildHud(){SUI.k=SUI.l="";
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}<button class="sq" id="b-pousse" data-g="pousse"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Pousse</span></button></div><button id="suite"></button>
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
-  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Missions')+sq('passe','Passe')+sq('cuisine','Cuisine')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-veille" data-p="veille">${icon('veille')}<span class="o">Veille</span></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-disc" style="display:none">${icon('discord')}<span class="o">Discord</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -54,15 +58,14 @@ function buildHud(){SUI.k=SUI.l="";
     if(G.nid){if(!G.over)nidFin(false);return}
     startStage();hud(true)});
   on($('#b-rappel'),()=>{showGroup(null);S.opt.sansP=false;sfx('ui');save();hud(true);toast('Pousse est de retour !')});
-  on($('#b-disc'),()=>{showGroup(null);ACT.discorde()});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));on($('#suite'),()=>suiteVa(SUI.x));
   on($('#b-coupe'),coupe);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#pj'),()=>{sfx('ui');jadeModal()});on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
-  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(b.dataset.p)}));
+  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(ongletDe(b.dataset.p))}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
-  document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(k!=='pousse'&&l.length===1)openPanel(l[0].dataset.p);else {showGroup(UI.grp===k?null:k);hud(true)}}));
+  document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(k!=='pousse'&&l.length===1)openPanel(ongletDe(l[0].dataset.p));else {showGroup(UI.grp===k?null:k);hud(true)}}));
   on($('#b-renfort'),()=>{vuDe('renfort');if(S.max<RULES.allyFrom){sfx('no');toast('Atteins l\'étape 1-5 pour appeler le renfort');return}
     const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
@@ -100,7 +103,7 @@ function hud(force){
   marque('armes',crateReady()&&!bagFull(),S.jade>=RULES.cratePrice&&!bagFull());
   marque('skins',false,(S.max>=2?S.box:0)+SKINS.filter(canBuy).length);
   marque('passe',passReady());
-  {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+`<span class="o">Fête</span><small>${QUOI.fete[0]}</small>`)}if(f)cls(b,'offert',FPRIZE.some((_,i)=>feteCan(i)))}
+  marque('fete',isOpen('fete')&&!!feteNow()&&FPRIZE.some((_,i)=>feteCan(i)));
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',frais('renfort',!S.allyOn&&n>0&&!shut&&!flat));set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',S.max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
@@ -157,9 +160,14 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
+// Le bouton réuni ouvre l'onglet qui a quelque chose à prendre, sinon le premier
+const ongletDe=k=>FOYER[k]?(onglets(k).find(o=>(MQ[o[0]]||[])[0])||onglets(k).find(o=>(MQ[o[0]]||[])[1])||[k])[0]:k;
+const cadeaux=()=>(giftReady()?1:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isOpen('passe')?PASSF.reduce((n,_,i)=>n+passCan(i,0)+passCan(i,1),0):0)+(isOpen('fete')&&feteNow()?FPRIZE.filter((_,i)=>feteCan(i)).length:0);
+const ongletsHtml=k=>{const l=onglets(k);if(l.length<2||UI.view==='col')return '';const n=foyer(k)==='missions'?cadeaux():0;
+  return `<div class="tabs foy">${l.map(([o,t])=>`<button data-a="onglet" data-v="${o}" class="${o===k?'on':''} ${(MQ[o]||[])[0]&&o!==k?'dot':''}">${t}</button>`).join('')}</div>${n>1?`<div class="tout"><button class="btn g" data-a="toutprendre">Tout prendre (${n})</button></div>`:''}`};
 const openPanel=k=>k!=='veille'?openSheet(k):G.mode==='stage'?startVeille():(sfx('no'),toast('Termine d\'abord ton défi'));
 const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p);
-function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))vuDe(e.id.slice(2));UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
+function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))for(const o of foyer(e.id.slice(2))?FOYER[e.id.slice(2)][1]:[[e.id.slice(2)]])vuDe(o[0]);UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
 // Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
 function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
@@ -177,7 +185,7 @@ function drawSheet(){
   const b=$('#sheet .body'),y=b?b.scrollTop:0,el=$('#sheet'),same=el._k===UI.sheet+UI.tier+UI.view;el._k=UI.sheet+UI.tier+UI.view;
   const was={};if(same)for(const e of el.querySelectorAll('[data-m]'))was[e.dataset.m]=e.offsetTop;
   const [t,h]=SHEETS[UI.sheet](),Q=UI.view!=='col'&&QUOI[UI.sheet],q=Q&&Q[1]?`<div class="sert"><span>${Q[1]}</span>${Q[2]?`<em>Tu gagnes</em>${gains(Q[2])}`:''}</div>`:'';
-  el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${q}${h}`);
+  el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${ongletsHtml(UI.sheet)}${q}${h}`);
   el.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
   el.querySelectorAll('[data-a]').forEach(e=>on(e,ev=>{ev.stopPropagation();ACT[e.dataset.a](e.dataset.v,e)}));
@@ -285,6 +293,7 @@ const SHEETS={
   <div class="row"><div><b>Grands effets</b>Coupe-les si le jeu rame ou si ça clignote trop</div><button class="btn ${S.opt.fx?'g':'no'}" data-a="opt" data-v="fx">${S.opt.fx?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
+  ${S.max>=3?`<div class="row">${icon('veille')}<div><b>Veille</b>Pose ton téléphone, tes pandas travaillent</div><button class="btn g" data-a="veillego">Lancer</button></div>`:''}
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
   ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
@@ -333,7 +342,13 @@ const ACT={
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();pret([...new Set([0,1].flatMap(n=>{const f=dragonForm(raidStart()+n);return [anim('dg_'+f),'dg_'+f+'a_p',...ATKPICS(f)]}))],startRaid)},
  pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
- rtab(v){openSheet(v)},
+ rtab(v){openSheet(v)},onglet(v){openSheet(v)},veillego(){closeSheet();openPanel('veille')},
+ toutprendre(){
+  const a={jade:S.jade,seal:S.seal,amber:S.amber,box:S.box};let n=0,plein='';const g=claimGift();if(g)n++;DAILY.forEach((_,i)=>{if(claimDay(i))n++});
+  if(isOpen('passe'))PASSF.forEach((_,i)=>{for(const p of [0,1])if(passCan(i,p)){const r=claimPass(i,p);if(typeof r==='string')plein=r;else n++}});
+  if(isOpen('fete')&&feteNow())FPRIZE.forEach((_,i)=>{if(claimFete(i))n++});if(!n){sfx('no');toast(plein==='cuisine'?'La cuisine est pleine : fusionne des plats':'Le sac est plein : fusionne des armes');return}
+  sfx('win');save();hud(true);drawSheet();const w=[['jade','jade'],['seal','sceau'],['amber','ambre'],['box','coffre']].filter(([k])=>S[k]>a[k]).map(([k,i])=>`<div class="big">${icon(i)}+${fmt(S[k]-a[k])}</div>`).join('');
+  modal(`<h2>Tout est pris !</h2>${w}${plein?`<p>${plein==='cuisine'?'Il reste des plats : fais de la place en cuisine.':'Il reste des armes : fais de la place dans ton sac.'}</p>`:''}`,[['Merci !','g']])},
  eveil(v){closeSheet();const w=WORLDS[+v];pret([anim('b_'+w.boss+'_n'),'sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},

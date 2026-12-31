@@ -397,7 +397,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .grp{position:absolute;right:calc(108*var(--k));bottom:calc(206*var(--k) + var(--sa));display:none;grid-template-columns:repeat(3,calc(128*var(--k)));gap:calc(12*var(--k)) calc(8*var(--k));padding:calc(20*var(--k)) calc(18*var(--k));background:var(--grain) 0 0/calc(300*var(--k)),#f1dfb6;border-radius:calc(30*var(--k));box-shadow:0 calc(8*var(--k)) calc(22*var(--k)) rgba(40,20,10,.5),inset 0 0 0 calc(3*var(--k)) rgba(120,72,40,.35);pointer-events:auto;z-index:4;justify-items:center}
 .grp.on{display:grid;animation:grp .14s ease-out}@keyframes grp{from{transform:translateX(calc(20*var(--k)));opacity:0}}
 #hud .grp .sq{width:calc(120*var(--k));height:calc(110*var(--k));--p:url(pate/ui_srouge.webp?v=ed25d7)}#hud .grp .sq svg{width:calc(74*var(--k));height:calc(74*var(--k));margin-left:calc(-37*var(--k));top:calc(6*var(--k))}#hud .grp .sq .o{font-size:calc(21*var(--k));bottom:calc(10*var(--k))}
-#hud #g-menu .sq{--p:url(pate/ui_sviolet.webp?v=3f9dae)}#hud #g-menu #b-passe,#hud #g-menu #b-rang{--p:url(pate/ui_sor.webp?v=088212)}#hud #g-menu #b-amis{--p:url(pate/ui_sarc.webp?v=53dde4)}#hud #g-menu #b-renaissance{--p:url(pate/ui_srouge.webp?v=ed25d7)}
+#hud #g-menu .sq{--p:url(pate/ui_sviolet.webp?v=3f9dae)}#hud #g-menu #b-rang{--p:url(pate/ui_sor.webp?v=088212)}#hud #g-menu #b-cuisine{--p:url(pate/ui_sarc.webp?v=53dde4)}#hud #g-menu #b-renaissance{--p:url(pate/ui_srouge.webp?v=ed25d7)}
 /* La marge du bas suit la barre d'accueil de l'iPhone, sans perdre de place */
 :root{--sa:calc(var(--sb)*.62)}#ups{bottom:calc(14*var(--k) + var(--sa))}#fz{bottom:calc(138*var(--k) + var(--sa))}#auto,#mode{bottom:calc(144*var(--k) + var(--sa))}
 .duel #exit,.raid #exit{bottom:calc(206*var(--k) + var(--sa))}.guerre #exit{bottom:calc(40*var(--k) + var(--sa))}
@@ -552,6 +552,8 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .reli{display:inline-grid;place-items:center;flex:none;width:calc(84*var(--k));height:calc(84*var(--k));border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 55%),var(--c);box-shadow:var(--rel),0 0 calc(14*var(--k)) var(--c)}.reli svg{width:78%;height:78%}.box>.reli{width:calc(170*var(--k));height:calc(170*var(--k))}.stat.rel b{display:block;font-size:calc(40*var(--k));font-weight:400}
 .rgl u{text-decoration:none;min-width:calc(88*var(--k));text-align:right;color:#1f8a56;font-size:calc(26*var(--k))}
 #b-coupe{overflow:visible}
+/* Boutons réunis : onglets, puis « Tout prendre » */
+.tabs.foy{padding-top:calc(4*var(--k))}.tabs.foy button{position:relative}.tout{text-align:center;padding:0 calc(20*var(--k)) calc(10*var(--k))}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="pousse"></div><div id="fleche" aria-hidden="true"></div><div id="modal"></div><div id="toast"></div><div id="mesure"></div>
@@ -587,7 +589,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.62';                                 // affichée en bas des réglages
+const VERSION='0.63';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -4125,14 +4127,14 @@ const NEWS=[
  ['skins',6,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
  ['cuisine',8,4,'#b-cuisine','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
  ['chasse',9,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
- ['mine',10,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
+ ['mine',10,4,'#b-arene','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
  ['raid',12,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
  ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['boost',18,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
- ['fete',18,2,'#b-fete'],
- ['passe',21,0,'#b-passe','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
+ ['fete',18,2,'#b-missions'],
+ ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
- ['amis',30,7,'#b-amis','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
+ ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const NEWSGAP=180;
@@ -4159,8 +4161,8 @@ function news(){
   }}
   const o=S.open.join();
   if(news.k!==o+S.max+LANG){
-    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil')$(n[3]).style.display=isOpen(n[0])?'':'none';
-    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-veille',S.max>=3);show('#b-infos',S.max>=3);show('#b-disc',DISCORD&&S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
+    news.k=o+S.max+LANG;for(const n of NEWS)if(n[0]!=='fete'&&n[0]!=='eveil'){const h=foyer(n[0]);if(!h||h===n[0])$(n[3]).style.display=(h?FOYER[h][1].some(x=>isOpen(x[0])):isOpen(n[0]))?'':'none'}
+    const show=(s,v)=>{$(s).style.display=v?'':'none'};show('.up[data-k=v]',S.max>=1);show('.up[data-k=r]',S.max>=2);show('#b-infos',S.max>=3);show('#mode',S.max>=3);show('#auto',S.max>=5);show('#pj',isOpen('arene'));show('#ps',isOpen('raid')||S.seal>0);
     const x=nextNews(),b=$('#b-next');show('#b-next',x&&S.max<36);if(x)b.innerHTML=trHTML(`${icon(x[5])}<span class="o">${x[4]}</span><small>S'ouvre à l'étape ${stageName(x[1])}</small>`);
   }
 }
@@ -4180,13 +4182,13 @@ const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 // À quoi sert chaque mode et ce qu'on y gagne, en une phrase : dans les listes Combats et Menu, puis en haut de l'écran du mode
 // (demande des premiers testeurs, 30 décembre 2026). [dans la liste, dans l'écran, gains]
 const QUOI={
- arene:['Coupe tout en 60 secondes','Coupe tous les bambous en 60 secondes. Le jade sert à acheter des armes.',['jade']],
+ arene:['Des défis d\'une minute','Coupe tous les bambous en 60 secondes. Le jade sert à acheter des armes.',['jade']],
  mine:['Casse des cristaux, 2 fois par jour','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.',['jade']],
  raid:['Bats le dragon chaque jour','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.',['sceau']],
  pagode:['Grimpe le plus haut possible','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.',['jade','perle']],
  chasse:['Défends ton château','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.',['ambre']],
- missions:['Un cadeau par jour et du jade'],passe:['Des récompenses rien qu\'en jouant'],boutique:['Skins et bonus'],fete:['Des cadeaux, pour quelques jours'],
- cuisine:['Des plats qui augmentent tes dégâts','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.'],
+ missions:['Missions, passe et fêtes'],passe:['Des récompenses rien qu\'en jouant'],boutique:['Skins et bonus'],fete:['Des cadeaux, pour quelques jours'],
+ cuisine:['Tes plats et tes copains','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.'],
  amis:['De petits animaux qui t\'aident','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.'],
  rang:['Tes amis, ta guilde et le Titan'],
  renaissance:['Repartir du début, mais plus fort','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.'],
@@ -4197,11 +4199,15 @@ let VU=null;const PV={},vus=()=>VU||(VU=box.get('vu')||{});
 const frais=(k,v)=>{if(SAI.on)return false;PV[k]=v=+v||0;if(v<(vus()[k]||0)){VU[k]=v;box.set('vu',VU)}return v>(VU[k]||0)};
 const vuDe=k=>{if(PV[k]&&PV[k]!==vus()[k]){VU[k]=PV[k];box.set('vu',VU)}};
 // L'étiquette « Gratuit » : quelque chose attend d'être pris, elle reste jusqu'à ce que ce soit fait
-const marque=(k,gratuit,v)=>{const b=$('#b-'+k),n=frais(k,v);cls(b,'offert',gratuit);cls(b,'dot',n&&!gratuit)};
+// Un bouton peut réunir plusieurs écrans, affichés en onglets (accord d'Alan, 31 décembre 2026) : [nom du bouton, ses onglets]. Le premier donne son nom au bouton
+const FOYER={missions:['Cadeaux',[['missions','Missions'],['passe','Passe'],['fete','Fête']]],cuisine:['Équipe',[['cuisine','Cuisine'],['amis','Copains']]],arene:['Jade',[['arene','Jouer'],['mine','Mine']]]};
+const foyer=k=>Object.keys(FOYER).find(f=>FOYER[f][1].some(o=>o[0]===k)),MQ={};
+const onglets=k=>foyer(k)?FOYER[foyer(k)][1].filter(o=>isOpen(o[0])&&(o[0]!=='fete'||feteNow())):[];
+const marque=(k,gratuit,v)=>{const n=frais(k,v),h=foyer(k);MQ[k]=[!!gratuit,n&&!gratuit];const l=h?onglets(k).map(o=>MQ[o[0]]||[]):[MQ[k]],b=$('#b-'+(h||k)),g=l.some(x=>x[0]);cls(b,'offert',g);cls(b,'dot',!g&&l.some(x=>x[1]))};
 Object.assign(EN,{'Coupe tout en # secondes':'Cut everything in # seconds','Coupe tous les bambous en # secondes. Le jade sert à acheter des armes.':'Cut every bamboo in # seconds. Jade buys weapons.','Casse des cristaux, # fois par jour':'Break crystals, # times a day','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.':'Break as many crystals as you can in a minute. It\'s your biggest source of jade.','Bats le dragon chaque jour':'Beat the dragon every day','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.':'Beat the dragon. Seals strengthen your weapons and unlock the finest skins.','Grimpe le plus haut possible':'Climb as high as you can','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.':'Beat the guardians, floor after floor. Unique weapons await on the way.','Défends ton château':'Defend your castle','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.':'Keep enemies away from your castle. Amber lets you adopt buddies.','Un cadeau par jour et du jade':'A daily gift and some jade','Des récompenses rien qu\'en jouant':'Rewards just for playing','Skins et bonus':'Skins and bonuses','Des cadeaux, pour quelques jours':'Gifts, for a few days only','Des plats qui augmentent tes dégâts':'Dishes that boost your damage','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.':'Every dish makes your whole squad stronger. Two identical dishes make a better one.','De petits animaux qui t\'aident':'Little animals that help you','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.':'Three animals follow you: you harvest more and walk faster.','Tes amis, ta guilde et le Titan':'Your friends, your guild and the Titan','Repartir du début, mais plus fort':'Start over, but stronger','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.':'You start again from the first stage with permanent bonuses. Do it when a boss blocks you.','Des effets pour le style : ils changent l\'apparence de ta bande, jamais sa force.':'Style effects: they change how your squad looks, never its strength.','Tu gagnes':'You earn','Tout lancer':'Start all'});
 function buildHud(){SUI.k=SUI.l="";
   document.documentElement.lang=LANG;
-  const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon(k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
+  const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon({arene:"jade",missions:"coffre"}[k]||k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
   // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
   const grp=(k,h)=>`<div class="grp" id="g-${k}">${h}</div>`;
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
@@ -4212,8 +4218,8 @@ function buildHud(){SUI.k=SUI.l="";
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}<button class="sq" id="b-pousse" data-g="pousse"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Pousse</span></button></div><button id="suite"></button>
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
-  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jouer')+sq('mine','Mine')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Missions')+sq('passe','Passe')+sq('cuisine','Cuisine')+sq('boutique','Boutique')+'<button class="sq" id="b-fete" data-p="fete"></button>'+sq('amis','Copains')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-veille" data-p="veille">${icon('veille')}<span class="o">Veille</span></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-disc" style="display:none">${icon('discord')}<span class="o">Discord</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -4222,15 +4228,14 @@ function buildHud(){SUI.k=SUI.l="";
     if(G.nid){if(!G.over)nidFin(false);return}
     startStage();hud(true)});
   on($('#b-rappel'),()=>{showGroup(null);S.opt.sansP=false;sfx('ui');save();hud(true);toast('Pousse est de retour !')});
-  on($('#b-disc'),()=>{showGroup(null);ACT.discorde()});
   on($('#b-next'),()=>{const n=nextNews();if(n){sfx('ui');toast(`<b>${n[4]}</b> <span>s'ouvre à l'étape ${stageName(n[1])}</span>`)}});
   $('#b-admin').style.display=NET.adm?'':'none';$('#b-boutique').style.display=BOU.on?'':'none';
   on($('#gear'),()=>openSheet('reglages'));on($('#suite'),()=>suiteVa(SUI.x));
   on($('#b-coupe'),coupe);on($('#b-boost'),()=>{showGroup(null);openPanel('boost')});
   on($('#pj'),()=>{sfx('ui');jadeModal()});on($('#bossbtn'),()=>{sfx('ui');challengeBoss()});
-  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(b.dataset.p)}));
+  document.querySelectorAll('.sq[data-p]').forEach(b=>on(b,()=>{showGroup(null);openPanel(ongletDe(b.dataset.p))}));
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
-  document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(k!=='pousse'&&l.length===1)openPanel(l[0].dataset.p);else {showGroup(UI.grp===k?null:k);hud(true)}}));
+  document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(k!=='pousse'&&l.length===1)openPanel(ongletDe(l[0].dataset.p));else {showGroup(UI.grp===k?null:k);hud(true)}}));
   on($('#b-renfort'),()=>{vuDe('renfort');if(S.max<RULES.allyFrom){sfx('no');toast('Atteins l\'étape 1-5 pour appeler le renfort');return}
     const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
@@ -4268,7 +4273,7 @@ function hud(force){
   marque('armes',crateReady()&&!bagFull(),S.jade>=RULES.cratePrice&&!bagFull());
   marque('skins',false,(S.max>=2?S.box:0)+SKINS.filter(canBuy).length);
   marque('passe',passReady());
-  {const b=$('#b-fete'),f=isOpen('fete')&&feteNow(),k=f?f.id+LANG:'';if(b._k!==k){b._k=k;b.style.display=f?'':'none';if(f)b.innerHTML=trHTML(fetePic(f)+`<span class="o">Fête</span><small>${QUOI.fete[0]}</small>`)}if(f)cls(b,'offert',FPRIZE.some((_,i)=>feteCan(i)))}
+  marque('fete',isOpen('fete')&&!!feteNow()&&FPRIZE.some((_,i)=>feteCan(i)));
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',frais('renfort',!S.allyOn&&n>0&&!shut&&!flat));set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i)));
   marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',S.max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',S.max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
@@ -4325,9 +4330,14 @@ function tuto(){
 function toast(html){
   const l=$('#toast').lastChild;if(l&&l._h===html)l.remove();
   const d=document.createElement('div');d.innerHTML=trHTML(html);d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
+// Le bouton réuni ouvre l'onglet qui a quelque chose à prendre, sinon le premier
+const ongletDe=k=>FOYER[k]?(onglets(k).find(o=>(MQ[o[0]]||[])[0])||onglets(k).find(o=>(MQ[o[0]]||[])[1])||[k])[0]:k;
+const cadeaux=()=>(giftReady()?1:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isOpen('passe')?PASSF.reduce((n,_,i)=>n+passCan(i,0)+passCan(i,1),0):0)+(isOpen('fete')&&feteNow()?FPRIZE.filter((_,i)=>feteCan(i)).length:0);
+const ongletsHtml=k=>{const l=onglets(k);if(l.length<2||UI.view==='col')return '';const n=foyer(k)==='missions'?cadeaux():0;
+  return `<div class="tabs foy">${l.map(([o,t])=>`<button data-a="onglet" data-v="${o}" class="${o===k?'on':''} ${(MQ[o]||[])[0]&&o!==k?'dot':''}">${t}</button>`).join('')}</div>${n>1?`<div class="tout"><button class="btn g" data-a="toutprendre">Tout prendre (${n})</button></div>`:''}`};
 const openPanel=k=>k!=='veille'?openSheet(k):G.mode==='stage'?startVeille():(sfx('no'),toast('Termine d\'abord ton défi'));
 const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p);
-function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))vuDe(e.id.slice(2));UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
+function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))for(const o of foyer(e.id.slice(2))?FOYER[e.id.slice(2)][1]:[[e.id.slice(2)]])vuDe(o[0]);UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
 // Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
 function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
@@ -4345,7 +4355,7 @@ function drawSheet(){
   const b=$('#sheet .body'),y=b?b.scrollTop:0,el=$('#sheet'),same=el._k===UI.sheet+UI.tier+UI.view;el._k=UI.sheet+UI.tier+UI.view;
   const was={};if(same)for(const e of el.querySelectorAll('[data-m]'))was[e.dataset.m]=e.offsetTop;
   const [t,h]=SHEETS[UI.sheet](),Q=UI.view!=='col'&&QUOI[UI.sheet],q=Q&&Q[1]?`<div class="sert"><span>${Q[1]}</span>${Q[2]?`<em>Tu gagnes</em>${gains(Q[2])}`:''}</div>`:'';
-  el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${q}${h}`);
+  el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${ongletsHtml(UI.sheet)}${q}${h}`);
   el.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
   el.querySelectorAll('[data-a]').forEach(e=>on(e,ev=>{ev.stopPropagation();ACT[e.dataset.a](e.dataset.v,e)}));
@@ -4453,6 +4463,7 @@ const SHEETS={
   <div class="row"><div><b>Grands effets</b>Coupe-les si le jeu rame ou si ça clignote trop</div><button class="btn ${S.opt.fx?'g':'no'}" data-a="opt" data-v="fx">${S.opt.fx?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Économie de batterie</b>30 images par seconde au lieu de 60</div><button class="btn ${S.opt.eco?'g':'no'}" data-a="opt" data-v="eco">${S.opt.eco?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Veille automatique</b>Écran noir et discret quand tu ne touches plus le jeu. Tes pandas continuent</div><button class="btn ${veilleMin()?'g':'no'}" data-a="veille">${veilleMin()?`Après ${veilleMin()} min`:'Jamais'}</button></div>
+  ${S.max>=3?`<div class="row">${icon('veille')}<div><b>Veille</b>Pose ton téléphone, tes pandas travaillent</div><button class="btn g" data-a="veillego">Lancer</button></div>`:''}
   <div class="row"><div><b>Langue</b></div><button class="btn ${LANG==='fr'?'g':'no'}" data-a="lang" data-v="fr">Français</button><button class="btn ${LANG==='en'?'g':'no'}" data-a="lang" data-v="en">English</button></div>
   ${S.g&&!S.g.on?`<div class="row">${pousseImg(.5)}<div><b>Le guide Pousse</b>Revoir ses explications</div><button class="btn" data-a="grappel">Rappeler</button></div>`:''}
   ${NET.cfg?'<div class="row"><div><b>Donner mon avis</b>Une idée ou un problème ? L\'équipe lit tout</div><button class="btn g" data-a="avis">Écrire</button></div>':''}
@@ -4501,7 +4512,13 @@ const ACT={
  mine(){if(S.mineN>=RULES.mineDay){sfx('no');toast('Reviens demain pour creuser encore');return}closeSheet();startMine()},
  raid(){if(S.raidN>=RULES.raidDay){sfx('no');toast('Reviens demain pour 3 nouveaux raids');return}closeSheet();pret([...new Set([0,1].flatMap(n=>{const f=dragonForm(raidStart()+n);return [anim('dg_'+f),'dg_'+f+'a_p',...ATKPICS(f)]}))],startRaid)},
  pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
- rtab(v){openSheet(v)},
+ rtab(v){openSheet(v)},onglet(v){openSheet(v)},veillego(){closeSheet();openPanel('veille')},
+ toutprendre(){
+  const a={jade:S.jade,seal:S.seal,amber:S.amber,box:S.box};let n=0,plein='';const g=claimGift();if(g)n++;DAILY.forEach((_,i)=>{if(claimDay(i))n++});
+  if(isOpen('passe'))PASSF.forEach((_,i)=>{for(const p of [0,1])if(passCan(i,p)){const r=claimPass(i,p);if(typeof r==='string')plein=r;else n++}});
+  if(isOpen('fete')&&feteNow())FPRIZE.forEach((_,i)=>{if(claimFete(i))n++});if(!n){sfx('no');toast(plein==='cuisine'?'La cuisine est pleine : fusionne des plats':'Le sac est plein : fusionne des armes');return}
+  sfx('win');save();hud(true);drawSheet();const w=[['jade','jade'],['seal','sceau'],['amber','ambre'],['box','coffre']].filter(([k])=>S[k]>a[k]).map(([k,i])=>`<div class="big">${icon(i)}+${fmt(S[k]-a[k])}</div>`).join('');
+  modal(`<h2>Tout est pris !</h2>${w}${plein?`<p>${plein==='cuisine'?'Il reste des plats : fais de la place en cuisine.':'Il reste des armes : fais de la place dans ton sac.'}</p>`:''}`,[['Merci !','g']])},
  eveil(v){closeSheet();const w=WORLDS[+v];pret([anim('b_'+w.boss+'_n'),'sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
@@ -4644,18 +4661,18 @@ const DECOUV=[
  ['skins','#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte'],
  ['cuisine','#b-cuisine','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
  ['chasse','#b-chasse','La chasse','chasse','Défends le château, autant de fois que tu veux'],
- ['mine','#b-mine','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
+ ['mine','#b-arene','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
  ['raid','#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux'],
  ['boost','#b-boost','Les boosts','boost','Des bonus gratuits : lance les trois ensemble'],
  ['pagode','#b-pagode','La Pagode','pagode','Grimpe la Pagode, des armes uniques t\'y attendent'],
- ['amis','#b-amis','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
+ ['amis','#b-cuisine','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
  ['coupe','#b-coupe','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
  ['renaissance','#b-renaissance','La renaissance','renaissance','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait'],
  ['rang','#b-rang','Les amis et la guilde','rang','Ajoute un ami : son panda viendra t\'aider'],
  ['parrain','#b-rang','Maître et Disciple','rang','Invite un ami : ses progrès te rapportent du jade'],
  ['titan','#b-rang','Le Titan des Guildes','titan','Frappe le géant de pierre avec ta guilde : runes, esquives et cadeaux pour tous'],
- ['veille','#b-veille','La veille','veille','La veille laisse tes pandas travailler, écran presque éteint'],
- ['passe','#b-passe','Le passe','passe','Ton passe se remplit tout seul : prends tes récompenses'],
+ ['veille','#gear','La veille','veille','La veille laisse tes pandas travailler, écran presque éteint'],
+ ['passe','#b-missions','Le passe','passe','Ton passe se remplit tout seul : prends tes récompenses'],
  ['reglages','#gear','Les réglages','reglages','Le son, la batterie et la sauvegarde se règlent ici']];
 // Ce qu'il dit en ouvrant un panneau pour la première fois
 const COURS={
@@ -5010,7 +5027,7 @@ function boardHtml(){
   if(NET.state==='absent')return `${head}<p>Le classement marche sur la page web du jeu, pas dans cet aperçu.</p>`;
   if(!me)return head+pseudoHtml();
   const n=l.length>2?3:0;
-  return `${byTabs()}${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
+  return `${head}${podiumHtml(l,r=>`data-n="${r.code}"`)}${l.map((r,i)=>i<n?'':`<div class="row rk ${r.me?'done':''} p${i}"><i>${i+1}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${r.pid}"><b data-n="${r.code}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div><span class="rw">${scoreOf(r)}</span></div>`).join('')}
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
@@ -5493,7 +5510,7 @@ Object.assign(EN,{
 });
 
 // ── 80-communaute.js
-// Profil des joueurs, demandes d'ami, duel amical et classement général.
+// Profil des joueurs, demandes d'ami et classement général. Le duel amical et le classement de la Chasse sont retirés de l'écran (accord d'Alan, 31 décembre 2026).
 // Les joueurs fictifs (migration 018) portent partout l'insigne « Fictif » : personne ne doit les prendre pour de vrais joueurs.
 const BOT='<em class="bot">Fictif</em>',ladOf=()=>({d:null,was:{},up:{},news:[]}),
  // Deux classements : par étape atteinte dans l'aventure (0) et par vague au château cette semaine (1). UI.by dit lequel est affiché
@@ -5505,14 +5522,13 @@ async function openProfile(pid){
   let p;try{p=await rpc('profile',{p_id:pid})}catch(e){return oops()}
   if(!p){sfx('no');toast('Ce joueur n\'est plus là');return}
   sfx('ui');const ok=okLead(p.lead),t=(p.team||[]).filter(f=>SKIN[f.s]),b=[];
-  if(!p.me&&t.length)b.push(['Duel amical','r',()=>attackModal({spar:{pid:p.pid,name:p.name},team:t,hp:duelHp(t)})]);
   if(!p.me&&!p.friend)b.push([p.asks?'Accepter en ami':p.asked?'Demande envoyée':'Demander en ami',p.asked?'no':'g',()=>{if(!p.asked)askFriend(p.pid)}]);
   if(p.friend){const i=NET.board.findIndex(r=>r.pid===p.pid);if(i>=0)b.push(['Retirer cet ami','',()=>ACT.unfriend(i)])}
   if(p.friend&&!p.bot)b.push(['Message','g',()=>regles(()=>openChat(p.code,p.name))]);
   if(!p.me&&!p.bot)b.push(['Signaler ou bloquer','',()=>reportMenu(p)]);
   modal(`<div class="prof">${ok?leadPic(p.lead):''}<div><h2 id="pname"></h2>${p.bot?BOT:p.on?'<em class="live">En ligne</em>':''}${titleOf(p.lead)}</div></div>
    ${p.bot?'<p>Panda animé par le jeu, le temps que la communauté grandisse.</p>':''}
-   <div class="nums"><div><b>${p.force}</b>Force</div><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.wave||0}</b>Vague</div><div><b>${p.best}</b>Record</div></div>
+   <div class="nums"><div><b>${p.force}</b>Force</div><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.best}</b>Record</div></div>
    ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b id="pguild"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
    ${t.length?`<h3>Son équipe</h3>${mini(t)}`:''}`,[...b,['Fermer','']]);
   const n=$('#pname'),g=$('#pguild');if(n)n.textContent=p.name;if(g)g.textContent=p.guild.name;
@@ -5554,16 +5570,15 @@ const moveOf=r=>{const m=LAD.up[r.pid];return m&&Date.now()-m.at<60000?`<u class
 const scoreOf=r=>UI.by?r.wave?`Vague ${r.wave}`:'Pas encore joué':`Étape ${stageName(r.stage)}`;
 // Le podium : les trois premiers, debout sur leurs marches. name : attribut qui sert à poser le nom comme du texte
 const podiumHtml=(l,name)=>l.length<3?'':`<div class="marches">${[1,0,2].map(i=>{const r=l[i];return `<div class="m${i} ${r.me?'moi':''}" data-a="prof" data-v="${r.pid}">${pandaPic(okLead(r.lead)?r.lead.skin:'classique',96)}<b ${name(r,i)}></b>${r.bot?BOT:''}<span>${scoreOf(r)}</span><i>${i+1}</i></div>`}).join('')}</div>`;
-const byTabs=()=>`<div class="tabs in deux"><button data-a="by" data-v="0" class="${UI.by?'':'on'}">Aventure</button><button data-a="by" data-v="1" class="${UI.by?'on':''}">Château</button></div>`;
 const byText=()=>`<div class="stat">${UI.by?'La meilleure vague au château, du lundi au dimanche.':'L\'étape la plus loin atteinte dans l\'aventure.'}</div>`;
 function ladderHtml(){
   if(NET.state==='absent'||!myRow())return boardHtml();
   const v=UI.lad||0,tabs=`<div class="tabs in"><button data-a="lad" data-v="0" class="${v?'':'on'}">Amis</button><button data-a="lad" data-v="1" class="${v===1?'on':''}">Général</button><button data-a="lad" data-v="2" class="${v===2?'on':''}">Guildes</button></div>`,d=v===2?LAD.g:LAD.d;
   if(!v)return tabs+boardHtml();
-  if(!d)return `${tabs}${v===1?byTabs():''}<p>${LAD.err?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>`;
+  if(!d)return `${tabs}<p>${LAD.err?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>`;
   if(v===2){let last=0;return `${tabs}<div class="stat">Plus haut Titan vaincu, puis dégâts sur le Titan en cours.${citePrets()?'<br>Touche une guilde pour visiter sa cité.':''}</div>${d.map((g,i)=>{const gap=g.pos>last+1?'<div class="gap">···</div>':'';last=g.pos;return `${gap}<div class="row gl rk ${g.me?'done':''} p${g.pos-1}" ${g.id&&citePrets()?`data-a="cite" data-v="${g.me?0:g.id}"`:''}><i>${g.pos}</i>${flagPic(g.flag)}<div><b data-lg="${i}"></b>${g.bot?BOT:''}Niveau ${g.level} · ${g.n} sur ${GMAX}${g.lv?`<br>Affronte le Titan ${g.lv}`:''}</div><span class="rw">${g.best?`Titan ${g.best}`:'···'}<small>${g.best?'vaincu':''}</small></span></div>`}).join('')||'<p>Aucune guilde pour l\'instant.</p>'}`}
   const me=d.l.find(r=>r.me),top=d.l.length>2?3:0;let last=top;
-  return `${tabs}${byTabs()}${byText()}${podiumHtml(d.l,(r,i)=>`data-lp="${i}"`)}
+  return `${tabs}${byText()}${podiumHtml(d.l,(r,i)=>`data-lp="${i}"`)}
    <div class="row done"><div><b>Ta place : ${me.rk} sur ${d.total}</b>${d.pub?'Tous les joueurs te voient ici':'Pour l\'instant, toi seul te vois ici'}</div><button class="btn ${d.pub?'':'g'}" data-a="ladpub" data-v="${d.pub?'':1}">${d.pub?'Me cacher':'Participer'}</button></div>
    ${LAD.news.length?`<div class="stat"><span class="news">${LAD.news.map((_,i)=>`<b data-news="${i}"></b>`).join('')}</span></div>`:''}
    ${d.l.map((r,i)=>{if(i<top)return '';const gap=r.rk>last+1?'<div class="gap">···</div>':'';last=r.rk;return `${gap}<div class="row rk ${r.me?'done':''}" data-a="prof" data-v="${r.pid}"><i>${r.rk}</i>${okLead(r.lead)?leadPic(r.lead).split('<span class="lead arm')[0]:''}<div><b data-lp="${i}"></b>${r.bot?BOT:''}${UI.by?`Étape ${stageName(r.stage)}`:titleOf(r.lead)}</div>${moveOf(r)}<span class="rw">${scoreOf(r)}</span></div>`}).join('')}
@@ -5577,7 +5592,6 @@ function fillPeople(){
 }
 Object.assign(ACT,{
  prof(pid){openProfile(pid)},
- by(v){UI.by=+v;sfx('ui');drawSheet();if(UI.lad)loadLadder()},
  lad(v){UI.lad=+v;sfx('ui');drawSheet();if(UI.lad)loadLadder()},
  askyes(pid){askFriend(pid)},
  async askno(pid){sfx('ui');ASK.l=ASK.l.filter(a=>a.pid!==pid);redrawNet();try{await rpc('ask_no',{p_id:pid})}catch(e){}},
@@ -6443,6 +6457,8 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.63','31/12','coupe','La Saison du Phénix','Touche la coupe, dès l\'étape 3-1 : tout le monde repart de zéro pendant un mois. Bats le Phénix pour tourner la Grande Roue, jusqu\'à 3 fois par jour, et cherche le Panda Doré. À la fin, ton rang te donne une relique qui rend ta partie normale plus forte pour toujours.'],
+ ['0.63','31/12','menu','Des menus plus courts','Missions, passe et fêtes sont réunis dans « Cadeaux », avec un bouton pour tout prendre. Cuisine et copains sont dans « Équipe », Jouer et la mine dans « Jade ». La veille se lance depuis les réglages.'],
  ['0.62','31/12','infos','La page Infos','Les nouveautés, les astuces et nos vidéos sont réunies ici, dans le Menu.'],
  ['0.61','30/12','bambou','Une nouvelle ouverture','Le jeu commence par un petit film en pâte à modeler, avec le thème musical de la Brigade. Si tu avais masqué Pousse, tu peux le rappeler tout en haut du Menu.'],
  ['0.57','30/12','missions','Pousse te conseille','Le mini panda Pousse te dit quoi faire, une seule chose à la fois, au meilleur moment. Les menus sont plus clairs, et ta guilde a maintenant sa cité, qui grandit avec elle.'],
@@ -6559,6 +6575,9 @@ Object.assign(EN,{
  'Les vidéos s\'ouvrent sur YouTube. Un pouce ou un partage aide beaucoup la Brigade !':'Videos open on YouTube. A like or a share helps the Brigade a lot!',
  'Le Discord de la Brigade':'The Brigade\'s Discord','Tutos, annonces et entraide':'Guides, announcements and help'
 });
+
+Object.assign(EN,{'Cadeaux':'Gifts','Équipe':'Team','Des défis d\'une minute':'One-minute challenges','Missions, passe et fêtes':'Missions, pass and festivals','Tes plats et tes copains':'Your dishes and buddies','Tout prendre (#)':'Claim all (#)','Tout est pris':'All claimed','Il reste des plats':'Some dishes are left','fais de la place en cuisine.':'make room in the kitchen.','Il reste des armes':'Some weapons are left','fais de la place dans ton sac.':'make room in your bag.','Pose ton téléphone, tes pandas travaillent':'Put your phone down, your pandas keep working','Lancer':'Start'});
+Object.assign(EN,{'La Saison du Phénix':'The Phoenix Season','Touche la coupe, dès l\'étape #':'Tap the cup, from stage #','tout le monde repart de zéro pendant un mois. Bats le Phénix pour tourner la Grande Roue, jusqu\'à # fois par jour, et cherche le Panda Doré. À la fin, ton rang te donne une relique qui rend ta partie normale plus forte pour toujours.':'everyone starts from zero for a month. Beat the Phoenix to spin the Great Wheel, up to # times a day, and look for the Golden Panda. At the end, your rank gives you a relic that makes your normal game stronger forever.','Des menus plus courts':'Shorter menus','Missions, passe et fêtes sont réunis dans « Cadeaux », avec un bouton pour tout prendre. Cuisine et copains sont dans « Équipe », Jouer et la mine dans « Jade ». La veille se lance depuis les réglages.':'Missions, pass and festivals now live in "Gifts", with a button to claim everything. Kitchen and buddies are in "Team", Play and the mine in "Jade". Standby starts from the settings.'});
 
 // ── 89-ouverture.js
 // L'ouverture : le film d'Alan (src/web/film), puis l'écran titre du jeu prend sa place image sur image.
