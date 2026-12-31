@@ -4,8 +4,8 @@ const SAIECR=['armes','renaissance','saison','chef','sreglages'],SAIOUV=SAIECR;
 const SAILOCAL=typeof window!=='undefined'&&(window.SAISON_ESSAI||/[?&]saison=1/.test(location.search));
 const saiTemps=()=>Date.now()/1000,saiOuverte=()=>!!SAI.def&&saiTemps()>=SAI.def.at&&saiTemps()<SAI.def.end;
 const saiVue=()=>SAI.on||saiOuverte()&&mainS().max>=SAIS.de;
-const saiRec=()=>{const r=box.get('saison');return r&&r.d&&r.k?r:null};
-const saiEcrit=()=>{if(SAI.on)box.set('saison',{k:SAI.def.k,name:SAI.def.name,at:SAI.def.at,end:SAI.def.end,rev:SAI.rev,d:S})};
+const saiRec=()=>{const r=box.get('saison')||SAI.local&&SAI.mem;return r&&r.d&&r.k?r:null};
+const saiEcrit=()=>{if(SAI.on)box.set('saison',SAI.mem={k:SAI.def.k,name:SAI.def.name,at:SAI.def.at,end:SAI.def.end,rev:SAI.rev,d:S})};
 // Appelé par save() pendant la saison : les deux parties sont écrites, chacune à sa place. L'heure de la partie normale reste celle de l'entrée
 function saisonRange(){saiEcrit();store.save(SAI.main)}
 
@@ -80,22 +80,25 @@ function saisonQuitte(){
 }
 // Au démarrage : le jeu s'ouvre toujours sur la partie normale, et propose de reprendre la saison
 function saisonBoot(){
-  if(SAILOCAL){SAI.local=true}
+  if(SAILOCAL){SAI.local=true;
+    // Page d'aperçu : une partie déjà avancée, pour pouvoir entrer tout de suite dans la saison
+    if(window.SAISON_ESSAI&&S.max<SAIS.de){Object.assign(S,{s:61,max:62,gold:8e12,jade:140,tuto:99,taps:99,g:{on:0,v:{},n:{}},allyOn:false,skins:['classique','midas','samourai','ninja','sushi'],wear:['midas','samourai','ninja','sushi'],eq:['patate_6','jaderay_5','fusee_5','riz_5'],lv:{p:178,v:178,r:178},cx:4000,inv:{},open:NEWS.map(n=>n[0])});for(const k of S.eq)S.inv[k]=S.disc[k]=1;for(const x of STEPS)S.tu[x[0]]=1;S.opt.sansP=true;syncSquad();startStage();preload();hud(true)}}
   const r=saiRec();if(r&&saiTemps()<r.end&&(SAI.local||r.k!=='essai')){SAI.def=SAI.def||{k:r.k,name:r.name,at:r.at,end:r.end};
     if(box.get('saimode'))modal(`<h2>Reprendre ta saison ?</h2>${icon('coupe',110)}<p>${r.name}, étape ${stageName(r.d.max)}</p>`,[['Y retourner','g',saisonEntre],['Ma partie normale','',()=>box.set('saimode',null)]])}
   saisonBilan();if(SAI.local)saisonEtat();
-  if(S.cxg===0&&nivDe(S.cx)[0]>1){const g=nivPrend(),n=niveau()[0];save();modal(`<h2>Niveau de compte ${n} !</h2>${nivRond(n)}<p>Tout ce que tu as déjà fait compte. Ce niveau monte quand tu joues, et il ne repart jamais de zéro.</p>${nivGain(g)}`,[['Super !','g',()=>sfx('win')]])}
+  // Les niveaux déjà mérités donnent leurs cadeaux sans fenêtre : ils sont expliqués à l'ouverture de la première saison
+  if(S.cxg===0&&nivDe(S.cx)[0]>1){S.cxk=nivPrend().box;save()}
 }
 // Saison finie : le bilan, une seule fois. Les récompenses sont déjà dans la partie normale
 function saisonBilan(){
-  const r=saiRec();if(!r||SAI.on||saiTemps()<r.end)return;box.set('saison',null);box.set('saimode',null);const i=rangDe(r.d.max);
+  const r=saiRec();if(!r||SAI.on||saiTemps()<r.end)return;box.set('saison',SAI.mem=null);box.set('saimode',null);const i=rangDe(r.d.max);
   modal(`<h2>Saison terminée !</h2>${i<0?icon('coupe',110):rangRond(i,1)}<p>${r.name}${i<0?'':` · Rang ${RANGS[i][0]}`}<br>Étape ${stageName(r.d.max)}</p><p>Tes récompenses, ta chance et ton niveau restent à toi.</p>`,[['Merci !','g',()=>sfx('win')]]);
 }
 // Première fois que la saison est ouverte pour ce joueur
 function saisonNeuf(){
   if(SAI.on||!saiVue()||box.get('saivu')===SAI.def.k||G.mode!=='stage'||isBoss()||UI.sheet||R.banner||R.intro||G.steer||$('#modal').classList.contains('on')||$('#boot'))return;
   box.set('saivu',SAI.def.k);if(saiRec())return;sfx('win');
-  modal(`<h2>${SAI.def.name}</h2>${pandaPic('phenix',50)}<p>Une course où tout le monde repart de zéro. Des tenues à gagner, et un Panda Doré que presque personne n'aura.</p><p>Touche la coupe, en haut à gauche, pour y aller.</p>`,[['Voir','g',()=>openSheet('saison')],['Plus tard','']],800);
+  modal(`<h2>${SAI.def.name}</h2>${pandaPic('phenix',50)}<p>Une course où tout le monde repart de zéro. Des tenues à gagner, et un Panda Doré que presque personne n'aura.</p><p>Touche la coupe, en haut à gauche, pour y aller.</p>${S.cxk?`<div class="stat">Ton niveau de compte : ${niveau()[0]}<br>Pour tout ce que tu as déjà fait : ${icon('coffre',26)}+${S.cxk}</div>`:''}`,[['Voir','g',()=>openSheet('saison')],['Plus tard','']],800);
 }
 
 // ── Écran de jeu ──
@@ -125,7 +128,7 @@ function doreDraw(L,dt){
   if(d>1&&v){q.u+=du/d*Math.min(v,d);q.v+=dv/d*Math.min(v,d);if(Math.abs(du)>9)q.face=du<0?-1:1}
   q.w=(q.w||0)+((q.go?1:0)-(q.w||0))*Math.min(1,dt*8);const f=q.face||p.face||1;
   L.push([toY(q.u,q.v),()=>{const x=toX(q.u),y=toY(q.u,q.v),h=Math.abs(Math.sin(G.time*8))*8*q.w,e=Math.sin(G.time*2.3)*.014*(1-q.w);
-    const g=glow('ordore','#ffe27a');cx.globalAlpha=.42;draw(g,x,y-34,1.15,1);cx.globalAlpha=1;draw(s,x,y-h,.92*f*(1-e),.92*(1+e))}]);
+    const g=glow('ordore','#ffe27a');cx.globalAlpha=.42;draw(g,x,y-42,1.4,1.2);cx.globalAlpha=1;draw(s,x,y-h,1.15*f*(1-e),1.15*(1+e))}]);
 }
 
 // ── Nid du Phénix ──
@@ -166,10 +169,11 @@ const rangRond=(i,g)=>`<div class="rgr ${g?'g':''}" style="--c:${RANGS[i][2]}">$
 const nivRond=n=>`<div class="rgr g" style="--c:#7a5cc0">${n}</div>`;
 const gainRang=(i,w=30)=>{const g=RANGS[i][3];return [g.jade?cur('jade',g.jade):'',g.box?`<span class="price">${icon('coffre')}${g.box}</span>`:'',g.ten?`<span class="price">${pandaIcon(g.ten,w)}</span>`:'',g.deco?`<span class="price">${DEC[g.deco].k==='cadre'?'Cadre':'Titre'}</span>`:''].join('')};
 const nivGain=g=>`${g.box?`<div class="big">${icon('coffre')}+${g.box}</div>`:''}${g.deco.length?`<p>${g.deco.map(d=>`${DEC[d].k==='cadre'?'Cadre':'Titre'} : ${DEC[d].n}`).join('<br>')}</p>`:''}`;
-async function saiTop(){const t=UI.sait?1:0;SAI.topA=t;try{const l=await saiNet('season_top',{p_all:!!t});if(SAI.topA===t){SAI.top=l||[];SAI.topK=t}}catch(e){SAI.top=SAI.top||[]}if(UI.sheet==='saison'&&!$('#modal').classList.contains('on'))drawSheet()}
+async function saiTop(){saiTop.on=1;const t=UI.sait?1:0;SAI.topA=t;try{const l=await saiNet('season_top',{p_all:!!t});if(SAI.topA===t){SAI.top=l||[];SAI.topK=t}}catch(e){SAI.top=SAI.top||[]}if(UI.sheet==='saison'&&!$('#modal').classList.contains('on'))drawSheet()}
 const saiLigne=r=>`<div class="row cl ${r.me?'moi':''}"><em>${r.rk}</em>${SKIN[r.skin]?pandaIcon(r.skin,40):''}<div><b data-t="${encodeURIComponent(r.name)}"></b><small>Niveau ${r.lv||nivDe(+r.cx||0)[0]}</small></div><span>Étape ${stageName(+r.stage||0)}</span>${rangDe(+r.stage||0)<0?'<i class="rgx"></i>':`<i class="rgx" style="--c:${RANGS[rangDe(+r.stage||0)][2]}"></i>`}</div>`;
 Object.assign(SHEETS,{
  saison(){
+  if(!SAI.top&&!saiTop.on)setTimeout(saiTop);
   if(!SAI.def)return ['Saison','<div class="body"><p>La prochaine saison arrive bientôt.</p></div>'];
   const r=saiRec(),d=SAI.on?S:r&&r.k===SAI.def.k?r.d:null,m=d?d.max:SAI.run?SAI.run.stage:0,i=rangDe(m),nx=RANGS[i+1],pseudo=!SAI.local&&pseudoManque(),p=SAI.on?missSai():0,l=saiPretDe(d);
   const nid=dore()?`<div class="row lg">${orPic}<div><b>Ton Panda Doré</b><small>Trouvé à ton essai numéro ${dore().n}. ${SAI.on&&S.dx2?'Tes dégâts sont doublés cette saison':'Il te suit partout'}</small></div>${SAI.on?`<button class="btn ${l?'r':'no'}" data-a="nid">${l?'Combattre':'Nid'}</button>`:''}</div>`
@@ -209,14 +213,15 @@ Object.assign(ACT,{
  rangs(){sfx('ui');modal(`<h2>Les rangs</h2><div class="rgl">${RANGS.map((r,i)=>`<div>${rangRond(i)}<span><b>${r[0]}</b><small>Monde ${r[1]}</small></span><em>${gainRang(i,46)}</em></div>`).join('')}</div><p>Chaque récompense est à toi pour toujours, dans ta partie normale.</p>`,[['OK','g']])},
  nidinfo(){sfx('ui');modal(`<h2>Le Panda Doré</h2>${orPic.replace('orp','orp g')}<p>Chaque jour de saison, 3 petites missions ouvrent 3 essais au Nid du Phénix. Chaque essai a ${pctFin(chanceDe(SAI.luck.d))} de chance de le faire apparaître.</p><p>Une journée complète ajoute ${pctFin(SAIS.pas)} pour toujours, même d'une saison à l'autre. Il ne se vend pas et ne s'achète pas.</p>`,[['OK','g']])},
  tenue(id){const m=mainS();if(!m.ten.includes(id)){sfx('no');toast('Gagne-la en montant de rang dans une saison');return}m.tenue=S.tenue=m.tenue===id?'':id;pate('p_'+wearOf(chefI()));sfx('buy');save();drawSheet();hud(true)},
- essrang(){if(!SAI.on){toast('Commence d\'abord ta saison');return}const r=RANGS[rangDe(S.max)+1];if(!r)return;S.max=S.s=(r[1]-1)*5;S.farm=false;S.lv={p:S.max*3,v:S.max*3,r:S.max*3};closeSheet();etapeNeuve();startStage();save();hud(true)},
+ essrang(){if(!SAI.on){toast('Commence d\'abord ta saison');return}const r=RANGS[rangDe(S.max)+1];if(!r)return;S.max=S.s=(r[1]-1)*5;S.farm=false;{const n=Math.min(9,2+rangDe(S.max));S.eq=['patate_','jaderay_','fusee_','riz_'].map(w=>w+n);S.bag=[];S.inv={};for(const k of S.eq)S.inv[k]=S.disc[k]=1;S.lv={p:1,v:1,r:1};while(bandDps()*4<RULES.hp(S.max)*RULES.trees&&S.lv.p<9999)for(const k in S.lv)S.lv[k]++}closeSheet();etapeNeuve();startStage();save();hud(true)},
  essmiss(){if(!SAI.on){toast('Commence d\'abord ta saison');return}for(const [k,n] of SAIMISS)S.dn[k]=n;save();drawSheet();hud(true)},
  essdore(){SLOC.sur=true;const o=SLOC.lit();o.at=0;SLOC.garde(o);mainS().dore=null;SAI.luck.at=0;toast('C\'est noté : lance un essai');drawSheet()},
  essann(){ANN.push({n:'Exemple',e:38});closeSheet();annonceSuite()}
 });
 // Montées de niveau et de rang, annoncées par les règles
 function saisonEvent(e){
-  if(e.t==='niveau'){if(e.g.box||e.g.deco.length){sfx('win');modal(`<h2>Niveau de compte ${e.n} !</h2>${nivRond(e.n)}${nivGain(e.g)}`,[['Super !','g']])}else toast(`Niveau de compte ${e.n} !`)}
+  // Jamais de fenêtre pour un niveau : une étiquette suffit, et rien pendant les tout premiers mondes
+  if(e.t==='niveau'&&mainS().max>=SAIS.de)toast(`<b>Niveau de compte ${e.n} !</b>${e.g.deco.length?` <span>${DEC[e.g.deco[0]].k==='cadre'?'Nouveau cadre':'Nouveau titre'}</span>`:e.g.box?` ${icon('coffre',26)}+${e.g.box}`:''}`);
   if(e.t==='rang'){const r=RANGS[e.i],g=r[3];sfx('win');R.flash=.6;if(g.ten)pate('p_'+g.ten);autoPush();
     modal(`<h2>Rang ${r[0]} !</h2>${g.ten?pandaPic(g.ten,52):rangRond(e.i,1)}<p>${g.ten?`Nouvelle tenue : ${SKIN[g.ten].n}. Ton chef la porte déjà, ici et dans ta partie normale.`:g.deco?`${DEC[g.deco].k==='cadre'?'Nouveau cadre':'Nouveau titre'} : ${DEC[g.deco].n}.`:'C\'est déjà rangé dans ta partie normale.'}</p>${g.jade||g.box?`<div class="both huge">${gainRang(e.i)}</div>`:''}`,[['Super !','g']],600)}
 }
@@ -238,5 +243,5 @@ Object.assign(EN,{'Saison du Phénix':'Phoenix Season','Saison':'Season','Rang d
  'Le Nid du Phénix':'The Phoenix Nest','Essai # sur':'Try # of','Essai # sur #':'Try # of #','il est à toi':'it is yours','Le Phénix':'The Phoenix','Il garde le nid':'It guards the nest','Phénix vaincu':'Phoenix defeated','Le Phénix s\'envole':'The Phoenix flies away','Ton essai du nid':'Your nest try','Le nid est vide cette fois. Ta chance, elle, ne redescend jamais.':'The nest is empty this time. But your chance never goes down.','Ton Panda Doré te regarde avec fierté.':'Your Golden Panda looks at you proudly.','Encore un essai':'Another try',
  'LE PANDA DORÉ':'THE GOLDEN PANDA','Tu l\'as trouvé à ton essai numéro #. Il te suivra partout, pour toujours, et double tes dégâts jusqu\'à la fin de la saison.':'You found it on your try number #. It will follow you everywhere, forever, and doubles your damage until the season ends.','Tous les joueurs vont l\'apprendre.':'Every player will hear about it.','Incroyable':'Incredible',
  'a trouvé le Panda Doré':'found the Golden Panda','À son essai numéro #':'On their try number #','À son essai numéro':'On their try number','Finis une mission pour ouvrir un essai':'Finish a mission to unlock a try','Reviens demain pour # nouveaux essais':'Come back tomorrow for # new tries','Le nid est fermé pour le moment':'The nest is closed for now','Saison reprise de ton autre appareil':'Season resumed from your other device','Gagne-la en montant de rang dans une saison':'Earn it by ranking up in a season',
- 'Reprendre ta saison ?':'Resume your season?','Y retourner':'Go back','Saison terminée':'Season over','Tes récompenses, ta chance et ton niveau restent à toi.':'Your rewards, your chance and your level stay yours.','Tout ce que tu as déjà fait compte. Ce niveau monte quand tu joues, et il ne repart jamais de zéro.':'Everything you have already done counts. This level goes up as you play, and it never resets.','Une course où tout le monde repart de zéro. Des tenues à gagner, et un Panda Doré que presque personne n\'aura.':'A race where everyone starts from zero. Outfits to win, and a Golden Panda that almost nobody will have.','Touche la coupe, en haut à gauche, pour y aller.':'Tap the cup, top left, to go there.','Exemple #':'Example #'});
+ 'Reprendre ta saison ?':'Resume your season?','Y retourner':'Go back','Saison terminée':'Season over','Tes récompenses, ta chance et ton niveau restent à toi.':'Your rewards, your chance and your level stay yours.','Ton niveau de compte':'Your account level','Pour tout ce que tu as déjà fait':'For everything you have already done','Une course où tout le monde repart de zéro. Des tenues à gagner, et un Panda Doré que presque personne n\'aura.':'A race where everyone starts from zero. Outfits to win, and a Golden Panda that almost nobody will have.','Touche la coupe, en haut à gauche, pour y aller.':'Tap the cup, top left, to go there.','Exemple #':'Example #'});
 for(const [r] of RANGS){EN['Rang '+r]=EN[r]+' rank'}for(const [,n] of TENUES)EN[n+'. Ton chef la porte déjà, ici et dans ta partie normale.']=EN[n]+'. Your leader already wears it, here and in your normal game.';
