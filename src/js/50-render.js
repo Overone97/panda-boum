@@ -164,6 +164,7 @@ function onEvent(e){
     case 'hit':{if(e.tr)e.tr.vu=G.time;hurtText(e,x,y);if(Math.random()<.3)miettes(x,y-(e.boss?120:70),1,e.tr&&(e.tr.mob||e.tr.boss)?palette(e.tr.foe||e.tr.boss):LANDS[wi()].bam.slice(0,2),200,.8);break}
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<6;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-160,220),vy:rand(-420,-120),g:1150,vr:rand(-9,9),r:Math.random()*3,s:rand(14,24),fl:y+rand(-10,46),c:c[i%2?0:2],life:.85});miettes(x,y-60,4,[c[0],c[3],'#c98a52'],330,1.1);puff(x,y-14,17,0,.6);boumFx(x,y);sfx('cut');break}
+    case 'orfrappe':doreEclair(e.l);break;
     case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
     case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:'jaderay',x:X+70*f,y:Y+20,s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
     case 'duel':banner('À l\'attaque !','Touche l\'écran pour accélérer','#ff8f80');sfx('boss');break;
@@ -184,7 +185,7 @@ function onEvent(e){
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
-    case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.nid?entree('b_phenix','Le Phénix','Il garde le nid','#ffb04a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
+    case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.nid?entree('b_'+WORLDS[G.evb].boss,LeBoss(),'Il garde la Grande Roue','#ffb04a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
     case 'bossdead':startDance();if(e.foe)morceaux(e.foe,x,y-120,true);R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,26,CONF,760,{life:1.3,s:9});sfx('win');break;
     case 'clear':if(!e.boss){for(let i=0;i<26;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,120),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(8,14),life:1.3});sfx('clear')}break;
     case 'fail':banner('Trop costaud !',isOpen('boost')&&!Object.keys(BOOST).some(boostOn)?'Prends un Boost, puis retente le boss':'Renforce tes pandas, puis retente le boss','#ff8f80');sfx('fail');break;
@@ -242,7 +243,7 @@ function scene(dt){
   if(!G.ti)drawAttaque();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
   if(G.ally>0&&G.mode==='stage')drawAlly();
-  drawParts(dt);drawLoot(dt);
+  doreEclairDraw(dt);drawParts(dt);drawLoot(dt);
   const au=G.steer?G.cam+G.steer.u:G.aim&&G.aim.u,av=G.steer?G.steer.v:G.aim&&G.aim.v;
   if(G.steer||G.aimT>0&&G.aim){const x=toX(au),y=toY(au,av);cx.globalAlpha=G.steer?1:clamp(G.aimT,0,1);cx.strokeStyle=G.steer?'#ffe066':'#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,22,0,7);for(let a=0;a<4;a++){const c=Math.cos(a*1.571+G.time),s=Math.sin(a*1.571+G.time);cx.moveTo(x+c*15,y+s*15);cx.lineTo(x+c*31,y+s*31)}cx.stroke();cx.globalAlpha=1}
   cx.textAlign='center';cx.lineJoin='round';

@@ -17,17 +17,23 @@ await p.waitForTimeout(6500);await shot(p,'3-jeu');
 ok('boutons',await p.evaluate(()=>['#b-menu','#b-combats','#b-skins','#b-renfort','#b-boost','#suite'].every(s=>!document.querySelector(s).offsetWidth)&&!!document.querySelector('#b-nid').offsetWidth));
 ok('raidFerme',await p.evaluate(()=>{T.openSheet('raid');return T.UI.sheet===null}));
 await p.evaluate(()=>T.openSheet('armes'));await p.waitForTimeout(500);await shot(p,'4-armes');await p.evaluate(()=>T.closeSheet());
-// Nid sans mission, puis avec
-await p.evaluate(()=>{T.openSheet('saison')});await p.waitForTimeout(300);await p.evaluate(()=>T.ACT.nid());ok('nidFerme',await p.evaluate(()=>T.G.mode==='stage'));
+// Gardien sans tour, puis avec
+await p.evaluate(()=>{T.openSheet('saison')});await p.waitForTimeout(300);await p.evaluate(()=>T.ACT.nid());ok('gardienFerme',await p.evaluate(()=>T.G.mode==='stage'));
 await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(1000);await shot(p,'5-bronze');ok('bronze',await p.evaluate(()=>T.SAI.main.jade===240&&T.S.jade===0),await p.evaluate(()=>[T.SAI.main.jade,T.S.jade]));await ferme(p);
 await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(500);await ferme(p);await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(1200);await shot(p,'6-or');await ferme(p);
 ok('tenue',await p.evaluate(()=>T.SAI.main.ten.includes('phenix')&&T.S.tenue==='phenix'&&T.SAI.main.deco.includes('saison')));
 await p.evaluate(()=>{T.S.eq=['patate_4','jaderay_4','riz_4','fusee_4'];T.S.inv={};for(const k of T.S.eq)T.S.inv[k]=1;T.startStage();T.ACT.essmiss();T.openSheet('saison')});await p.waitForTimeout(700);await shot(p,'7-saison');
-await p.locator('[data-a=nid]').click();await p.waitForTimeout(4500);await shot(p,'8-nid');ok('nid',await p.evaluate(()=>T.G.nid&&T.S.nid.n===1&&!!T.S.nidR));
-const t0=Date.now();await p.waitForFunction(()=>document.querySelector('#modal').classList.contains('on'),null,{timeout:60000});R.dureeNid=Math.round((Date.now()-t0)/1000)+4;R.nidGagne=await p.locator('#modal h2').innerText();await shot(p,'9-resultat');
-ok('jadeNid',await p.evaluate(()=>T.S.jade===100));await ferme(p);await p.waitForTimeout(500);
-await p.evaluate(()=>{T.ACT.essdore();T.ACT.nid()});await p.waitForTimeout(3500);await p.evaluate(()=>{T.G.nid&&T.hitBoss()});await p.waitForTimeout(3000);await shot(p,'10-dore');
-ok('dore',await p.evaluate(()=>!!T.SAI.main.dore&&T.S.dx2===true));await p.waitForTimeout(700);await ferme(p);await p.waitForTimeout(3500);await shot(p,'11-suivi');
+ok('tours',await p.evaluate(()=>T.toursM().n===3&&T.toursM().l.length===3));await p.locator('[data-a=roueinfo]').first().click();await p.waitForTimeout(400);await shot(p,'7b-chances');await ferme(p);
+await p.locator('[data-a=nid]').click();await p.waitForTimeout(3500);await shot(p,'8-gardien');ok('gardien',await p.evaluate(()=>T.G.nid&&T.toursM().n===3));
+const vie=await p.evaluate(()=>T.nidVie());await p.evaluate(()=>document.querySelector('#exit').click());await p.waitForTimeout(700);await shot(p,'8b-defaite');ok('defaite',await p.evaluate(v=>T.toursM().n===3&&Math.abs(T.nidVie()/v-.7)<.01,vie));await ferme(p);await p.waitForTimeout(500);
+const t0=Date.now(),j0=await p.evaluate(()=>T.S.jade);await p.evaluate(()=>T.ACT.nid());await p.waitForFunction(()=>T.ROU.on,null,{timeout:60000});R.dureeGardien=Math.round((Date.now()-t0)/1000);await p.waitForTimeout(700);await shot(p,'9-roue');
+ok('tourDepense',await p.evaluate(j=>T.toursM().n===2&&!!T.toursM().sp&&T.S.jade===j+50,j0));
+await p.locator('#rtour').click();await p.waitForTimeout(2200);await shot(p,'9b-tourne');await p.waitForSelector('.rgain',{timeout:12000});await p.waitForTimeout(500);await shot(p,'9c-lot');
+ok('lot',await p.evaluate(()=>{const d=(((-T.ROU.a)%360)+360)%360,w=43,c=T.partA(T.ROU.i);return T.ROU.i>=0&&T.ROU.i<8&&Math.abs(d-c)<w/2&&T.toursM().sp===null}),await p.evaluate(()=>[T.ROU.a,T.ROU.i]));
+await p.locator('.rgain [data-r="0"]').click();ok('roueFermee',await p.locator('#roue').count()===0);
+await p.evaluate(()=>{T.ACT.essdore();T.ACT.nid()});await p.waitForTimeout(3500);await p.evaluate(()=>{T.G.nid&&T.hitBoss()});await p.waitForFunction(()=>T.ROU.on);await p.waitForTimeout(400);await p.locator('#rtour').click();await p.waitForSelector('#roue.lum',{timeout:15000});await p.waitForTimeout(3200);await shot(p,'10-dore');
+ok('dore',await p.evaluate(()=>!!T.SAI.main.dore&&T.S.orS===true));await p.locator('#roue button').click();await p.waitForTimeout(3500);await shot(p,'11-suivi');
+await p.waitForFunction(()=>{const R=T.R||0;return !R||R.orT>.1},null,{timeout:15000}).catch(()=>{});await shot(p,'11b-eclair');
 await p.evaluate(()=>T.ACT.essann());await p.waitForTimeout(900);await shot(p,'12-annonce');ok('annonce',await p.locator('#ann').count()===1);
 // Fermé en pleine saison : reprise proposée
 await p.evaluate(()=>T.save());const mx=await p.evaluate(()=>T.S.max);await p.reload();await ready(p);await p.waitForTimeout(800);ok('retourNormal',await p.evaluate(()=>!T.SAI.on&&T.S.max===62));await shot(p,'13-reprendre');
@@ -36,12 +42,12 @@ await p.evaluate(()=>T.openSheet('chef'));await p.waitForTimeout(600);await shot
 await p.evaluate(()=>T.openSheet('renaissance'));await p.waitForTimeout(500);await shot(p,'15-renaitre');await p.evaluate(()=>T.closeSheet());
 await p.evaluate(()=>T.saisonQuitte());await p.waitForTimeout(700);await ferme(p);ok('quitte',await p.evaluate(()=>!T.SAI.on&&T.S.max===62&&T.S.tenue==='phenix'&&!!document.querySelector('#b-menu').offsetWidth));await p.waitForTimeout(3000);await shot(p,'16-normal');
 // Fin de saison
-await p.evaluate(()=>{const r=T.box.get('saison');r.end=Date.now()/1000-5;r.k='vieille';T.box.set('saison',r)});await p.reload();await ready(p);await p.waitForTimeout(700);ok('bilan',(await p.locator('#modal').innerText()).includes('terminée'));await shot(p,'17-bilan');await ferme(p);ok('bilanUneFois',await p.evaluate(()=>T.box.get('saison')===null));
+await p.evaluate(()=>{const r=T.box.get('saison');r.end=Date.now()/1000-5;r.k='vieille';T.box.set('saison',r)});await p.reload();await ready(p);await p.waitForTimeout(700);ok('bilan',(await p.locator('#modal').innerText()).includes('terminée')&&await p.evaluate(()=>T.S.rel.vieille>=2&&T.relBonus()>.3),await p.evaluate(()=>T.S.rel));await shot(p,'17-bilan');await ferme(p);ok('bilanUneFois',await p.evaluate(()=>T.box.get('saison')===null));
 // Anglais
-await p.evaluate(()=>{T.setLang('en');T.MISS.clear();T.openSheet('saison');T.openSheet('chef');T.ACT.rangs()});await p.waitForTimeout(400);await ferme(p);await p.evaluate(()=>{T.ACT.nidinfo()});await ferme(p);
+await p.evaluate(()=>{T.setLang('en');T.MISS.clear();T.openSheet('saison');T.openSheet('chef');T.ACT.rangs()});await p.waitForTimeout(400);await ferme(p);await p.evaluate(()=>{T.ACT.roueinfo()});await ferme(p);
 await p.evaluate(async()=>{T.openSheet('saison');T.saisonEntre()});await p.waitForTimeout(800);await ferme(p);
 for(let i=0;i<7;i++){await p.evaluate(()=>T.ACT.essrang());await p.waitForTimeout(250);await ferme(p)}
 await p.evaluate(()=>{T.ACT.essmiss();T.openSheet('saison');T.openSheet('chef');T.openSheet('renaissance');T.openSheet('reglages');T.hud(true)});await p.waitForTimeout(400);
-await p.evaluate(()=>{T.closeSheet();T.SAI.main.dore=null;T.ACT.nid()});await p.waitForTimeout(3000);await p.evaluate(()=>{T.hud(true);T.hitBoss()});await p.waitForTimeout(2500);await ferme(p);
+await p.evaluate(()=>{T.closeSheet();T.SAI.main.dore=null;T.ACT.essdore();T.ACT.nid()});await p.waitForTimeout(3000);await p.evaluate(()=>{T.hud(true);T.hitBoss()});await p.waitForFunction(()=>T.ROU.on);await p.waitForTimeout(300);await shot(p,'18-anglais');await p.locator('#rtour').click();await p.waitForSelector('#roue.lum',{timeout:15000});await p.locator('#roue button').click();await p.waitForTimeout(400);await p.evaluate(()=>{T.ACT.essfin()});await p.waitForTimeout(500);await shot(p,'19-relique');await ferme(p);
 R.manquants=await p.evaluate(()=>[...T.MISS]);ok('anglais',!R.manquants.length);ok('erreurs',!errs.length,errs);
 console.log(JSON.stringify(R,null,1),errs);await b.close();process.exit(ko?1:0);

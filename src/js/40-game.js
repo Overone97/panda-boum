@@ -348,7 +348,7 @@ function step(dt){
     if(p.cd<=0){const r=Math.min(RULES.maxRate,weaponRate(eqOf(p.i),flatMode()))*fz;p.cd=fire(p)?1/r:.08}
   }
   tickAlly();if(S.allyOn&&!(G.ally>0)&&allyReady())callAlly();
-  if(G.ally>0&&G.mode==='stage')stepAlly(dt);
+  if(G.ally>0&&G.mode==='stage')stepAlly(dt);stepDore(dt);
   for(const s of G.shots){const dist=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*900/dist;if(s.q>=1){s.gone=true;if(s.t.hp>0)land(s);else{const n=alive().filter(inRange)[0];if(n&&Math.hypot(n.u-s.t.u,n.v-s.t.v)<170){s.t=n;land(s)}}}}
   G.shots=G.shots.filter(s=>!s.gone);
   for(const t of G.trees)t.shake=Math.max(0,t.shake-dt*6);

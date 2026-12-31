@@ -47,6 +47,9 @@ function sfx(k,o){
     case 'ui':hear('goutte',.24,r);break;
     case 'merge':hear('bois4',.35);hear('j_fusion',.42,1.12,.04);hear('magie',.22,1.1,.08);break;
     case 'clear':hear('j_pas',.34,1.12);break;
+    case 'roue':hear('bois5',.2,1.5*r);break;
+    case 'gong':hear('gong2',.5,.8);hear('magie',.4,.8,.2);break;
+    case 'orfrappe':hear('magie',.16,1.5*r);break;
     case 'win':hear('j_gagne',.5);hear('j_gagne2',.3);hear('gong2',.16);break;
     case 'fail':hear('j_perdu',.42,.92);break;
     case 'boss':hear('gong1',.5,.8);hear('rugit',.5,.9,.25);break;
