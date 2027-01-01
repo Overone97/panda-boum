@@ -653,6 +653,12 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 .cab.gr{position:relative;border:calc(6*var(--k)) solid;margin:calc(10*var(--k)) 0}.cab.gr canvas{height:calc(350*var(--k))}.cab.gr em{position:absolute;right:calc(12*var(--k));top:calc(12*var(--k));font-style:normal;color:#fff;border-radius:99px;padding:calc(3*var(--k)) calc(16*var(--k));font-size:calc(20*var(--k))}
 .cabm{display:flex;align-items:center;justify-content:center;gap:calc(30*var(--k));padding:calc(50*var(--k)) calc(20*var(--k)) calc(40*var(--k))}.cabn{display:grid;justify-items:start;gap:calc(6*var(--k));font-size:calc(24*var(--k))}.cabn svg{width:calc(66*var(--k));height:calc(66*var(--k))}.cabn i{color:#5a4030;font-style:normal;opacity:.75}.cabn .tit{font-size:calc(25*var(--k))!important}
 .cf canvas{position:absolute;left:-128px;top:-206px;width:270px;height:236px}
+
+/* Écrans épurés (0.76) */
+#hud:not(.sceaux) #ps{display:none!important}
+#g-combats .sq.dot::after{display:none!important}
+#hud .rst{position:absolute;right:calc(64*var(--k));top:50%;transform:translateY(-50%);padding:calc(5*var(--k)) calc(13*var(--k)) calc(6*var(--k));border-radius:calc(14*var(--k));background:#3f9b3a;color:#fff;font-style:normal;font-size:calc(21*var(--k));line-height:1.1}#hud .rst.fini{background:#a08a6c}
+.aide{text-align:center;margin:calc(16*var(--k)) 0 calc(6*var(--k))}.duob{display:flex;gap:calc(12*var(--k));margin-top:calc(14*var(--k))}.duob .btn{flex:1}.expl p{text-align:left}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="pousse"></div><div id="fleche" aria-hidden="true"></div><div id="modal"></div><div id="toast"></div><div id="mesure"></div>
@@ -688,7 +694,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.75';                                 // affichée en bas des réglages
+const VERSION='0.76';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -5095,13 +5101,13 @@ function music(){
 // [nom, étape, étape avant la v0.18, bouton, titre, image, à quoi ça sert]
 const NEWS=[
  ['armes',1,0,'#b-armes'],
- ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
+ ['arene',2,2,'#b-arene','La clairière','arene','Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
  ['missions',4,0,'#b-missions','Les missions','missions','Un cadeau chaque jour, et du jade pour chaque mission réussie.'],
  ['renfort',4,4,'#b-renfort'],
  ['skins',6,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
- ['cuisine',8,4,'#b-cuisine','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
+ ['cuisine',8,4,'#b-skins','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
  ['chasse',9,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
- ['mine',10,4,'#b-arene','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
+ ['mine',10,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
  ['raid',12,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
  ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['boost',18,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
@@ -5109,7 +5115,7 @@ const NEWS=[
  ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
  ['duel',27,99,'#b-duel','Duel de châteaux','duel','Défends ton château contre un autre joueur, en 90 secondes. Chaque ennemi que tu bats part attaquer le sien. Monte de Bambou à Dragon !'],
- ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
+ ['amis',30,7,'#b-skins','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const NEWSGAP=180;
@@ -5158,15 +5164,15 @@ const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 // (demande des premiers testeurs, 30 décembre 2026). [dans la liste, dans l'écran, gains]
 const QUOI={
  arene:['Des défis d\'une minute','Coupe tous les bambous en 60 secondes. Le jade sert à acheter des armes.',['jade']],
- mine:['Casse des cristaux, 2 fois par jour','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.',['jade']],
+ mine:['Ta plus grosse source de jade','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.',['jade']],
  duel:['Affronte les autres joueurs'],
  raid:['Bats le dragon chaque jour','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.',['sceau']],
  pagode:['Grimpe le plus haut possible','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.',['jade','perle']],
  chasse:['Défends ton château','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.',['ambre']],
  missions:['Missions, passe et fêtes'],passe:['Des récompenses rien qu\'en jouant'],boutique:['Skins et bonus'],fete:['Des cadeaux, pour quelques jours'],
- cuisine:['Tes plats et tes copains','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.'],
+ cuisine:['','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.'],
  amis:['De petits animaux qui t\'aident','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.'],
- rang:['Tes amis, ta guilde et le Titan'],
+ rang:['Classement, guilde et Titan'],boost:['Quelques minutes de bonus'],
  renaissance:['Repartir du début, mais plus fort','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.'],
  deco:['','Des effets pour le style : ils changent l\'apparence de ta bande, jamais sa force.']};
 const gains=l=>l?`<span class="gains">${l.map(k=>icon(k)).join('')}</span>`:'';
@@ -5175,15 +5181,22 @@ let VU=null;const PV={},vus=()=>VU||(VU=box.get('vu')||{});
 const frais=(k,v)=>{if(SAI.on)return false;PV[k]=v=+v||0;if(v<(vus()[k]||0)){VU[k]=v;box.set('vu',VU)}return v>(VU[k]||0)};
 const vuDe=k=>{if(PV[k]&&PV[k]!==vus()[k]){VU[k]=PV[k];box.set('vu',VU)}};
 // L'étiquette « Gratuit » : quelque chose attend d'être pris, elle reste jusqu'à ce que ce soit fait
+// Les explications longues attendent derrière ce bouton : l'écran d'un mode montre une image, un gain et un gros bouton (accord d'Alan, 1er janvier 2027)
+const AIDE={
+ raid:()=>`<p>Tu as une minute pour chaque dragon. Vaincu, il revient plus fort, sans relancer le raid. Tu repars du niveau ${raidStart()}.</p><p>Tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p><p>Les sceaux paient les étoiles d'armes et, avec du jade, les skins Guerriers et Légendes. Les missions de la semaine sont dans Menu, puis Cadeaux.</p>`,
+ chasse:()=>'<p>Les ennemis arrivent de partout. Si un seul touche le château, c\'est fini, et tu reprendras à la même vague.</p><p>Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.</p>',
+ pagode:()=>`<p>Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.</p><p>Dans ${seasonLeft()} j, tout le monde repart de l'étage 1 et les gains reviennent.</p><p>Le palier des armes Yin et Yang suit toujours ta meilleure arme. Chaque niveau : dégâts +10\u00a0%. Les deux ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</p>`,
+ renaissance:()=>`<p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et tes bonus permanents.</p>${SAI.on?'':`<p>Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.</p>${SORTIE||BOU.on?'':'<p>À l\'unité : 0,99 €, bientôt.</p>'}`}`};
+const aideBtn=k=>`<div class="aide"><button class="btn" data-a="aide" data-v="${k}">Comment ça marche</button></div>`;
 // Un bouton peut réunir plusieurs écrans, affichés en onglets (accord d'Alan, 31 décembre 2026) : [nom du bouton, ses onglets]. Le premier donne son nom au bouton
-const FOYER={missions:['Cadeaux',[['missions','Missions'],['passe','Passe'],['fete','Fête']]],cuisine:['Équipe',[['cuisine','Cuisine'],['amis','Copains']]],arene:['Jade',[['arene','Jouer'],['mine','Mine']]]};
+const FOYER={missions:['Cadeaux',[['missions','Missions'],['passe','Passe'],['fete','Fête']]],skins:['Équipe',[['skins','Skins'],['cuisine','Cuisine'],['amis','Copains']]]};
 const foyer=k=>Object.keys(FOYER).find(f=>FOYER[f][1].some(o=>o[0]===k)),MQ={};
 const onglets=k=>foyer(k)?FOYER[foyer(k)][1].filter(o=>isOpen(o[0])&&(o[0]!=='fete'||feteNow())):[];
 const marque=(k,gratuit,v)=>{const n=frais(k,v),h=foyer(k);MQ[k]=[!!gratuit,n&&!gratuit];const l=h?onglets(k).map(o=>MQ[o[0]]||[]):[MQ[k]],b=$('#b-'+(h||k)),g=l.some(x=>x[0]);cls(b,'offert',g);cls(b,'dot',!g&&l.some(x=>x[1]))};
 Object.assign(EN,{'Coupe tout en # secondes':'Cut everything in # seconds','Coupe tous les bambous en # secondes. Le jade sert à acheter des armes.':'Cut every bamboo in # seconds. Jade buys weapons.','Casse des cristaux, # fois par jour':'Break crystals, # times a day','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.':'Break as many crystals as you can in a minute. It\'s your biggest source of jade.','Bats le dragon chaque jour':'Beat the dragon every day','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.':'Beat the dragon. Seals strengthen your weapons and unlock the finest skins.','Grimpe le plus haut possible':'Climb as high as you can','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.':'Beat the guardians, floor after floor. Unique weapons await on the way.','Défends ton château':'Defend your castle','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.':'Keep enemies away from your castle. Amber lets you adopt buddies.','Un cadeau par jour et du jade':'A daily gift and some jade','Des récompenses rien qu\'en jouant':'Rewards just for playing','Skins et bonus':'Skins and bonuses','Des cadeaux, pour quelques jours':'Gifts, for a few days only','Des plats qui augmentent tes dégâts':'Dishes that boost your damage','Chaque plat rend toute ta bande plus forte. Deux plats identiques en font un meilleur.':'Every dish makes your whole squad stronger. Two identical dishes make a better one.','De petits animaux qui t\'aident':'Little animals that help you','Trois animaux te suivent : ils te font récolter plus et marcher plus vite.':'Three animals follow you: you harvest more and walk faster.','Tes amis, ta guilde et le Titan':'Your friends, your guild and the Titan','Repartir du début, mais plus fort':'Start over, but stronger','Tu repars de la première étape avec des bonus pour toujours. À faire quand un boss te bloque.':'You start again from the first stage with permanent bonuses. Do it when a boss blocks you.','Des effets pour le style : ils changent l\'apparence de ta bande, jamais sa force.':'Style effects: they change how your squad looks, never its strength.','Tu gagnes':'You earn','Tout lancer':'Start all'});
 function buildHud(){SUI.k=SUI.l="";
   document.documentElement.lang=LANG;
-  const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon({arene:"jade",missions:"coffre"}[k]||k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
+  const sq=(k,n)=>`<button class="sq" id="b-${k}" data-p="${k}">${icon({missions:"coffre"}[k]||k)}<span class="o">${n}</span>${QUOI[k]?`<small>${QUOI[k][0]}</small>`+gains(QUOI[k][2]):''}</button>`;
   // En permanence : ce qui sert tout le temps. Le reste est rangé dans deux groupes, Combats et Menu
   const grp=(k,h)=>`<div class="grp" id="g-${k}">${h}</div>`;
   $('#hud').innerHTML=trHTML(`<div id="top"><button id="gear" aria-label="Réglages">${icon('reglages')}</button>
@@ -5195,8 +5208,8 @@ function buildHud(){SUI.k=SUI.l="";
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}<button class="sq" id="b-pousse" data-g="pousse"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Pousse</span></button></div><button id="suite"></button>
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
-  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('duel','Duel')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('combats','<p class="jou">Aujourd\'hui</p>'+sq('mine','Mine')+sq('raid','Raid')+'<p class="jou">Quand tu veux</p>'+sq('arene','Clairière')+sq('duel','Duel')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq" id="b-boostm" data-p="boost">${icon('boost')}<span class="o">Boost</span><small>${QUOI.boost[0]}</small></button>`+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="pvp"></div><div id="pvpb"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -5240,7 +5253,7 @@ function hud(force){
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
   set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.nid?'Le gardien de la saison':G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Clairière ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:(SAI.on?'Saison · ':'Étape ')+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
-  {const o=objectif();set($('#but'),o);$('#but').style.display=o?'':'none'}cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
+  {const o=objectif();set($('#but'),o);$('#but').style.display=o&&(S.max<10||isBoss()||S.farm)?'':'none'}cls($('#hud'),'sceaux',['armes','skins','raid','eveil','pagode'].includes(UI.sheet)||G.mode==='raid'||G.mode==='eveil'||G.mode==='pagode');reste();cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
   const vals={p:fmt(hitDamage()),v:speedMult()<100?'×'+vir(speedMult().toFixed(2)):'×'+fmt(speedMult()),r:'×'+(goldMult()<100?vir(goldMult().toFixed(2)):fmt(goldMult()))};
   document.querySelectorAll('.up').forEach(b=>{const k=b.dataset.k,n=upCount(k,UI.mode),c=upCost(k,n);set(b.querySelector('small'),UPN[k][0]+' '+S.lv[k]);set(b.querySelector('b'),vals[k]);set(b.querySelector('u span'),fmt(c));cls(b,'ok',S.gold>=c)});
@@ -5250,15 +5263,15 @@ function hud(force){
   marque('armes',crateReady()&&!bagFull(),S.jade>=RULES.cratePrice&&!bagFull());
   marque('skins',false,(S.max>=2?S.box:0)+SKINS.filter(canBuy).length);
   marque('passe',passReady());
-  marque('fete',isOpen('fete')&&!!feteNow()&&FPRIZE.some((_,i)=>feteCan(i)));
+  set($('#b-skins .o'),!SAI.on&&onglets('skins').length>1?'Équipe':'Skins');marque('fete',isOpen('fete')&&!!feteNow()&&FPRIZE.some((_,i)=>feteCan(i)));
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',frais('renfort',!S.allyOn&&n>0&&!shut&&!flat));set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
-  marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i)));
+  marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i))||semPret());
   marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',!SAI.on&&S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',mainS().max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',mainS().max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
-  marque('cuisine',S.max>=4&&freeDish()>0&&S.fish.length<PANS);marque('amis',false,isOpen('amis')&&S.amber>=RULES.petAmber);marque('chasse',false,S.max>=7&&!S.huntN?jour:0);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',frais('boost',!l.length?jour:0));cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length&&S.farm);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
+  marque('cuisine',S.max>=4&&freeDish()>0&&S.fish.length<PANS);marque('amis',false,isOpen('amis')&&S.amber>=RULES.petAmber);marque('chasse',false,S.max>=7&&!S.huntN?jour:0);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',frais('boost',!l.length?jour:0));cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length&&S.farm);cls(b,'fort',!l.length&&S.farm);const la=isOpen('boost'),vu=l.length>0||S.farm;b.style.display=G.mode==='stage'&&la&&vu?'':'none';$('#b-boostm').style.display=la&&!vu?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='auto'&&$('#bta'))set($('#bta'),S.bou.autop?'Pour toujours':autoUpOpen()?clock((S.bou.autoT-Date.now())/1000):'Inactif');if(UI.sheet==='boost'&&BOU.on&&$('#btx'))set($('#btx'),S.bou.x4p?'Pour toujours':x4On()?clock((S.bou.x4-Date.now())/1000):'Inactif');if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
-  marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
+  marque('raid',false,S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
   avecMain(()=>marque('infos',false,S.max>=3?NOUV.length:0));
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
   arVeille();news();groups();tuto();suiteHud();saisonHud();bulleHud();
@@ -5309,14 +5322,19 @@ function toast(html){
   const d=document.createElement('div');d.innerHTML=trHTML(html);d.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});d._h=html;$('#toast').append(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),2400)}
 // Le bouton réuni ouvre l'onglet qui a quelque chose à prendre, sinon le premier
 const ongletDe=k=>FOYER[k]?(onglets(k).find(o=>(MQ[o[0]]||[])[0])||onglets(k).find(o=>(MQ[o[0]]||[])[1])||[k])[0]:k;
-const cadeaux=()=>(giftReady()?1:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isOpen('passe')?PASSF.reduce((n,_,i)=>n+passCan(i,0)+passCan(i,1),0):0)+(isOpen('fete')&&feteNow()?FPRIZE.filter((_,i)=>feteCan(i)).length:0);
-const ongletsHtml=k=>{const l=onglets(k);if(l.length<2||UI.view==='col')return '';const n=foyer(k)==='missions'?cadeaux():0;
+const semPret=()=>isOpen('raid')&&WEEKLY.some((_,i)=>weekReady(i));
+const cadeaux=()=>(giftReady()?1:0)+(isOpen('raid')?WEEKLY.filter((_,i)=>weekReady(i)).length:0)+DAILY.filter((_,i)=>dayReady(i)).length+(isOpen('passe')?PASSF.reduce((n,_,i)=>n+passCan(i,0)+passCan(i,1),0):0)+(isOpen('fete')&&feteNow()?FPRIZE.filter((_,i)=>feteCan(i)).length:0);
+const ongletsHtml=k=>{const l=onglets(k);if(l.length<2||UI.view!=='inv')return '';const n=foyer(k)==='missions'?cadeaux():0;
   return `<div class="tabs foy">${l.map(([o,t])=>`<button data-a="onglet" data-v="${o}" class="${o===k?'on':''} ${(MQ[o]||[])[0]&&o!==k?'dot':''}">${t}</button>`).join('')}</div>${n>1?`<div class="tout"><button class="btn g" data-a="toutprendre">Tout prendre (${n})</button></div>`:''}`};
 const openPanel=k=>k!=='veille'?openSheet(k):G.mode==='stage'?startVeille():(sfx('no'),toast('Termine d\'abord ton défi'));
 const inGroup=k=>[...$('#g-'+k).children].filter(e=>e.style.display!=='none'&&e.dataset.p&&(!SAI.on||SAIMENU.includes(e.id)));
 function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.grp))for(const o of foyer(e.id.slice(2))?FOYER[e.id.slice(2)][1]:[[e.id.slice(2)]])vuDe(o[0]);UI.grp=k;if(k)cls($('#pousse'),'cache',true);UI.grpM=G.mode;for(const g of ['combats','menu','pousse']){cls($('#g-'+g),'on',g===k);cls($('#b-'+g),'open',g===k)}}
+// Combats : ce qui est limité dans la journée en haut, avec les essais restants ; le reste quand on veut (accord d'Alan, 1er janvier 2027)
+function reste(){
+  for(const [k,n] of [['mine',RULES.mineDay-S.mineN],['raid',RULES.raidDay-S.raidN]]){const b=$('#b-'+k);let e=b.querySelector('.rst');if(!e){e=document.createElement('em');e.className='rst';b.append(e)}set(e,n>0?`Reste ${n}`:'Demain');cls(e,'fini',n<=0)}
+  const j=isOpen('mine')||isOpen('raid');document.querySelectorAll('#g-combats .jou').forEach(e=>{e.style.display=j?'':'none'})}
 // Le bouton d'un groupe apparaît avec sa première nouveauté et porte la pastille de ce qu'il contient
-function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
+function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')&&(g==='menu'||e.id==='b-mine'||e.id==='b-raid')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
   if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else if(k==='skins')k='boutsai';else return}
@@ -5332,7 +5350,7 @@ function drawSheet(){
   if(UI.drag){UI.redraw=true;return}UI.redraw=false;if(!UI.sheet)return;
   const b=$('#sheet .body'),y=b?b.scrollTop:0,el=$('#sheet'),same=el._k===UI.sheet+UI.tier+UI.view;el._k=UI.sheet+UI.tier+UI.view;
   const was={};if(same)for(const e of el.querySelectorAll('[data-m]'))was[e.dataset.m]=e.offsetTop;
-  const [t,h]=SHEETS[UI.sheet](),Q=UI.view!=='col'&&QUOI[UI.sheet],q=Q&&Q[1]?`<div class="sert"><span>${Q[1]}</span>${Q[2]?`<em>Tu gagnes</em>${gains(Q[2])}`:''}</div>`:'';
+  const [t,h]=SHEETS[UI.sheet](),Q=UI.view==='inv'&&QUOI[UI.sheet],q=Q&&Q[1]?`<div class="sert"><span>${Q[1]}</span>${Q[2]?`<em>Tu gagnes</em>${gains(Q[2])}`:''}</div>`:'';
   el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${ongletsHtml(UI.sheet)}${q}${h}`);
   if(UI.sheet==='deco')essVit();el.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
@@ -5379,35 +5397,32 @@ const SHEETS={
   <div class="body bag fix">${bagGrid(l,x=>{const r=+x.slice(1);return `<div class="tile" data-k="${x}" style="background:${T(r)};${rc(r)}"><i class="tier">${r+1}</i>${petPic(r,72)}<span>${PETS[r]}</span></div>`})}</div>
   <div class="hint">${sansHasard()?'Avec l\'ambre : ':''}${PODDS.map((o,i)=>`${PETS[i]} ${o*100}\u00a0%`).join(' · ')}</div>
   <div class="foot"><button class="btn ${S.amber<RULES.petAmber?'no':'r'}" data-a="pet" data-v="amber">Invoquer ${cur('amber',RULES.petAmber)}</button><button class="btn ${S.jade<prixPet()?'no':'g'}" data-a="pet" data-v="jade">${sansHasard()?PETS[0]:'Invoquer'} ${cur('jade',prixPet())}</button><span class="price">${icon('ambre')}${fmt(S.amber)}</span></div>`]},
- chasse(){const w=S.hunt,nx=Math.ceil(w/10)*10;return ['Défendre le château',`<div class="body"><div class="hero keep"><svg viewBox="-150 -295 300 340">${pateImg('castle')}</svg><b class="o">Vague ${w}</b><span class="o">Meilleure vague de la semaine : ${S.huntW}</span></div>
+ chasse(){const w=S.hunt,nx=Math.ceil(w/10)*10;
+  if(UI.view==='foe')return ['Tes ennemis',`<div class="body"><div class="foes">${FOES.map(f=>{const k=S.hunt>=f[3]||S.huntW>=f[3],b=PATE['m_'+f[0]],n=FOEN[f[0]];return `<div class="row ${k?'':'off'}"><svg viewBox="${b.slice(0,4).join(' ')}">${pateImg('m_'+f[0])}</svg><div><b>${k?n[0]:'Vague '+f[3]}</b>${k?n[1]:'Pas encore rencontré'}</div></div>`}).join('')}</div></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la chasse</button></div>`];
+  if(UI.view==='cha')return ['Améliorer le château',`<div class="body">${Object.keys(CASTLE).map(k=>{const c=CASTLE[k],n=S.castle[k],m=n>=c[2];return `<div class="row"><div><b>${c[0]} · ${n}/${c[2]}</b>${c[1]}</div>${m?'<span>Au maximum</span>':`<button class="btn ${S.amber>=castleCost(k)?'g':'no'}" data-a="castle" data-v="${k}">${cur('amber',castleCost(k))}</button>`}</div>`}).join('')}<div class="stat">Ton ambre : ${fmt(S.amber)}</div></div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la chasse</button></div>`];
+  return ['Défendre le château',`<div class="body"><div class="hero keep"><svg viewBox="-150 -295 300 340">${pateImg('castle')}</svg><b class="o">Vague ${w}</b><span class="o">Meilleure vague de la semaine : ${S.huntW}</span></div>
   <div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn r play" data-a="hunt">Défendre</button></div>
-  <p>Les ennemis arrivent de partout. Si un seul touche le château, c'est fini, et tu reprendras à la même vague. Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.</p>
   <div class="row">${icon('ambre')}<div><b>Vague ${w} : ${RULES.huntAmber(w)} ambres</b>une seule fois par vague${S.huntN?'':`<br>Première vague du jour : ${RULES.huntBonus} de plus`}</div></div>
   <div class="row">${icon('boss')}<div><b>Chef à la vague ${nx}</b><div class="prices">${cur('amber',RULES.huntAmber(nx))}${cur('jade',RULES.huntJade(nx))}</div></div></div>
-  <h3>Tes ennemis</h3><div class="foes">${FOES.map(f=>{const k=S.hunt>=f[3]||S.huntW>=f[3],b=PATE['m_'+f[0]],n=FOEN[f[0]];return `<div class="row ${k?'':'off'}"><svg viewBox="${b.slice(0,4).join(' ')}">${pateImg('m_'+f[0])}</svg><div><b>${k?n[0]:'Vague '+f[3]}</b>${k?n[1]:'Pas encore rencontré'}</div></div>`}).join('')}</div>
-  ${RULES.castleUp?`<h3>Améliorer le château</h3>${Object.keys(CASTLE).map(k=>{const c=CASTLE[k],n=S.castle[k],m=n>=c[2];return `<div class="row"><div><b>${c[0]} · ${n}/${c[2]}</b>${c[1]}</div>${m?'<span>Au maximum</span>':`<button class="btn ${S.amber>=castleCost(k)?'g':'no'}" data-a="castle" data-v="${k}">${cur('amber',castleCost(k))}</button>`}</div>`}).join('')}<div class="stat">Ton ambre : ${fmt(S.amber)}</div>`:''}</div>`]},
+  <div class="duob"><button class="btn" data-a="view" data-v="foe">Tes ennemis</button>${RULES.castleUp?`<button class="btn ${Object.keys(CASTLE).some(k=>S.castle[k]<CASTLE[k][2]&&S.amber>=castleCost(k))?'g':''}" data-a="view" data-v="cha">Améliorer le château</button>`:''}</div>${aideBtn('chasse')}</div>`]},
  boost(){if(BOU.on)return boostEssai();return ['Boosts',`<div class="body"><div class="hero" style="background:#3f8f5a"><b class="o">${boostAll()?'Les 3 sont actifs : ×4 !':'Un boost : ×2. Les trois ensemble : ×4 !'}</b></div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn g play" data-a="boosts">Tout lancer · +5 min</button></div>
   ${Object.keys(BOOST).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${BOOST[k]} ×${boostAll()?4:2}</b><span id="bt-${k}"></span></div><button class="btn" data-a="boost" data-v="${k}">+5 min</button></div>`).join('')}<p>Gratuits, jusqu'à 30 minutes d'avance. Ils ne comptent pas dans les raids et la chasse.</p></div>`]},
  synergie(){return ['Synergies',`<div class="body"><div class="stat">Réunis une série complète : tous tes dégâts sont multipliés.<br>Total actuel : ${pct(synBonus())}</div>${SYN.map(y=>`<div class="row ${synDone(y)?'done':''}"><div><b>${y.n} ${synDone(y)?'✓':''}</b>Dégâts ${pct(y.b)}</div><div class="mini" style="flex:none">${y.l.map(k=>`<span class="${S.skins.includes(k)?'':'off'}" style="background:${TIERBG[SKIN[k].t-1]};width:calc(92*var(--k));height:calc(98*var(--k));display:grid;place-items:center">${pandaPic(k,88)}</span>`).join('')}</div></div>`).join('')}<button class="btn" data-a="tocol">Collection d'armes</button></div>`]},
  raid(){const left=RULES.raidDay-S.raidN;return ['Raid du dragon',`${raidTabs(0)}<div class="body"><div class="hero" style="background:#3d3168"><svg viewBox="${PATE[cousin('dg_'+dragonForm(S.raid))].slice(0,4).join(' ')}" style="width:62%">${pateImg(cousin('dg_'+dragonForm(S.raid)))}</svg><b class="o">${DRAGONS[dragonForm(S.raid)][0]}</b><span class="o">À battre : niveau ${S.raid}</span><br>Points de vie : ${fmt(RULES.raidHp(S.raid))}</div>
   <div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn ${left>0?'r':'no'}" data-a="raid">Défier · ${left}/${RULES.raidDay} aujourd'hui</button>${left>0?'':pubBtn('raid')}</div>
-  <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux par nouveau dragon</b>pour les étoiles d'armes, et avec du jade pour les skins Guerriers et Légendes</div></div>
-  <p>Chaque dragon vaincu revient plus fort, sans relancer le raid. Tu as une minute pour chacun, et tu repars du niveau ${raidStart()}. Ici, tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.</p>
-  <h3>Missions de la semaine</h3>${byTurn(WEEKLY,weekReady,S.weekC).map(i=>{const m=WEEKLY[i];return mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)}).join('')}</div>`]},
+  <div class="row">${icon('sceau')}<div><b>${RULES.raidSeal(S.raid)} sceaux par nouveau dragon</b>pour tes armes et tes skins</div></div>${aideBtn('raid')}</div>`]},
  eveil(){
   const n=evSum();return ['Boss éveillés',`${raidTabs(1)}<div class="body"><div class="stat">Éveils vaincus : ${n}/${WORLDS.length*EV.top}<br>Dégâts de toute la bande : ${pct(evBonus())}</div>
   <div class="eveils">${WORLDS.map((w,i)=>{const o=evOpen(i),l=evLv(i),f=l>=EV.top,k=cousin('b_'+w.boss+'_n');return `<div class="card ${o?'':'off'}"><b>${BOSS[w.boss][0]}</b><svg viewBox="${PATE[k].slice(0,4).join(' ')}">${pateImg(k)}</svg><span class="pb"><i style="width:${l*100/EV.top}%"></i><em>${l}/${EV.top}</em></span>${!o?`<em>Bats-le à l'étape ${i+1}-5</em>`:f?'<em>Vaincu pour de bon !</em>':`<span class="both">${cur('jade',EV.jade(i,l+1))}${EV.seal(i,l+1)?cur('seal',EV.seal(i,l+1)):''}</span><button class="btn r" data-a="eveil" data-v="${i}">Défier</button>`}</div>`}).join('')}</div>
   <p>Autant d'essais que tu veux, ${EV.time} secondes par niveau. Chaque niveau gagné paie une seule fois et ajoute ${pct(EV.bonus)} de dégâts pour toujours. Comme en raid, les améliorations en bambou ne comptent pas.</p></div>`]},
  pagode(){
-  const h=UI.hard&&pagHardOpen()?1:0,n=pagDone(h)+1,end=n>PAG.top,next=[];for(let i=n;i<=PAG.top&&next.length<4;i++)if(i%5===0||!h&&(i===PAG.yin||i===PAG.yang))next.push(i);
+  const h=UI.hard&&pagHardOpen()?1:0,n=pagDone(h)+1,end=n>PAG.top,next=[];for(let i=n;i<=PAG.top&&next.length<2;i++)if(i%5===0||!h&&(i===PAG.yin||i===PAG.yang))next.push(i);
   return ['Pagode des 100 étages',`<div class="tabs"><button data-a="pmode" data-v="0" class="${h?'':'on'}">Normal</button><button data-a="pmode" data-v="1" class="${h?'on':''}">Difficile</button></div>
   <div class="body"><div class="hero tower ${h?'hard':''}">${icon('pagode',150)}<div><b class="o">${end?'Sommet atteint !':`Étage ${n}`}</b>${end?'':`<span class="o">Faiblesse : ${WTYPES[pagWeak(n)].f} ×2</span>${h?`<span class="o">Résiste : ${WTYPES[pagTough(n)].f}</span>`:''}`}<span class="o">Record : ${S.pagMax[h]}</span></div></div>
   <div style="text-align:center;margin-bottom:calc(12*var(--k))"><button class="btn ${end?'no':'r'} play" data-a="climb" data-v="${h}">Grimper</button></div>
-  <p>Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas. Dans ${seasonLeft()} j, tout le monde repart de l'étage 1 et les gains reviennent.</p>
   ${next.map(i=>{const g=pagGift(i,h);return `<div class="row"><div><b>Étage ${i}</b></div><span class="both">${g.arme?`<span>${WTYPES[g.arme].n}</span>`:''}${['jade','seal','amber','perle'].filter(k=>g[k]).map(k=>cur(k,g[k])).join('')}</span></div>`}).join('')}
-  <h3>Armes Yin et Yang</h3><div class="stat">Leur palier suit toujours ta meilleure arme.<br>Les deux ensemble : dégâts ${pct(PAG.harmony-1)} pour toute la bande.</div>
-  <div class="duo">${YYS.map(t=>{const l=S.yy[t],c=PAG.cost(l);return `<div class="card arm ${l?'':'off'}" style="${rc(bestTier())}">${weaponPic(t+'_'+bestTier(),92)}<span>${WTYPES[t].n}</span>${!l?`<em>Étage ${PAG[t]}</em>`:l>=PAG.max?'<em>Au maximum</em>':`<em>Niveau ${l}</em><button class="btn ${S.perle>=c?'g':'no'}" data-a="yy" data-v="${t}">${cur('perle',c)}</button>`}</div>`}).join('')}</div>
-  <div class="stat">Tes perles : ${S.perle}<br>Chaque niveau : dégâts +10\u00a0%</div></div>`]},
+  <h3>Armes Yin et Yang</h3>  <div class="duo">${YYS.map(t=>{const l=S.yy[t],c=PAG.cost(l);return `<div class="card arm ${l?'':'off'}" style="${rc(bestTier())}">${weaponPic(t+'_'+bestTier(),92)}<span>${WTYPES[t].n}</span>${!l?`<em>Étage ${PAG[t]}</em>`:l>=PAG.max?'<em>Au maximum</em>':`<em>Niveau ${l}</em><button class="btn ${S.perle>=c?'g':'no'}" data-a="yy" data-v="${t}">${cur('perle',c)}</button>`}</div>`}).join('')}</div>
+  <div class="stat">Tes perles : ${S.perle}</div>${aideBtn('pagode')}</div>`]},
  passe(){
   const prem=!SORTIE||S.pass.pay,lv=passLv(),n=PASSF.length,x=S.pass.xp-lv*PASS.xp,
    art=([t,v])=>t==='arme'?`<i class="tier" style="${rc(wpn(v).r)}">${wpn(v).r+1}</i>${weaponPic(v,96)}<span>${WTYPES[wpn(v).t].f}</span>`:t==='pet'?`<i class="tier" style="${rc(v)}">${v+1}</i>${petPic(v,62)}<span>${PETS[v]}</span>`:t==='plat'?`${dishPic(v,72)}<span>${DISH[v]}</span>`:t==='deco'?`${decoPic(passDeco(v))}<span>${passDeco(v).n}</span>`:`${icon({jade:'jade',ambre:'ambre',sceau:'sceau'}[t],58)}<span>+${v}</span>`,
@@ -5419,22 +5434,21 @@ const SHEETS={
   ${SORTIE?'':BOU.on?S.pass.pay?'':`<div class="foot"><button class="btn g" data-a="premium">Passe Premium · ${prix('passe')}</button></div>`:`<div class="foot"><button class="btn no" data-a="premium">${icon('cadenas')}Premium : bientôt</button></div>`}`]},
  missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3>${loyal()?`<div class="stat">Bonus de fidélité : +${Math.round(loyal()*100)}\u00a0%</div>`:'<div class="stat">Chaque semaine terminée ajoute 10\u00a0% aux cadeaux. Un jour raté ne fait rien perdre.</div>'}<div class="gifts">${GIFTS.map((_,i)=>[giftAt(i),i]).map(([x,i])=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
-  ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div><div class="stat jours">${Array.from({length:RULES.ultraJours},(_,i)=>`<i class="${i<S.qj?'on':''}"></i>`).join('')}<br>${S.qj>=RULES.ultraJours?'Ultra Renaître de la semaine gagné !':`${S.qj} jours sur ${RULES.ultraJours} : un Ultra Renaître offert au bout`}</div></div>`]},
+  ${byTurn(DAILY,dayReady,S.dc).map(i=>{const m=DAILY[i];return mission(m[3],Math.min(S.dn[m[0]]||0,m[1]),m[1],'jade',m[2],dayReady(i),S.dc.includes(i),'day',i)}).join('')}<div class="stat">Les 5 missions finies : 10 sceaux du dragon en plus ${S.dc.length===DAILY.length?'✓':''}</div><div class="stat jours">${Array.from({length:RULES.ultraJours},(_,i)=>`<i class="${i<S.qj?'on':''}"></i>`).join('')}<br>${S.qj>=RULES.ultraJours?'Ultra Renaître de la semaine gagné !':`${S.qj} jours sur ${RULES.ultraJours} : un Ultra Renaître offert au bout`}</div>${isOpen('raid')?`<h3>Missions de la semaine</h3>${byTurn(WEEKLY,weekReady,S.weekC).map(i=>{const m=WEEKLY[i];return mission(m[3],Math.min(weekProg(i),m[1]),m[1],'seal',m[2],weekReady(i),S.weekC.includes(i),'week',i)}).join('')}`:''}</div>`]},
  mine(){const left=RULES.mineDay-S.mineN,n=mineStart();return ['Mine de jade',`<div class="body"><div class="hero" style="background:linear-gradient(${CAVE.far},${CAVE.ground})"><svg viewBox="${PATE.tree5_2.slice(0,4).join(' ')}">${pateImg('tree5_2')}</svg><b class="o">Avec ta force actuelle : galerie ${n}</b><span class="o">Record : galerie ${S.mine}</span></div>
   <div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn ${left>0?'g':'no'}" data-a="mine">Creuser · ${left}/${RULES.mineDay} aujourd'hui</button>${left>0?'':pubBtn('mine')}</div>
   <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>${RULES.mineStep} de plus à chaque galerie nettoyée</div></div>
   <div class="row">${icon('bambou')}<div><b>Beaucoup de bambou doré</b>chaque galerie en donne plus que la précédente</div></div>
   <p>Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.</p></div>`]},
- arene(){const n=S.arena,left=RULES.arenaDay-S.arenaN,w=WORLDS[(n-1)%WORLDS.length];return ['Jouer',`<div class="body"><div class="hero arena" style="background:linear-gradient(${w.far},${w.ground})"><div>${[0,1,2,3,4].map(i=>`<svg viewBox="-80 -250 160 275">${pateImg(`tree${LANDS.indexOf(w)}_${i%3+1}`)}</svg>`).join('')}</div><b class="o">Clairière ${n}</b><span class="o">${RULES.arenaTrees(n)} bambous en 60 secondes</span></div>
+ arene(){const n=S.arena,left=RULES.arenaDay-S.arenaN,w=WORLDS[(n-1)%WORLDS.length];return ['Clairière',`<div class="body"><div class="hero arena" style="background:linear-gradient(${w.far},${w.ground})"><div>${[0,1,2,3,4].map(i=>`<svg viewBox="-80 -250 160 275">${pateImg(`tree${LANDS.indexOf(w)}_${i%3+1}`)}</svg>`).join('')}</div><b class="o">Clairière ${n}</b><span class="o">${RULES.arenaTrees(n)} bambous en 60 secondes</span></div>
   <div class="row">${icon('jade')}<div><b>${RULES.arenaJade(n)} jades</b>si tu coupes tout avant la fin du temps</div></div>
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
   ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer la clairière ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>${left>0?'':`<div style="text-align:center">${pubBtn('arene')}</div>`}`:''}</div>`]},
  renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}${g&&renPlus()?`<br><em class="live">Record battu : +${Math.round(renPlus()*100)} % de graines</em>`:''}</div></div>${(n=>n?`<div style="text-align:center;margin-bottom:calc(10*var(--k))"><button class="btn v" data-a="rball">Tout acheter : ${n} niveau${n>1?'x':''}</button></div>`:'')(seedsBuy(0)[0])}${g?bilan(g):''}
   <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?BOU.on&&!S.bou.conf?pubMot('Une fois par jour'):'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].slice(0,SAI.on?1:3).map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
-  ${SAI.on?'':`<div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>`}
-  <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
-  ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k,S.rb[k]+1))}${SAI.on?'':palBar(k,N[k])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
+  <h3>Tes bonus pour toujours</h3>
+  ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k,S.rb[k]+1))}${SAI.on?'':palBar(k,N[k])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}${aideBtn('renaissance')}</div>`]},
  reglages(){return ['Réglages',`<div class="body">${NET.cfg&&peutMaitre()?`<div class="row">${pandaPic('maitre',14)}<div><b>J'ai un maître</b>Un ami t'a invité ? Tape son code</div><button class="btn g" data-a="macode">Écrire</button></div>`:''}<div class="row">${pousseImg(.5)}<div><b>Conseils de Pousse</b>Une chose à faire à la fois, en bas à gauche</div><button class="btn ${S.opt.sansP?'no':'g'}" data-a="opt" data-v="sansP">${S.opt.sansP?'Non':'Oui'}</button></div>
   <div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Musique</b></div><button class="btn ${S.opt.mus?'g':'no'}" data-a="opt" data-v="mus">${S.opt.mus?'Oui':'Non'}</button></div>
@@ -5488,6 +5502,7 @@ const ACT={
  star(v){sfx('ui');starModal(+v)},
  tier(v){sfx('ui');UI.tier=+v;drawSheet()},
  view(v){sfx('ui');UI.view=v;drawSheet()},
+ aide(k){sfx('ui');modal(`<h2>Comment ça marche</h2><div class="expl">${AIDE[k]()}</div>`,[['Compris','g']])},
  tocol(){UI.sheet='armes';UI.view='col';drawSheet()},
  skin(v){sfx('ui');skinModal(v)},
  slot(v){const i=+v,k=S.eq[i];if(k)weaponModal(k,i);else toast('Glisse une arme du sac ici')},
@@ -5500,7 +5515,7 @@ const ACT={
  pmode(v){if(+v&&!pagHardOpen()){sfx('no');toast('Atteins l\'étage 50 pour ouvrir le mode difficile');return}UI.hard=+v;sfx('ui');drawSheet()},
  rtab(v){openSheet(v)},onglet(v){openSheet(v)},veillego(){closeSheet();openPanel('veille')},
  toutprendre(){
-  const a={jade:S.jade,seal:S.seal,amber:S.amber,box:S.box};let n=0,plein='';const g=claimGift();if(g)n++;DAILY.forEach((_,i)=>{if(claimDay(i))n++});
+  const a={jade:S.jade,seal:S.seal,amber:S.amber,box:S.box};let n=0,plein='';const g=claimGift();if(g)n++;DAILY.forEach((_,i)=>{if(claimDay(i))n++});if(isOpen('raid'))WEEKLY.forEach((_,i)=>{if(claimWeek(i))n++});
   if(isOpen('passe'))PASSF.forEach((_,i)=>{for(const p of [0,1])if(passCan(i,p)){const r=claimPass(i,p);if(typeof r==='string')plein=r;else n++}});
   if(isOpen('fete')&&feteNow())FPRIZE.forEach((_,i)=>{if(claimFete(i))n++});if(!n){sfx('no');toast(plein==='cuisine'?'La cuisine est pleine : fusionne des plats':'Le sac est plein : fusionne des armes');return}
   sfx('win');save();hud(true);drawSheet();const w=[['jade','jade'],['seal','sceau'],['amber','ambre'],['box','coffre']].filter(([k])=>S[k]>a[k]).map(([k,i])=>`<div class="big">${icon(i)}+${fmt(S[k]-a[k])}</div>`).join('');
@@ -5641,18 +5656,18 @@ function overModal(o){
 // [nom, bouton, titre, image, pourquoi y aller]
 const DECOUV=[
  ['armes','#b-armes','Les armes','armes','Tes armes sont ici. Chaque arme équipée amène un panda'],
- ['arene','#b-arene','Le mode Jouer','arene','Une minute pour tout nettoyer, et du jade à la clé'],
+ ['arene','#b-arene','La clairière','arene','Une minute pour tout nettoyer, et du jade à la clé'],
  ['missions','#b-missions','Les missions','missions','Un cadeau par jour t\'attend dans les missions'],
  ['renfort','#b-renfort','Le renfort','renfort','Touche « Renfort » : le panda roux aide 30 secondes, toutes les 10 minutes'],
  ['skins','#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte'],
- ['cuisine','#b-cuisine','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
+ ['cuisine','#b-skins','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
  ['chasse','#b-chasse','La chasse','chasse','Défends le château, autant de fois que tu veux'],
- ['mine','#b-arene','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
+ ['mine','#b-mine','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
  ['raid','#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux'],
  ['boost','#b-boost','Les boosts','boost','Des bonus gratuits : lance les trois ensemble'],
  ['pagode','#b-pagode','La Pagode','pagode','Grimpe la Pagode, des armes uniques t\'y attendent'],
- ['amis','#b-cuisine','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
- ['coupe','#b-coupe','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
+ ['amis','#b-skins','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
+ ['coupe','#b-rang','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
  ['renaissance','#b-renaissance','La renaissance','renaissance','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait'],
  ['rang','#b-rang','Les amis et la guilde','rang','Ajoute un ami : son panda viendra t\'aider'],
  ['parrain','#b-rang','Maître et Disciple','rang','Invite un ami : ses progrès te rapportent du jade'],
@@ -5779,7 +5794,7 @@ function guide(){
   if(m&&m.sh)el.style.bottom=$('#sheet').offsetHeight-5*parseFloat(getComputedStyle(el).getPropertyValue('--k')||1)+'px';
   const gene=!!UI.grp||$('#modal').classList.contains('on')||!!UI.sheet&&!(m&&m.sh)||!UI.sheet&&el.classList.contains('feuille');cls(el,'cache',gene||!!(m&&m.sh)&&el.offsetTop+el.querySelector('.bul').offsetTop<(m.k.startsWith('a_')?0:$('#top').offsetTop+$('#top').offsetHeight-6));
   // Le bouton utile : il brille, et une flèche l'indique. S'il est rangé dans un groupe fermé, c'est le groupe qu'on montre
-  let c=m&&m.el?$(m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
+  let c=m&&m.el?$(m.el==='#b-boost'&&!$('#b-boost').offsetWidth?'#b-boostm':m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
   if(m&&m.sh&&m.k==='a_coffre')c=$('#free');if(m&&m.sh&&m.k==='a_invoque')c=$('.big1');if(m&&m.sh&&m.k==='a_famille')c=$('.fam .btn');
   if(c&&c.offsetWidth&&PO.la){
     c.classList.add('hl');const a=$('#app').getBoundingClientRect(),r=c.getBoundingClientRect(),x=r.left+r.width/2-a.left;
@@ -5810,7 +5825,7 @@ const boosts1=()=>!isOpen('boost')||x4On()||Object.keys(BOOST).some(boostOn);
 const mineOk=()=>bonMoment(RULES.mineDay-S.mineN,RULES.mineDay);
 const bossJuste=()=>{const f=S.farm&&S.s%5===3?forceBoss():0;return f<1&&f>.15};
 const SUITE=[
- ['missions',()=>giftReady()||DAILY.some((_,i)=>dayReady(i)),()=>'Prends tes cadeaux','missions'],
+ ['missions',()=>giftReady()||DAILY.some((_,i)=>dayReady(i))||semPret(),()=>'Prends tes cadeaux','missions'],
  ['passe',()=>passReady(),()=>'Prends tes récompenses','passe'],
  ['armes',()=>crateReady()&&!bagFull(),()=>'Prends ton arme gratuite','armes'],
  ['graines',()=>Object.keys(S.rb).some(k=>S.seeds>=rbCost(k)),()=>'Dépense tes graines','renaissance'],
@@ -6634,7 +6649,8 @@ async function loadLadder(k){
 }
 // La coupe de l'écran de jeu affiche ma place : elle est relue de temps en temps, sans ouvrir le classement
 const ladderTick=()=>{if(document.hidden)return;const o=UI.sheet==='rang'&&UI.ftab===1;if(o?UI.lad&&Date.now()-LAD.at>20000:isOpen('rang')&&Date.now()-LAD.at>(LAD.rk?300000:30000))loadLadder(o?undefined:0)};
-function cupHud(){$('#b-coupe').style.display=G.mode==='stage'&&isOpen('rang')?'':'none';const e=$('#b-coupe .o');set(e,NET.state==='ok'&&LAD.rk?'#'+LAD.rk:'Top');cls($('#b-coupe'),'or',LAD.rk&&LAD.rk<4)}
+function cupHud(){$('#b-coupe').style.display='none';// en partie normale, le classement est un onglet d'Amis ; la saison rallume la coupe (saisonHud)
+  const e=$('#b-coupe .o');set(e,NET.state==='ok'&&LAD.rk?'#'+LAD.rk:'Top');cls($('#b-coupe'),'or',LAD.rk&&LAD.rk<4)}
 function openCup(){if(UI.lad===undefined||UI.lad===2)UI.lad=1;UI.ftab=1;openSheet('rang');loadLadder()}
 const moveOf=r=>{const m=LAD.up[r.pid];return m&&Date.now()-m.at<60000?`<u class="${m.d>0?'plus':'moins'}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</u>`:''};
 const scoreOf=r=>UI.by?r.wave?`Vague ${r.wave}`:'Pas encore joué':`Étape ${stageName(r.stage)}`;
@@ -7094,7 +7110,7 @@ function saisonTick(){
   if(Date.now()-SAI.at>(SAI.at?300000:0))saisonEtat();
   if(SAI.on){if(saiTemps()>=SAI.def.end){if(G.mode==='stage'){saisonPush();saisonQuitte()}return}
     if(G.mode==='stage')flamme();if(Date.now()-(SAI.pushAt||0)>(SAI.sale?60000:240000))saisonPush()}
-  annonceSuite();ouQuoi();saisonNeuf();
+  annonceSuite();saisonNeuf();
 }
 
 // ── Entrer et sortir ──
@@ -7164,14 +7180,10 @@ function relique(p){
   const t0=relBonus();S.rel[p.k]=i;save();autoPush();
   modal(`<h2>Saison terminée !</h2>${i<0?icon('coupe',110):relPic(i)}<p>${p.name}${i<0?'':` · Rang ${RANGS[i][0]}`}<br>Étape ${stageName(+p.stage||0)}</p>${i<0?'<p>Atteins le monde 3 à la prochaine saison pour gagner ta première relique.</p>':`<div class="stat rel"><b>Relique : +${pct0(relDe(i))}</b>Dégâts et récolte de ta partie normale, pour toujours</div>${t0?`<p>Toutes tes reliques ensemble : +${pct0(relBonus())}</p>`:''}`}${bilanSai(p.k)}`,[[aSk>GARDE?'Choisir mes skins':'Merci !','g',()=>{sfx('win');R.flash=.6;hud(true);gardeModal()}]],900);if(i>=0)sfx('gong');
 }
-// Une seule fois, pour ceux qui jouaient avant le rangement des boutons : où est passé quoi (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
-const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('coupe',46),'La coupe','En haut à gauche : seulement le classement'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
- [icon('cuisine',46),'Menu, puis Équipe','Cuisine et copains'],[icon('jade',46),'Combats, puis Jade','Les parties « Jouer » et la mine'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
+// Où est passé quoi : sur demande, dans Infos, puis Astuces (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
+const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('rang',46),'Menu, puis Amis','Classement, guilde et Titan'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
+ [icon('skins',46),'Équipe, à gauche','Skins, cuisine et copains'],[icon('combats',46),'Combats','La mine et le raid du jour en haut, le reste en dessous'],[icon('boost',46),'Boost','Dans le Menu, et à gauche quand un boss te résiste'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
 const ouModal=()=>modal(`<h2>Où est passé quoi ?</h2><div class="ouq">${OUQ().map(([i,t,d])=>`<div>${i==='<i class="sai"></i>'?`<i class="sai">${pandaPic('phenix',100)}</i>`:i}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`,[['C\'est clair !','g']]);
-function ouQuoi(){
-  if(SAI.on||box.get('ouvu')||G.mode!=='stage'||isBoss()||UI.sheet||R.banner||R.intro||G.steer||$('#modal').classList.contains('on')||$('#boot'))return;
-  box.set('ouvu',1);if(S.max>=10)ouModal();
-}
 // Première fois que la saison est ouverte pour ce joueur
 function saisonNeuf(){
   if(SAI.on||!saiVue()||box.get('saivu')===SAI.def.k||G.mode!=='stage'||isBoss()||UI.sheet||R.banner||R.intro||G.steer||$('#modal').classList.contains('on')||$('#boot'))return;
@@ -7255,6 +7267,7 @@ Object.assign(SHEETS,{
   ${TOURS.map(([k,n,tx])=>{const o=t.l.includes(k),v=o?n:Math.min(tourFait(k),n);return `<div class="row mi ${o?'done':''}"><div><b>${tx}</b><span class="pb"><i style="width:${v/n*100}%"></i><em>${v}/${n}</em></span></div><span>${o?'Tour gagné':'+1 tour'}</span></div>`}).join('')}`;
   const rel=`<div class="row relr">${relPic(i0)}<div><b>${i<0?'Ta relique de fin de saison':`Relique : +${pct0(relDe(i))}`}</b><small>Dégâts et récolte de ta partie normale, pour toujours${nx?`<br>Au monde ${nx[1]} : +${pct0(relDe(i+1))}`:''}</small></div><button class="btn" data-a="rangs">?</button></div>`;
   const fl=`<div class="row mi fla"><div><b>Flamme : ${F} jour${F>1?'s':''}</b><small>${fx?`Cadeau au jour ${fx[0]} : ${flamTxt(fx[1])}`:'Tous les cadeaux sont pris'}<br>Un jour raté n'enlève rien</small></div></div>`;
+  if(UI.view==='rec')return ['Mes récompenses',`<div class="body">${rel}${d||SAI.run?fl:''}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la saison</button></div>`];
   return [SAI.def.name,`<div class="body"><div class="hero sh"><b>${d||SAI.run?i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`:'Tout le monde repart de zéro'}</b><p>${d||SAI.run?`Étape ${stageName(m)}${nx?` · prochain rang au monde ${nx[1]}`:''}`:'Ta partie normale ne change pas'}</p><p>Fin dans ${jours(SAI.def.end-saiTemps())}</p><svg class="pan" viewBox="-127 -198 254 234">${pateImg(mainS().tenue?'p_'+mainS().tenue:'p_phenix')}</svg></div>
   <div class="rg">${RANGS.map(([n,w,c],j)=>`<button data-a="rangs" class="${j>i?'no':''} ${j===i?'ici':''}"><i style="--c:${c}">${w}</i>${n}</button>`).join('')}</div>
   ${pseudo?'<div class="row"><div><b>Il te faut un pseudo</b>C\'est ton nom dans le classement</div><button class="btn g" data-a="join">Choisir</button></div>':!SAI.local&&SAI.lien===false?`<div class="row"><div><b>Relie ton compte pour être classé</b>Google ou Discord, dans les réglages de ta partie normale</div>${SAI.on?'':'<button class="btn g" data-a="versreg">Relier</button>'}</div>`:''}
@@ -7262,11 +7275,7 @@ Object.assign(SHEETS,{
   ${lignesSaison()}
   <h3>Chaque jour : 3 tours de roue</h3>
   ${roue}
-  <h3>Tes récompenses</h3>
-  ${rel}
-  ${d||SAI.run?fl:''}
-  <div class="row niv" data-a="profil" role="button">${nivMini()}<div><b>Mon profil</b><small>Ton niveau, tes étapes, ta collection</small></div><button class="btn" data-a="profil">Voir</button></div>
-  <div class="row" data-a="saiclass" role="button">${icon('coupe',62)}<div><b>Classement de la saison</b><small>Tes amis, tout le monde et leurs arbres de cartes</small></div><button class="btn" data-a="saiclass">Voir</button></div>
+  <div class="duob"><button class="btn" data-a="view" data-v="rec">Mes récompenses</button><button class="btn" data-a="saiclass">Classement</button></div>
   ${SAI.local?'<div class="stat essai">Version d\'essai : ces boutons n\'existeront pas dans le jeu</div><button class="btn" data-a="essrang">Passer au rang suivant</button><button class="btn" data-a="essmiss">Finir les défis du jour</button><button class="btn" data-a="essdore">Trouver le Panda Doré au prochain tour</button><button class="btn" data-a="essann">Voir l\'annonce d\'un autre joueur</button><button class="btn" data-a="essfin">Finir la saison</button>':''}</div>
   <div class="foot foot2">${SAI.on?'<button class="btn" data-a="saiquitte">Ma partie normale</button><button class="btn g" data-a="saiferme">Continuer</button>':`<button class="btn ${pseudo?'no':'g'}" data-a="saientre">${d||SAI.run?'Reprendre ma saison':'Commencer ma saison'}</button>`}</div>`];
  },
@@ -7296,7 +7305,7 @@ const relPic=i=>`<i class="reli" style="--c:${RANGS[Math.max(0,i)][2]}">${icon('
 const flamTxt=g=>[g.t>1?g.t+' tours':'1 tour',g.jade?g.jade+' jades':'',g.box?g.box+' coffres':'',g.ultra?'1 Ultra Renaître':''].filter(Boolean).join(' · ');
 Object.assign(ACT,{
  ouq(){sfx('ui');ouModal()},nid(){nidVa()},saientre(){saisonEntre()},saiferme(){sfx('ui');closeSheet()},saiquitte(){sfx('ui');saisonQuitte()},
- chef(){sfx('ui');UI.sheet='chef';drawSheet()},saiclass(){sfx('ui');UI.sheet='saiclass';drawSheet();if(!SAI.top)saiTop()},versai(){sfx('ui');UI.carA=0;UI.arb=null;UI.sheet='saison';drawSheet()},versreg(){openSheet('reglages')},general(){openCup()},
+ chef(){sfx('ui');UI.sheet='chef';drawSheet()},saiclass(){sfx('ui');UI.sheet='saiclass';drawSheet();if(!SAI.top)saiTop()},versai(){sfx('ui');UI.carA=0;UI.arb=null;UI.sheet='saison';UI.view='inv';drawSheet()},versreg(){openSheet('reglages')},general(){openCup()},
  sait(v){sfx('ui');UI.sait=!!v;SAI.top=null;drawSheet();saiTop()},
  rangs(){sfx('ui');modal(`<h2>Les rangs</h2><div class="rgl">${RANGS.map((r,i)=>`<div>${rangRond(i)}<span><b>${r[0]}</b><small>Monde ${r[1]}</small></span><em>${gainRang(i,46)}<u>+${pct0(relDe(i))}</u></em></div>`).join('')}</div><p>À la fin de la saison, ton rang te donne une relique : le pourcentage à droite s'ajoute à tes dégâts et à ta récolte, pour toujours, dans ta partie normale.</p>`,[['OK','g']])},
  roueinfo(){sfx('ui');modal(`<h2>La Grande Roue</h2><p>Chaque jour, 3 défis donnent 3 tours : 2 dans la saison, 1 dans ta partie normale. Un tour gagné t'attend aussi longtemps qu'il faut.</p><p>Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.</p><div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].map(i=>`<span class="${i===8?'or':''}">${icon(i===8?'etoile':ROUE[i][2])}<b>${lotNom(i,roueLots(roueRang()))}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div><p>Tous les 3 tours, ta chance de Panda Doré monte de ${pctFin(SAIS.pas)}, pour toujours. Les tours ne se vendent pas.</p><p><b>Les lots grandissent avec ton rang, les chances restent les mêmes</b></p><div class="rgt">${ROUER.map((x,i)=>`<div class="${i===roueRang()?'moi':''}">${i?`<i class="rgx" style="--c:${RANGS[i-1][2]}"></i>`:'<i></i>'}<b>${i?RANGS[i-1][0]:'Départ'}</b><span>${icon('jade')}<u>${x[0]*15}</u></span><span>${icon('coffre')}<u>×${x[2]}</u></span><span>${icon('bambou')}<u>${x[3]} h</u></span></div>`).join('')}</div>`,[['OK','g']])},
@@ -8071,6 +8080,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.76','01/01','menu','Un écran plus simple','Skins, Cuisine et Copains sont réunis dans le bouton Équipe. Le classement est dans Amis. Dans Combats, tu vois tout de suite ce qu\'il te reste à faire aujourd\'hui. Les explications longues attendent derrière le bouton Comment ça marche.'],
  ['0.75','01/01','skins','Des pandas qui marchent et qui dansent','Tes pandas marchent vraiment, se retournent et tiennent leur arme. Huit danses originales après une victoire, des auras, des traînées, des explosions et des cadres entièrement resculptés, et une cabine d\'essai pour tout voir sur ton panda. Le panda roux et le Phénix du Renfort volent pour de vrai. Tu gardes toutes tes décorations.'],
  ['0.74','01/01','duel','Des vagues à ta portée en duel','On peut enfin vider les vagues. Les ennemis grossissent moins vite, et ceux qu\'on t\'envoie n\'arrivent plus tous à la fois. Bats-les loin de ton château, ils seront plus forts chez l\'autre. La fin du duel reste intense. Le Bouclier et le Thé chaud durent plus longtemps.'],
  ['0.74','01/01','duel','Duel guidé débloqué','Le bambou doré du duel guidé restait invisible et figeait la partie. C\'est corrigé, et un bouton Passer permet de jouer tout de suite.'],
@@ -8139,13 +8149,13 @@ ICONS.discord='<g transform="translate(-28 -28) scale(2.34)"><path fill="#5865f2
 const vaVers=u=>{const w=window.open(u,'_blank','noopener');return w};
 const note=(n,v)=>`<u>${n}<i role="img" aria-label="${v}/5">${'<s class="on"></s>'.repeat(v)}${'<s></s>'.repeat(5-v)}</i></u>`;
 const pageInfos={
- nouv:()=>NOUV.map((n,i)=>`<div class="row nouv ${i?'':'neuve'}">${icon(n[2],58)}<div><b>${n[3]}</b><span>${n[4]}</span><em>Version ${n[0]}, ${n[1]}</em></div></div>`).join(''),
+ nouv:()=>NOUV.slice(0,UI.nouvT?99:3).map((n,i)=>`<div class="row nouv ${i?'':'neuve'}">${icon(n[2],58)}<div><b>${n[3]}</b><span>${n[4]}</span><em>Version ${n[0]}, ${n[1]}</em></div></div>`).join('')+(UI.nouvT?'':'<button class="btn" data-a="nouvt">Voir les anciennes</button>'),
  astu:()=>`<button class="btn" data-a="ouq">Où est passé quoi ?</button><h3>Avancer plus vite</h3>${ASTUCES.filter(a=>!a[3]||a[3]==='armes'||(a[3]==='saison'?saiVue():isOpen(a[3]))).map(a=>`<div class="row nouv">${icon(a[0],58)}<div><b>${a[1]}</b><span>${a[2]}</span></div></div>`).join('')}
   <h3>Quelle arme pour quoi faire ?</h3>${ARMINFO.filter(a=>!isYY(a[0]+'_0')||isOpen('pagode')).map(([t,b,a,d])=>`<div class="row nouv arme">${weaponPic(t+'_'+(t==='fusee'?4:t==='dragon'?8:0),19)}<div><b>${WTYPES[t].n}</b><span>${d}</span><div class="notes">${note('Boss',b)}${note('Arène',a)}</div></div></div>`).join('')}`,
  vid:()=>`<div class="vids">${VIDEOS.filter(v=>!v[4]||v[4]===LANG).map(v=>`<button class="vid" data-a="video" data-v="${v[0]}"><span class="mini"><img src="videos/${v[1]}.jpg" alt="" loading="lazy" decoding="async"><i></i></span><b>${v[2]}</b><small>${v[3]}</small></button>`).join('')}</div><p>Les vidéos s'ouvrent sur YouTube. Un pouce ou un partage aide beaucoup la Brigade !</p>`};
 SHEETS.infos=()=>{const t=UI.info||'nouv',b=(k,n)=>`<button data-a="infot" data-v="${k}" class="${t===k?'on':''}">${n}</button>`;
  return ['Infos',`<div class="tabs">${b('nouv','Nouveautés')}${b('astu','Astuces')}${b('vid','Vidéos')}</div><div class="body infos">${DISCORD?`<div class="row disc">${icon('discord',58)}<div><b>Le Discord de la Brigade</b>Tutos, annonces et entraide</div><button class="btn" data-a="discorde">Ouvrir</button></div>`:''}${pageInfos[t]()}</div>`]};
-Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .body');if(b)b.scrollTop=0},video(id){sfx('ui');vaVers(YT(id))},discorde(){sfx('ui');if(DISCORD)vaVers(DISCORD)}});
+Object.assign(ACT,{nouvt(){UI.nouvT=1;sfx('ui');drawSheet()},infot(k){UI.info=k;UI.nouvT=0;sfx('ui');drawSheet();const b=$('#sheet .body');if(b)b.scrollTop=0},video(id){sfx('ui');vaVers(YT(id))},discorde(){sfx('ui');if(DISCORD)vaVers(DISCORD)}});
 Object.assign(EN,{'Des paliers à la renaissance':'Rebirth milestones','Tous les # niveaux achetés avec tes graines, un gros bonus : dégâts #, vitesse # ou récolte #. Tes niveaux déjà achetés comptent. Battre ton record rapporte aussi plus de graines, et un bouton achète tout d\'un coup.':'Every # levels bought with your seeds give a big bonus: damage #, speed # or harvest #. Levels you already bought count. Beating your record also earns more seeds, and one button buys everything at once.'});
 Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En saison, un bébé phénix remplace le panda roux : # secondes de renfort toutes les # minutes, aussi fort que ta bande. Son bouton Renfort est à droite.':'During the season, a baby phoenix replaces the red panda: # seconds of backup every # minutes, as strong as your crew. Its Backup button is on the right.',
  'La boutique de saison':'The season shop','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes # pour toujours dans ta partie normale.':'Six season skins await you behind the Skins button, during the season. You pay for them with jade earned in the season. At the end, you keep # forever in your normal game.',
@@ -8383,6 +8393,47 @@ function ouvre(mode){
   debut=performance.now();OUV.ph='attente';if(doux)$('#c').style.transform='';requestAnimationFrame(pas);return OUV.fini;
 }
 Object.assign(EN,{'Passer':'Skip','Son':'Sound','Chargement…':'Loading…','Garde ta partie sur tous tes appareils':'Keep your game on all your devices','Tout est prêt !':'All set!','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Jouer en invité':'Play as guest'});
+
+// ── 89b-epure.js
+// Textes anglais des écrans épurés (0.76)
+Object.assign(EN,{
+ "Ta plus grosse source de jade": "Your biggest source of jade",
+ "Classement, guilde et Titan": "Leaderboard, guild and Titan",
+ "Quelques minutes de bonus": "A few minutes of bonuses",
+ "Clairière": "Clearing",
+ "La clairière": "The clearing",
+ "Aujourd'hui": "Today",
+ "Quand tu veux": "Any time",
+ "Reste #": "# left",
+ "Demain": "Tomorrow",
+ "pour tes armes et tes skins": "for your weapons and skins",
+ "Comment ça marche": "How it works",
+ "Compris": "Got it",
+ "Tes ennemis": "Your enemies",
+ "Améliorer le château": "Upgrade the castle",
+ "Retour à la chasse": "Back to the hunt",
+ "Tes bonus pour toujours": "Your permanent bonuses",
+ "Tu as une minute pour chaque dragon. Vaincu, il revient plus fort, sans relancer le raid. Tu repars du niveau #.": "You have one minute for each dragon. Once beaten, it comes back stronger without restarting the raid. You start again from level #.",
+ "Tes améliorations en bambou ne comptent pas : seules tes armes, tes skins, ta cuisine, tes synergies et tes renaissances font la différence.": "Your bamboo upgrades don't count: only your weapons, skins, kitchen, synergies and rebirths make the difference.",
+ "Les sceaux paient les étoiles d'armes et, avec du jade, les skins Guerriers et Légendes. Les missions de la semaine sont dans Menu, puis Cadeaux.": "Seals pay for weapon stars and, together with jade, Warrior and Legend skins. Weekly missions are in Menu, then Gifts.",
+ "Les ennemis arrivent de partout. Si un seul touche le château, c'est fini, et tu reprendras à la même vague.": "Enemies come from everywhere. If a single one touches the castle, it's over, and you resume at the same wave.",
+ "Joue autant que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.": "Play as much as you like. As in raids, bamboo upgrades don't count.",
+ "Grimpe d'une traite jusqu'à l'étage qui te résiste, autant de fois que tu veux. Comme en raid, les améliorations en bambou ne comptent pas.": "Climb in one go up to the floor that stops you, as often as you like. As in raids, bamboo upgrades don't count.",
+ "Dans # j, tout le monde repart de l'étage # et les gains reviennent.": "In # d, everyone starts again from floor # and the rewards come back.",
+ "Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et tes bonus permanents.": "You restart from stage # without bamboo or upgrades. You keep your weapons, skins, jade, seals and permanent bonuses.",
+ "Mes récompenses": "My rewards",
+ "Retour à la saison": "Back to the season",
+ "Voir les anciennes": "See older ones",
+ "Menu, puis Amis": "Menu, then Friends",
+ "Équipe, à gauche": "Team, on the left",
+ "Skins, cuisine et copains": "Skins, kitchen and buddies",
+ "La mine et le raid du jour en haut, le reste en dessous": "Today's mine and raid on top, the rest below",
+ "Dans le Menu, et à gauche quand un boss te résiste": "In the Menu, and on the left when a boss beats you",
+ "Un écran plus simple": "A simpler screen",
+ "Skins, Cuisine et Copains sont réunis dans le bouton Équipe. Le classement est dans Amis. Dans Combats, tu vois tout de suite ce qu'il te reste à faire aujourd'hui. Les explications longues attendent derrière le bouton Comment ça marche.": "Skins, Kitchen and Buddies now share the “Team” button. The leaderboard is in Friends. In Battles, you see at once what is left to do today. Long explanations wait behind “How it works”.",
+"Le palier des armes Yin et Yang suit toujours ta meilleure arme. Chaque niveau":"The tier of the Yin and Yang weapons always follows your best weapon. Each level","dégâts #. Les deux ensemble":"damage #. Both together","dégâts # pour toute la bande.":"damage # for the whole crew.",
+"« Comment jouer":"“How to play","explique tout en cinq images, et":"explains everything in five pictures, and","lance un duel amical contre tes amis et ta guilde.":"starts a friendly duel against your friends and guild."
+});
 
 // ── 90-main.js
 // Démarrage et boucle principale
