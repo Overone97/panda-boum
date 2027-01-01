@@ -5,13 +5,13 @@ const PVP={pas:1/30,temps:120,orage:62,cases:12,coeurs:5,deck:4,rang:7,pal:2.15,
  hp0:34,hpk:1.061,sp:1/13,ne:1.55,ne2:.95,env:.5,envo:.9,vol:1.1,boss:[22,48,74],bhp:13,jauge:26,jkill:.022,or:[9,19,31,42,53,64,76,88,100],orT:3,orv:26};
 // d: dégâts, t: secondes entre deux tirs, w: le dessin de l'arme du palier 1 au dernier, from: étape qui l'ouvre
 const PARM={
- sarbacane:{d:7.4,t:.5,from:0,n:'Sarbacane',x:'Tire vite et ralentit sa cible.'},
- riz:{d:7,t:.9,from:0,n:'Lance-riz',x:'Touche les 3 premiers ennemis à la fois.'},
- baguettes:{d:10.5,t:.95,from:0,n:'Arbalète',x:'Traverse : touche aussi ceux qui suivent.'},
- patate:{d:14.2,t:1.5,from:0,n:'Lance-patate',x:'Explose au milieu des groupes.'},
- jaderay:{d:0,h0:9,h1:36,t:.25,from:30,n:'Rayon',x:'Chauffe sur la même cible. Le roi contre les boss.'},
- fusee:{d:82,t:1.6,from:40,n:'Fusées',x:'Vise toujours l\'ennemi le plus costaud.'},
- dragon:{d:7.5,t:1.4,from:55,n:'Dragon',x:'Met le feu : la brûlure continue toute seule.'}};
+ sarbacane:{co:'#35b4ff',d:7.4,t:.5,from:0,n:'Sarbacane',x:'Tire vite et ralentit sa cible.'},
+ riz:{co:'#a66bff',d:7,t:.9,from:0,n:'Lance-riz',x:'Touche les 3 premiers ennemis à la fois.'},
+ baguettes:{co:'#ffd52e',d:10.5,t:.95,from:0,n:'Arbalète',x:'Traverse : touche aussi ceux qui suivent.'},
+ patate:{co:'#ff8a1c',d:14.2,t:1.5,from:0,n:'Lance-patate',x:'Explose au milieu des groupes.'},
+ jaderay:{co:'#12d6a8',d:0,h0:9,h1:36,t:.25,from:30,n:'Rayon',x:'Chauffe sur la même cible. Le roi contre les boss.'},
+ fusee:{co:'#ff6cc0',d:82,t:1.6,from:40,n:'Fusées',x:'Vise toujours l\'ennemi le plus costaud.'},
+ dragon:{co:'#ee3a30',d:7.5,t:1.4,from:55,n:'Dragon',x:'Met le feu : la brûlure continue toute seule.'}};
 // ch: temps de préparation, dur: durée de l'effet
 const PPOW={
  bouclier:{n:'Bouclier',from:0,ch:.2,dur:7,x:'Les ennemis qui touchent ton château repartent chez l\'autre !'},
