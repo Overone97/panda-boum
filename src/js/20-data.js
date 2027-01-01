@@ -62,7 +62,7 @@ const starBonus=n=>n?STARS[n-1][1]:0;
 // Missions de raid, à réclamer chaque semaine
 const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',5,20,'Raid : bats le niveau 5'],['lv',10,30,'Raid : bats le niveau 10'],['lv',20,40,'Raid : bats le niveau 20'],['lv',30,50,'Raid : bats le niveau 30'],['lv',45,60,'Raid : bats le niveau 45']];
 // Missions du jour (jade) et cadeaux de connexion
-const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une arène']];
+const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une clairière']];
 const GIFTS=[['jade',20],['jade',30],['jade',40],['seal',8],['jade',60],['jade',80],['seal',25]];
 // Cuisine : 20 paniers vapeur. Une fusion vaut toujours mieux que deux plats séparés
 const PANS=20;

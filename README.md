@@ -79,3 +79,12 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 
 ## Paliers de renaissance (v0.71)
 `30-state.js` : tous les 10 niveaux d'un bonus de graines, `RULES.rbBonus` s'ajoute (`rbPalier`, calculé depuis `S.rb`, donc valable pour les parties existantes). `renPlus` : +5 % de graines par étape gagnée depuis la dernière renaissance (`S.renMax`), 50 % au plus. Ni l'un ni l'autre dans la saison classée. Test : `node tools/renaitre.mjs`.
+
+## Le Duel de châteaux, joueur contre joueur (0.72)
+Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). On invoque et on fusionne des pandas sur 12 cases ; chaque ennemi battu part chez l'autre ; 5 cœurs, 90 secondes environ, 2 minutes au plus.
+- `src/js/47b-arene.js` : les règles, sans affichage, à pas fixes (armes, pouvoirs, atouts, règle de la semaine, ligues, adversaire joué par le jeu selon la façon de jouer enregistrée). Changer un chiffre, puis `node tools/chateaux.mjs` (équilibre) et `node tools/chateaux-meta.mjs <pouvoir>` (bandes dominantes).
+- `47c-arene-jeu.js` : la scène (`G.ar`), le doigt, la garde du duel pour le reprendre. `56-arene.js` : le dessin. `80b-arene.js` : accueil, bande, classement, ligues, tickets, premier duel expliqué, résultat.
+- Les étapes d'ouverture sont aussi dans la migration 037 du dépôt orbiluce (`panda_ar_deck`), et les points dans `panda_ar_gain` : changer les deux côtés ensemble.
+- Images : `art/chateaux.py`, puis `python3 art/emballe_un.py chateaux …`.
+- Essais : `tools/chateaux-doigts.mjs` (vrais touchers), `tools/chateaux-serveur.mjs` (vraie migration sur Postgres), `tools/chateaux-ecran.mjs` (captures), `tools/film-chateaux.mjs` (film).
+- Le duel se joue dans le téléphone de l'attaquant. Le serveur choisit les adversaires, compte les tickets (5 en réserve, un toutes les 2 heures, jamais vendus), vérifie la bande et la durée, et compte les points ; il ne rejoue pas le duel. Un château défié pendant l'absence du joueur ne perd jamais de points.

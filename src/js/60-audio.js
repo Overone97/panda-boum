@@ -75,7 +75,7 @@ function sfx(k,o){
 const MUS=/*@@MUS@@*/{};
 // [début joué une seule fois, durée de la boucle], ou la durée seule
 const musN=n=>Array.isArray(MUS[n])?MUS[n]:[0,MUS[n]],musAt=(n,p)=>{const [d,l]=musN(n);return p<d+l?p:d+(p-d)%l};
-const track=()=>OUV.ph?'brigade':G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['brigade','aventure','clairiere','voyage'][wi()%4];
+const track=()=>OUV.ph?'brigade':G.mode==='titan'?'antre':G.ar&&G.ar.ph==='combat'||G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['brigade','aventure','clairiere','voyage'][wi()%4];
 function loadMus(n){
   if(A.mbuf[n]!==undefined||location.protocol==='file:')return;A.mbuf[n]=null;
   fetch('mus/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(b=>{A.mbuf[n]=b}).catch(()=>{setTimeout(()=>{delete A.mbuf[n]},30000)});

@@ -33,6 +33,7 @@ SHEETS.joueur=()=>{
   <div class="pdeux">${proCarte('pnor',0,'Partie normale',`<small>Étape atteinte</small><b>${stageName(p.stage)}</b><p>Renaissances : ${p.rebirths}</p>${p.cx===undefined||p.cx===null?'':`<p>Niveau de compte ${nivDe(+p.cx||0)[0]}</p>`}`)}${m!==null?proCarte('psai',0,'Saison',`<small>Étape atteinte</small><b>${stageName(m)}</b><p>${i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`}</p>`,SAI.def&&SAI.def.k===q.k&&clNet(q.cl)?'<button class="btn" data-a="joarb">Son arbre</button>':''):proCarte('psai off',0,'Saison',`<p>${p.bot?'Les fictifs n\'y jouent pas':q?'Pas encore commencée':'Rien à montrer'}</p>`)}</div>
   ${t.length?`<h3>Son équipe</h3>${proBande(t)}`:''}
   ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b data-t="${encodeURIComponent(p.guild.name)}"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
+  ${isOpen('duel')&&!SAI.on&&G.mode==='stage'?`<div class="jodf"><button class="btn r" data-a="jodefi">${icon('duel')}<span>Défier en duel</span></button></div>`:''}
   <div class="pbas">${p.friend?'<button class="btn" data-a="joret">Retirer cet ami</button>':''}${p.bot?'':'<button class="btn" data-a="josig">Signaler ou bloquer</button>'}</div></div>
   <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
 };

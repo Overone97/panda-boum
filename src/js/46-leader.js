@@ -2,7 +2,7 @@
 // Un ami très avancé ne porte personne : la force de l'invité reste proche de celle du meilleur panda du joueur.
 const GUEST={time:900,min:.6,max:1.1,friends:50};
 const WKEY=/^(sarbacane|riz|baguettes|patate|jaderay|fusee|dragon|yin|yang)_(\d|1[01])$/;
-const eqOf=i=>G.duel?duelF(i).w:i<4?S.eq[i]:G.guest?G.guest.w:null,wearOf=i=>G.duel?duelF(i).s:i<4?S.tenue&&i===chefI()?S.tenue:S.wear[i]:G.guest?G.guest.skin:'classique';
+const eqOf=i=>G.ar?(G.ar.f[i]||{}).w:G.duel?duelF(i).w:i<4?S.eq[i]:G.guest?G.guest.w:null,wearOf=i=>G.ar?(G.ar.f[i]||{}).s||'classique':G.duel?duelF(i).s:i<4?S.tenue&&i===chefI()?S.tenue:S.wear[i]:G.guest?G.guest.skin:'classique';
 // Le panda d'un maître aide son disciple deux fois plus longtemps la première semaine
 const guestMax=c=>{const m=typeof window!=='undefined'&&NET.sp&&NET.sp.m;return GUEST.time*(m&&m.code===c&&Date.now()/1000-m.at<604800?2:1)};
 const guestLeft=c=>Math.max(0,guestMax(c)-(S.gT[c]||0));
