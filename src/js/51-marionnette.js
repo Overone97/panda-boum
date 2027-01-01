@@ -22,7 +22,7 @@ function marPiece(k,n,x,y,rot=0,sx=1,sy=1){
   cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(sx!==1||sy!==1)cx.scale(sx,sy);cx.drawImage(s.c,b[0]*q,b[1]*q,b[2]*q,b[3]*q,b[4],b[5],b[2]*b[6],b[3]*b[6]);cx.restore();return true;
 }
 // Les skins à longue cape : vus de dos, un pied levé reste dessous
-const MCAPE={midas:1,gardien:1,sorcier:1};
+const MCAPE={midas:1,gardien:1,sorcier:1,dompteur:1};
 const MVUES={t:[-110,-100,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90,100,110,120,140,160,180,200,220,240],p:[-50,-25,0,25,50,90,135,180,225,270]};
 // La vue sculptée la plus proche d'un angle, et l'écart qui reste (en radians)
 function marVue(t,a){let d=a/MD;d=((d+110)%360+360)%360-110;if(t==='p'&&d<-70)d+=360;let m=0,e=1e9;for(const v of MVUES[t]){const q=Math.abs(v-d);if(q<e){e=q;m=v}}return [((m+110)%360+360)%360-110===m?m:m,(d-m)*MD]}
