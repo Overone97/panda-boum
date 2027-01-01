@@ -224,7 +224,7 @@ function scene(dt){
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
   cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.ti)drawSalle();else if(G.ar)drawPiste();else if(G.round)clearing(i);else ground(i);
-  drawMarks(dt);
+  drawMarks(dt);drawTraces(dt);
   const L=[];
   // Barres de vie : seulement les quatre bambous touchés les plus entamés
   R.bars=G.trees.filter(t=>!t.boss&&!t.mob&&t.hp>0&&t.hp<t.max&&G.time-(t.vu||0)<.8).sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,4);
@@ -327,7 +327,7 @@ function drawAlly(){
 }
 function drawCastle(){
   const x=toX(G.cu),y=toY(G.cu,0),d=decoOn('decor');
-  draw(castleSprite(),x,y+34,1);if(d)draw(decorSprite(d.id),x,y+34,1);
+  draw(castleSprite(),x,y+34,1);if(d){draw(decorSprite(d.id),x,y+34,1);decorVie(d.id,x,y+34,G.time)}
   if(G.shield>0){cx.save();cx.translate(x,y-70);cx.globalAlpha=.2+.05*Math.sin(G.time*2);cx.fillStyle='#8fd8ff';cx.beginPath();cx.arc(0,0,172,0,7);cx.fill();cx.globalAlpha=.8;cx.strokeStyle='#dff4ff';cx.lineWidth=6;cx.stroke();cx.restore();for(let i=0;i<G.shield;i++)star(x+(i-(G.shield-1)/2)*34,y-268,14,'#8fd8ff')}
 }
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()}
@@ -337,7 +337,7 @@ function drawPanda(p,a){
   p.wk=(p.wk||0)+((p.run?1:0)-(p.wk||0))*.12;const ph=G.time*8+p.i*1.7,hop=Math.abs(Math.sin(ph))*8*p.wk,k=p.kick,born=Math.min(1,(G.time-(p.born||0))*3);
   const T0=p.tgt&&p.tgt.hp>0?targetXY(p.tgt)[0]-x:p.run?p.vu:0;if(!p.face)p.face=1;if(T0*p.face<-24)p.face=-p.face;const F=p.face;
   if(p.ko&&cloche(p)){drawKo(p,x,y);return}const dodo=p.ko&&p.ko.k===3?Math.min(1,koAge(p)*3.5):0;
-  decoUnder(p,x,y,R.dt);const sk=wearOf(p.i),ar=!dodo&&marPret(sk),dn=p.ko?null:ar?danceMar(p):danceOf(p);
+  decoUnder(p,x,y);const sk=wearOf(p.i),ar=!dodo&&marPret(sk),dn=p.ko?null:ar?danceMar(p):danceOf(p);
   const f=(G.frenzy>0?1.12:1)*born,g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hp=ar?0:hop,hx=x+HOLD[0]*F,hy=y-hp+HOLD[1];
   // Arme : vise en douceur, recule dans son axe
   if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');
@@ -347,6 +347,7 @@ function drawPanda(p,a){
   else{
     cx.save();cx.translate(x,y-hop);cx.rotate(dodo?-1.32*dodo*F:p.stun>0?Math.sin(G.time*4)*.08:0);if(dodo)cx.translate(14*dodo*F,0);if(dn){cx.translate(0,-62-dn.y);cx.rotate(dn.r);cx.scale(dn.sx,1);cx.translate(0,62)}
     cx.scale(f*F,f);cx.drawImage(s.c,...s.vb.slice(0,4));cx.restore();if(g&&!dn&&!dodo)arme(hx,hy)}
+  decoOver(p,x,y);
   if(p.max){const X=x-38,Y=y-186;G.ar?bar(X-12,Y-6,100,17,p.hp/p.max,p.foe?'#ff5a44':'#58b8f0'):bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');if(!G.ar)clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
   if(p.ko)drawKo(p,x,y);
   if(p.stun>0&&!p.ko)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}

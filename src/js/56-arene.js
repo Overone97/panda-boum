@@ -47,8 +47,11 @@ function chPanda(a,m,u,q,x,y,k,tenu,va,sel,c){
   const s=pate('p_'+chSkin(a,m,u.a)),g=pate('w_'+chArme(u.a,u.n)),n=Math.min(1,(G.time-q.n)*4.5),z=k*.8*(n<1?.4+.6*n+Math.sin(n*Math.PI)*.28:1),t=a.v.e[q.t],F0=t&&t.mort===undefined?Math.sign(t.x-x)||q.f:q.f;q.f=F0||1;const F=q.f;
   if(va||sel){cx.globalAlpha=sel?1:.75+.25*Math.sin(G.time*8);draw(chAnneau(sel?'#ffe066':'#8dff9a'),x,y,(1+(va?.06*Math.sin(G.time*8):0))*k);cx.globalAlpha=1}if(!tenu){const so=va||sel?1:!m&&(a.main&&a.main.g||a.sel>=0)?.5:1;draw(chSocle(u.a),x,y+2*k,k*(m?.98:.94),k*(m?.98:.94),0,so);draw(chOmbre(),x,y,k*.7)}
   if(!s)return;const voit=!m&&(a.main&&a.main.g||a.sel>=0)&&!va&&!sel&&!tenu;if(voit)cx.globalAlpha=.55;
-  const br=1+.012*Math.sin(G.time*3+u.id),al=voit?.55:1;draw(s,x,y-(tenu?16:0),z*F,z*br,0,al);
-  if(g){const hx=x+6*F*z,hy=y-40*z-(tenu?16:0),w=t&&t.mort===undefined?clamp(Math.atan2(t.y-45*k-hy,Math.max(1,(t.x-hx)*F)),-1.35,1.15):-.15;q.ang+=(w-q.ang)*.2;cx.save();cx.globalAlpha=al;cx.translate(hx-Math.cos(q.ang)*q.k*9*F*k,hy-Math.sin(q.ang)*q.k*9*k);cx.scale(F*z*1.38,z*1.38);cx.rotate(q.ang-q.k*.08);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
+  const al=voit?.55:1,sk=chSkin(a,m,u.a),Y=y-(tenu?16:0),hx=x+6*F*z,hy=Y-40*z,w=t&&t.mort===undefined?clamp(Math.atan2(t.y-45*k-hy,Math.max(1,(t.x-hx)*F)),-1.35,1.15):-.15;q.ang+=(w-q.ang)*.2;
+  // Articulé : il se retourne vraiment, et ses mains tiennent l'arme
+  if(g&&marPret(sk)){q.i=u.id%7;q.face=F;q.kick=0;cx.globalAlpha=al;pandaArticule(q,sk,x,Y,z,null,(X,V,S)=>{cx.translate(X-Math.cos(q.ang)*q.k*9*S,V-4-Math.sin(q.ang)*q.k*9);cx.scale(S*1.38,1.38);cx.rotate(q.ang-q.k*.08);cx.drawImage(g.c,...g.vb.slice(0,4))});cx.globalAlpha=1}
+  else{const br=1+.012*Math.sin(G.time*3+u.id);draw(s,x,Y,z*F,z*br,0,al);
+    if(g){cx.save();cx.globalAlpha=al;cx.translate(hx-Math.cos(q.ang)*q.k*9*F*k,hy-Math.sin(q.ang)*q.k*9*k);cx.scale(F*z*1.38,z*1.38);cx.rotate(q.ang-q.k*.08);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}}
   cx.globalAlpha=1;draw(chPalier(u.n,u.a),x+56*k,y-2*k-(tenu?16:0),k*(m?1.3:1.16));
   if(c.the>0&&Math.random()<.05)part({k:'dot',x:chE(x,y)[0]+rand(-30,30),y:chE(x,y)[1]-60,vy:-90,c:'#7be08a',s:6*k,life:.6});
 }

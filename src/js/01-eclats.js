@@ -1,0 +1,2 @@
+// Petites pièces des décorations, écrites par art/eclats.py : une ligne de 12 images par nom, cases de 84 points
+const ECL={"v":"11c47f","t":84,"n":12,"k":{"feuille_v":0,"feuille_c":1,"feuille_o":2,"feuille_r":3,"petale":4,"fleur":5,"bulle":6,"flamme":7,"eclair":8,"nuage":9,"flocon":10,"cristal":11,"etoile_j":12,"etoile_v":13,"etoile_b":14,"etoile_r":15,"planete":16,"note_1":17,"note_2":18,"coeur_r":19,"coeur_p":20,"bonbon_r":21,"bonbon_b":22,"piece":23,"papillon_b":24,"papillon_o":25,"soleil":26,"pousse":27,"champi":28}};

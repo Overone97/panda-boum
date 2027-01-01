@@ -1,10 +1,14 @@
 // Pandas articulés : chaque pièce (tête, corps, pieds, bras) est une image sculptée vue sous plusieurs angles, posée sur un squelette 3D.
 // Repère du panda, en unités de sculpture (46 = une unité du jeu) : x vers sa gauche, y vers son dos, z vers le haut. yaw = 0 de face, 50° = l'allure du jeu.
 const MU=46,MCP=Math.cos(.2443)*MU,MSP=Math.sin(.2443)*MU,MD=Math.PI/180,MYAW=50*MD;
+// Dans une fenêtre (cabine d'essai, profil), le dessin se fait sur un petit canvas ordinaire, avec les images telles quelles
+let MUI=false;const UIM={};
+function imgUI(u,vb){let s=UIM[u];if(!s){s=UIM[u]={c:null,q:1,scale:1,vb};const i=new Image();i.onload=()=>s.c=i;i.onerror=()=>delete UIM[u];i.src=u}return s.c?s:null}
+function surToile(g,f){const a=cx,b=MUI;cx=g;MUI=true;try{f()}finally{cx=a;MUI=b}}
 // Planche d'un panda, réduite à la taille de l'écran. dos : les vues de dos, chargées seulement pour danser
 function marPlanche(k,dos){
-  const M=MAR[k],n='mr_'+k+(dos?'_d':'');let s=R.sp[n];if(s){s.at=G.time;return s.c?s:null}if(!M)return null;
-  const t=dos?M.b:M.a;s=R.sp[n]={vb:[0,0,9,9],scale:1,c:null,at:G.time,q:1};const img=new Image();img.decoding='async';
+  const M=MAR[k],n='mr_'+k+(dos?'_d':'');if(!M)return null;const t=dos?M.b:M.a;if(MUI)return imgUI(`pate/${n}.webp?v=${t[2]}`);let s=R.sp[n];if(s){s.at=G.time;return s.c?s:null}
+  s=R.sp[n]={vb:[0,0,9,9],scale:1,c:null,at:G.time,q:1};const img=new Image();img.decoding='async';
   img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[n]!==s)return;const q=s.q=Math.min(1,R.k*R.dpr*Z*1.15/1.75),c=document.createElement('canvas');c.width=Math.ceil(t[0]*q);c.height=Math.ceil(t[1]*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,t[0]*q,t[1]*q);s.c=garde(c)}));
   img.onerror=()=>{setTimeout(()=>{if(R.sp[n]===s)delete R.sp[n]},4000)};img.src=`pate/${n}.webp?v=${t[2]}`;return null;
 }
@@ -20,12 +24,12 @@ const MVUES={t:[-110,-100,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50,6
 function marVue(t,a){let d=a/MD;d=((d+110)%360+360)%360-110;if(t==='p'&&d<-70)d+=360;let m=0,e=1e9;for(const v of MVUES[t]){const q=Math.abs(v-d);if(q<e){e=q;m=v}}return [((m+110)%360+360)%360-110===m?m:m,(d-m)*MD]}
 const marNom=(t,a)=>{const [v,e]=marVue(t==='p'?'p':'t',a);return [t+(t!=='p'&&v>240?v-360:t!=='p'&&v<-50?v+360:v),e]};
 // Pose de repos. h : mains, f : pieds (x, y, z, bascule). L = côté gauche du panda (x > 0), R = côté droit
-const marRepos=()=>({x:0,z:0,yaw:0,roll:0,sq:1,lean:0,hy:0,hr:0,hx:0,hz:0,hL:[.72,-.45,.72],hR:[-.72,-.45,.72],fL:[.34,-.14,.16,0],fR:[-.34,-.14,.16,0],rot:0});
+const marRepos=()=>({x:0,y:0,z:0,yaw:0,roll:0,sq:1,lean:0,hy:0,hr:0,hx:0,hz:0,hL:[.72,-.45,.72],hR:[-.72,-.45,.72],fL:[.34,-.14,.16,0],fR:[-.34,-.14,.16,0],rot:0});
 // Dessine le squelette en x, y (les pieds). arme : dessinée entre le bras du fond et celui de devant
 function marDessine(k,o,x,y,z=1,arme){
   const M=MAR[k],cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),cr=Math.cos(o.roll),sr=Math.sin(o.roll),q=1/Math.sqrt(o.sq);
   // Ombre : elle reste au sol et rétrécit quand il saute
-  const e=Math.max(.45,1-o.z*.16)*q;cx.save();cx.translate(x,y);cx.scale(z,z);const al=cx.globalAlpha;cx.globalAlpha=al*Math.max(.35,1-o.z*.25);marPiece(k,'o',o.x*MU,0,0,e,e);cx.globalAlpha=al;
+  const e=Math.max(.45,1-o.z*.16)*q;cx.save();cx.translate(x,y-(o.y||0)*MSP);cx.scale(z,z);const al=cx.globalAlpha;cx.globalAlpha=al*Math.max(.35,1-o.z*.25);marPiece(k,'o',o.x*MU,0,0,e,e);cx.globalAlpha=al;
   cx.translate(o.x*MU,-o.z*MCP);if(o.rot){cx.translate(0,-1.35*MU);cx.rotate(o.rot);cx.translate(0,1.35*MU)}
   // Point du corps vers l'écran : penché dans le plan de l'image (roll), tourné (yaw), écrasé (sq)
   const pr=(X,Y,H,pied)=>{const a=(X*cy-Y*sy)*(pied?1:q),b=X*sy+Y*cy;if(pied)return [a*MU,-H*MCP-b*MSP,b];const h=H*o.sq-.3;return [(a*cr+h*sr)*MU,-((h*cr-a*sr)+.3)*MCP-b*MSP,b]};

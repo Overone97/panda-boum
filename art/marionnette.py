@@ -4,8 +4,8 @@ import sys,os,json,math,time;sys.path.insert(0,os.path.dirname(os.path.abspath(_
 ARGS=sys.argv[1:];sys.argv=sys.argv[:1]
 import panda as P,lib,skins as S
 from lib import *
-import skins_saison as SS
-U=46;RES=1.75;PITCH=math.radians(14);DEST='/home/user/mar/'
+import skins_saison as SS,saison as SA
+U=46;RES=1.75;PITCH=math.radians(14);DEST=os.environ.get('MAR','/home/user/mar/')
 # Angles du corps entier, en degrés : 0 de face, 50 l'allure du jeu. L'arrière demande moins de vues
 AVANT=list(range(-50,51,10));DOS=[a for a in range(60,301,10) if a<=110 or a>=250 or a%20==0]
 ROLES={}
@@ -14,7 +14,7 @@ def marque(f,nom):
         av=set(bpy.data.objects);r=f(*a,**k);n=[o for o in bpy.data.objects if o not in av];ROLES.setdefault(nom,[]).append((n,r,a,k));return r
     return g
 face0,body0,arm0=P.face,P.bodyp,P.arm
-for m in(P,S,SS):
+for m in(P,S,SS,SA):
     for n,f in(('face',face0),('bodyp',body0),('arm',arm0)):
         if hasattr(m,n):setattr(m,n,marque(f,n))
 def sous(o):return [o]+[y for c in o.children for y in sous(c)]
@@ -34,18 +34,19 @@ def montre(tout,vus,ombre=()):
 def fait(k,essai,seul=None):
     t0=time.time();lib._g=np.random.default_rng(3);ROLES.clear();d=DEST+k+'/';os.makedirs(d,exist_ok=True)
     if k in SS.SKS:reset();root=empty((0,0,0),(0,0,P.YAW));SS.SKS[k](root)
+    elif k in SA.VERS:SA.phenix(k)
     else:S.panda(k)
     H=ROLES['face'][0][1];H=H[0] if isinstance(H,tuple) else H;root=H.parent;hz=H.location.z
     corps=ROLES['bodyp'][0][0];pieds=corps[-2:];bras=[o for r in ROLES.get('arm',[]) for o in r[0]]
     tete=set(sous(H));tous=[o for o in bpy.data.objects if o.type in('MESH','CURVE')];tronc=[o for o in tous if o not in tete and o not in pieds and o not in bras];tete=[o for o in tous if o in tete]
-    s,cam=scene(10 if essai else 40);res=RES*(.6 if essai else 1);R=math.radians;L=[]
+    s,cam=scene(6 if essai else 26);res=RES*(.6 if essai else 1);R=math.radians;L=[]
     def prend(nom,yaw,z,w,h,r=res):
         if seul and nom not in seul:L.append(dict(n=nom,res=r));return
         cliche(s,cam,d+nom+'.png',z,w,h,r);L.append(dict(n=nom,res=r))
     for a in (range(-50,51,20) if essai else AVANT+DOS):
         root.rotation_euler.z=R(a)
         montre(tous,tete);prend('t%d'%a,a,hz,5.6,5.6)
-        montre(tous,tronc,tete);prend('c%d'%a,a,.82,5,5)
+        montre(tous,tronc,tete);G=6.8 if k[:6]=='phenix' or k=='maitre' else 5;prend('c%d'%a,a,.82,G,G)
     for a in(-50,-25,0,25,50,90,135,180,225,270):
         root.rotation_euler.z=R(a);p=pieds[1];v=p.location.copy();p.location=(0,0,v.z);montre(tous,[p]);prend('p%d'%a,a,.16,1.2,1.2);p.location=v
     # Ombre au sol, la même pour tous les angles
