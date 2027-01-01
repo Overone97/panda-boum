@@ -3230,8 +3230,8 @@ function duelStep(dt){
 // Le Duel de châteaux, joueur contre joueur : les règles, sans affichage. Les deux camps partent de zéro avec la même suite d'ennemis.
 // On invoque, on fusionne, on améliore ; chaque ennemi battu part attaquer l'autre château. Force égale pour tous : l'avancée n'ouvre que du choix.
 // Tout l'état tient dans B, en données simples : on peut l'enregistrer et reprendre le duel. Équilibre mesuré par tools/chateaux.mjs
-const PVP={pas:1/30,temps:120,orage:62,cases:12,coeurs:5,deck:4,rang:7,pal:2.15,b0:60,c0:10,cp:2.2,rev:2.2,up0:40,upk:1.9,upd:.6,upmax:4,
- hp0:34,hpk:1.061,sp:1/13,ne:1.55,ne2:.95,env:.5,envo:.9,vol:1.1,boss:[22,48,74],bhp:13,jauge:26,jkill:.022,or:[9,19,31,42,53,64,76,88,100],orT:3,orv:26};
+const PVP={pas:1/30,temps:110,orage:65,cases:12,coeurs:5,deck:4,rang:7,pal:2.15,b0:60,c0:10,cp:2.2,rev:2.2,up0:40,upk:1.9,upd:.6,upmax:4,
+ hp0:32,hpk:1.045,sp:1/13,ne:2,ne2:1.7,env:.9,envo:1.3,vol:1.1,boss:[20,42,64],bhp:13,ork:.014,recul:.15,foule:12,elan:1.5,jauge:26,jkill:.022,or:[9,19,31,42,53,64,76,88,100],orT:3,orv:26};
 // d: dégâts, t: secondes entre deux tirs, w: le dessin de l'arme du palier 1 au dernier, from: étape qui l'ouvre
 const PARM={
  sarbacane:{co:'#35b4ff',d:7.4,t:.5,from:0,n:'Sarbacane',x:'Tire vite et ralentit sa cible.'},
@@ -3243,8 +3243,8 @@ const PARM={
  dragon:{co:'#ee3a30',d:7.5,t:1.4,from:55,n:'Dragon',x:'Met le feu : la brûlure continue toute seule.'}};
 // ch: temps de préparation, dur: durée de l'effet
 const PPOW={
- bouclier:{n:'Bouclier',from:0,ch:.2,dur:7,x:'Les ennemis qui touchent ton château repartent chez l\'autre !'},
- soin:{n:'Thé chaud',from:0,ch:.6,dur:6,k:.6,x:'Rend 1 cœur et réveille ta bande : elle tire plus vite.'},
+ bouclier:{n:'Bouclier',from:0,ch:.2,dur:9,x:'Les ennemis qui touchent ton château repartent chez l\'autre !'},
+ soin:{n:'Thé chaud',from:0,ch:.6,dur:8,k:.8,x:'Rend 1 cœur et réveille ta bande : elle tire plus vite.'},
  bombe:{n:'Bombe',from:33,ch:.9,k:.24,x:'Explose sur tout ton chemin. Parfaite quand il est plein.'},
  gel:{n:'Gel',from:45,ch:.3,dur:4,x:'Fige tous les ennemis devant ton château.'}};
 // Les ennemis du chemin. h: vie, v: vitesse, b: bambous donnés
@@ -3269,7 +3269,7 @@ const PREGLE=[
  {n:'Semaine des coureurs',x:'Tous les ennemis courent plus vite.',sp:1/11},
  {n:'Semaine dorée',x:'Tu commences avec deux fois plus de bambous.',b0:120},
  {n:'Semaine des murailles',x:'Chaque château a 6 cœurs.',coeurs:6},
- {n:'Semaine des géants',x:'Les boss arrivent plus tôt.',boss:[15,40,65]}];
+ {n:'Semaine des géants',x:'Les boss arrivent plus tôt.',boss:[14,34,56]}];
 const pvpSem=(d=Date.now())=>Math.floor((d/864e5+3)/7),pvpRegle=(w=pvpSem())=>PREGLE[((w-2976)%PREGLE.length+PREGLE.length)%PREGLE.length];
 // Les ligues : nom, points pour y entrer, couleur, cadeau donné une seule fois, jade de fin de mois
 const PLIG=[['Bambou',0,'#6fae45',null,40],['Grue',300,'#5fa9cf',{jade:100},80],['Tigre',600,'#e2892f',{deco:'ligtigre'},130],['Lion',900,'#e0b02e',{jade:200,box:1},190],['Phénix',1200,'#d9493c',{deco:'ligphenix'},260],['Dragon',1500,'#7a5cc0',{deco:'ligdragon',jade:300},350]];
@@ -3292,7 +3292,7 @@ function pvpNeuf(A,D,o={}){
 }
 const pvpPrixInv=(B,m)=>{const c=B.c[m];return Math.round((B.g.c0+c.ni*B.g.cp)*(c.bon.solde?.75:1))};
 const pvpPrixUp=(B,m,a)=>{const n=B.c[m].up[a]||0;return n>=B.g.upmax?null:Math.round(B.g.up0*Math.pow(B.g.upk,n))};
-const pvpVieN=B=>B.g.hp0*Math.pow(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)*.03:1);
+const pvpVieN=B=>B.g.hp0*Math.pow(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)**2*B.g.ork:1);
 const pvpForce=(B,m,x)=>Math.pow(B.g.pal,x.n-1)*(1+B.g.upd*(B.c[m].up[x.a]||0));
 // ── Gestes ──
 function pvpInv(B,m){
@@ -3323,7 +3323,7 @@ function pvpNait(B,m,t,o={}){
 }
 function pvpEnvoi(B,m,e,f=1){
   const c=B.c[m],n=c.bon.double&&pvpHas(B)<.34?2:1;
-  for(let k=0;k<n;k++){B.c[1-m].arr.push({t:e.t,d:B.g.vol+k*.25,h:(PENN[e.t]||PENN.n).h*(B.t>B.g.orage?B.g.envo:B.g.env)*f*(c.bon.dur?1.45:1),v:(PENN[e.t]||PENN.n).v*1.1*(c.bon.course?1.25:1)});c.n.en++}
+  for(let k=0;k<n;k++){B.c[1-m].arr.push({t:e.t,d:B.g.vol+k*.25,h:(PENN[e.t]||PENN.n).h*(B.t>B.g.orage?B.g.envo:B.g.env)*f*(1+B.g.elan*(.45-Math.min(1,Math.max(0,e.s))))*(c.bon.dur?1.45:1),v:(PENN[e.t]||PENN.n).v*1.1*(c.bon.course?1.25:1)});c.n.en++}
   B.ev.push({k:'envoi',m,e:e.i,s:e.s,t:e.t,n});
 }
 function pvpMort(B,m,e){
@@ -3354,7 +3354,7 @@ function pvpTir(B,m,x,i){
 function pvpCoeur(B,m,n){
   const c=B.c[m];c.h-=n;B.ev.push({k:'coeur',m,n});
   // Le château touché souffle tout le chemin : on perd un cœur, pas la partie
-  for(const e of c.e)if(e.hp>0)e.s=Math.max(0,e.s-(e.boss?.12:.28));c.b+=18;
+  for(const e of c.e)if(e.hp>0)e.s=Math.max(0,e.s-(e.boss?.12:B.g.recul));c.b+=18;
 }
 function pvpEffet(B,m,k){
   const p=PPOW[k],c=B.c[m];B.ev.push({k:'pouvoir',m,p:k});
@@ -3396,7 +3396,7 @@ function pvpPas(B){
     const c=B.c[m];if(c.ia!==null&&c.ia!==undefined)pvpIA(B,m,c.ia,dt);
     if(!c.ch){const a=c.j;c.j=Math.min(1,c.j+dt/g.jauge*(c.bon.charge?1.4:1));if(a<1&&c.j>=1)B.ev.push({k:'pret',m})}else if((c.ch.t-=dt)<=0){const k=c.ch.k;c.ch=null;pvpEffet(B,m,k)}
     c.b+=g.rev*dt;c.bouc=Math.max(0,c.bouc-dt);c.gel=Math.max(0,c.gel-dt);c.the=Math.max(0,c.the-dt);
-    for(const a of c.arr)if((a.d-=dt)<=0)pvpNait(B,m,a.t,{h:a.h,v:a.v,b:a.boss?25:2,env:1,boss:a.boss});c.arr=c.arr.filter(a=>a.d>0);
+    let pl=g.foule-c.e.length;for(const a of c.arr)if((a.d-=dt)<=0&&(a.boss||pl-->0)){a.ok=1;pvpNait(B,m,a.t,{h:a.h,v:a.v,b:a.boss?25:2,env:1,boss:a.boss})}c.arr=c.arr.filter(a=>!a.ok);
     const vit=(c.bon.vite?1.12:1)*(c.the>0?1+PPOW.soin.k:1);
     c.u.forEach((x,i)=>{if(!x)return;x.cd-=dt*vit;if(x.cd<=0)x.cd=pvpTir(B,m,x,i)?x.cd+PARM[x.a].t:.08});
     for(const e of c.e){
@@ -3434,6 +3434,8 @@ const chPorte=m=>chXY(m,150,1340),chTrou=m=>chXY(m,85,655);
 function pvpCombat(o){
   view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
   const B=o.B||pvpNeuf(o.moi,o.foe,{regle:o.regle,graine:o.graine,ia:[o.auto===undefined?null:o.auto,o.ia]});delete o.B;
+  // Un duel commencé avant une mise à jour garde ses règles, et reçoit celles qui n'existaient pas encore
+  B.g={...PVP,...B.g};
   G.ar={...o,ph:'combat',B,acc:0,fin:0,neuf:true,t0:3.2,shots:[],vols:[],tir:null,main:null,sel:-1,garde:0,v:{u:{},e:{}}};
   if(B.t>0)G.ar.t0=1.6;B.ev=[];R.marks=[];emit('pvpGo',{});
 }
@@ -4647,7 +4649,7 @@ function pvpFx(e){
     case 'pvp_envoi':if(q&&a.vols.length<(R.low>2?12:26))for(let i=0;i<e.n;i++)a.vols.push({m:e.m,x:q.x+i*26,y:q.y-40*k,t:e.t,q:-i*.2});break;
     case 'pvp_bossvol':a.vols.push({m:e.m,x:e.m?440:560,y:e.m?330:1000,t:'b'+a.B.pre.n,q:-.4,boss:1});chDit(e.m,e.m?'Il te renvoie le boss !':'Le boss part chez lui !',e.m?'#ffb0a0':'#8dff9a',38,90);sfx(e.m?'boss':'win');break;
     case 'pvp_boss':banner('Un boss arrive !','Le premier qui le bat l\'envoie chez l\'autre','#ff8a5a');sfx('boss');break;
-    case 'pvp_orage':banner('Dernière ligne droite !','Les envois sont deux fois plus forts','#ff6b5a');sfx('charge');break;
+    case 'pvp_orage':banner('Dernière ligne droite !','Les ennemis grossissent à vue d\'œil','#ff6b5a');sfx('charge');break;
     case 'pvp_orbeNe':sfx('jade');break;
     case 'pvp_orbe':{const [x,y]=e.x||chE(516,CHF);miettes(x,y,16,['#ffd257','#fff0b0','#e8a02e'],460);text(x,y-70,e.m?'Il a pris le bambou doré !':'+'+e.v+' bambous !',e.m?'#ffb0a0':'#ffe066',38);sfx(e.m?'no':'jade');break}
     case 'pvp_pret':if(!e.m)sfx('win');break;
@@ -6556,7 +6558,7 @@ Object.assign(EN,{'Défier un ami':'Challenge a friend','Comment jouer':'How to 
  'Choisis un pseudo pour entrer au classement.':'Pick a nickname to enter the ranking.','Tes duels te rendent visible ici, sous ton pseudo.':'Your duels make you visible here, under your nickname.','Chaque ligue donne un nouveau château, un cadeau la première fois, et du jade à la fin du mois.':'Each league gives a new castle, a gift the first time, and jade at the end of the month.','Dès # points':'From # points','Le début de la route':'Where the road begins','Cadeau reçu':'Gift received','Fin du mois':'Month end','Victoire : # jades. Défaite : # jades. Dès # victoires de suite, chaque victoire rapporte # points de plus.':'Win: # jade. Loss: # jade. From # wins in a row, each win earns # more points.',
  'Cadre « Griffe du tigre »':'Frame “Tiger claw”','Titre « Phénix des châteaux »':'Title “Castle phoenix”','Cadre « Écailles du dragon »':'Frame “Dragon scales”','Griffe du tigre':'Tiger claw','Phénix des châteaux':'Castle phoenix','Écailles du dragon':'Dragon scales','Ton château change : voici celui de ta nouvelle ligue.':'Your castle changes: here is the one from your new league.','Tu ne peux plus redescendre en dessous ce mois-ci.':'You can\'t drop below it this month.','Fin du mois de duels':'End of the duel month','Un nouveau mois commence : chacun garde la moitié de ses points.':'A new month begins: everyone keeps half of their points.','+# : marche de ligue atteinte !':'+#: league step reached!',
  'Duel amical':'Friendly duel','Abandonner':'Give up','Abandonner ?':'Give up?','Le duel sera perdu.':'The duel will be lost.','Toi':'You','Ton duel t\'attend':'Your duel is waiting','Tu as quitté le jeu en plein duel. Il reprend exactement où tu l\'as laissé.':'You left the game mid-duel. It resumes exactly where you left it.','Reprendre':'Resume',
- 'À l\'attaque !':'Attack!','Chaque ennemi battu part chez l\'autre':'Every enemy you beat goes to your opponent','Palier maximum':'Maximum tier','Il faut le même palier':'They need the same tier','Palier # !':'Tier #!','Boss battu !':'Boss beaten!','Boss renvoyé au tapis !':'Boss knocked out again!','Le boss part chez lui !':'The boss goes to them!','Il te renvoie le boss !':'They send the boss to you!','Un boss arrive !':'A boss is coming!','Le premier qui le bat l\'envoie chez l\'autre':'The first to beat it sends it to the other','Dernière ligne droite !':'Final stretch!','Les envois sont deux fois plus forts':'Sent enemies are twice as strong','Il a pris le bambou doré !':'They took the golden bamboo!','+# bambous !':'+# bamboos!','Bande réveillée !':'Squad awake!','Renvoyé !':'Sent back!','−# cœurs !':'−# hearts!','−# cœur !':'−# heart!',
+ 'À l\'attaque !':'Attack!','Chaque ennemi battu part chez l\'autre':'Every enemy you beat goes to your opponent','Palier maximum':'Maximum tier','Il faut le même palier':'They need the same tier','Palier # !':'Tier #!','Boss battu !':'Boss beaten!','Boss renvoyé au tapis !':'Boss knocked out again!','Le boss part chez lui !':'The boss goes to them!','Il te renvoie le boss !':'They send the boss to you!','Un boss arrive !':'A boss is coming!','Le premier qui le bat l\'envoie chez l\'autre':'The first to beat it sends it to the other','Dernière ligne droite !':'Final stretch!','Les ennemis grossissent à vue d\'œil':'Enemies grow stronger by the second','Il a pris le bambou doré !':'They took the golden bamboo!','+# bambous !':'+# bamboos!','Bande réveillée !':'Squad awake!','Renvoyé !':'Sent back!','−# cœurs !':'−# hearts!','−# cœur !':'−# heart!',
  'Égalité !':'Draw!','Victoire parfaite !':'Perfect win!','Victoire !':'Victory!','Défaite':'Defeat','Envoyés':'Sent','Fusions':'Merges','Durée':'Time','Maître suivant':'Next master','Rejouer':'Play again','S\'entraîner contre lui':'Train against this player','Encore un duel':'One more duel','+# points':'+# points','−# points':'−# points','Série de # victoires : +#':'# wins in a row: +#','Résultat envoyé dès que la connexion revient.':'The result will be sent once you are back online.',
  'Cette bande n\'est pas permise':'This squad isn\'t allowed','Cette revanche est déjà faite':'You already took this rematch','Attends un instant avant le prochain duel':'Wait a moment before the next duel','Cet adversaire n\'est plus disponible':'This opponent is no longer available','Ce joueur n\'a pas encore ouvert le Duel':'This player hasn\'t opened the Duel yet','Défier en duel':'Challenge to a duel','t\'a défié : ton château a tenu !':'challenged you: your castle held!','t\'a défié et a gagné':'challenged you and won','# duels reçus : ton château en a gagné #':'# duels received: your castle won #',
  'Tu n\'as pas lancé ton pouvoir. Touche le rond en bas à droite dès qu\'il brille.':'You never used your power. Tap the circle at the bottom right as soon as it glows.','Il te restait # bambous : dépense-les dès que le bouton est vert.':'You had # bamboos left: spend them as soon as the button is green.','Fusionne plus : glisse un panda sur un autre du même palier.':'Merge more: drag a panda onto another of the same tier.','Attrape le bambou doré sur la rivière : il vaut trois invocations.':'Grab the golden bamboo on the river: it is worth three summons.','Touche une arme en bas pour l\'améliorer : tous ses pandas frappent plus fort d\'un coup.':'Tap a weapon at the bottom to upgrade it: all its pandas hit harder at once.','Il bat les boss avant toi. Touche le boss pour que toute ta bande le vise.':'They beat bosses before you. Tap the boss so your whole squad targets it.','Fusionne deux pandas pareils pour garder l\'arme que tu as améliorée.':'Merge two identical pandas to keep the weapon you upgraded.','Garde ton pouvoir pour le moment où le chemin est plein, juste avant le château.':'Keep your power for when the path is full, right before the castle.',
@@ -7687,6 +7689,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.74','01/01','duel','Des vagues à ta portée en duel','On peut enfin vider les vagues. Les ennemis grossissent moins vite, et ceux qu\'on t\'envoie n\'arrivent plus tous à la fois. Bats-les loin de ton château, ils seront plus forts chez l\'autre. La fin du duel reste intense. Le Bouclier et le Thé chaud durent plus longtemps.'],
  ['0.74','01/01','duel','Duel guidé débloqué','Le bambou doré du duel guidé restait invisible et figeait la partie. C\'est corrigé, et un bouton Passer permet de jouer tout de suite.'],
  ['0.73','01/01','duel','Le Duel, plus facile à lire','Chaque arme a maintenant sa couleur et son panda, et le niveau s\'affiche en grand. Nouveau : « Comment jouer » explique tout en cinq images, et « Défier un ami » lance un duel amical contre tes amis et ta guilde.'],
  ['0.72','01/01','duel','Le Duel de châteaux : joueur contre joueur','Dans Combats, dès l\'étape 6-3. Invoque et fusionne tes pandas pour défendre ton château. Chaque ennemi battu part chez l\'autre joueur. Un duel dure une minute et demie. Tout le monde a la même force. Six ligues, de Bambou à Dragon, avec un château chacune, et un ticket toutes les deux heures.'],
@@ -7764,6 +7767,7 @@ Object.assign(EN,{'Des paliers à la renaissance':'Rebirth milestones','Tous les
 Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En saison, un bébé phénix remplace le panda roux : # secondes de renfort toutes les # minutes, aussi fort que ta bande. Son bouton Renfort est à droite.':'During the season, a baby phoenix replaces the red panda: # seconds of backup every # minutes, as strong as your crew. Its Backup button is on the right.',
  'La boutique de saison':'The season shop','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes # pour toujours dans ta partie normale.':'Six season skins await you behind the Skins button, during the season. You pay for them with jade earned in the season. At the end, you keep # forever in your normal game.',
  'Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
+ 'Des vagues à ta portée en duel':'Duel waves you can beat','On peut enfin vider les vagues. Les ennemis grossissent moins vite, et ceux qu\'on t\'envoie n\'arrivent plus tous à la fois. Bats-les loin de ton château, ils seront plus forts chez l\'autre. La fin du duel reste intense. Le Bouclier et le Thé chaud durent plus longtemps.':'You can finally clear the waves. Enemies grow more slowly, and the ones sent to you no longer all arrive at once. Beat them far from your castle and they hit your opponent harder. The end of a duel stays intense. Shield and Hot tea last longer.',
  'Duel guidé débloqué':'Guided duel fixed','Le bambou doré du duel guidé restait invisible et figeait la partie. C\'est corrigé, et un bouton Passer permet de jouer tout de suite.':'The golden bamboo in the guided duel stayed invisible and froze the game. It is fixed, and a Skip button lets you play right away.',
  'Le Duel, plus facile à lire':'Duels, easier to read','Chaque arme a maintenant sa couleur et son panda, et le niveau s\'affiche en grand. Nouveau':'Each weapon now has its own colour and panda, and the level is shown big. New','Comment jouer » explique tout en cinq images, et':'How to play” explains everything in five pictures, and','Défier un ami » lance un duel amical contre tes amis et ta guilde.':'Challenge a friend” starts a friendly duel against your friends and guild.',
  'Le Duel de châteaux : joueur contre joueur':'Castle Duel: player versus player','Dans Combats, dès l\'étape #. Invoque et fusionne tes pandas pour défendre ton château. Chaque ennemi battu part chez l\'autre joueur. Un duel dure une minute et demie. Tout le monde a la même force. Six ligues, de Bambou à Dragon, avec un château chacune, et un ticket toutes les deux heures.':'In Fights, from stage #. Summon and merge your pandas to defend your castle. Every enemy you beat goes to the other player. A duel lasts a minute and a half. Everyone has the same strength. Six leagues, from Bamboo to Dragon, each with its own castle, and one ticket every two hours.',

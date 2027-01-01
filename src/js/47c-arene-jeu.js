@@ -17,6 +17,8 @@ const chPorte=m=>chXY(m,150,1340),chTrou=m=>chXY(m,85,655);
 function pvpCombat(o){
   view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
   const B=o.B||pvpNeuf(o.moi,o.foe,{regle:o.regle,graine:o.graine,ia:[o.auto===undefined?null:o.auto,o.ia]});delete o.B;
+  // Un duel commencé avant une mise à jour garde ses règles, et reçoit celles qui n'existaient pas encore
+  B.g={...PVP,...B.g};
   G.ar={...o,ph:'combat',B,acc:0,fin:0,neuf:true,t0:3.2,shots:[],vols:[],tir:null,main:null,sel:-1,garde:0,v:{u:{},e:{}}};
   if(B.t>0)G.ar.t0=1.6;B.ev=[];R.marks=[];emit('pvpGo',{});
 }

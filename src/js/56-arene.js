@@ -109,7 +109,7 @@ function pvpFx(e){
     case 'pvp_envoi':if(q&&a.vols.length<(R.low>2?12:26))for(let i=0;i<e.n;i++)a.vols.push({m:e.m,x:q.x+i*26,y:q.y-40*k,t:e.t,q:-i*.2});break;
     case 'pvp_bossvol':a.vols.push({m:e.m,x:e.m?440:560,y:e.m?330:1000,t:'b'+a.B.pre.n,q:-.4,boss:1});chDit(e.m,e.m?'Il te renvoie le boss !':'Le boss part chez lui !',e.m?'#ffb0a0':'#8dff9a',38,90);sfx(e.m?'boss':'win');break;
     case 'pvp_boss':banner('Un boss arrive !','Le premier qui le bat l\'envoie chez l\'autre','#ff8a5a');sfx('boss');break;
-    case 'pvp_orage':banner('Dernière ligne droite !','Les envois sont deux fois plus forts','#ff6b5a');sfx('charge');break;
+    case 'pvp_orage':banner('Dernière ligne droite !','Les ennemis grossissent à vue d\'œil','#ff6b5a');sfx('charge');break;
     case 'pvp_orbeNe':sfx('jade');break;
     case 'pvp_orbe':{const [x,y]=e.x||chE(516,CHF);miettes(x,y,16,['#ffd257','#fff0b0','#e8a02e'],460);text(x,y-70,e.m?'Il a pris le bambou doré !':'+'+e.v+' bambous !',e.m?'#ffb0a0':'#ffe066',38);sfx(e.m?'no':'jade');break}
     case 'pvp_pret':if(!e.m)sfx('win');break;
