@@ -285,11 +285,11 @@ const SHEETS={
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
   ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer la clairière ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>${left>0?'':`<div style="text-align:center">${pubBtn('arene')}</div>`}`:''}</div>`]},
- renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}</div></div>${g?bilan(g):''}
+ renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}${g&&renPlus()?`<br><em class="live">Record battu : +${Math.round(renPlus()*100)} % de graines</em>`:''}</div></div>${(n=>n?`<div style="text-align:center;margin-bottom:calc(10*var(--k))"><button class="btn v" data-a="rball">Tout acheter : ${n} niveau${n>1?'x':''}</button></div>`:'')(seedsBuy(0)[0])}${g?bilan(g):''}
   <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?BOU.on&&!S.bou.conf?pubMot('Une fois par jour'):'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].slice(0,SAI.on?1:3).map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
   ${SAI.on?'':`<div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>`}
   <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
-  ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k)*RULES.rb[k][2])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
+  ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k,S.rb[k]+1))}${SAI.on?'':palBar(k,N[k])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
  reglages(){return ['Réglages',`<div class="body">${NET.cfg&&peutMaitre()?`<div class="row">${pandaPic('maitre',14)}<div><b>J'ai un maître</b>Un ami t'a invité ? Tape son code</div><button class="btn g" data-a="macode">Écrire</button></div>`:''}<div class="row">${pousseImg(.5)}<div><b>Conseils de Pousse</b>Une chose à faire à la fois, en bas à gauche</div><button class="btn ${S.opt.sansP?'no':'g'}" data-a="opt" data-v="sansP">${S.opt.sansP?'Non':'Oui'}</button></div>
   <div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Musique</b></div><button class="btn ${S.opt.mus?'g':'no'}" data-a="opt" data-v="mus">${S.opt.mus?'Oui':'Non'}</button></div>
@@ -307,7 +307,15 @@ const SHEETS={
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
 const mission=(n,a,b,c,v,ready,done,act,i)=>`<div class="row ${done?'done':''}" data-m="${act+i}"><div><b>${n}</b>${cur(c,v)}<span class="pb"><i style="width:${a/b*100}%"></i><em>${a}/${b}</em></span></div>${done?'<span>Reçu ✓</span>':`<button class="btn ${ready?'g':'no'}" data-a="${act}" data-v="${i}">Prendre</button>`}</div>`;
 // Ce qu'un Renaître va changer, avant de se décider
-const bilan=g=>{const [n,d,r]=seedsBuy(g);return n?`<p class="bilan"><b>De quoi acheter ${n} niveau${n>1?'x':''}</b><br><span>Dégâts par seconde ×${fmtX(d)}</span> <span>Récolte ×${fmtX(r)}</span></p>`:''};
+const bilan=g=>{const [n,d,r,l]=seedsBuy(g),q=palN(l)-palN();return n?`<p class="bilan"><b>De quoi acheter ${n} niveau${n>1?'x':''}</b><br>${q?`<em class="live">${q>1?`${q} paliers à franchir !`:'Un palier à franchir !'}</em><br>`:''}<span>Dégâts par seconde ×${fmtX(d)}</span> <span>Récolte ×${fmtX(r)}</span></p>`:''};
+const palN=(l=S.rb)=>Object.keys(l).reduce((n,k)=>n+rbPalier(k,l[k]),0);
+// Avancée vers le prochain palier de graines
+const palBar=(k,n)=>{const P=RULES.rbPas,a=S.rb[k]%P;return `<span class="pb"><i style="width:${a/P*100}%"></i><em>${a}/${P}</em></span><small>Au palier : ${n} ×${fmtB(RULES.rbBonus[k])}</small>`};
+// Achat de graines : un palier franchi se fête
+function rbFait(f){const a={...S.rb},ok=f();if(!ok){sfx('no');return}const N={p:'Dégâts',v:'Vitesse',r:'Récolte'},l=Object.keys(N).map(k=>[k,rbPalier(k)-rbPalier(k,a[k])]).filter(x=>x[1]);
+  save();drawSheet();if(!l.length){sfx('merge');return}sfx('win');R.flash=1;
+  modal(`<h2>Palier atteint !</h2>${l.map(([k,n])=>`<div class="big">${icon(UPN[k][1])}${N[k]} ×${fmtB(Math.pow(RULES.rbBonus[k],n))}</div>`).join('')}<p>Ce bonus est à toi pour toujours.</p>`,[['Super !','g']])}
+const fmtB=x=>x<100?vir(String(+x.toFixed(2))):fmt(x);
 const fmtX=x=>x<100?vir(x.toFixed(2)):fmt(x);
 // L'arme invoquée tombe directement dans une case du sac
 function pull(free){
@@ -356,7 +364,7 @@ const ACT={
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à la clairière suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
- rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
+ rb(k){rbFait(()=>buyRb(k))},rball(){rbFait(buyRbAll)},
  reborn(k){k=+k||0;const g=seedsNow(),x=[1,RULES.superX,RULES.ultraX][k],n=['Renaître','Super Renaître','Ultra Renaître'][k];if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
   if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
   if(k===2&&!S.ultra){sfx('no');toast('Finis tes quêtes 5 jours dans la semaine pour en gagner un');return}

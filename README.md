@@ -76,3 +76,6 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 - `OUV.actif=false` : visible seulement par `?ouverture=1` (première visite) et `?ouverture=2` (joueur connu, version courte).
 - Images : `python art/foret.py [essai] [noms]` et `python art/ouverture.py`, puis `python art/emballe_un.py ov_foret ov_roux_p …`.
 - Film à pas fixe : `node tools/ouverture.mjs 1 dossier largeur hauteur échelle` (`PAS=6` : une photo sur six, pour un essai rapide), puis `ffmpeg -framerate 30`.
+
+## Paliers de renaissance (v0.71)
+`30-state.js` : tous les 10 niveaux d'un bonus de graines, `RULES.rbBonus` s'ajoute (`rbPalier`, calculé depuis `S.rb`, donc valable pour les parties existantes). `renPlus` : +5 % de graines par étape gagnée depuis la dernière renaissance (`S.renMax`), 50 % au plus. Ni l'un ni l'autre dans la saison classée. Test : `node tools/renaitre.mjs`.

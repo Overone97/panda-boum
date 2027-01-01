@@ -371,6 +371,16 @@ Renaissance|Rebirth
 À ton étape record : #|At your best stage: #
 De quoi acheter # niveaux|Enough for # levels
 De quoi acheter # niveau|Enough for # level
+Record battu : # de graines|Record beaten: # seeds
+Tout acheter : # niveaux|Buy all: # levels
+Tout acheter : # niveau|Buy all: # level
+# paliers à franchir !|# milestones to reach!
+Un palier à franchir !|One milestone to reach!
+Au palier : Dégâts #|At the milestone: Damage #
+Au palier : Vitesse #|At the milestone: Speed #
+Au palier : Récolte #|At the milestone: Harvest #
+Palier atteint !|Milestone reached!
+Ce bonus est à toi pour toujours.|This bonus is yours forever.
 Dégâts par seconde|Damage per second
 Renaître maintenant en donne #|Being reborn now gives #
 Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :|You restart from stage # with no bamboo or upgrades. You keep your weapons, skins, dishes, companions, jade, seals and these permanent bonuses:
