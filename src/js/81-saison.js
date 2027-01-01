@@ -55,7 +55,7 @@ function saisonTick(){
   if(Date.now()-SAI.at>(SAI.at?300000:0))saisonEtat();
   if(SAI.on){if(saiTemps()>=SAI.def.end){if(G.mode==='stage'){saisonPush();saisonQuitte()}return}
     if(G.mode==='stage')flamme();if(Date.now()-(SAI.pushAt||0)>(SAI.sale?60000:240000))saisonPush()}
-  annonceSuite();ouQuoi();saisonNeuf();
+  annonceSuite();saisonNeuf();
 }
 
 // ── Entrer et sortir ──
@@ -125,14 +125,10 @@ function relique(p){
   const t0=relBonus();S.rel[p.k]=i;save();autoPush();
   modal(`<h2>Saison terminée !</h2>${i<0?icon('coupe',110):relPic(i)}<p>${p.name}${i<0?'':` · Rang ${RANGS[i][0]}`}<br>Étape ${stageName(+p.stage||0)}</p>${i<0?'<p>Atteins le monde 3 à la prochaine saison pour gagner ta première relique.</p>':`<div class="stat rel"><b>Relique : +${pct0(relDe(i))}</b>Dégâts et récolte de ta partie normale, pour toujours</div>${t0?`<p>Toutes tes reliques ensemble : +${pct0(relBonus())}</p>`:''}`}${bilanSai(p.k)}`,[[aSk>GARDE?'Choisir mes skins':'Merci !','g',()=>{sfx('win');R.flash=.6;hud(true);gardeModal()}]],900);if(i>=0)sfx('gong');
 }
-// Une seule fois, pour ceux qui jouaient avant le rangement des boutons : où est passé quoi (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
-const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('coupe',46),'La coupe','En haut à gauche : seulement le classement'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
- [icon('cuisine',46),'Menu, puis Équipe','Cuisine et copains'],[icon('jade',46),'Combats, puis Jade','Les parties « Jouer » et la mine'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
+// Où est passé quoi : sur demande, dans Infos, puis Astuces (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
+const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('rang',46),'Menu, puis Amis','Classement, guilde et Titan'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
+ [icon('skins',46),'Équipe, à gauche','Skins, cuisine et copains'],[icon('combats',46),'Combats','La mine et le raid du jour en haut, le reste en dessous'],[icon('boost',46),'Boost','Dans le Menu, et à gauche quand un boss te résiste'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
 const ouModal=()=>modal(`<h2>Où est passé quoi ?</h2><div class="ouq">${OUQ().map(([i,t,d])=>`<div>${i==='<i class="sai"></i>'?`<i class="sai">${pandaPic('phenix',100)}</i>`:i}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`,[['C\'est clair !','g']]);
-function ouQuoi(){
-  if(SAI.on||box.get('ouvu')||G.mode!=='stage'||isBoss()||UI.sheet||R.banner||R.intro||G.steer||$('#modal').classList.contains('on')||$('#boot'))return;
-  box.set('ouvu',1);if(S.max>=10)ouModal();
-}
 // Première fois que la saison est ouverte pour ce joueur
 function saisonNeuf(){
   if(SAI.on||!saiVue()||box.get('saivu')===SAI.def.k||G.mode!=='stage'||isBoss()||UI.sheet||R.banner||R.intro||G.steer||$('#modal').classList.contains('on')||$('#boot'))return;
@@ -216,6 +212,7 @@ Object.assign(SHEETS,{
   ${TOURS.map(([k,n,tx])=>{const o=t.l.includes(k),v=o?n:Math.min(tourFait(k),n);return `<div class="row mi ${o?'done':''}"><div><b>${tx}</b><span class="pb"><i style="width:${v/n*100}%"></i><em>${v}/${n}</em></span></div><span>${o?'Tour gagné':'+1 tour'}</span></div>`}).join('')}`;
   const rel=`<div class="row relr">${relPic(i0)}<div><b>${i<0?'Ta relique de fin de saison':`Relique : +${pct0(relDe(i))}`}</b><small>Dégâts et récolte de ta partie normale, pour toujours${nx?`<br>Au monde ${nx[1]} : +${pct0(relDe(i+1))}`:''}</small></div><button class="btn" data-a="rangs">?</button></div>`;
   const fl=`<div class="row mi fla"><div><b>Flamme : ${F} jour${F>1?'s':''}</b><small>${fx?`Cadeau au jour ${fx[0]} : ${flamTxt(fx[1])}`:'Tous les cadeaux sont pris'}<br>Un jour raté n'enlève rien</small></div></div>`;
+  if(UI.view==='rec')return ['Mes récompenses',`<div class="body">${rel}${d||SAI.run?fl:''}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la saison</button></div>`];
   return [SAI.def.name,`<div class="body"><div class="hero sh"><b>${d||SAI.run?i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`:'Tout le monde repart de zéro'}</b><p>${d||SAI.run?`Étape ${stageName(m)}${nx?` · prochain rang au monde ${nx[1]}`:''}`:'Ta partie normale ne change pas'}</p><p>Fin dans ${jours(SAI.def.end-saiTemps())}</p><svg class="pan" viewBox="-127 -198 254 234">${pateImg(mainS().tenue?'p_'+mainS().tenue:'p_phenix')}</svg></div>
   <div class="rg">${RANGS.map(([n,w,c],j)=>`<button data-a="rangs" class="${j>i?'no':''} ${j===i?'ici':''}"><i style="--c:${c}">${w}</i>${n}</button>`).join('')}</div>
   ${pseudo?'<div class="row"><div><b>Il te faut un pseudo</b>C\'est ton nom dans le classement</div><button class="btn g" data-a="join">Choisir</button></div>':!SAI.local&&SAI.lien===false?`<div class="row"><div><b>Relie ton compte pour être classé</b>Google ou Discord, dans les réglages de ta partie normale</div>${SAI.on?'':'<button class="btn g" data-a="versreg">Relier</button>'}</div>`:''}
@@ -223,11 +220,7 @@ Object.assign(SHEETS,{
   ${lignesSaison()}
   <h3>Chaque jour : 3 tours de roue</h3>
   ${roue}
-  <h3>Tes récompenses</h3>
-  ${rel}
-  ${d||SAI.run?fl:''}
-  <div class="row niv" data-a="profil" role="button">${nivMini()}<div><b>Mon profil</b><small>Ton niveau, tes étapes, ta collection</small></div><button class="btn" data-a="profil">Voir</button></div>
-  <div class="row" data-a="saiclass" role="button">${icon('coupe',62)}<div><b>Classement de la saison</b><small>Tes amis, tout le monde et leurs arbres de cartes</small></div><button class="btn" data-a="saiclass">Voir</button></div>
+  <div class="duob"><button class="btn" data-a="view" data-v="rec">Mes récompenses</button><button class="btn" data-a="saiclass">Classement</button></div>
   ${SAI.local?'<div class="stat essai">Version d\'essai : ces boutons n\'existeront pas dans le jeu</div><button class="btn" data-a="essrang">Passer au rang suivant</button><button class="btn" data-a="essmiss">Finir les défis du jour</button><button class="btn" data-a="essdore">Trouver le Panda Doré au prochain tour</button><button class="btn" data-a="essann">Voir l\'annonce d\'un autre joueur</button><button class="btn" data-a="essfin">Finir la saison</button>':''}</div>
   <div class="foot foot2">${SAI.on?'<button class="btn" data-a="saiquitte">Ma partie normale</button><button class="btn g" data-a="saiferme">Continuer</button>':`<button class="btn ${pseudo?'no':'g'}" data-a="saientre">${d||SAI.run?'Reprendre ma saison':'Commencer ma saison'}</button>`}</div>`];
  },
@@ -257,7 +250,7 @@ const relPic=i=>`<i class="reli" style="--c:${RANGS[Math.max(0,i)][2]}">${icon('
 const flamTxt=g=>[g.t>1?g.t+' tours':'1 tour',g.jade?g.jade+' jades':'',g.box?g.box+' coffres':'',g.ultra?'1 Ultra Renaître':''].filter(Boolean).join(' · ');
 Object.assign(ACT,{
  ouq(){sfx('ui');ouModal()},nid(){nidVa()},saientre(){saisonEntre()},saiferme(){sfx('ui');closeSheet()},saiquitte(){sfx('ui');saisonQuitte()},
- chef(){sfx('ui');UI.sheet='chef';drawSheet()},saiclass(){sfx('ui');UI.sheet='saiclass';drawSheet();if(!SAI.top)saiTop()},versai(){sfx('ui');UI.carA=0;UI.arb=null;UI.sheet='saison';drawSheet()},versreg(){openSheet('reglages')},general(){openCup()},
+ chef(){sfx('ui');UI.sheet='chef';drawSheet()},saiclass(){sfx('ui');UI.sheet='saiclass';drawSheet();if(!SAI.top)saiTop()},versai(){sfx('ui');UI.carA=0;UI.arb=null;UI.sheet='saison';UI.view='inv';drawSheet()},versreg(){openSheet('reglages')},general(){openCup()},
  sait(v){sfx('ui');UI.sait=!!v;SAI.top=null;drawSheet();saiTop()},
  rangs(){sfx('ui');modal(`<h2>Les rangs</h2><div class="rgl">${RANGS.map((r,i)=>`<div>${rangRond(i)}<span><b>${r[0]}</b><small>Monde ${r[1]}</small></span><em>${gainRang(i,46)}<u>+${pct0(relDe(i))}</u></em></div>`).join('')}</div><p>À la fin de la saison, ton rang te donne une relique : le pourcentage à droite s'ajoute à tes dégâts et à ta récolte, pour toujours, dans ta partie normale.</p>`,[['OK','g']])},
  roueinfo(){sfx('ui');modal(`<h2>La Grande Roue</h2><p>Chaque jour, 3 défis donnent 3 tours : 2 dans la saison, 1 dans ta partie normale. Un tour gagné t'attend aussi longtemps qu'il faut.</p><p>Pour tourner, bats le gardien de la saison. Il est toujours à ta mesure, et une défaite ne coûte rien.</p><div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].map(i=>`<span class="${i===8?'or':''}">${icon(i===8?'etoile':ROUE[i][2])}<b>${lotNom(i,roueLots(roueRang()))}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div><p>Tous les 3 tours, ta chance de Panda Doré monte de ${pctFin(SAIS.pas)}, pour toujours. Les tours ne se vendent pas.</p><p><b>Les lots grandissent avec ton rang, les chances restent les mêmes</b></p><div class="rgt">${ROUER.map((x,i)=>`<div class="${i===roueRang()?'moi':''}">${i?`<i class="rgx" style="--c:${RANGS[i-1][2]}"></i>`:'<i></i>'}<b>${i?RANGS[i-1][0]:'Départ'}</b><span>${icon('jade')}<u>${x[0]*15}</u></span><span>${icon('coffre')}<u>×${x[2]}</u></span><span>${icon('bambou')}<u>${x[3]} h</u></span></div>`).join('')}</div>`,[['OK','g']])},

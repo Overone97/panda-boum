@@ -46,7 +46,8 @@ async function loadLadder(k){
 }
 // La coupe de l'écran de jeu affiche ma place : elle est relue de temps en temps, sans ouvrir le classement
 const ladderTick=()=>{if(document.hidden)return;const o=UI.sheet==='rang'&&UI.ftab===1;if(o?UI.lad&&Date.now()-LAD.at>20000:isOpen('rang')&&Date.now()-LAD.at>(LAD.rk?300000:30000))loadLadder(o?undefined:0)};
-function cupHud(){$('#b-coupe').style.display=G.mode==='stage'&&isOpen('rang')?'':'none';const e=$('#b-coupe .o');set(e,NET.state==='ok'&&LAD.rk?'#'+LAD.rk:'Top');cls($('#b-coupe'),'or',LAD.rk&&LAD.rk<4)}
+function cupHud(){$('#b-coupe').style.display='none';// en partie normale, le classement est un onglet d'Amis ; la saison rallume la coupe (saisonHud)
+  const e=$('#b-coupe .o');set(e,NET.state==='ok'&&LAD.rk?'#'+LAD.rk:'Top');cls($('#b-coupe'),'or',LAD.rk&&LAD.rk<4)}
 function openCup(){if(UI.lad===undefined||UI.lad===2)UI.lad=1;UI.ftab=1;openSheet('rang');loadLadder()}
 const moveOf=r=>{const m=LAD.up[r.pid];return m&&Date.now()-m.at<60000?`<u class="${m.d>0?'plus':'moins'}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</u>`:''};
 const scoreOf=r=>UI.by?r.wave?`Vague ${r.wave}`:'Pas encore joué':`Étape ${stageName(r.stage)}`;

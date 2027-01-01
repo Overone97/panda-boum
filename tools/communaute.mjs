@@ -16,7 +16,7 @@ await A.locator('[data-a=ladpub]').click();await A.waitForTimeout(700);await B.e
 sql(null,"update panda_bots set until=now()+interval '1 hour',act=.9;update panda_ticks set at=now()-interval '25 minutes'");await A.evaluate(()=>T.loadLadder());await A.waitForTimeout(800);R.bouge=await A.evaluate(()=>[Object.keys(T.LAD.up).length,T.LAD.news.length]);await pic(A,'general-bouge');
 // La coupe de l'écran de jeu : ma place par étape, puis les deux classements
 R.coupe=await A.evaluate(async()=>{const S=T.S;for(const n of T.NEWS)if(!S.open.includes(n[0]))S.open.push(n[0]);T.closeSheet();T.UI.by=0;await T.loadLadder(0);T.hud(true);return document.querySelector('#b-coupe .o').textContent});await pic(A,'coupe-jeu');
-await A.locator('#b-coupe').click();await A.waitForTimeout(900);await pic(A,'etapes');R.etapes=await A.evaluate(()=>{const l=T.LAD.d.l;return [T.UI.ftab,T.UI.lad,l.every((r,i)=>!i||r.stage<=l[i-1].stage),l.find(r=>r.me).rk]});
+await A.evaluate(()=>{document.querySelector('#modal').classList.remove('on');document.querySelector('#b-rang').click();document.querySelector('[data-a=ftab][data-v="1"]').click()});await A.waitForTimeout(900);await pic(A,'etapes');R.etapes=await A.evaluate(()=>{const l=T.LAD.d.l;return [T.UI.ftab,T.UI.lad,l.every((r,i)=>!i||r.stage<=l[i-1].stage),l.find(r=>r.me).rk]});
 await A.locator('[data-a=lad][data-v="0"]').click();await A.waitForTimeout(300);await pic(A,'etapes-amis');
 await tab(A,1,2);await A.waitForTimeout(600);await pic(A,'ladder-guildes');
 // Profil d'un joueur fictif, ami tout de suite, duel amical

@@ -6,7 +6,7 @@ const boosts1=()=>!isOpen('boost')||x4On()||Object.keys(BOOST).some(boostOn);
 const mineOk=()=>bonMoment(RULES.mineDay-S.mineN,RULES.mineDay);
 const bossJuste=()=>{const f=S.farm&&S.s%5===3?forceBoss():0;return f<1&&f>.15};
 const SUITE=[
- ['missions',()=>giftReady()||DAILY.some((_,i)=>dayReady(i)),()=>'Prends tes cadeaux','missions'],
+ ['missions',()=>giftReady()||DAILY.some((_,i)=>dayReady(i))||semPret(),()=>'Prends tes cadeaux','missions'],
  ['passe',()=>passReady(),()=>'Prends tes récompenses','passe'],
  ['armes',()=>crateReady()&&!bagFull(),()=>'Prends ton arme gratuite','armes'],
  ['graines',()=>Object.keys(S.rb).some(k=>S.seeds>=rbCost(k)),()=>'Dépense tes graines','renaissance'],

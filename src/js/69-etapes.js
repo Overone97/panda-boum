@@ -3,13 +3,13 @@
 // [nom, étape, étape avant la v0.18, bouton, titre, image, à quoi ça sert]
 const NEWS=[
  ['armes',1,0,'#b-armes'],
- ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
+ ['arene',2,2,'#b-arene','La clairière','arene','Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
  ['missions',4,0,'#b-missions','Les missions','missions','Un cadeau chaque jour, et du jade pour chaque mission réussie.'],
  ['renfort',4,4,'#b-renfort'],
  ['skins',6,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
- ['cuisine',8,4,'#b-cuisine','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
+ ['cuisine',8,4,'#b-skins','La cuisine','cuisine','Prépare des plats : ils augmentent les dégâts et les coups critiques. Un plat est offert régulièrement.'],
  ['chasse',9,7,'#b-chasse','La chasse','chasse','Défends le château contre les vagues d\'ennemis, autant de fois que tu veux.'],
- ['mine',10,4,'#b-arene','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
+ ['mine',10,4,'#b-mine','La mine','mine','Elle ouvre 2 fois par jour. Plus tu es fort en entrant, plus tu gagnes de jade.'],
  ['raid',12,9,'#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux. Ils améliorent tes armes et ouvrent les plus beaux skins.'],
  ['rang',15,7,'#b-rang','Les amis et la guilde','rang','Choisis ton pseudo, ajoute tes amis, emprunte leur panda et rejoins une guilde.'],
  ['boost',18,0,'#b-boost','Les boosts','boost','Des bonus gratuits de quelques minutes. Les trois ensemble sont encore plus forts.'],
@@ -17,7 +17,7 @@ const NEWS=[
  ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
  ['duel',27,99,'#b-duel','Duel de châteaux','duel','Défends ton château contre un autre joueur, en 90 secondes. Chaque ennemi que tu bats part attaquer le sien. Monte de Bambou à Dragon !'],
- ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
+ ['amis',30,7,'#b-skins','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
 const NEWSGAP=180;

@@ -4,18 +4,18 @@
 // [nom, bouton, titre, image, pourquoi y aller]
 const DECOUV=[
  ['armes','#b-armes','Les armes','armes','Tes armes sont ici. Chaque arme équipée amène un panda'],
- ['arene','#b-arene','Le mode Jouer','arene','Une minute pour tout nettoyer, et du jade à la clé'],
+ ['arene','#b-arene','La clairière','arene','Une minute pour tout nettoyer, et du jade à la clé'],
  ['missions','#b-missions','Les missions','missions','Un cadeau par jour t\'attend dans les missions'],
  ['renfort','#b-renfort','Le renfort','renfort','Touche « Renfort » : le panda roux aide 30 secondes, toutes les 10 minutes'],
  ['skins','#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte'],
- ['cuisine','#b-cuisine','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
+ ['cuisine','#b-skins','La cuisine','cuisine','Un plat gratuit t\'attend en cuisine'],
  ['chasse','#b-chasse','La chasse','chasse','Défends le château, autant de fois que tu veux'],
- ['mine','#b-arene','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
+ ['mine','#b-mine','La mine','mine','La mine donne beaucoup de jade, deux fois par jour'],
  ['raid','#b-raid','Les raids','raid','Bats le dragon pour gagner des sceaux'],
  ['boost','#b-boost','Les boosts','boost','Des bonus gratuits : lance les trois ensemble'],
  ['pagode','#b-pagode','La Pagode','pagode','Grimpe la Pagode, des armes uniques t\'y attendent'],
- ['amis','#b-cuisine','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
- ['coupe','#b-coupe','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
+ ['amis','#b-skins','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
+ ['coupe','#b-rang','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
  ['renaissance','#b-renaissance','La renaissance','renaissance','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait'],
  ['rang','#b-rang','Les amis et la guilde','rang','Ajoute un ami : son panda viendra t\'aider'],
  ['parrain','#b-rang','Maître et Disciple','rang','Invite un ami : ses progrès te rapportent du jade'],
@@ -142,7 +142,7 @@ function guide(){
   if(m&&m.sh)el.style.bottom=$('#sheet').offsetHeight-5*parseFloat(getComputedStyle(el).getPropertyValue('--k')||1)+'px';
   const gene=!!UI.grp||$('#modal').classList.contains('on')||!!UI.sheet&&!(m&&m.sh)||!UI.sheet&&el.classList.contains('feuille');cls(el,'cache',gene||!!(m&&m.sh)&&el.offsetTop+el.querySelector('.bul').offsetTop<(m.k.startsWith('a_')?0:$('#top').offsetTop+$('#top').offsetHeight-6));
   // Le bouton utile : il brille, et une flèche l'indique. S'il est rangé dans un groupe fermé, c'est le groupe qu'on montre
-  let c=m&&m.el?$(m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
+  let c=m&&m.el?$(m.el==='#b-boost'&&!$('#b-boost').offsetWidth?'#b-boostm':m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
   if(m&&m.sh&&m.k==='a_coffre')c=$('#free');if(m&&m.sh&&m.k==='a_invoque')c=$('.big1');if(m&&m.sh&&m.k==='a_famille')c=$('.fam .btn');
   if(c&&c.offsetWidth&&PO.la){
     c.classList.add('hl');const a=$('#app').getBoundingClientRect(),r=c.getBoundingClientRect(),x=r.left+r.width/2-a.left;
