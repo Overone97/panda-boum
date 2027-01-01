@@ -16,7 +16,7 @@ const NEWS=[
  ['fete',18,2,'#b-missions'],
  ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
- ['duel',27,99,'#b-duel','L\'Arène','duel','Ta bande contre celle d\'un autre joueur. Force égale pour tous : c\'est la tactique qui gagne. Monte de Bambou à Dragon !'],
+ ['duel',27,99,'#b-duel','Duel de châteaux','duel','Défends ton château contre un autre joueur, en 90 secondes. Chaque ennemi que tu bats part attaquer le sien. Monte de Bambou à Dragon !'],
  ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];

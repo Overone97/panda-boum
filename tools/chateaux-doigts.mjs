@@ -1,0 +1,32 @@
+// Vrais touchers dans le Duel de châteaux, sur un petit et un grand iPhone : premier duel expliqué, invoquer, fusionner, améliorer, pouvoir, bambou doré, abandon, reprise.
+// Usage : node tools/build.mjs && node tools/chateaux-doigts.mjs [dossier]
+import {createRequire} from 'node:module';import {mkdirSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';
+const {chromium}=createRequire('/')('playwright');const out=process.argv[2]||'/tmp/chd';mkdirSync(out,{recursive:true});const url='file://'+join(dirname(fileURLToPath(import.meta.url)),'../dist/index.html')+'?test=1',b=await chromium.launch();let mal=0;
+await Promise.all([['se',375,667],['max',440,956]].map(async([n,w,h])=>{
+  const R={},ok=(k,v,x)=>{R[k]=!!v;if(!v){mal++;console.log('ÉCHEC',n,k,JSON.stringify(x??''))}},c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1,locale:'fr-BE'}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const pic=k=>p.screenshot({path:`${out}/${n}-${k}.png`}),E=(f,a)=>p.evaluate(f,a),B=f=>p.evaluate(`(B=>(${f}))(T.G.ar.B)`),attend=async(f,ms=15000)=>{try{await p.waitForFunction(f,null,{timeout:ms,polling:60});return true}catch(e){return false}};
+  await p.goto(url);await p.waitForSelector('#boot',{state:'detached',timeout:30000});await E(()=>{const S=T.S;Object.assign(S,{s:38,max:39,tuto:99,taps:99,don:1});S.open=T.NEWS.map(n=>n[0]);S.g={on:0,v:{},n:{}};for(const k of T.STEPS)S.tu[k[0]]=1;S.fete.k='';document.querySelector('#modal').classList.remove('on');T.startStage()});await p.waitForTimeout(400);
+  const tap=async s=>{await p.locator(s).first().tap();await p.waitForTimeout(200)},ici=i=>E(i=>{const [x,y]=T.chCase(0,i);return T.auDoigt(x,y-50)},i),cdp=await c.newCDPSession(p);
+  const glisse=async(i,j)=>{const [x,y]=await ici(i),[X,Y]=await ici(j);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});for(let k=1;k<=6;k++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+(X-x)*k/6,y:y+(Y-y)*k/6}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(150)};
+  const paire=()=>E(()=>{const B=T.G.ar.B,U=B.c[0].u;for(let i=0;i<12;i++)for(let j=0;j<12;j++)if(i!==j&&U[i]&&U[j]&&T.pvpPeut(B,0,i,j))return [i,j];return null});
+  await tap('#b-combats');await tap('#b-duel');await p.waitForTimeout(300);ok('premier',/Premier duel/.test(await p.locator('.arjouer').innerText()));await pic('accueil');await p.locator('.arjouer').tap();
+  ok('atout',await attend('T.G.ar&&document.querySelectorAll("#pva .ata").length===3'));await p.waitForTimeout(500);await E(()=>{T.G.ar.B.c[0].choix[0]='vite'});await tap('#pva .ata');ok('atoutPris',await B('!B.c[0].choix'));
+  ok('conseilInvoquer',await attend('/Invoquer/.test(document.querySelector("#pvc.on")?.innerText||"")'));await pic('invoquer');const t0=await B('B.t');await p.waitForTimeout(600);ok('tempsAttend',await B('B.t')===t0);
+  for(let i=0;i<4;i++)await tap('.dui');ok('invoques',await B('B.c[0].u.filter(Boolean).length')>=3,await B('B.c[0].u.filter(Boolean).length'));
+  ok('conseilFusion',await attend('/fusionnent/.test(document.querySelector("#pvc.on")?.innerText||"")'));await p.waitForTimeout(500);await pic('fusion');let P=await paire();await glisse(...P);ok('fusionGlissee',await B('B.c[0].n.f')===1);
+  // Toucher l'un puis l'autre fusionne aussi
+  P=await paire();if(!P){await E(()=>{T.G.ar.B.c[0].b+=80});for(let i=0;i<3;i++)await tap('.dui');P=await paire()}for(const i of P){await p.touchscreen.tap(...await ici(i));await p.waitForTimeout(150)}ok('fusionTouchee',await B('B.c[0].n.f')===2);
+  ok('tempsRepart',await attend('T.G.ar.B.t>.5'));await E(()=>{T.G.ar.B.c[0].b+=200});await tap('.duc button >> nth=1');ok('ameliore',await B('B.c[0].n.u')===1);
+  await E(()=>{T.G.ar.B.c[0].j=1});await p.waitForTimeout(200);await tap('.dup');ok('pouvoir',await attend('T.G.ar.B.c[0].n.p===1'));
+  ok('dore',await attend('!!T.G.ar.B.orb',40000)&&await (async()=>{const q=await E(()=>T.auDoigt(...T.chOr(T.G.ar.B.orb)));await p.touchscreen.tap(...q);await p.waitForTimeout(120);return B('B.c[0].n.or===1')})());await pic('duel');
+  const e=await E(()=>{const e=T.G.ar.B.c[0].e.find(e=>e.s>.15&&e.s<.85);if(!e)return null;const q=T.chSur(0,e.s);return [e.i,...T.auDoigt(q.x,q.y-40)]});if(e){await p.touchscreen.tap(e[1],e[2]);await p.waitForTimeout(80);ok('vise',await B('B.c[0].foc')!==null||await B(`!B.c[0].e.some(e=>e.i===${e[0]})`))}
+  // Tous les boutons tiennent dans l'écran
+  ok('tient',await E(()=>[...document.querySelectorAll('.duc button,.dui,.dup,.dux')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1&&r.width>=36})));
+  await tap('.dux');const t1=await B('B.t');await p.waitForTimeout(400);ok('pause',await B('B.t')===t1);await p.locator('#modal button:has-text("Continuer")').tap();await p.waitForTimeout(300);ok('continue',await B('B.t')>t1);
+  // Le jeu rechargé en plein duel : il reprend au même endroit
+  await E(()=>{T.pvpGarde();T.save&&T.save()});const av=await B('({t:B.t,f:B.c[0].n.f,h:B.c[0].h})');await p.reload();await p.waitForSelector('#boot',{state:'detached',timeout:30000});
+  ok('proposeReprise',await attend('/duel t.attend/.test(document.querySelector("#modal.on")?.innerText||"")',70000));await pic('reprise');await p.locator('#modal button:has-text("Reprendre")').tap();ok('repris',await attend('!!T.G.ar'));const ap=await B('({t:B.t,f:B.c[0].n.f,h:B.c[0].h})');ok('memeEtat',Math.abs(ap.t-av.t)<3&&ap.f===av.f&&ap.h===av.h,[av,ap]);
+  await p.waitForTimeout(2300);ok('sansFenetre',await E(()=>!document.querySelector('#modal').classList.contains('on')),await p.locator('#modal').innerText());await pic('repris');ok('avance',await B('B.t')>ap.t);await tap('.dux');await p.locator('#modal button.r').tap();ok('resultat',await attend('/Défaite/.test(document.querySelector("#modal.on")?.innerText||"")'));await pic('resultat');await p.locator('#modal button:has-text("Retour")').tap();await p.waitForTimeout(500);
+  ok('retour',await E(()=>!T.G.ar&&T.G.mode==='stage'&&T.UI.sheet==='duel'&&T.G.pandas.length>0));ok('appris',!/Premier duel/.test(await p.locator('#sheet').innerText()));ok('plusDeReprise',await E(()=>!localStorage.getItem('panda-boum.duelgarde')||/null/.test(localStorage.getItem('panda-boum.duelgarde'))));
+  ok('erreurs',!errs.length,errs.slice(0,4));console.log(n,JSON.stringify(R));
+}));await b.close();process.exit(mal?1:0);

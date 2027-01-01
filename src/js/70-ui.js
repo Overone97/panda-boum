@@ -50,7 +50,7 @@ function buildHud(){SUI.k=SUI.l="";
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}<button class="sq" id="b-pousse" data-g="pousse"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Pousse</span></button></div><button id="suite"></button>
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
-  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('duel','Arène')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
+  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('duel','Duel')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
   ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="pvp"></div><div id="pvpb"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
@@ -475,7 +475,7 @@ function dragDishes(){
 function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${weaponPic(n,100)}</span>${wname(n)} !`)}
 function overModal(o){
   if(o.kind==='nid'){nidMontre(o);return}
-  if(o.kind==='pvp'){pvpOver(o);return}if(o.kind==='guerre'){sparOver(o);return}if(o.kind==='titan'){titanOver(o);return}
+  if(o.kind==='pvp'){pvpOver(o);return}if(o.win&&(o.kind==='arena'||o.kind==='raid')||o.kind==='hunt')arTicket({arena:'arene',raid:'raid',hunt:'chasse'}[o.kind]);if(o.kind==='guerre'){sparOver(o);return}if(o.kind==='titan'){titanOver(o);return}
   if(o.kind==='arena'&&!o.pub&&pubDue()){o.pub=1;pubAuto(()=>overModal(o));return}
   const back=[['Continuer','g',()=>{startStage();hud(true)}]],x2=doubleBtn(o),fin=[...x2,...back];
   if(o.kind==='arena')modal(o.win?`<h2>Clairière nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>La clairière ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,

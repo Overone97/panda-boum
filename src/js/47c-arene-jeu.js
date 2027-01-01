@@ -1,96 +1,64 @@
-// L'Arène dans le jeu : relie les règles (47b) aux pandas de l'écran. G.ar : ph 'prepa' (on pose ses pandas) ou 'combat'
-// La colonne c et la rangée r deviennent une place sur la piste, peinte par art/arene.py : mêmes mesures des deux côtés
-const PVX=290,PVV=[[130,370],[-330,-560]],pvpXY=(m,c,r)=>({u:G.cu+(c-1)*PVX,v:PVV[m][r]});
-const pvpFoeVu=f=>f&&PARM[f.a];
-function pvpScene(ph){
-  view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,cu:G.cam+MIDU,rad:2000,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
-  G.ar.ph=ph;G.ar.f={};
+// Le Duel de châteaux à l'écran : relie les règles (47b) au dessin (56). G.ar : {B, moi, foe, ia, …, v : ce que l'œil retient}
+// Repère du terrain, le même que art/chateaux.py : 1032 de large, la rivière à FR, le camp du joueur en dessous, l'autre en miroir au-dessus
+const CHF=600,CHX=[300,462,624,786],CHY=[880,1040,1200],chLui=(x,y)=>[927-.8*x,CHF-(y-CHF)*.62],chXY=(m,x,y)=>m?chLui(x,y):[x,y];
+const CHP=(()=>{
+  const P=[[85,655],[120,700],[950,700],[950,1300],[262,1300]],Q=[P[0]];
+  for(let i=1;i<P.length-1;i++){const [a,b,c]=[P[i-1],P[i],P[i+1]],lu=Math.hypot(a[0]-b[0],a[1]-b[1]),lv=Math.hypot(c[0]-b[0],c[1]-b[1]),k=Math.min(70,lu/2,lv/2),p=[b[0]+(a[0]-b[0])/lu*k,b[1]+(a[1]-b[1])/lu*k],q=[b[0]+(c[0]-b[0])/lv*k,b[1]+(c[1]-b[1])/lv*k];for(let n=0;n<=8;n++){const t=n/8;Q.push([(1-t)**2*p[0]+2*t*(1-t)*b[0]+t*t*q[0],(1-t)**2*p[1]+2*t*(1-t)*b[1]+t*t*q[1]])}}
+  Q.push(P[P.length-1]);let l=0;const L=[0];for(let i=1;i<Q.length;i++)L.push(l+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));return {Q,L,l};
+})();
+// Le point du chemin à la part s, et le côté vers lequel on marche
+function chSur(m,s){
+  const {Q,L,l}=CHP,d=clamp(s,0,1)*l;let i=1;while(i<L.length-1&&L[i]<d)i++;const t=clamp((d-L[i-1])/(L[i]-L[i-1]||1),0,1),a=Q[i-1],b=Q[i],[x,y]=chXY(m,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t),dx=(b[0]-a[0])*(m?-1:1);
+  return {x,y,f:Math.abs(dx)<4?0:Math.sign(dx)};
 }
-function pvpPose(f,m,n){
-  const i=m*10+n,p={i,n,c:f.c,r:f.r,foe:m,cd:0,kick:0,stun:0,born:G.time-9,hp:1,max:0,face:m?-1:1,...pvpXY(m,f.c,f.r)};
-  G.ar.f[i]={w:PARM[f.a].w,s:SKIN[f.s]?f.s:'classique'};return p;
-}
-// ── Préparation ── o : {titre, foe:{name,bot,team}|null, regle, moi:{team,pow}, go, back, bouton}
-function pvpPrepa(o){
-  if(G.ar)G.ar=null;G.ar={...o,sel:-1,drag:null,at:null};pvpScene('prepa');pvpRange();emit('pvpPrepa',{});
-}
-// Les pandas de l'équipe, et ceux de l'adversaire que l'on a le droit de voir
-function pvpRange(){
-  const a=G.ar;a.f={};G.pandas=[...a.moi.team.map((f,n)=>pvpPose({...f,s:S.wear[n]},0,n)),...(a.foe?a.foe.team.map((f,n)=>pvpFoeVu(f)?pvpPose(f,1,n):null).filter(Boolean):[])];a.neuf=true;
-}
-const pvpPres=(u,v,m=0)=>{let b=null;for(let c=0;c<3;c++)for(let r=0;r<2;r++){const x=pvpXY(m,c,r),d=Math.hypot(x.u-u,(x.v-60-v));if(!b||d<b.d)b={c,r,d}}return b};
-const pvpEn=(c,r)=>G.ar.moi.team.findIndex(f=>f.c===c&&f.r===r);
-// Une arme touchée : elle remplace celle du panda choisi, sinon elle entre sur la meilleure case libre
-function pvpMet(a){
-  const A=G.ar,T=A.moi.team,o=T[A.sel],reste=PVP.pts-pvpPrix(T)+(o?PARM[o.a].c:0);
-  if(!pvpOuvre(a))return `S'ouvre à l'étape ${stageName(PARM[a].from)}`;if(!o&&T.length>=4)return 'Choisis d\'abord le panda à changer';
-  if(T.filter((f,i)=>f.a===a&&i!==A.sel).length>=PVP.dup)return 'Deux fois la même arme au maximum';if(PARM[a].c>reste)return 'Plus assez de points';
-  if(o)o.a=a;else{const dv=a==='riz'||a==='sarbacane'?[0,1]:[1,0];let c=null;for(const r of dv)for(const k of [1,0,2])if(!c&&pvpEn(k,r)<0)c=[k,r];T.push({a,c:c[0],r:c[1]})}
-  A.vu=a;pvpRange();return '';
-}
-function pvpOte(){const A=G.ar;if(A.sel<0)return;A.moi.team.splice(A.sel,1);A.sel=-1;pvpRange()}
-function pvpBouge(i,c,r){const T=G.ar.moi.team,j=pvpEn(c,r),f=T[i];if(j===i)return false;if(j>=0){T[j].c=f.c;T[j].r=f.r}f.c=c;f.r=r;pvpRange();return true}
-function pvpPrepTap(u,v){
-  const A=G.ar,b=pvpPres(u,v);A.at=null;if(b.d>185){const e=A.foe&&pvpPres(u,v,1);if(e&&e.d<170){const f=A.foe.team.find(f=>f.c===e.c&&f.r===e.r);if(f){if(f.a)A.vu=f.a;A.neuf=true;emit('ui',{});if(!f.a)emit('pvpDit',{s:'Son arme est cachée : devine-la !'})}}return}
-  const j=pvpEn(b.c,b.r);emit('ui',{});
-  if(j>=0){A.at=j;A.sel=A.sel===j?-1:j;if(A.sel>=0)A.vu=A.moi.team[j].a}else if(A.sel>=0){pvpBouge(A.sel,b.c,b.r);A.sel=-1}A.neuf=true;
-}
-// ── Combat ── o : {moi, foe:{name,team,pow}, ia, regle, fin(o)}
+const chCase=(m,i)=>chXY(m,CHX[i%4],CHY[Math.floor(i/4)]),chK=m=>m?.64:1;
+const chPorte=m=>chXY(m,150,1340),chTrou=m=>chXY(m,85,655);
+
 function pvpCombat(o){
-  G.ar={...o};const a=G.ar;pvpScene('combat');
-  a.moi={pow:o.moi.pow,team:o.moi.team.map((f,n)=>({...f,s:S.wear[n]||'classique'}))};
-  const B=a.B=pvpNeuf(a.moi,a.foe,{regle:a.regle,ia:[a.auto===undefined?null:a.auto,a.ia]});
-  G.pandas=[...a.moi.team.map((f,n)=>pvpPose(f,0,n)),...a.foe.team.map((f,n)=>pvpPose(f,1,n))];
-  for(const p of G.pandas){const x=B.u.find(x=>x.i===p.i);p.hp=p.max=x.max;p.v1=p.v;p.v+=p.foe?-190:190;p.run=true}
-  a.acc=0;a.fin=0;a.neuf=true;emit('pvpGo',{});
+  view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
+  const B=o.B||pvpNeuf(o.moi,o.foe,{regle:o.regle,graine:o.graine,ia:[o.auto===undefined?null:o.auto,o.ia]});delete o.B;
+  G.ar={...o,ph:'combat',B,acc:0,fin:0,neuf:true,t0:3.2,shots:[],vols:[],tir:null,main:null,sel:-1,garde:0,v:{u:{},e:{}}};
+  if(B.t>0)G.ar.t0=1.6;B.ev=[];R.marks=[];emit('pvpGo',{});
 }
-const pvpP=i=>G.pandas.find(p=>p.i===i);
-function pvpCoup(h){
-  const p=pvpP(h.a);if(!p||p.hp<=0)return;p.hp=Math.max(0,p.hp-h.d);p.hurt=1;
-  if(!h.laser||Math.random()<.34)emit('hit',{u:p.u,v:p.v,d:h.laser?h.d*3:h.d,crit:h.d>240,tr:p});
-  if(h.bouc&&Math.random()<.5)emit('pvpPare',{u:p.u,v:p.v});if(p.hp<=0){p.dead=G.time;p.beam=null;emit('ko',{u:p.u,v:p.v,foe:p.foe})}
-}
-// Ce que les règles annoncent devient un tir, un chiffre ou un effet. Un coup ne se voit qu'à l'arrivée du tir
+// Ce qu'il faut pour reprendre plus tard : tout le duel, sans ce qui n'est que du dessin
+function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle}})}
 function pvpJoue(E){
-  const a=G.ar;let tir=null;
+  const a=G.ar,v=a.v;
   for(const e of E){
-    if(e.k==='tir'){
-      const p=pvpP(e.de),t=pvpP(e.a),w=wpn(e.w),at={u:p.u,v:p.v};p.kick=1;p.tgt=t;tir={hits:[]};
-      for(let n=0;n<(w.t==='riz'?4:1);n++)G.shots.push({p:p.i,w:w.t,r:w.r,a:at,t,q:-n*.05,d:0,bend:w.t==='patate'?90:w.t==='fusee'?120:w.t==='riz'?(n-1.5)*34:10,hits:n?null:tir.hits});
-      emit('fire',{p:p.i,w:w.t,r:w.r});
-    }else if(e.k==='laser'){const p=pvpP(e.de),t=pvpP(e.a),r=Math.min(5,1+Math.round(e.h*4));tir=null;p.tgt=t;p.kick=.3;p.beam={t,till:G.time+.34,r};if(Math.random()<.3)emit('burn',{u:t.u,v:t.v,r})}
-    else if(e.k==='mal'){if(tir&&e.de>=0&&!e.laser)tir.hits.push(e);else pvpCoup(e)}
-    else if(e.k==='soin'){const p=pvpP(e.a);if(p.hp>0){p.hp=Math.min(p.max,p.hp+e.d);emit('pvpSoin',{u:p.u,v:p.v,d:e.d})}}
-    else if(e.k==='nosoin'){const p=pvpP(e.a);emit('pvpNon',{u:p.u,v:p.v})}
-    else if(e.k==='pouvoir'){tir=null;emit('pvpPouvoir',{m:e.m,p:e.p})}
-    else if(e.k!=='ko')emit('pvp_'+e.k,e);
+    if(e.k==='tir'){const u=a.B.c[e.m].u[e.i],q=u&&v.u[u.id];if(q){q.k=1;q.t=e.e}const n=e.a==='riz'&&!e.m?3:1;for(let k=0;k<n;k++)if(a.shots.length<(R.low>2?26:54))a.shots.push({m:e.m,i:e.i,e:e.e,w:e.a,r:chR(e.n),q:-k*.09,bend:e.a==='patate'?95:e.a==='fusee'?130:e.a==='riz'?(k-1)*26:12})}
+    else if(e.k==='laser'){const u=a.B.c[e.m].u[e.i],q=u&&v.u[u.id];if(q){q.las=G.time+.34;q.t=e.e;q.h=e.h;q.k=.3}}
+    else if(e.k==='mal'){const q=v.e[e.e];if(q){q.mal=1;if(!e.m&&(e.cr||q.boss)){q.d=(q.d||0)+e.d;q.cr=q.cr||e.cr}}}
+    else emit('pvp_'+e.k,e);
   }
 }
+// Le dessin de l'arme pour un palier du duel : chaque famille n'a pas les mêmes images
+const chArme=(a,n)=>a+'_'+(a==='sarbacane'?Math.min(3,(n-1)>>1):a==='riz'?Math.min(7,n):a==='fusee'?Math.min(11,3+n):a==='dragon'?Math.min(11,8+((n-1)>>1)):chR(n));
+const chR=n=>Math.min(11,Math.round((n-1)*1.84));
 function pvpStep(dt){
-  const a=G.ar;for(const p of G.pandas){p.kick=Math.max(0,p.kick-dt*7);p.hurt=Math.max(0,(p.hurt||0)-dt*5)}
-  if(a.ph==='prepa'){
-    // Un panda tenu au doigt suit le doigt, puis tombe sur la case la plus proche
-    if(G.steer&&a.at!==null&&a.at!==undefined){const p=pvpP(a.at);if(p){a.drag=a.at;p.u=G.cam+G.steer.u;p.v=G.steer.v+60;p.run=false}}
-    else if(a.drag!==null){const p=pvpP(a.drag),b=p&&pvpPres(p.u,p.v-60),i=a.drag;a.drag=null;a.at=null;a.sel=-1;if(!b||b.d>230||!pvpBouge(i,b.c,b.r))pvpRange();else emit('pvpPose',{})}
-    return;
-  }
-  const B=a.B;a.acc+=dt;
-  for(const p of G.pandas){const q=p.v1-p.v;if(q){p.v=Math.abs(q)<dt*190?p.v1:p.v+Math.sign(q)*dt*190;p.run=p.v!==p.v1}}
-  while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}
-  for(const x of B.u){const p=pvpP(x.i);p.ko=x.gel>0&&x.hp>0?{k:0,t:x.gel,d:PPOW.gel.dur,at:p.ko?p.ko.at:G.time}:null;if(p.ko)p.beam=null}
-  for(const s of G.shots){const d=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*1750/d;if(s.q>=1){s.gone=true;emit('impact',{u:s.t.u,v:s.t.v,w:s.w,r:s.r});if(s.hits)s.hits.forEach(pvpCoup)}}
-  G.shots=G.shots.filter(s=>!s.gone);
-  if(B.over&&!G.shots.length&&!G.over){
-    // À la fin, l'écran dit exactement ce que disent les règles
-    if(!a.fin)for(const x of B.u){const p=pvpP(x.i);if(p.hp>0&&x.hp<=0)pvpCoup({a:x.i,d:p.hp});else if(x.hp>0)p.hp=x.hp;p.beam=null;p.ko=null}
-    if((a.fin+=dt)>.9){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,sc:B.over.sc,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}
+  const a=G.ar,B=a.B,v=a.v;
+  if(a.t0>0&&!B.c[0].choix){const n=Math.ceil(a.t0);a.t0-=dt;if(Math.ceil(a.t0)!==n)emit('pvpCompte',{n:Math.ceil(a.t0)});if(a.t0>1.0)return}
+  if((!B.c[0].choix||B.c[0].ia!==null)&&a.t0<=0&&!a.pause&&!a.fige){a.acc=Math.min(a.acc+dt,.2);while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}}
+  else if(B.ev.length)pvpJoue(B.ev.splice(0));
+  for(const s of a.shots)s.q+=dt*(s.w==='patate'||s.w==='fusee'?2.5:4.2);a.shots=a.shots.filter(s=>s.q<1||(emit('pvpTouche',s),false));
+  for(const o of a.vols)o.q+=dt/B.g.vol;a.vols=a.vols.filter(o=>o.q<1);
+  if((a.garde+=dt)>3){a.garde=0;pvpGarde()}
+  if(B.over&&!G.over){if(!a.fin){box.set('duelgarde',null);emit('pvpChute',{})}if((a.fin+=dt)>1.5){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,h:B.over.h,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}}
+}
+// ── Le doigt ── k : 'd' posé, 'm' glissé, 'u' levé ; x, y dans le repère du terrain
+const chPres=(x,y)=>{let b=null;for(let i=0;i<PVP.cases;i++){const [X,Y]=chCase(0,i),d=Math.hypot(X-x,Y-58-y);if(!b||d<b.d)b={i,d}}return b};
+function pvpDoigt(k,x,y){
+  const a=G.ar,B=a&&a.B;if(!B||B.over||B.c[0].choix||a.t0>0){if(a)a.main=null;return}const U=B.c[0].u;
+  if(k==='d'){
+    if(B.orb&&Math.hypot(chOr(B.orb)[0]-x,chOr(B.orb)[1]-y)<100){pvpOrbe(B,0);return}
+    const b=chPres(x,y);
+    if(b.d<78&&U[b.i]){if(a.sel>=0&&a.sel!==b.i){if(chFus(a.sel,b.i))return}a.main={i:b.i,x,y,x0:x,y0:y,g:false};return}
+    a.sel=-1;let t=null;for(const e of B.c[0].e){const p=chSur(0,e.s),d=Math.hypot(p.x-x,p.y-40-y);if(d<(e.boss?120:80)&&(!t||d<t.d))t={d,e}}
+    if(t){pvpVise(B,0,t.e.i);emit('pvpVise',{x:t.e})}
+  }else if(k==='m'&&a.main){a.main.x=x;a.main.y=y;if(Math.hypot(x-a.main.x0,y-a.main.y0)>22)a.main.g=true}
+  else if(k==='u'&&a.main){
+    const q=a.main;a.main=null;if(!q.g){a.sel=a.sel===q.i?-1:q.i;if(a.sel>=0)sfx('ui');return}a.sel=-1;const b=chPres(q.x,q.y);if(b.i===q.i||b.d>110||!U[b.i])return;chFus(q.i,b.i);
   }
 }
-function pvpTap(u,v){
-  const a=G.ar;if(a.ph==='prepa')return pvpPrepTap(u,v);const B=a.B;if(B.over)return;
-  if(B.orb&&Math.hypot(G.cu+B.orb.x*PVX-u,-100-v)<135){pvpOrbe(B,0);return}
-  const t=G.pandas.filter(p=>p.foe&&p.hp>0).map(p=>[Math.hypot(p.u-u,p.v-70-v),p]).sort((a,b)=>a[0]-b[0])[0];
-  if(t&&t[0]<165&&pvpVise(B,0,t[1].i)){emit('pvpVise',{u:t[1].u,v:t[1].v});return}
-  emit('tap',{u,v});
-}
-function pvpQuitte(){G.ar=null;G.pandas=[];G.shots=[];G.cv=0;syncSquad();emit('pvpBye',{})}
+function chFus(i,j){const a=G.ar,U=a.B.c[0].u;if(pvpFus(a.B,0,i,j)){a.sel=-1;return true}if(U[i]&&U[j]){a.sel=-1;emit('pvpNon',{i:j,max:U[i].n===U[j].n})}return false}
+const chOr=o=>[516+o.x*330,CHF+6];
+function pvpQuitte(){box.set('duelgarde',null);G.ar=null;G.pandas=[];G.shots=[];G.cv=0;syncSquad();emit('pvpBye',{})}

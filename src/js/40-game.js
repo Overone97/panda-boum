@@ -323,7 +323,7 @@ function changeScene(){
   syncSquad();startStage();G.events=G.events.filter(e=>e.t==='boss');
 }
 function tap(u,v){
-  if(G.over)return;if(G.ar){pvpTap(u,v);return}if(G.duel){G.duel.fast=3;return}
+  if(G.over)return;if(G.ar)return;if(G.duel){G.duel.fast=3;return}
   if(atkTap(u,v))return;if(G.ti){titanTap(u,v);return}
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){

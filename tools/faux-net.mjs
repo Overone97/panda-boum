@@ -27,7 +27,7 @@ async function api(rt){
   if(u.pathname==='/auth/v1/settings')return json({external:{google:true,discord:N.discord}});
   if(u.pathname==='/auth/v1/authorize'){N.via=u.searchParams.get('provider');N.demande=u.searchParams.get('prompt');const s=sess(N.gUser=N.gUser||mk(true,N.via));return go(`${u.searchParams.get('redirect_to')}#access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600&token_type=bearer`)}
   try{
-    if(u.pathname.startsWith('/rest/v1/rpc/')){const f=u.pathname.slice(13);calls.push(f);const r=sql(uid,`select to_jsonb(${f}(${Object.entries(body).map(([k,v])=>`${k}=>${lit(v)}`).join(',')}));`);return json(r===''?null:JSON.parse(r))}
+    if(u.pathname.startsWith('/rest/v1/rpc/')){const f=u.pathname.slice(13);calls.push(f);const r=sql(uid,`select to_jsonb(${f}(${Object.entries(body).map(([k,v])=>`${k}=>${/^p_(deck|skins)$/.test(k)?lit({v}).replace(/^'\{"v":(.*)\}'$/,"'$1'"):lit(v)}`).join(',')}));`);return json(r===''?null:JSON.parse(r))}
     if(u.pathname==='/rest/v1/panda_saves'){const r=sql(uid,`select coalesce(jsonb_agg(jsonb_build_object('data',data,'rev',rev,'updated_at',updated_at)),'[]') from panda_saves where user_id='${u.searchParams.get('user_id').slice(3)}';`);return json(JSON.parse(r))}
   }catch(e){return json({message:String(e.stderr||e)},400)}
   return json({},404);

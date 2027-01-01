@@ -3,7 +3,7 @@ import json,glob,os,hashlib,re;import numpy as np
 from PIL import Image
 from multiprocessing import Pool
 RAW='/home/user/raw/';D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/');OUT=D+'pate/'
-OK=re.compile(r'^(p_|w_|s_|e_|g_|o_|b_|dg_|tree|i_|pet|d\d|dc_|steamer|castle|ally|cook|rond|ui_|m_|at_|cite_|ov_)')
+OK=re.compile(r'^(p_|w_|s_|e_|g_|o_|b_|dg_|tree|i_|pet|d\d|dc_|steamer|castle|ally|cook|rond|ui_|m_|at_|cite_|ov_|ch_)')
 def net(f):
     k=os.path.basename(f)[:-5];b=json.load(open(f));I=Image.open(RAW+k+'.png').convert('RGBA');A=np.asarray(I).copy();a=A[...,3].astype('f');H,W=a.shape
     if k[:4]!='cite' and k[:3]!='ov_' and (k[0] in 'pbdtcarm' or k=='steamer'):
