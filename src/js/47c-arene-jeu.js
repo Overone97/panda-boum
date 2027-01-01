@@ -21,7 +21,7 @@ function pvpCombat(o){
   if(B.t>0)G.ar.t0=1.6;B.ev=[];R.marks=[];emit('pvpGo',{});
 }
 // Ce qu'il faut pour reprendre plus tard : tout le duel, sans ce qui n'est que du dessin
-function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle,guide,lus}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle,guide,lus}})}
+function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}})}
 function pvpJoue(E){
   const a=G.ar,v=a.v;
   for(const e of E){
