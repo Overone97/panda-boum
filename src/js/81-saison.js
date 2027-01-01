@@ -155,7 +155,7 @@ function saisonHud(){
   const sb=$('#b-sai');sb.style.display=saiVue()&&G.mode==='stage'?'':'none';{const k=(SAI.on?wearOf0():'phenix')+SAI.on+LANG;if(sb._k!==k){sb._k=k;sb.innerHTML=trHTML(`<i>${pandaPic(SAI.on?wearOf0():'phenix',100)}</i><span class="o">${SAI.on?'Partie normale':'Saison'}</span>`);cls(sb,'norm',SAI.on)}}
   if(!GOD.on&&!BOU.on)toursPrend();cls($('#b-coupe'),'dot',false);cls(sb,'dot',saiVue()&&!SAI.on&&(!!S.flam||stagne())&&!!mainS().tours&&(mainS().tours.n>0||!!mainS().tours.sp));
   cls(h,'nidon',!!G.nid);let a=$('#nid');if(G.nid&&!G.over){if(!a){a=document.createElement('div');a.id='nid';$('#app').append(a)}const t='Bats-le pour tourner la roue !';if(a._t!==t+LANG){a._t=t+LANG;a.textContent=tr(t)}}else if(a)a.remove();
-  {const e=$('#b-renfort'),k=SAI.on?'phx':'ally';if(e._r!==k){e._r=k;const v=e.querySelector('svg');v.setAttribute('viewBox',SAI.on?'-135 -212 264 264':PATE.ally.slice(0,4).join(' '));v.innerHTML=SAI.on?['phx_b','phx_a','phx'].map(pateImg).join(''):pateImg('ally')}}
+  {const e=$('#b-renfort'),k=SAI.on?'phx':'ally';if(e._r!==k){e._r=k;const v=e.querySelector('svg');v.setAttribute('viewBox',PATE[k].slice(0,4).join(' '));v.innerHTML=pateImg(k)}}
   if(!SAI.on)return;cls($('#b-skins'),'offert',false);cls($('#b-skins'),'dot',saiSkins(S.sk).some(x=>peutSks(x[0])));
   cls($('#b-nid'),'offert',false);{const t=toursM(),n=t.n+(t.sp?1:0);cls($('#b-nid'),'dot',n>0||saisonAPrendre());set($('#b-nid .o'),'Défis')}$('#b-ren').style.display=S.max>=RULES.rebirthAt?'':'none';cls($('#b-ren'),'dot',S.farm&&bonRenaitre()||Object.keys(S.rb).some(k=>S.seeds>=rbCost(k)));
 }

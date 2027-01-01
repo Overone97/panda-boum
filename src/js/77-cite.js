@@ -39,13 +39,20 @@ function citeVit(){
       const l=L.filter(x=>x[1]===k),box=el.querySelector(`.crang[data-k=${k}]`),[y,w]=C[k];
       l.forEach(([m],i)=>{
         const ok=okLead(m.lead),sk=ok?m.lead.skin:'classique',g=ok?cimg('w_'+m.lead.w):'',e=document.createElement('div'),x=l.length>1?-w+2*w*(i+.5)/l.length:0;
-        e.className='cp'+(m.me?' moi':'')+(m.chief?' chef':'');e.innerHTML=`<div class="cf">${cimg('p_'+sk)}<div class="cg">${g}</div></div>`;box.append(e);
+        e.className='cp'+(m.me?' moi':'')+(m.chief?' chef':'');const vrai=!!MAR[sk];e.innerHTML=vrai?'<div class="cf"><canvas></canvas></div>':`<div class="cf">${cimg('p_'+sk)}<div class="cg">${g}</div></div>`;box.append(e);
         const b=document.createElement('b');b.className=(m.me?'moi':'')+(m.chief?' chef':'')+(m.bot?' fic':'');b.textContent=m.name||'';el.querySelector('.cnoms').append(b);
-        const p={e,b,bas:k==='sol1',nv:0,L:0,f:e.firstChild,x,x0:x,w:Math.min(w-10,l.length>1?w/l.length*1.7:w*.7),W:w,y,to:x,t:Math.random()*3,s:Math.random()<.5?-1:1,ph:Math.random()*6,run:0,k:34+Math.random()*16};P.push(p);
+        const p={sk,c:vrai&&e.querySelector('canvas'),w_:ok&&m.lead.w,yaw:0,e,b,bas:k==='sol1',nv:0,L:0,f:e.firstChild,x,x0:x,w:Math.min(w-10,l.length>1?w/l.length*1.7:w*.7),W:w,y,to:x,t:Math.random()*3,s:Math.random()<.5?-1:1,ph:Math.random()*6,run:0,k:34+Math.random()*16};P.push(p);
         if(m.pid)on(e,ev=>{ev.stopPropagation();p.saut=.45;openProfile(m.pid)});
       });
     }
-    let last=performance.now(),noms=0;
+    let last=performance.now(),noms=0,tic=0;const ech=el.clientWidth/1023,dq=Math.min(2,ech*.68*Math.min(3,window.devicePixelRatio||1)*1.15);
+    // Un panda articulé : il marche, se retourne pour de vrai et porte son arme
+    const vit=(p,i,dt)=>{
+      const but=p.s*MYAW,d=but-p.yaw,m=dt*7;p.yaw+=Math.abs(d)<m?d:Math.sign(d)*m;const bouge=p.run>.02||Math.abs(d)>.01;if(p.vu&&!bouge&&(tic+i)%4)return;
+      const c=p.c,W=Math.round(270*dq),H=Math.round(236*dq);if(c.width!==W){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(dq,0,0,dq,128*dq,206*dq);
+      surToile(g,()=>{if(!marPlanche(p.sk))return;p.vu=1;const o=marRepos(),w=p.w_&&pate('w_'+p.w_);o.yaw=p.yaw;p.pa=((p.pa||p.ph)+dt*p.k/.68/56)%1;marMarche(o,p.pa,p.run,p.s,0);const r=1-p.run,t=last/1e3+p.x0;o.sq*=1+.012*r*Math.sin(t*2.6);o.hy=r*.35*Math.sin(t*.7)*(Math.sin(t*.23)>0?1:0);
+        if(!w){marDessine(p.sk,o,0,0,1);return}const [S,hy]=marTient(o,-.12);marDessine(p.sk,o,0,0,1,()=>{cx.save();cx.translate(HOLD[0]*S,hy);cx.scale(Math.abs(S)<.12?(S<0?-.12:.12):S,1);cx.rotate(-.12);cx.drawImage(w.c,...w.vb.slice(0,4));cx.restore()})},.55);
+    };
     // Tous les pseudos restent affichés : chacun prend la première hauteur libre, au-dessus de la tête (sous les pieds pour la rangée de devant)
     const pose=()=>{
       const pris=[],N=P.filter(p=>p.b.textContent);for(const p of N){p.L=p.b.offsetWidth+10;p.X=clamp(p.x,-505+p.L/2,505-p.L/2)}
@@ -53,15 +60,15 @@ function citeVit(){
       for(const p of N){if(!libre(p,p.nv)||p.nv&&libre(p,p.nv-1)){let n=0;while(n<(p.bas?2:6)&&!libre(p,n))n++;p.nv=n}pris.push(p);p.b.style.transform=`translate(${(p.X-p.L/2+5).toFixed(1)}px,${y(p,p.nv)-14}px)`}
     };
     const pas=now=>{
-      if(!el.isConnected)return;requestAnimationFrame(pas);const dt=Math.min(.1,(now-last)/1e3);if(dt<.03||document.hidden)return;last=now;
-      if((noms-=dt)<0){noms=.12;pose()}
-      for(const p of P){
+      if(!el.isConnected){for(const k in UIM)if(k.includes('@'))delete UIM[k];return}requestAnimationFrame(pas);const dt=Math.min(.1,(now-last)/1e3);if(dt<.03||document.hidden)return;last=now;
+      if((noms-=dt)<0){noms=.12;pose()}tic++;
+      P.forEach((p,n)=>{
         const l=p.to-p.x;if(Math.abs(l)<3){p.t-=dt;if(p.t<0){p.t=1+Math.random()*4.5;const r=Math.random();if(r<.16)p.s=-p.s;else if(r<.28)p.saut=.45;else p.to=clamp(p.x0+(Math.random()*2-1)*p.w,-p.W,p.W)}}
         else{p.s=l<0?-1:1;p.x+=Math.sign(l)*Math.min(Math.abs(l),p.k*dt)}
         p.run+=((Math.abs(l)<3?0:1)-p.run)*Math.min(1,dt*9);p.ph+=dt*8.5;if(p.saut>0)p.saut-=dt;
-        const h=Math.abs(Math.sin(p.ph))*7*p.run+(p.saut>0?Math.sin(p.saut/.45*Math.PI)*30:0),e=Math.sin(now/430+p.x0)*.012*(1-p.run);
-        p.e.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y}px,0)`;p.f.style.transform=`translateY(${-h.toFixed(1)}px) scale(${(.68*p.s*(1-e)).toFixed(4)},${(.68*(1+e)).toFixed(4)})`;
-      }
+        if(p.c)vit(p,n,dt);const h=Math.abs(Math.sin(p.ph))*7*(p.c?0:p.run)+(p.saut>0?Math.sin(p.saut/.45*Math.PI)*30:0),e=Math.sin(now/430+p.x0)*.012*(1-p.run);
+        p.e.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y}px,0)`;p.f.style.transform=`translateY(${-h.toFixed(1)}px) scale(${(.68*(p.c?1:p.s*(1-e))).toFixed(4)},${(.68*(p.c?1:1+e)).toFixed(4)})`;
+      })
     };
     z.style.transform=`scale(${el.clientWidth/1023})`;requestAnimationFrame(pas);
   }

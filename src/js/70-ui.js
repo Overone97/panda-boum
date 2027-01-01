@@ -189,7 +189,7 @@ function drawSheet(){
   const was={};if(same)for(const e of el.querySelectorAll('[data-m]'))was[e.dataset.m]=e.offsetTop;
   const [t,h]=SHEETS[UI.sheet](),Q=UI.view!=='col'&&QUOI[UI.sheet],q=Q&&Q[1]?`<div class="sert"><span>${Q[1]}</span>${Q[2]?`<em>Tu gagnes</em>${gains(Q[2])}`:''}</div>`:'';
   el.innerHTML=trHTML(`<header><h2>${t}</h2><button class="x" aria-label="Fermer"></button></header>${ongletsHtml(UI.sheet)}${q}${h}`);
-  el.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});
+  if(UI.sheet==='deco')essVit();el.querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});
   on(el.querySelector('.x'),()=>{sfx('ui');closeSheet()});
   el.querySelectorAll('[data-a]').forEach(e=>on(e,ev=>{ev.stopPropagation();ACT[e.dataset.a](e.dataset.v,e)}));
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
@@ -381,7 +381,7 @@ let modalQ=[];
 function modal(html,btns,garde=0){
   if($('#modal').classList.contains('on')){modalQ.push([html,btns,garde]);return}
   const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
-  $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');
+  $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');if(html.includes('data-essai'))essVit();
   // Un champ à remplir : la fenêtre se cale en haut et le bouton principal vient juste dessous, sinon le clavier du téléphone le cache
   const ch=box.querySelector('.field');cls(box,'saisie',!!ch);if(ch){const b=box.querySelector('[data-i="0"]');if(!box.querySelector('.flags')){const l=document.createElement('div');l.className='valide';ch.after(l);const d=box.querySelector('.de');if(d)l.append(d);l.append(b)}ch.enterKeyHint='done';ch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ch.blur();b.click()}})}
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));

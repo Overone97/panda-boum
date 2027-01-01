@@ -152,7 +152,8 @@ function joinModal(nom){
 }
 const wait=()=>NET.state==='attente'?'<p>Connexion…</p>':'';
 const leadPic=l=>`<span class="lead ${l.f&&DEC[l.f]&&DEC[l.f].k==='cadre'?'fr f-'+l.f:''}" style="background:${TIERBG[SKIN[l.skin].t-1]}">${pandaPic(l.skin,96)}</span><span class="lead arm" style="${rc(wpn(l.w).r)}"><i class="tier">${wpn(l.w).r+1}</i>${weaponPic(l.w,92)}</span>`;
-const titleOf=l=>l&&l.t&&DEC[l.t]&&DEC[l.t].k==='titre'?`<span class="tit">${DEC[l.t].n}</span>`:'';
+const titreHtml=d=>`<span class="tit r${d.r||0}">${d.n}</span>`;
+const titleOf=l=>l&&l.t&&DEC[l.t]&&DEC[l.t].k==='titre'?titreHtml(DEC[l.t]):'';
 const mates=()=>(NET.board||[]).filter(r=>!r.me),lenders=()=>mates().filter(r=>okLead(r.lead));
 // Mes amis et moi, du plus avancé au moins avancé dans le classement affiché
 const boardRows=()=>[...(NET.board||[])].sort((a,b)=>UI.by?b.wave-a.wave||b.stage-a.stage:b.stage-a.stage||b.rebirths-a.rebirths);
