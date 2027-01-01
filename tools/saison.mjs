@@ -1,16 +1,18 @@
 // Simule une saison classée de 30 jours : partie neuve, sans skin, plat, compagnon, boost, guilde ni achat.
-// Usage : node tools/saison.mjs minutesParJour visitesParJour [jourDeDépart] ; LOTS=1 = lots de la roue selon le rang, JADE = jade de l'Antre par essai, FORCE = multiplicateur de dégâts
+// Usage : node tools/saison.mjs minutesParJour visitesParJour [jourDeDépart] ; PHX=0 = sans le Phénix en renfort, SKS=1 = achète d'abord les skins de saison, LOTS=1 = lots de la roue selon le rang, JADE = jade de l'Antre par essai, FORCE = multiplicateur de dégâts
 import fs from 'fs';import vm from 'vm';import path from 'path';import {fileURLToPath} from 'url';
 const dir=path.join(path.dirname(fileURLToPath(import.meta.url)),'../src/js');
 const mpj=+process.argv[2]||60,vis=+process.argv[3]||3,debut=+process.argv[4]||1,JADE=+(process.env.JADE??100),FORCE=+(process.env.FORCE||1),CR=process.env.CREN==='0'?0:1;
 const code=fs.readdirSync(dir).filter(f=>f<'50').sort().map(f=>fs.readFileSync(`${dir}/${f}`,'utf8')).join('\n').replace('const hitDamage=(raid)=>5*',`const hitDamage=(raid)=>${5*FORCE}*`);
 const run=`
 loadState();const _p=perma;S.skins=[];S.wear=['classique','classique','classique','classique'];
-let t=0,gap=0,clock0=new Date(2027,0,${debut},8).getTime();Date.now=()=>clock0+(t+gap)*1000;S.last=Date.now();newDay();S.lastJ='';S.sk='2027-01';const CA=${+(process.env.CARTES??1)};if(${process.env.SEM==='0'})SEMR.forEach(x=>{x[3]=[];x[4]=''});const suivi=[];
+let t=0,gap=0,clock0=new Date(2027,0,${debut},8).getTime();Date.now=()=>clock0+(t+gap)*1000;S.last=Date.now();newDay();S.lastJ='';S.sk='2027-01';const CA=${+(process.env.CARTES??1)};if(${process.env.SEM==='0'})SEMR.forEach(x=>{x[3]=[];x[4]=''});const suivi=[];S.allyOn=${process.env.PHX!=='0'};
 syncSquad();startStage();const dt=1/12,vis=${vis},len=${mpj}*60/vis;let tap0=0,nx=0,adv=0,pk=-1,fail0=0;const marks=[],process_det=${process.env.DET?1:0};
 function mergeAll(){for(let r=0;r<RAR.length-1;r++){for(const w in WTYPES)while(canMerge(w+'_'+r))merge(w+'_'+r);for(;;){const l=Object.keys(WTYPES).map(w=>w+'_'+r).filter(k=>!isYY(k)&&freeCount(k,-1)>0);if(l.length<2)break;merge(l[0],l[1])}}S.eq=[null,null,null,null];fixEquip()}
 function manage(){while(CA&&cartesDues()){const o=carteOffre(),pr=['force','vite','double','critd','premier','boss','crit','recolte','foudre','graines','fringale','ricochet','perce','tresor'],l=[0,1,2].filter(i=>cN(o[i])<CMAX);if(CA===2)l.sort((a,b)=>pr.indexOf(o[a])-pr.indexOf(o[b]));else l.sort(()=>Math.random()-.5);if(!cartePrend(l[0]||0))break}for(let i=0;i<60;i++){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break}
- if(crateReady())openCrate(true);mergeAll();for(let i=0;i<30&&S.jade>=100;i++){if(openCrate(false)==='plein')break;mergeAll()}
+ if(crateReady())openCrate(true);mergeAll();if(${process.env.SKS==='1'})for(const [id] of saiSkins(S.sk))if(!aSks(id)&&!prendSks(id))return finAchat();
+ finAchat()}
+function finAchat(){for(let i=0;i<30&&S.jade>=(${process.env.SKS==='1'}&&(S.sks||[]).length<6?1e9:100);i++){if(openCrate(false)==='plein')break;mergeAll()}
  moment();if(S.farm&&t-fail0>45){fail0=t;challengeBoss()}
  if(${CR}&&G.mode==='stage'&&bonRenaitre()){rebirth(0);pk=-1;startStage()}
  for(let i=0;i<99;i++){const k=['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0];if(!buyRb(k))break}}

@@ -56,7 +56,7 @@ const lootSprite=()=>pate('i_bambou');
 const jadeSprite=()=>pate('i_jade');
 const glow=(k,c)=>{if(R.sp[k])return R.sp[k];const s=document.createElement('canvas');s.width=s.height=128;const g=s.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c);r.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=r;g.fillRect(0,0,128,128);return R.sp[k]={vb:[-64,-64,128,128],scale:1,c:s}};
 // Images du moment : chargées pendant l'écran de démarrage. La suite arrive ensuite, sans bloquer
-const needNow=()=>[...[1,2,3].map(n=>`tree${wi()}_${n}`),'sol'+wi(),'i_bambou','o_coton','b_'+world().boss+(nightLap()?'_n':''),...S.eq.flatMap((e,i)=>e?['p_'+wearOf(i),'w_'+e,...fxOf(e)]:[])];
+const needNow=()=>[...[1,2,3].map(n=>`tree${wi()}_${n}`),'sol'+wi(),'i_bambou','o_coton','b_'+world().boss+(nightLap()?'_n':''),...S.eq.flatMap((e,i)=>e?['p_'+wearOf(i),'w_'+e,...fxOf(e)]:[]),...(S.sk?['phx','phx_a','phx_b','at_flamme']:[])];
 const fxOf=e=>{const {t,r}=wpn(e);return [...(t==='jaderay'?[]:[shotKey(t,r)]),...[0,1,2,3,4].map(n=>`e_${t}_${n}`),...(BIG[t]?['g_'+t]:[])]};
 function preload(){needNow().forEach(pate)}
 const preloadNext=()=>{for(const k of ['i_jade','s_coco',...BTN,'o_allumette','o_sequin','o_copeau','o_fil1','o_fil2','sol'+LANDS.indexOf(world(S.s+5))])pate(k)};
@@ -165,8 +165,8 @@ function onEvent(e){
     case 'impact':blast(x,y-60,e.r||0,e.w,e);break;
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<6;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-160,220),vy:rand(-420,-120),g:1150,vr:rand(-9,9),r:Math.random()*3,s:rand(14,24),fl:y+rand(-10,46),c:c[i%2?0:2],life:.85});miettes(x,y-60,4,[c[0],c[3],'#c98a52'],330,1.1);puff(x,y-14,17,0,.6);boumFx(x,y);sfx('cut');break}
     case 'orfrappe':doreEclair(e.l);break;
-    case 'ally':R.flash=.3;banner('Renfort !','Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
-    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:'jaderay',x:X+70*f,y:Y+20,s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
+    case 'ally':R.flash=.3;banner('Renfort !',S.sk?'Le Phénix arrive, aussi fort que ta bande':'Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
+    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:S.sk?'dragon':'jaderay',x:X+(S.sk?24:70)*f,y:Y+(S.sk?-55:20),s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
     case 'duel':banner('À l\'attaque !','Touche l\'écran pour accélérer','#ff8f80');sfx('boss');break;
     case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
     case 'duelWon':startDance();R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
@@ -315,9 +315,12 @@ function allyXY(){
   return [toX(a.u),toY(a.u,a.v)-265+Math.sin(G.time*1.8)*7-i*i*900-o*o*900];
 }
 function drawAlly(){
-  const s=allySprite(),a=G.allyPos;if(!s||!a)return;const [x,y]=allyXY(),t=G.allyT;
+  const s=S.sk?pate('phx'):allySprite(),a=G.allyPos;if(!s||!a)return;const [x,y]=allyXY(),t=G.allyT;
   if(t&&t.hp>0){const d=toX(t.u)-x;if(d*(a.f||1)<-30)a.f=-(a.f||1)}const f=a.f||1;
   cx.globalAlpha=.2;cx.fillStyle=INK;cx.beginPath();cx.ellipse(x,toY(a.u,a.v)+14,46,13,0,0,7);cx.fill();cx.globalAlpha=1;
+  if(S.sk){// Le Phénix : deux ailes de pâte qui battent autour de l'épaule, sans secouer le corps, et quelques braises
+    cx.save();cx.translate(x,y+52);cx.scale(f,1);const b=Math.sin(G.time*8);for(const [k,px,s] of [['phx_b',-36,-1],['phx_a',28,1]]){const w=pate(k);if(!w)continue;cx.save();cx.translate(px,-70);cx.rotate(s*(.1+.34*b));cx.scale(1,1-.14*b);draw(w,-px,70);cx.restore()}cx.restore();
+    draw(s,x,y+52,f,1);if(S.opt.fx&&Math.random()<.18)part({k:'dot',x:x-30*f+rand(-22,22),y:y+66,vx:rand(-20,20),vy:rand(20,60),g:-40,c:pick(['#ffb340','#ff7a2a','#ffd257']),s:rand(3,5.5),life:.7});return}
   draw(s,x,y+52,f,1);
   for(const X0 of [-63,63]){const X=x+X0*f,Y=y-143,w=.55+.45*Math.abs(Math.sin(G.time*31+X0));cx.globalAlpha=.5;cx.fillStyle='#fff6e4';cx.beginPath();cx.ellipse(X,Y,44,8,0,0,7);cx.fill();cx.globalAlpha=1;cx.strokeStyle=BROWN;cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(X-42*w,Y-2);cx.lineTo(X+42*w,Y+2);cx.stroke()}
 }

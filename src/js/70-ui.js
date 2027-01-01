@@ -68,7 +68,7 @@ function buildHud(){SUI.k=SUI.l="";
   // Un groupe qui ne contient encore qu'un seul bouton l'ouvre directement
   document.querySelectorAll('.sq[data-g]').forEach(b=>on(b,()=>{const k=b.dataset.g,l=inGroup(k);sfx('ui');if(k!=='pousse'&&l.length===1)openPanel(ongletDe(l[0].dataset.p));else {showGroup(UI.grp===k?null:k);hud(true)}}));
   on($('#b-renfort'),()=>{vuDe('renfort');if(S.max<RULES.allyFrom){sfx('no');toast('Atteins l\'étape 1-5 pour appeler le renfort');return}
-    const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
+    const o=toggleAlly();if(!(o&&G.ally>0))sfx('ui');toast(SAI.on?o?'Le Phénix vient t\'aider : 30 secondes toutes les 10 minutes':'Le Phénix se repose : il attend en stock':o?'Renfort activé : 30 secondes toutes les 10 minutes':'Renfort coupé : il attend en stock');save();hud(true)});
   on($('#mode'),()=>{UI.mode=UI.mode===1?10:UI.mode===10?'max':1;sfx('ui');hud(true)});
   on($('#auto'),()=>{if(!autoUpOpen()){openPanel('auto');return}S.autoUp=!S.autoUp;sfx('ui');toast(S.autoUp?'Améliorations automatiques':'Améliorations à la main');hud(true)});
   // Appui long : achète en continu
@@ -173,7 +173,7 @@ function showGroup(k){if(UI.grp===k)return;if(UI.grp)for(const e of inGroup(UI.g
 function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-'+g);b.style.display=l.length?'':'none';const c=l.some(e=>e.classList.contains('offert'));cls(b,'offert',c);cls(b,'dot',!c&&l.some(e=>e.classList.contains('dot')))}// Un groupe ouvert reste ouvert dans tous les modes. Il ne se ferme que si un panneau s'ouvre ou si le mode change
   if(UI.grp&&(UI.grpM!==G.mode||UI.sheet))showGroup(null)}
 function openSheet(k){
-  if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else return}
+  if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else if(k==='skins')k='boutsai';else return}
   if(!(enSocial(k)?avecMain(()=>isOpen(k)):isOpen(k))){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
   if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
   sfx('ui');if(SAI.on&&(enSocial(k)||k==='infos'))avecMain(()=>vuDe(k));else vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
@@ -204,11 +204,11 @@ const wStats=(k,i)=>{const s=weaponStats(k,i);return `<em>${icon('puissance')}${
 const bagGrid=(l,f)=>{const c=Math.max(4,Math.ceil(Math.sqrt(l.length))),n=c*Math.max(4,Math.ceil(l.length/c));return `<div class="cells" style="--c:${c}">${Array.from({length:n},(_,i)=>`<div class="cell" data-c="${i}">${l[i]==null?'':f(l[i],i)}</div>`).join('')}</div>`};
 const SHEETS={
  skins(){
-  const l=SKINS.filter(s=>s.t===UI.tier),open=tierOpen(UI.tier);
-  return ['Skins',`<div class="tabs">${TIERS.map((n,i)=>`<button data-a="tier" data-v="${i+1}" class="${UI.tier===i+1?'on':''} ${SKINS.some(s=>s.t===i+1&&canBuy(s))?'dot':''}">${n}</button>`).join('')}</div>
+  const sai=(S.sks||[]).length>0;if(!UI.tier&&!sai)UI.tier=1;const l=UI.tier?SKINS.filter(s=>s.t===UI.tier):S.sks.map(k=>SKIN[k]).filter(Boolean),open=!UI.tier||tierOpen(UI.tier);
+  return ['Skins',`<div class="tabs">${TIERS.map((n,i)=>`<button data-a="tier" data-v="${i+1}" class="${UI.tier===i+1?'on':''} ${SKINS.some(s=>s.t===i+1&&canBuy(s))?'dot':''}">${n}</button>`).join('')}${sai?`<button data-a="tier" data-v="0" class="${UI.tier?'':'on'}">Saison</button>`:''}</div>
   <div class="body"><div class="stat">Bonus de tous tes skins : dégâts ${pct(skinBonus())}, récolte ${pct(skinBonus()*.25)}<br>Il compte même sans porter le skin.</div><div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn v" data-a="syn">${icon('synergie')}Synergies</button><button class="btn" data-a="chef">${pandaIcon(S.tenue||S.wear[0],40)}Mon chef</button><button class="btn ${S.box?'g':''}" data-a="decos">${icon('coffre')}${S.box?`Décorations · ${S.box}`:'Décorations'}</button></div>
   ${open?'':'<div class="stat">Possède les 6 skins Guerriers pour ouvrir ce palier.</div>'}
-  <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id);return `<button class="card ${own?'own':''}" data-a="skin" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
+  <div class="grid">${l.map(s=>{const own=S.skins.includes(s.id)||aSks(s.id);return `<button class="card ${own?'own':''}" data-a="${s.sk?'sks':'skin'}" data-v="${s.id}" style="background:${TIERBG[s.t-1]}">${pandaPic(s.id,84)}<span>${s.n}</span>${own?'<span>Possédé</span>':skinCost(s)}</button>`}).join('')}</div></div>`]},
  armes(){
   if(UI.view==='fam')return choixFamille();
   if(UI.view==='col')return ['Collection',`<div class="body"><div class="stat">Découvre les 5 armes d'un palier : bonus de dégâts permanent</div>

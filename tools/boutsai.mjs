@@ -1,0 +1,31 @@
+// Boutique de saison, écran de fin et choix des 3 skins gardés, avec de vrais touchers. node tools/boutsai.mjs [dossier]
+import {createRequire} from 'node:module';import {mkdirSync} from 'node:fs';import {fileURLToPath} from 'node:url';
+const {chromium}=createRequire('/')('playwright'),out=process.argv[2]||'/tmp/boutsai',url='file://'+fileURLToPath(new URL('../dist/index.html',import.meta.url))+'?test=1&saison=1';mkdirSync(out,{recursive:true});
+const b=await chromium.launch(),errs=[],R={};let ko=0;const ok=(n,v,x)=>{R[n]=v;if(!v){ko++;console.log('ÉCHEC',n,x??'')}};
+const cx=async()=>{const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1.5,locale:'fr-BE'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message.slice(0,300)));p.on('console',m=>m.type()==='error'&&!/ERR_|CORS|Failed to load/.test(m.text())&&errs.push(m.text().slice(0,200)));return p};
+const ready=p=>p.waitForSelector('#boot',{state:'detached',timeout:30000}),shot=(p,n)=>p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:88});
+const ferme=async p=>{for(let i=0;i<9;i++){if(!await p.evaluate(()=>document.querySelector('#modal').classList.contains('on')))return;await p.waitForTimeout(150);await p.evaluate(()=>{const l=[...document.querySelectorAll('#modal [data-i]')];l[l.length-1].click()})}};
+const p=await cx();await p.goto(url);await ready(p);
+await p.evaluate(()=>{const S=T.S;Object.assign(S,{s:61,max:62,tuto:99,taps:99,don:1,gold:1e9,jade:140,g:{on:0,v:{},n:{}},allyOn:false,cx:4000,cxg:0});S.opt.sansP=true;S.wear=['midas','samourai','ninja','sushi'];S.skins=['classique','midas','samourai','ninja','sushi'];S.open=T.NEWS.map(n=>n[0]);for(const k of T.STEPS)S.tu[k[0]]=1;S.eq=['patate_6','jaderay_5','fusee_5','riz_5'];S.inv={};for(const k of S.eq)S.inv[k]=1;T.save()});
+await p.evaluate(()=>{T.box.set('ouvu',1);T.box.set('saivu','essai')});await p.reload();await ready(p);await p.waitForTimeout(1200);await ferme(p);const S=f=>p.evaluate(f),w=t=>p.waitForTimeout(t);
+await S(()=>T.saisonEntre());await p.waitForFunction(()=>T.SAI.on);await w(400);await ferme(p);await w(1600);
+// Dans la saison : le bouton Skins ouvre la boutique de saison, jamais l'autre
+ok('bouton',await S(()=>!!document.querySelector('#b-skins').offsetWidth));await p.locator('#b-skins').click();await w(400);ok('ecran',await S(()=>T.UI.sheet==='boutsai'&&document.querySelectorAll('#sheet .card').length===6));await shot(p,'1-boutique');
+const achete=async id=>{await p.locator(`#sheet [data-v=${id}]`).click();await w(250);await p.locator('#modal button').first().click();await w(300)};
+await achete('piment');ok('sansJade',await S(()=>!(T.S.sks||[]).length));await ferme(p);
+await S(()=>{T.S.jade=1000;T.closeSheet();T.hud(true)});ok('point',await S(()=>document.querySelector('#b-skins').classList.contains('dot')));const f0=await S(()=>T.perma());await S(()=>T.openSheet('skins'));
+await achete('oeuf');await shot(p,'2-achat');await ferme(p);ok('achat',await S(()=>T.S.sks.join()==='oeuf'&&T.S.jade===650&&T.S.wear.includes('oeuf')&&T.S.skins.length===1&&T.saiPure(T.S)));ok('force',await S(()=>T.perma())/f0>1.5);
+for(const x of ['allumette','piment','pompier']){await achete(x);await ferme(p)}ok('quatre',await S(()=>T.S.sks.length===4&&T.S.jade===400&&T.SAI.main.skq.essai.length===4));await shot(p,'3-possedes');await S(()=>T.closeSheet());await w(500);await shot(p,'4-jeu');
+// Fermer, rouvrir, reprendre : les skins sont toujours là ; la partie normale n'en a aucune force
+await S(()=>T.saisonQuitte());await w(400);await ferme(p);ok('normaleSans',await S(()=>!(T.S.sks||[]).length&&!T.S.wear.includes('oeuf')));await p.reload();await ready(p);await w(1200);await ferme(p);await S(()=>T.saisonEntre());await p.waitForFunction(()=>T.SAI.on);await w(400);await ferme(p);ok('reprise',await S(()=>T.S.sks.length===4&&T.S.wear.includes('oeuf')));
+// Fin de saison : bilan, choix, refus avec deux skins, puis trois gardés
+await S(()=>{T.S.max=60;T.rangsPrend&&T.rangsPrend();T.save();T.SAI.main.sab={essai:{jade:420,box:3,ultra:1}};T.ACT.essfin()});await w(1300);await ferme1();
+async function ferme1(){for(let i=0;i<6;i++){const t=await p.locator('#modal').innerText();if(/Saison terminée/.test(t))return;await p.locator('#modal button').last().click();await w(1100)}}
+ok('bilan',/rapporté/.test(await p.locator('#modal').innerText()),await p.locator('#modal').innerText());await shot(p,'5-bilan');await p.locator('#modal button',{hasText:'Choisir'}).click();await w(1300);ok('choix',await S(()=>document.querySelectorAll('#modal .gsk .sel').length===3&&!document.querySelector('#modal [data-s=allumette]').classList.contains('sel')));await shot(p,'6-choix');
+await p.locator('#modal [data-s=piment]').click();await p.locator('#modal button',{hasText:'Garder'}).click();await w(1300);ok('deuxRefuses',await S(()=>!(T.S.sks||[]).length&&document.querySelector('#modal').classList.contains('on')));
+// Fenêtre perdue : le choix revient au démarrage
+await S(()=>T.save());await p.reload();await ready(p);await w(2500);for(let i=0;i<4&&!await p.locator('#modal .gsk').count();i++){await ferme(p);await S(()=>T.gardeModal());await w(1300)}ok('revient',await p.locator('#modal .gsk').count()===1);
+await p.locator('#modal [data-s=pompier]').click();await p.locator('#modal [data-s=allumette]').click();const g0=await S(()=>T.perma());await p.locator('#modal button',{hasText:'Garder'}).click();await w(600);ok('gardes',await S(()=>T.S.sks.slice().sort().join()==='allumette,oeuf,piment'&&!T.S.skc.length&&!T.S.skq.essai),await S(()=>[T.S.sks,T.S.skc]));ok('bonusNormal',await S(()=>T.perma())>g0);await ferme(p);
+await S(()=>{T.UI.tier=0;T.openSheet('skins')});await w(400);ok('onglet',await S(()=>document.querySelectorAll('#sheet .grid .card.own').length===3));await shot(p,'7-onglet');await p.locator('#sheet [data-v=oeuf]').click();await w(300);await p.locator('#modal button').first().click();await w(300);ok('porte',await S(()=>T.S.wear.includes('oeuf')));await ferme(p);
+await S(()=>{T.S.sks=[];T.drawSheet()});ok('sansOnglet',await S(()=>T.UI.tier===1));
+ok('erreurs',!errs.length,errs);console.log(JSON.stringify(R));console.log(ko?'ÉCHECS '+ko:'TOUT PASSE');await b.close();process.exit(ko?1:0);

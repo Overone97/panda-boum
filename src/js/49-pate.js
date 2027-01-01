@@ -117,6 +117,8 @@ function trace(T,w,col,dash){if(T.length<4)return;cx.lineCap='round';cx.lineJoin
 function collier(T,r0,cols,pas=1,ond=0){const m=T.length/2;for(let i=0;i<m-1;i+=pas){const f=(i+1)/m,o=ond?Math.sin(i*.9+G.time*22)*ond*(1-f):0;drawBead(T[i*2],T[i*2+1]+o,r0*(.25+.75*f),cols[i%cols.length])}}
 const TLEN={sarbacane:7,riz:4,baguettes:8,patate:8,fusee:10,dragon:13,yin:9,yang:9};
 function drawShot(s,x,y,a){
+  // Le Phénix crache de petites flammes
+  if(s.ally&&S.sk){const q=pate('at_flamme'),T=s.tr=s.tr||[];T.push(x,y);if(T.length>12)T.splice(0,2);trace(T,5,'#ffb340',1);if(q){cx.save();cx.translate(x,y);cx.rotate(a+Math.PI/2);draw(q,0,14,s.crit?1.9:1.5);cx.restore()}return}
   const r=s.r,w=s.w,c=CLAYC[w]||CLAYC.patate,z=(s.crit?1.42:1.2)*(1+r*.045)*(w==='riz'?.9:1),T=s.tr=s.tr||[];T.push(x,y);if(T.length>((TLEN[w]||7)+(r>>1))*2)T.splice(0,2);
   if(w==='sarbacane')trace(T,2.6,'#d94f43');
   else if(w==='baguettes')trace(T,4+r*.3,r<4?'#f2a07a':r<8?'#e6c58c':'#7a55d8',r<8);
