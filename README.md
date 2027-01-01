@@ -89,7 +89,10 @@ Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). On
 - Essais : `tools/chateaux-doigts.mjs` (vrais touchers), `tools/chateaux-serveur.mjs` (vraie migration sur Postgres), `tools/chateaux-ecran.mjs` (captures), `tools/film-chateaux.mjs` (film).
 - Le duel se joue dans le téléphone de l'attaquant. Le serveur choisit les adversaires, compte les tickets (5 en réserve, un toutes les 2 heures, jamais vendus), vérifie la bande et la durée, et compte les points ; il ne rejoue pas le duel. Un château défié pendant l'absence du joueur ne perd jamais de points.
 
-## Pandas articulés (essai, pas en ligne)
+## Pandas articulés, danses et décorations
 Chaque panda est rendu en pièces (tête, corps, pieds, bras) sous une trentaine d'angles, puis assemblé sur un squelette 3D dans le jeu : marche réelle, vrai demi-tour, mains sur l'arme, danses sans aucune image de plus.
-- Images : `python3 art/marionnette.py skin` (2 à 3 minutes par panda), puis `python3 art/marionnette_emballe.py skin`. Deux planches par skin : `mr_<skin>` (marche) et `mr_<skin>_d` (vues de dos, chargées pour danser). Un skin sans planche garde son image fixe.
-- `51-marionnette.js` : squelette et marche ; `51b-danses.js` : danses en poses clés, originales (ne jamais reprendre une chorégraphie existante).
+- Images : `python3 art/marionnette.py skin` (environ 3 minutes par panda sur une machine libre), puis `python3 art/marionnette_emballe.py skin`. Deux planches par skin : `mr_<skin>` (marche) et `mr_<skin>_d` (vues de dos, chargées seulement si le joueur porte une danse). Un skin sans planche garde son image fixe : tout nouveau skin doit donc passer par ces deux commandes.
+- `51-marionnette.js` : squelette, marche, demi-tour (aussi pour le Duel). `51b-danses.js` : les 8 danses en poses clés, originales (ne jamais reprendre une chorégraphie existante).
+- `52-deco.js` : auras (une fonction du temps, derrière puis devant le panda), traînées (marques posées au sol, en coordonnées du monde), explosions, vie autour du château. Petites pièces : `python3 art/eclats.py`, puis `… eclats.py range`. Cadres de profil : `python3 art/cadres.py`.
+- `77-deco.js` : écran des décorations et cabine d'essai. `surToile(g, f)` dessine avec les fonctions du jeu sur un canvas ordinaire de la page.
+- Ne jamais retirer ni renommer un identifiant de `DECO` : les joueurs les possèdent.
