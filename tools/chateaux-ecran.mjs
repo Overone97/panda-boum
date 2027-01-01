@@ -8,8 +8,8 @@ await p.goto(url);await p.addStyleTag({content:`:root{--st:${ST}px!important;--s
 const go=async(n,w=6)=>{for(let k=0;k<n;k+=30){await p.evaluate(k=>go(k),Math.min(30,n-k));await p.waitForTimeout(w)}},shot=n=>p.screenshot({path:join(out,n+'.jpg'),type:'jpeg',quality:86}),clic=async s=>{await p.locator(s).first().dispatchEvent('click');await go(6)},tap=async s=>{await p.locator(s).first().dispatchEvent('pointerdown',{button:0});await go(6)};
 await p.evaluate(()=>{const S=T.S;Object.assign(S,{tuto:99,max:60,s:36,gold:48250,jade:320,seal:45});S.open=T.NEWS.map(n=>n[0]);S.g={on:0,v:{},n:{}};S.fete.k='';S.skins=Object.keys(T.SKIN);for(const k of T.STEPS)S.tu[k[0]]=1;S.crateAt=Date.now()+1e6;S.wear=['dragon','ninja','chef','pirate'];T.startStage()});await go(40);
 await p.evaluate(()=>{document.querySelectorAll('#modal').forEach(m=>m.classList.remove('on'))});
-await clic('#b-combats');await clic('#b-duel');await p.waitForTimeout(400);await go(30);await shot('1-accueil');
-for(const i of [1,3]){await clic(`[data-a=arv][data-v="${i}"]`);await shot('1-onglet'+i)}
+await clic('#b-combats');await clic('#b-duel');await p.waitForTimeout(500);await go(10);for(let i=0;i<5;i++){await shot('0-tuto'+i);await clic(i<4?'#modal [data-i="1"]':'#modal [data-i="0"]')}await p.evaluate(()=>{document.querySelector('#modal').classList.remove('on');T.arMoi().ap=1;T.ACT.arv(0)});await go(20);await shot('1-accueil');
+for(const i of [1,3,4]){await p.evaluate(i=>i===4?T.ACT.aramis():T.ACT.arv(i),i);await go(6);await shot('1-onglet'+i)}
 await p.evaluate(()=>{T.arMoi().ec=5;T.arMoi().d=['sarbacane','jaderay','patate','dragon'];T.arMoi().p='bombe';T.arEcole(3)});for(let i=0;i<60&&!await p.evaluate(()=>!!T.G.ar);i++){await go(6);await p.waitForTimeout(60)}
 await p.waitForTimeout(700);await go(20);await shot('2-atout');await tap('[data-at="1"]');await go(40);await shot('3-compte');await go(170);await shot('4-debut');
 await p.evaluate(()=>{T.G.ar.B.c[0].ia=.85});const vu={};
