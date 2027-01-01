@@ -10,10 +10,16 @@ function decoUnder(p,x,y,dt){
 }
 const boumFx=(x,y)=>{const d=decoOn('boum');if(d)for(let i=0;i<8;i++)bit(d.id,x+rand(-16,16),y-rand(30,150),{vx:rand(-230,230),vy:rand(-420,-160),g:820,vr:rand(-6,6),life:.9,s:rand(.8,1.4)})};
 // Danses : seulement après une victoire, arme rangée, sans jamais bouger l'écran
-const DANCE=1.9,startDance=()=>{if(decoOn('danse'))R.dance=DANCE};
+const DANCE=4.2,startDance=()=>{if(decoOn('danse'))R.dance=DANCE};
+// Les vraies danses, pour un panda articulé : elles commencent sur le premier temps, chacun une fraction de seconde après son voisin
+const DNOUV={bond:'tambour',balance:'pousse',ola:'pousse',toupie:'wok',salto:'tambour'};
+function danceMar(p){
+  const d=decoOn('danse'),k=p.wearOf||wearOf(p.i);if(!(R.dance>0)||!d||p.foe||p.stun>0||!marPlanche(k,1))return null;
+  const id=R.danse||DNOUV[d.id],t=DANCE-R.dance-p.i*.05;return t<0?null:dansePose(id,Math.min(t*DANSES[id].bpm/60,DANSES[id].n-.3));
+}
 function danceOf(p){
   const d=decoOn('danse');if(!(R.dance>0)||!d||p.foe||p.stun>0)return null;
-  const t=DANCE-R.dance,e=Math.min(1,t*5,R.dance*5),o={y:0,r:0,sx:1};
+  const t=Math.min(1.9,DANCE-R.dance),e=Math.min(1,t*5,(1.9-t)*5),o={y:0,r:0,sx:1};
   if(d.id==='bond')o.y=Math.abs(Math.sin(t*8))*24*e;
   else if(d.id==='balance'){o.r=Math.sin(t*7)*.2*e;o.y=Math.abs(Math.cos(t*7))*7*e}
   else if(d.id==='ola'){const q=clamp((t-p.i*.16)%.95/.45,0,1);o.y=Math.sin(q*Math.PI)*46}

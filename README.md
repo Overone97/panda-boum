@@ -88,3 +88,8 @@ Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). On
 - Images : `art/chateaux.py`, puis `python3 art/emballe_un.py chateaux …`.
 - Essais : `tools/chateaux-doigts.mjs` (vrais touchers), `tools/chateaux-serveur.mjs` (vraie migration sur Postgres), `tools/chateaux-ecran.mjs` (captures), `tools/film-chateaux.mjs` (film).
 - Le duel se joue dans le téléphone de l'attaquant. Le serveur choisit les adversaires, compte les tickets (5 en réserve, un toutes les 2 heures, jamais vendus), vérifie la bande et la durée, et compte les points ; il ne rejoue pas le duel. Un château défié pendant l'absence du joueur ne perd jamais de points.
+
+## Pandas articulés (essai, pas en ligne)
+Chaque panda est rendu en pièces (tête, corps, pieds, bras) sous une trentaine d'angles, puis assemblé sur un squelette 3D dans le jeu : marche réelle, vrai demi-tour, mains sur l'arme, danses sans aucune image de plus.
+- Images : `python3 art/marionnette.py skin` (2 à 3 minutes par panda), puis `python3 art/marionnette_emballe.py skin`. Deux planches par skin : `mr_<skin>` (marche) et `mr_<skin>_d` (vues de dos, chargées pour danser). Un skin sans planche garde son image fixe.
+- `51-marionnette.js` : squelette et marche ; `51b-danses.js` : danses en poses clés, originales (ne jamais reprendre une chorégraphie existante).
