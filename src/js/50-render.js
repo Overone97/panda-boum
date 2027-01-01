@@ -37,7 +37,7 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 }
 // Rang d'un décor = numéro de ses images : la mine et la Pagode gardent 5 et 6, les mondes 6 à 8 suivent
 const LANDS=[...WORLDS.slice(0,5),CAVE,PAGODA,...WORLDS.slice(5)];
-const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:LANDS.indexOf(G.mode==='stage'?world():G.mode==='eveil'?WORLDS[G.evb]:G.mode==='arena'?WORLDS[(G.lvl-1)%WORLDS.length]:G.mode==='hunt'||G.mode==='guerre'||G.mode==='titan'?WORLDS[1]:WORLDS[4]);
+const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:LANDS.indexOf(G.mode==='stage'?world():G.mode==='eveil'?WORLDS[G.evb]:G.mode==='arena'?WORLDS[(G.lvl-1)%WORLDS.length]:G.mode==='hunt'||G.mode==='guerre'||G.mode==='titan'||G.mode==='pvp'?WORLDS[1]:WORLDS[4]);
 const treeSprite=(i,n=1)=>pate(`tree${i===6?0:i}_${n}`);
 // Six formes de bambou par monde : trois touffes droites, un géant coupé, un éventail courbé, une nurserie de pousses. La mine garde ses trois cristaux
 const formeB=(t,i)=>1+Math.floor(hash(t.u)*(t.rock||i===5||i===6?3:6));
@@ -156,7 +156,7 @@ function hurtText(e,x,y){
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
-  if(atkFx(e)||titanFx(e))return;
+  if(pvpFx(e)||atkFx(e)||titanFx(e))return;
   const x=e.u===undefined?0:toX(e.u),y=e.u===undefined?0:toY(e.u,e.v);
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
@@ -184,6 +184,7 @@ function onEvent(e){
     case 'tap':{const X=toX(e.u),Y=toY(e.u,e.v);part({k:'ring',x:X,y:Y,s:46,c:'#fff',life:.25});break}
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
+    case 'ui':sfx('ui');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
     case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.nid?entree('b_'+WORLDS[G.evb].boss,LeBoss(),'Il garde la Grande Roue','#ffb04a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
     case 'bossdead':startDance();if(e.foe)morceaux(e.foe,x,y-120,true);R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,26,CONF,760,{life:1.3,s:9});sfx('win');break;
@@ -222,7 +223,7 @@ function scene(dt){
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
-  cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.ti)drawSalle();else if(G.round)clearing(i);else ground(i);
+  cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.ti)drawSalle();else if(G.ar)drawPiste();else if(G.round)clearing(i);else ground(i);
   drawMarks(dt);
   const L=[];
   // Barres de vie : seulement les quatre bambous touchés les plus entamés
@@ -238,7 +239,7 @@ function scene(dt){
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
   if(G.ti)for(const p of G.ti.poings){drawCible(p);L.push([toY(p.u,p.v)+30,()=>drawPoing(p)])}
   drawMarques();L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
-  drawBeams();
+  if(G.ar)drawPisteHaut();drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   if(!G.ti)drawAttaque();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
@@ -343,7 +344,7 @@ function drawPanda(p,a){
   if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g&&!dn&&!dodo){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
-  if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
+  if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');if(!G.ar)clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
   if(p.ko)drawKo(p,x,y);
   if(p.stun>0&&!p.ko)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }

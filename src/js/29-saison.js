@@ -119,7 +119,7 @@ function nidFin(win){
 // ── Le Panda Doré se bat : toutes les 6 secondes, un éclair d'or frappe tous les ennemis en vue. Pour toujours dans la partie normale, et dans la saison où il a été trouvé ──
 const doreFrappe=()=>S.sk?S.orS:S.dore;
 function stepDore(dt){
-  if(!doreFrappe()||G.ti||G.duel||G.mode==='guerre'||G.over)return;G.orT=(G.orT||0)+dt;if(G.orT<SAIS.or)return;
+  if(!doreFrappe()||G.ti||G.ar||G.duel||G.mode==='guerre'||G.over)return;G.orT=(G.orT||0)+dt;if(G.orT<SAIS.or)return;
   const l=alive().filter(inRange);if(!l.length)return;G.orT=0;const d=(flatMode()?flatDps():bandDps())*SAIS.orK;
   emit('orfrappe',{l:l.map(t=>({u:t.u,v:t.v}))});for(const t of l)hit(t,d,false);
 }

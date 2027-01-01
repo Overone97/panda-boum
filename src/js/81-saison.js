@@ -176,7 +176,7 @@ const pctFin=x=>vir((x*100).toFixed(3).replace(/0$/,''))+'\u00a0%';
 
 // ── Panda Doré : il marche à côté du chef, dans toutes les saisons et dans la partie normale ──
 function doreDraw(L,dt){
-  const p=G.pandas[0];if(!doreFrappe()||!p||p.u===undefined||G.duel||G.ti)return;const s=pate('sa_or');if(!s)return;
+  const p=G.pandas[0];if(!doreFrappe()||!p||p.u===undefined||G.ar||G.duel||G.ti)return;const s=pate('sa_or');if(!s)return;
   const q=R.dor=R.dor||{},gu=p.u-(p.face||1)*128,gv=Math.max(G.round?-1e9:-VMAX,p.v-26);
   if(q.u===undefined||Math.hypot(q.u-gu,q.v-gv)>600){q.u=gu;q.v=gv}
   const du=gu-q.u,dv=gv-q.v,d=Math.hypot(du,dv);q.go=d>(q.go?14:52);const v=q.go?Math.min(560,60+d*2.4)*dt:0;
