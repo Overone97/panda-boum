@@ -11,7 +11,7 @@ Fin de la saison dans # j|Season ends in # d
 Terminé !|Complete!
 Gratuit|Free
 Premium|Premium
-Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.|Level up with daily missions, the arena, the mine, raids and hunts.
+Avance avec les missions du jour, la clairière, la mine, les raids et la chasse.|Level up with daily missions, the clearing, the mine, raids and hunts.
 Mine|Mine
 Économie de batterie|Battery saver
 # images par seconde au lieu de #|# frames per second instead of #
@@ -21,7 +21,7 @@ Nouveau !|New!
 Prochaine nouveauté|Next unlock
 Voir|Show me
 Le mode Jouer|Play mode
-Nettoie l'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.|Clear the arena in one minute to earn jade. Jade gets you new weapons.
+Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.|Clear the clearing in one minute to earn jade. Jade gets you new weapons.
 Les missions|Missions
 Un cadeau chaque jour, et du jade pour chaque mission réussie.|A gift every day, and jade for each mission you complete.
 Les skins|Skins
@@ -64,7 +64,7 @@ Un bug pouvait faire perdre le jade gagné à la mine. Il est corrigé, et voici
 Merci !|Thanks!
 Coupé|Off
 Une arme gratuite t'attend !|A free weapon is waiting!
-Nettoie une arène pour gagner du jade|Clear an arena to earn jade
+Nettoie une clairière pour gagner du jade|Clear a clearing to earn jade
 Échange ton jade contre une arme|Trade your jade for a weapon
 Glisse une arme sur une autre du même palier pour les fusionner|Drag a weapon onto another of the same tier to merge them
 Un boss ! Touche « Renfort » : le panda roux vient t'aider|A boss! Tap "Backup": the red panda comes to help
@@ -148,27 +148,27 @@ Retour à la cuisine|Back to the kitchen
 Première victoire !|First win!
 Première victoire ! |First win! 
 Jouer|Play
-Arène # : #/#|Arena #: #/#
-Arène #|Arena #
+Clairière # : #/#|Clearing #: #/#
+Clairière #|Clearing #
 # bambous en # secondes|# bamboos in # seconds
 # jades|# jade
 si tu coupes tout avant la fin du temps|if you cut everything before time runs out
 Points de vie d'un bambou : #|Bamboo health: #
 Ta bande est prête !|Your crew is ready!
 Ta bande est encore juste : récolte du bambou et améliore-la|Your crew is a bit weak: farm bamboo and upgrade it
-Rejouer l'arène #|Replay arena #
-Reviens demain, ou passe à l'arène suivante|Come back tomorrow, or try the next arena
+Rejouer la clairière #|Replay clearing #
+Reviens demain, ou passe à la clairière suivante|Come back tomorrow, or try the next clearing
 Atteins l'étape # pour ouvrir la cuisine|Reach stage # to open the kitchen
-Atteins l'étape # pour ouvrir l'arène|Reach stage # to open the arena
-Arène nettoyée !|Arena cleared!
-L'arène # est ouverte : ses bambous sont plus solides.|Arena # is open: its bamboos are tougher.
+Atteins l'étape # pour ouvrir la clairière|Reach stage # to open the clearing
+Clairière nettoyée !|Clearing cleared!
+La clairière # est ouverte : ses bambous sont plus solides.|Clearing # is open: its bamboos are tougher.
 Temps écoulé !|Time's up!
 Il restait # bambou. Récolte dans l'aventure, renforce ta bande, puis reviens.|# bamboo left. Farm in the adventure, power up your crew, then come back.
 Il restait # bambous. Récolte dans l'aventure, renforce ta bande, puis reviens.|# bamboos left. Farm in the adventure, power up your crew, then come back.
-Arène suivante|Next arena
+Clairière suivante|Next clearing
 Retour à l'aventure|Back to adventure
 Coupe tout avant la fin du temps !|Cut everything before time runs out!
-Nettoie une arène|Clear an arena
+Nettoie une clairière|Clear a clearing
 Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.|Drag a dish onto its twin to cook the next one up.
 Livre de recettes|Recipe book
 La cuisine est pleine : fusionne des plats|The kitchen is full: merge some dishes

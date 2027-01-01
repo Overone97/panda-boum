@@ -3,7 +3,7 @@
 // [nom, étape, étape avant la v0.18, bouton, titre, image, à quoi ça sert]
 const NEWS=[
  ['armes',1,0,'#b-armes'],
- ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie l\'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
+ ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
  ['missions',4,0,'#b-missions','Les missions','missions','Un cadeau chaque jour, et du jade pour chaque mission réussie.'],
  ['renfort',4,4,'#b-renfort'],
  ['skins',6,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
@@ -16,6 +16,7 @@ const NEWS=[
  ['fete',18,2,'#b-missions'],
  ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
+ ['duel',27,99,'#b-duel','L\'Arène','duel','Ta bande contre celle d\'un autre joueur. Force égale pour tous : c\'est la tactique qui gagne. Monte de Bambou à Dragon !'],
  ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];

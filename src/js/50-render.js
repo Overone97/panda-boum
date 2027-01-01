@@ -178,7 +178,7 @@ function onEvent(e){
     case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
-    case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
+    case 'arena':banner('Clairière '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
     case 'loot':for(let i=0;i<e.n;i++)loot(x,y-rand(10,120),'gold');text(x,y-30,'+'+fmt(e.g),'#ffe066',e.n>5?46:30);break;
     case 'jade':for(let i=0;i<e.n;i++)loot(x,y-30,'jade');break;
     case 'tap':{const X=toX(e.u),Y=toY(e.u,e.v);part({k:'ring',x:X,y:Y,s:46,c:'#fff',life:.25});break}
@@ -344,7 +344,7 @@ function drawPanda(p,a){
   if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g&&!dn&&!dodo){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
-  if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');if(!G.ar)clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
+  if(p.max){const X=x-38,Y=y-186;G.ar?bar(X-12,Y-6,100,17,p.hp/p.max,p.foe?'#ff5a44':'#58b8f0'):bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');if(!G.ar)clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
   if(p.ko)drawKo(p,x,y);
   if(p.stun>0&&!p.ko)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }

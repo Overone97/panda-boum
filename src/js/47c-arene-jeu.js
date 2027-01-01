@@ -58,7 +58,7 @@ function pvpJoue(E){
       const p=pvpP(e.de),t=pvpP(e.a),w=wpn(e.w),at={u:p.u,v:p.v};p.kick=1;p.tgt=t;tir={hits:[]};
       for(let n=0;n<(w.t==='riz'?4:1);n++)G.shots.push({p:p.i,w:w.t,r:w.r,a:at,t,q:-n*.05,d:0,bend:w.t==='patate'?90:w.t==='fusee'?120:w.t==='riz'?(n-1.5)*34:10,hits:n?null:tir.hits});
       emit('fire',{p:p.i,w:w.t,r:w.r});
-    }else if(e.k==='laser'){const p=pvpP(e.de),t=pvpP(e.a),r=Math.min(8,2+Math.round(e.h*6));tir=null;p.tgt=t;p.kick=.3;p.beam={t,till:G.time+.34,r};if(Math.random()<.3)emit('burn',{u:t.u,v:t.v,r})}
+    }else if(e.k==='laser'){const p=pvpP(e.de),t=pvpP(e.a),r=Math.min(5,1+Math.round(e.h*4));tir=null;p.tgt=t;p.kick=.3;p.beam={t,till:G.time+.34,r};if(Math.random()<.3)emit('burn',{u:t.u,v:t.v,r})}
     else if(e.k==='mal'){if(tir&&e.de>=0&&!e.laser)tir.hits.push(e);else pvpCoup(e)}
     else if(e.k==='soin'){const p=pvpP(e.a);if(p.hp>0){p.hp=Math.min(p.max,p.hp+e.d);emit('pvpSoin',{u:p.u,v:p.v,d:e.d})}}
     else if(e.k==='nosoin'){const p=pvpP(e.a);emit('pvpNon',{u:p.u,v:p.v})}

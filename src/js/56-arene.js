@@ -27,7 +27,7 @@ function pvpRond(x,y,c,z,vise){
 function drawPisteHaut(){
   const a=G.ar;if(a.ph==='prepa'){
     for(const f of a.moi.team){const q=pvpXY(0,f.c,f.r);if(a.drag===null)pvpPrixRond(toX(q.u)+62,toY(q.u,q.v)-8,PARM[f.a].c)}return}
-  const B=a.B;
+  pvpVif();const B=a.B;
   for(const m of [0,1]){
     const c=B.c[m];if(c.bouc>0){const k=Math.min(1,c.bouc*3,(PPOW.bouclier.dur-c.bouc)*6+.2);for(const p of G.pandas)if(p.foe===m&&p.hp>0)pvpBulle(toX(p.u),toY(p.u,p.v)-72,k)}
     if(c.ch){const q=1-c.ch.t/c.ch.d,x=toX(G.cu),y=toY(G.cu,m?-430:250)-150,s=pate('i_pv'+c.ch.k);
@@ -53,7 +53,7 @@ function pvpFx(e){
     case 'pvp_orbeNe':sfx('jade');break;
     case 'pvp_orbe':{const X=toX(G.cu),Y=toY(G.cu,-100);miettes(X,Y,16,['#ffd257','#fff0b0','#e8a02e'],460);text(X,Y-50,e.m?'Il a pris le bambou !':'Pouvoir +30 % !',e.m?'#ffb0a0':'#ffe066',38);sfx(e.m?'no':'frenzy');break}
     case 'pvp_pret':if(!e.m)sfx('win');break;
-    case 'pvp_charge':sfx('charge');if(G.ar.hudDit)G.ar.hudDit(e);break;
+    case 'pvp_charge':sfx('charge');break;
     case 'pvp_coupe':text(toX(G.cu),mi(e.m)-170,'Pouvoir arrêté !','#8fe8ff',46);sfx('fissure',0);break;
     case 'pvp_bloque':text(toX(G.cu),mi(e.m)-170,'Bloqué !','#bfeaff',54);sfx('parry');break;
     case 'pvpPouvoir':{const X=toX(G.cu),moi=mi(e.m),lui=mi(1-e.m),b=G.ar.B.c[1-e.m].bouc>0;

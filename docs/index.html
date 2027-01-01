@@ -562,7 +562,7 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .chc b{font-weight:400;font-size:calc(29*var(--k));line-height:1.05}.chc small{font-size:calc(22*var(--k));line-height:1.2}.chc em{font-style:normal;font-size:calc(19*var(--k));color:#7a5533;margin-top:auto}.chc.no{filter:saturate(.3);opacity:.7}.chc:active{filter:brightness(.94)}
 .mcs{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k));margin-bottom:calc(12*var(--k))}.mcs button{border:0;background:none;font:inherit;color:inherit;padding:calc(4*var(--k)) 0;display:flex;flex-direction:column;align-items:center;gap:calc(4*var(--k));font-size:calc(19*var(--k));line-height:1.05}
 .arb{position:relative;margin:calc(8*var(--k)) 0 calc(14*var(--k))}.arb>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.arb polyline{fill:none;stroke:#e8902c;stroke-width:calc(12*var(--k));stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.arl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:calc(156*var(--k));align-items:center;justify-items:center;border-top:calc(2*var(--k)) solid rgba(120,80,40,.18)}.arl>em{position:absolute;left:calc(4*var(--k));top:calc(3*var(--k));font-style:normal;font-size:calc(18*var(--k));color:#8a6238}
+.arti{position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:calc(156*var(--k));align-items:center;justify-items:center;border-top:calc(2*var(--k)) solid rgba(120,80,40,.18)}.arl>em{position:absolute;left:calc(4*var(--k));top:calc(3*var(--k));font-style:normal;font-size:calc(18*var(--k));color:#8a6238}
 .ct{position:relative;border:0;background:none;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:calc(5*var(--k));padding:calc(20*var(--k)) calc(2*var(--k)) calc(4*var(--k));width:100%}.ct span{font-size:calc(20*var(--k));line-height:1;background:#fbeecb;border-radius:calc(10*var(--k));padding:calc(3*var(--k)) calc(8*var(--k))}
 .ct.pris .cic{outline:calc(6*var(--k)) solid #ffcf4a;transform:scale(1.1)}.ct.laisse .cic{filter:grayscale(.85) brightness(1.1);opacity:.62}.ct.laisse span{color:#8a7a62}.loin .cic{opacity:.8}.ct.rep .cic{filter:none;opacity:1;outline:calc(5*var(--k)) dashed #2fae5f}.ct u{position:absolute;top:calc(12*var(--k));right:16%;text-decoration:none;font-size:calc(18*var(--k));background:#2f8f4f;color:#fff;border-radius:calc(12*var(--k));padding:calc(2*var(--k)) calc(9*var(--k))}
 .nvx{text-align:left;margin:calc(14*var(--k)) 0}.nvx div{display:flex;gap:calc(12*var(--k));align-items:center;padding:calc(6*var(--k)) calc(10*var(--k));border-radius:calc(16*var(--k));font-size:calc(23*var(--k));line-height:1.15;opacity:.7}.nvx .on{background:#ffe7a0;opacity:1}.nvx b{font-weight:400;font-size:calc(28*var(--k));width:calc(24*var(--k))}#modal .cic{width:calc(150*var(--k));margin:0 auto}
@@ -608,7 +608,43 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 #bulle.on{display:inline-flex;animation:bulle .35s cubic-bezier(.3,1.5,.5,1)}#bulle:active{transform:scale(.95)}#bulle svg{width:calc(46*var(--k));height:calc(42*var(--k));flex:none}#bulle b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bulle i{flex:none;font-style:normal;font-size:calc(21*var(--k));color:#fff;background:#d0382f;border-radius:calc(14*var(--k));padding:calc(2*var(--k)) calc(8*var(--k))}#bulle i:empty{display:none}
 @keyframes bulle{from{transform:scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#bulle.on{animation:none}}
-</style><script>window.BUILD='842397b471'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+/* L'Arène, joueur contre joueur */
+#pvp,#pvpb{display:none}.pvp #pvp{display:block;position:absolute;left:0;right:0;top:calc(14*var(--k) + var(--st));color:#fff;text-align:center}.pvp #pvpb{display:block;position:absolute;left:0;right:0;bottom:0;padding:calc(12*var(--k)) calc(14*var(--k)) calc(14*var(--k) + var(--sa))}
+.pvp #top,.pvp #stage,.pvp #ups,.pvp #fz,.pvp #auto,.pvp #mode,.pvp #b-coupe,.pvp #b-sai,.pvp #b-boost,.pvp #tip,.pvp .grp,.pvp .side,.pvp #prog,.pvp #chrono,.pvp #exit,.pvp #suite,.pvp #b-next,.pvp #bulle{display:none!important}
+#pvpb:has(.pvar){background:var(--grain) 0 0/calc(420*var(--k)),#b98a55;border-top:calc(4*var(--k)) solid #7a4c2e;pointer-events:auto;box-shadow:0 calc(-6*var(--k)) calc(14*var(--k)) rgba(40,20,8,.35)}
+.arq{display:block;flex:none;width:calc(74*var(--k));height:calc(74*var(--k));border-radius:50%;background:#ffe3bd;border:calc(4*var(--k)) solid var(--ed);overflow:hidden;text-align:center}.arq svg{margin-top:4%}
+#pvp em.g,.arb em.g{color:#2f8f3a;font-style:normal}#pvp em.r,.arb em.r,.arpt b.r{color:#c9372c;font-style:normal}.arpt b.g{color:#2f8f3a}
+.pvt{display:inline-block;min-width:calc(380*var(--k));max-width:calc(620*var(--k));background:var(--grain) 0 0/calc(320*var(--k)),#f6ead0;color:var(--ink);border:calc(4*var(--k)) solid var(--ed);border-radius:calc(26*var(--k));padding:calc(8*var(--k)) calc(18*var(--k)) calc(10*var(--k));text-align:left;box-shadow:0 calc(5*var(--k)) 0 rgba(70,40,20,.4)}.pvt>b{display:block;text-align:center}.pvt b{font-weight:400;font-size:calc(30*var(--k));line-height:1.1}.pvt small{display:flex;align-items:center;gap:calc(8*var(--k));font-size:calc(24*var(--k))}.pvt>small{justify-content:center}.pvt small svg{width:calc(36*var(--k));height:calc(36*var(--k));flex:none}
+.pvf{display:flex;align-items:center;gap:calc(12*var(--k))}.pvr{border-top:calc(2*var(--k)) dashed rgba(95,60,39,.4);margin-top:calc(6*var(--k));padding-top:calc(5*var(--k));font-size:calc(22*var(--k))!important}.pvr svg{width:calc(28*var(--k))!important;height:calc(28*var(--k))!important}
+.pvp1{display:flex;align-items:center;gap:calc(8*var(--k))}.pvbud{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 calc(10*var(--k));background:rgba(58,30,14,.55);border-radius:calc(18*var(--k));padding:calc(6*var(--k)) calc(14*var(--k)) calc(9*var(--k));color:#fff3d8}.pvbud small{font-size:calc(21*var(--k))}.pvbud b{font-weight:400;font-size:calc(25*var(--k));grid-column:2;grid-row:1}.pvbud span{grid-column:1/-1;display:flex;gap:calc(4*var(--k))}.pvbud i{flex:1;height:calc(15*var(--k));border-radius:9px;background:rgba(0,0,0,.35)}.pvbud i.on{background:linear-gradient(#ffe07a,#e8a02e)}
+.pvpo{position:relative;flex:none;width:calc(78*var(--k));height:calc(78*var(--k));border:calc(4*var(--k)) solid #7a4c2e;border-radius:50%;background:#e9d3a4;padding:0;display:grid;place-items:center}.pvpo svg{width:88%;height:88%}.pvpo.sel{background:#fff3b8;border-color:#fff;box-shadow:0 0 0 calc(5*var(--k)) #2fae5f}.pvpo.off>svg:first-child{filter:grayscale(1) brightness(.8);opacity:.6}.pvpo.off>svg+svg{position:absolute;width:46%;height:46%}
+.pvar{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(6*var(--k));margin-top:calc(10*var(--k))}.pva{position:relative;height:calc(98*var(--k));border:calc(4*var(--k)) solid #7a4c2e;border-radius:calc(20*var(--k));background:var(--grain) 0 0/calc(300*var(--k)),#f3dfb4;padding:0;display:grid;place-items:center;min-width:0}.pva svg{width:92%!important;max-height:calc(70*var(--k))}.pva.sel{border-color:#fff;box-shadow:0 0 0 calc(5*var(--k)) #2fae5f}.pva.off svg{filter:brightness(.35) saturate(.4);opacity:.7}
+.pva i{position:absolute;left:calc(-5*var(--k));top:calc(-7*var(--k));width:calc(34*var(--k));height:calc(34*var(--k));border-radius:50%;background:#eab23f;border:calc(3*var(--k)) solid var(--ed);font-style:normal;font-size:calc(24*var(--k));line-height:calc(29*var(--k));color:#fff;text-shadow:0 calc(2*var(--k)) 0 var(--ed),0 0 calc(3*var(--k)) var(--ed);text-align:center}.pva u{position:absolute;right:calc(3*var(--k));bottom:calc(1*var(--k));text-decoration:none;font-size:calc(21*var(--k));color:#1f8a46}.pva em{position:absolute;left:0;right:0;bottom:calc(2*var(--k));font-style:normal;font-size:calc(20*var(--k));color:#fff;background:rgba(58,30,14,.75)}
+.pvtip{color:#fff3d8;margin:calc(8*var(--k)) calc(6*var(--k)) calc(6*var(--k));font-size:calc(23*var(--k));line-height:1.18;min-height:calc(56*var(--k));text-align:center;display:block}.pvtip b{font-weight:400;color:#ffe066}
+.pvgo{display:flex;gap:calc(10*var(--k));justify-content:center}.pvgo .btn{margin:0;height:calc(74*var(--k));font-size:calc(27*var(--k))}.pvgo .play{flex:1;font-size:calc(36*var(--k))}
+.pvs{display:flex;align-items:center;gap:calc(8*var(--k));padding:0 calc(14*var(--k))}.pvm{flex:1;min-width:0;text-align:left}.pvm.foe{text-align:right}.pvm b{display:block;font-weight:400;font-size:calc(27*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 calc(3*var(--k)) 0 #3a2418,0 0 calc(5*var(--k)) #3a2418}
+.pvv{display:block;position:relative;height:calc(34*var(--k));border:calc(4*var(--k)) solid #3a2418;border-radius:99px;background:#5b4636;overflow:hidden}.pvv i{position:absolute;inset:0;background:linear-gradient(#a5e2ff,#3d9fe0);transform-origin:0 50%;transition:transform .18s}.foe .pvv i{background:linear-gradient(#ffb09a,#e0453a);transform-origin:100% 50%}
+.pvc{flex:none;width:calc(104*var(--k));height:calc(84*var(--k));display:grid;place-items:center;font-size:calc(46*var(--k));border-radius:calc(26*var(--k));background:var(--grain) 0 0/calc(320*var(--k)),#8a5a34;border:calc(4*var(--k)) solid #3a2418;line-height:1}.pvc.vite{background-color:#c9372c}
+.pve{display:flex;align-items:center;justify-content:flex-end;gap:calc(4*var(--k));margin:calc(5*var(--k)) calc(14*var(--k)) 0}.pve svg{width:calc(48*var(--k));height:calc(48*var(--k))}.pve span{position:relative;width:calc(150*var(--k));height:calc(20*var(--k));border:calc(3*var(--k)) solid #3a2418;border-radius:99px;background:#5b4636;overflow:hidden}.pve i{position:absolute;inset:0;background:linear-gradient(#ffe07a,#e8862e);transform-origin:100% 50%}
+.pvch{position:absolute;left:0;right:0;top:calc(150*var(--k));font-size:calc(42*var(--k));opacity:0;transition:opacity .12s}.pvch.on{opacity:1}.pvch.mal{color:#ffb09a}
+#pvpb:has(.pvbig){height:calc(212*var(--k) + var(--sa));pointer-events:none}.pvbig{position:absolute;left:50%;bottom:calc(46*var(--k) + var(--sa));width:calc(168*var(--k));height:calc(168*var(--k));margin-left:calc(-84*var(--k));border:0;padding:0;border-radius:50%;background:radial-gradient(#8a6a48,#5b3c24);filter:grayscale(.55) brightness(.82);pointer-events:auto;touch-action:none}.pvbig .rond{position:absolute;inset:calc(-4*var(--k));width:calc(100% + 8*var(--k));height:calc(100% + 8*var(--k));transform:rotate(-90deg)}.rond circle{fill:none;stroke:#3a2418;stroke-width:13}.rond .j{stroke:#ffd23f;stroke-width:8}.pvbig>svg+svg{position:absolute;inset:17%;width:66%;height:66%}
+.pvbig.pret{filter:none;background:radial-gradient(#fff3b8,#e8a02e);box-shadow:0 0 calc(34*var(--k)) calc(6*var(--k)) #ffe066;animation:pvpret .7s ease-in-out infinite alternate}@keyframes pvpret{to{box-shadow:0 0 calc(50*var(--k)) calc(14*var(--k)) #ffe066}}
+.pvn{position:absolute;left:0;right:0;bottom:calc(8*var(--k) + var(--sa));text-align:center;font-size:calc(28*var(--k))}.pvfuite{position:absolute;left:calc(14*var(--k));bottom:calc(12*var(--k) + var(--sa));font-size:calc(21*var(--k))!important;padding:calc(8*var(--k)) calc(14*var(--k)) calc(11*var(--k))!important;opacity:.85}
+/* Accueil */
+.lig svg{width:calc(112*var(--k));height:calc(112*var(--k));flex:none;display:block}.lig.pt svg{width:calc(54*var(--k));height:calc(54*var(--k))}.arlg .lig svg{width:calc(84*var(--k));height:calc(84*var(--k))}.ligb .lig svg{width:calc(230*var(--k));height:calc(230*var(--k));margin:0 auto}
+.arh{display:flex;align-items:center;gap:calc(14*var(--k));text-align:left;background:linear-gradient(rgba(255,255,255,.12),rgba(0,0,0,.18)),var(--lc);padding:calc(10*var(--k)) calc(20*var(--k))}.arh>div{flex:1;min-width:0}.arh .pb{color:var(--ink)}.arh small{display:block;margin-top:calc(5*var(--k));font-size:calc(22*var(--k));text-shadow:0 calc(2*var(--k)) 0 rgba(40,20,8,.6)}
+.arr{padding:calc(8*var(--k)) calc(16*var(--k));font-size:calc(22*var(--k))}.arr b{font-size:calc(25*var(--k))}.arti{display:flex;justify-content:space-between;align-items:baseline}.arti em{font-style:normal;font-size:calc(23*var(--k));opacity:.8}
+.arf{padding:calc(9*var(--k)) calc(12*var(--k));gap:calc(10*var(--k))}.arf .btn,.arlog .btn,.ardef .btn{margin:0;flex:none;font-size:calc(24*var(--k));padding:calc(10*var(--k)) calc(15*var(--k)) calc(14*var(--k))}.arf b,.arlog b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(26*var(--k))}.arp{display:flex;align-items:center;gap:calc(5*var(--k));font-size:calc(22*var(--k));white-space:nowrap}.arp svg{width:calc(32*var(--k));height:calc(32*var(--k));flex:none}
+.arm6{flex:none;display:grid;grid-template-columns:repeat(3,calc(42*var(--k)));gap:calc(3*var(--k));padding:calc(5*var(--k));border-radius:calc(12*var(--k));background:#9ccbe8}.arm6.foe{background:#eba08e}.arm6 i{height:calc(36*var(--k));border-radius:calc(8*var(--k));background:rgba(70,40,20,.16);font-style:normal;font-size:calc(25*var(--k));line-height:calc(36*var(--k));text-align:center;color:#fff;display:grid;place-items:center;overflow:hidden}.arm6 i.on{background:#fff6dc}.arm6 i.qui{background:#8a5a34}.ardef .arm6{grid-template-columns:repeat(3,calc(54*var(--k)))}.ardef .arm6 i{height:calc(46*var(--k))}.ardef{font-size:calc(22*var(--k))}.arpo{display:block;text-align:center}.arpo svg{width:calc(60*var(--k));height:calc(60*var(--k))}
+.are .card{background:#dfe9c4;font:inherit;color:inherit;font-size:calc(23*var(--k));line-height:1.1}.are small{font-size:calc(19*var(--k));color:#2f7a3a}.are .off>svg{filter:brightness(.4) saturate(.4);opacity:.7}.are .off small{color:#8a6a4a}
+.arlog>em{font-size:calc(34*var(--k))}.arlog.foe{background-color:#ffe3dd}.arlog{padding:calc(9*var(--k)) calc(14*var(--k));font-size:calc(22*var(--k))}.arcad{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:calc(4*var(--k)) calc(12*var(--k));font-size:calc(22*var(--k))}.box .arcad{justify-content:center;font-size:calc(28*var(--k));margin:calc(8*var(--k)) 0}
+.pvres{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(8*var(--k));margin:calc(12*var(--k)) 0 calc(4*var(--k))}.pvres>div{display:grid;justify-items:center;gap:calc(3*var(--k));background:rgba(95,60,39,.1);border-radius:calc(18*var(--k));padding:calc(8*var(--k)) calc(6*var(--k))}.pvres .ko .arq{filter:grayscale(1);opacity:.55}.pvres .pb{width:100%;height:calc(18*var(--k))}.pvres .pb i{background:#4fb3e8}.pvres small{font-size:calc(21*var(--k))}.arco{background:#fff3b8;border:calc(3*var(--k)) dashed #c98a2e;border-radius:calc(18*var(--k));padding:calc(9*var(--k)) calc(14*var(--k));margin:calc(12*var(--k)) 0 0}
+.arpt{display:flex;align-items:center;gap:calc(12*var(--k));text-align:left;background:#fff;border:calc(3*var(--k)) solid var(--ed);border-radius:calc(22*var(--k));padding:calc(6*var(--k)) calc(14*var(--k))}.arpt>div{flex:1}.arpt b{font-weight:400;font-size:calc(34*var(--k))}.arpt .pb i{transition:width .9s .2s}.arpt .price{font-size:calc(30*var(--k))}
+.f-ligtigre{box-shadow:inset 0 0 0 calc(7*var(--k)) #ffb85c,0 0 0 calc(3*var(--k)) #7a3a12}.f-ligdragon{box-shadow:inset 0 0 0 calc(7*var(--k)) #b78cf5,inset 0 0 0 calc(10*var(--k)) #ecdcff,0 0 0 calc(3*var(--k)) #3c2470,0 0 calc(18*var(--k)) #b78cf5}
+@media(prefers-reduced-motion:reduce){.pvbig.pret{animation:none}}
+.arc1{display:flex;align-items:center;gap:calc(6*var(--k))}.arc1 small,.armo small{font-size:calc(20*var(--k));opacity:.75}.armo{display:grid;justify-items:center;flex:none}
+.row b.arn{display:flex;align-items:center;gap:calc(6*var(--k))}.arn [data-t]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arn .bot{flex:none;margin:0}.arn span:empty{display:none}
+</style><script>window.BUILD='66e882c57c'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -646,14 +682,14 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.70';                                 // affichée en bas des réglages
+const VERSION='0.71';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
 
 // ── 01-carte.js
 // Carte des images en pâte, écrite par art/emballe.py : nom:[x, y, largeur, hauteur, version], en unités du jeu
-const PATE={"ally":[-83.1,-202.6,170.7,210.1,"070661"],"at_b0":[-43.8,-46.3,94.1,96.6,"84a08a"],"at_b1":[-46.8,-48.8,95.1,94.1,"c77158"],"at_b2":[-47.3,-40.8,89.6,85.1,"2f90d0"],"at_b3":[-40.8,-34.8,81.6,67.6,"63bdd5"],"at_b4":[-41.3,-50.8,82.6,87.6,"869567"],"at_b5":[-39.3,-47.3,83.6,92.6,"360d5b"],"at_eclair":[-31.3,-102.5,62.7,217.4,"39c2b8"],"at_flamme":[-10.2,-20.9,20.4,31.3,"85bdae"],"at_p0":[-91.4,-128.4,183.8,148.4,"dfa886"],"at_p4":[-78.9,-161.1,157.4,177.3,"e60ce9"],"at_p5":[-83.9,-154.7,169.8,166.3,"74978a"],"at_tour":[-27.0,-27.5,59.0,57.5,"72a21c"],"at_z":[-15.4,-16.2,31.2,32.4,"f58d0a"],"b_crapaud":[-216.1,-342.0,467.2,432.4,"b2dfdb"],"b_crapaud_n":[-216.1,-342.0,467.2,432.4,"eb1122"],"b_gyang":[-243.7,-440.7,544.0,504.7,"627cbb"],"b_gyin":[-255.5,-440.7,555.9,509.9,"2e3a90"],"b_kraken":[-283.8,-426.4,605.0,529.5,"ceb18a"],"b_kraken_n":[-287.5,-426.4,608.7,530.2,"41c785"],"b_lave":[-282.5,-419.2,589.9,529.8,"34271a"],"b_lave_n":[-282.5,-419.2,589.9,529.8,"acacfb"],"b_lion":[-253.3,-440.7,553.6,509.2,"edede2"],"b_lion_n":[-253.3,-440.7,553.6,509.9,"30c5d2"],"b_phenix":[-287.8,-497.6,636.0,573.1,"e10712"],"b_phenix_n":[-296.7,-497.6,644.9,579.0,"9449a7"],"b_sanglier":[-196.5,-331.8,430.0,401.9,"13ea02"],"b_sanglier_n":[-196.5,-331.8,430.0,401.9,"c92efc"],"b_singe":[-210.5,-341.5,483.7,408.9,"b1ffd1"],"b_singe_n":[-212.0,-340.7,485.2,408.1,"d5db9f"],"b_yeti":[-245.5,-373.0,527.7,461.0,"1abf94"],"b_yeti_n":[-247.7,-373.0,529.9,466.2,"2f19a4"],"castle":[-158.8,-284.5,337.5,331.3,"08023d"],"cook":[-50.5,-161.2,106.1,112.6,"764f5d"],"d0":[-44.3,-31.1,99.3,92.0,"4e925a"],"d1":[-61.2,-27.6,123.6,90.1,"afb425"],"d10":[-62.0,-29.6,128.2,92.0,"6ab1f9"],"d11":[-61.6,-18.8,127.8,81.6,"71deeb"],"d12":[-62.0,-22.3,127.8,84.7,"62e43d"],"d13":[-61.6,-8.8,123.2,71.2,"e01076"],"d14":[-62.8,-24.9,128.2,87.4,"cc0b82"],"d15":[-62.4,-33.4,128.6,95.9,"a4c654"],"d2":[-61.6,-16.1,123.6,78.5,"4752e5"],"d3":[-61.6,-1.8,125.1,64.3,"e428db"],"d4":[-62.4,-4.2,126.3,66.6,"c69d6f"],"d5":[-61.6,-41.9,127.8,103.9,"0c37fd"],"d6":[-62.0,-24.9,127.0,87.4,"dc8476"],"d7":[-61.6,-0.3,123.6,62.8,"bd86bb"],"d8":[-62.0,-33.0,128.2,95.5,"9334e1"],"d9":[-62.4,-20.7,129.0,82.4,"bf488a"],"dc_cerisiers":[-186.6,-130.5,373.8,178.1,"4d5090"],"dc_fanions":[-157.8,-169.8,315.6,82.5,"cf6e61"],"dc_lanternes":[-176.6,-151.1,363.1,201.3,"4d2a40"],"dc_lucioles":[-167.8,-300.5,346.3,311.3,"cff48a"],"dc_statues":[-182.8,-77.3,369.4,128.1,"6da03e"],"dg_0":[-274.8,-522.2,604.9,590.1,"6614a2"],"dg_1":[-271.9,-522.2,601.9,590.1,"d82527"],"dg_2":[-271.1,-522.2,601.2,585.6,"977d95"],"dg_3":[-275.6,-522.2,605.6,590.1,"bcda6b"],"dg_4":[-271.1,-522.2,601.2,590.1,"d3ac89"],"dg_5":[-242.3,-522.2,570.8,581.9,"70e907"],"e_baguettes_0":[-23.0,-24.3,48.0,44.7,"e3ab69"],"e_baguettes_1":[-35.7,-37.7,81.3,78.0,"49df5d"],"e_baguettes_2":[-57.0,-53.0,106.7,112.7,"8f711e"],"e_baguettes_3":[-56.3,-57.0,107.3,114.7,"5c3e27"],"e_baguettes_4":[-57.0,-51.7,114.7,98.0,"8ab23c"],"e_dragon_0":[-23.0,-24.3,48.0,44.7,"7c7470"],"e_dragon_1":[-35.7,-37.7,81.3,78.0,"b0d641"],"e_dragon_2":[-57.0,-53.0,106.7,112.7,"345e0e"],"e_dragon_3":[-56.3,-57.0,107.3,114.7,"6a363d"],"e_dragon_4":[-57.0,-51.7,114.7,98.0,"64305f"],"e_fee_0":[-23.0,-24.3,48.0,44.7,"d4c77e"],"e_fee_1":[-35.7,-37.7,81.3,78.0,"dc6f8e"],"e_fee_2":[-57.0,-53.0,106.7,112.7,"0e151c"],"e_fee_3":[-56.3,-57.0,107.3,114.7,"5b4a9d"],"e_fee_4":[-57.0,-51.7,114.7,98.0,"240a01"],"e_fusee_0":[-23.0,-24.3,48.0,44.7,"ed1758"],"e_fusee_1":[-35.7,-37.7,81.3,78.0,"d2f156"],"e_fusee_2":[-57.0,-53.0,106.7,112.7,"3f9c9f"],"e_fusee_3":[-56.3,-57.0,107.3,114.7,"959e36"],"e_fusee_4":[-57.0,-51.7,114.7,98.0,"245c06"],"e_jaderay_0":[-23.0,-24.3,48.0,44.7,"8a9851"],"e_jaderay_1":[-35.7,-37.7,81.3,78.0,"6a70cc"],"e_jaderay_2":[-57.0,-53.0,106.7,112.7,"6513ed"],"e_jaderay_3":[-56.3,-57.0,107.3,114.7,"259fa6"],"e_jaderay_4":[-57.0,-51.7,114.7,98.0,"aebbcd"],"e_patate_0":[-23.0,-24.3,48.0,44.7,"c51d0e"],"e_patate_1":[-35.7,-37.7,81.3,78.0,"a0459e"],"e_patate_2":[-57.0,-53.0,106.7,112.7,"3c36b6"],"e_patate_3":[-56.3,-57.0,107.3,114.7,"e2eae4"],"e_patate_4":[-57.0,-51.7,114.7,98.0,"f79b09"],"e_riz_0":[-23.0,-24.3,48.0,44.7,"61415c"],"e_riz_1":[-35.7,-37.7,81.3,78.0,"646c10"],"e_riz_2":[-57.0,-53.0,106.7,112.7,"3dfedb"],"e_riz_3":[-56.3,-57.0,107.3,114.7,"c1c244"],"e_riz_4":[-57.0,-51.7,114.7,98.0,"a749e7"],"e_sarbacane_0":[-23.0,-24.3,48.0,44.7,"fe4238"],"e_sarbacane_1":[-35.7,-37.7,81.3,78.0,"09c2bf"],"e_sarbacane_2":[-57.0,-53.0,106.7,112.7,"1b5fe1"],"e_sarbacane_3":[-56.3,-57.0,107.3,114.7,"377c61"],"e_sarbacane_4":[-57.0,-51.7,114.7,98.0,"ae747d"],"e_yang_0":[-23.0,-24.3,48.0,44.7,"017627"],"e_yang_1":[-35.7,-37.7,81.3,78.0,"fa8e42"],"e_yang_2":[-57.0,-53.0,106.7,112.7,"ccd950"],"e_yang_3":[-56.3,-57.0,107.3,114.7,"8255c4"],"e_yang_4":[-57.0,-51.7,114.7,98.0,"f9537e"],"e_yin_0":[-23.0,-24.3,48.0,44.7,"20dbac"],"e_yin_1":[-35.7,-37.7,81.3,78.0,"478c00"],"e_yin_2":[-57.0,-53.0,106.7,112.7,"afcaf1"],"e_yin_3":[-56.3,-57.0,107.3,114.7,"4ddbcd"],"e_yin_4":[-57.0,-51.7,114.7,98.0,"d734a3"],"g_baguettes":[-46.0,-47.0,94.0,96.0,"c7a1e1"],"g_dragon":[-46.0,-47.0,94.0,96.0,"6b9c69"],"g_fee":[-46.0,-47.0,94.0,96.0,"91c5c5"],"g_fusee":[-46.0,-47.0,94.0,96.0,"e82cc1"],"g_jaderay":[-46.0,-47.0,94.0,96.0,"d3f2f8"],"g_patate":[-46.0,-47.0,94.0,96.0,"f8be54"],"g_riz":[-46.0,-47.0,94.0,96.0,"fec073"],"g_sarbacane":[-46.0,-47.0,94.0,96.0,"fb6dd9"],"g_yang":[-46.0,-47.0,94.0,96.0,"2c463a"],"g_yin":[-46.0,-47.0,94.0,96.0,"7b557c"],"i_ambre":[-24.8,-28.5,49.6,57.1,"f1614b"],"i_amis":[-29.3,-27.3,58.1,52.3,"d97436"],"i_arene":[-27.3,-31.8,54.6,58.6,"479286"],"i_armes":[-29.5,-28.8,60.1,53.1,"966a27"],"i_bambou":[-23.3,-28.3,46.1,62.1,"73b449"],"i_pub":[-28.5,-25.8,56.9,53.1,"3bda2b"],"i_barre":[-29.2,-23.6,58.7,57.6,"3cef36"],"i_zero":[-29.5,-23.9,60.0,57.9,"4bb3ef"],"i_auto":[-29.4,-26.7,58.7,58.4,"19a64b"],"i_boutique":[-31.4,-30.3,62.9,60.8,"32a671"],"i_boost":[-29.0,-30.5,49.3,63.6,"f4d6a1"],"i_boss":[-28.0,-30.5,56.6,56.8,"cdce25"],"i_cadenas":[-20.0,-29.0,40.1,57.3,"e9d39a"],"i_chasse":[-26.8,-26.8,53.6,53.6,"9a4b79"],"i_coffre":[-26.3,-19.5,52.6,45.1,"1a4eb6"],"i_combats":[-28.5,-29.1,56.9,59.6,"20351e"],"i_coupe":[-36.2,-26.7,72.4,63.2,"1e2c29"],"i_cuisine":[-27.8,-25.8,55.8,54.1,"ce4312"],"i_etoile":[-29.8,-30.3,59.6,56.8,"93a56a"],"i_graine":[-18.0,-28.3,36.1,56.1,"1bbca4"],"i_jade":[-25.5,-21.3,51.1,47.6,"08fdd6"],"i_menu":[-29.7,-33.5,59.3,66.8,"c34912"],"i_mine":[-29.5,-25.0,57.8,54.3,"85e404"],"i_missions":[-30.0,-27.0,60.1,55.6,"3fac0a"],"i_pagode":[-22.8,-32.8,45.3,64.6,"80dff0"],"i_passe":[-25.5,-31.5,51.1,65.3,"430ab7"],"i_perle":[-29.5,-29.0,59.3,58.3,"4f8917"],"i_puissance":[-27.3,-31.0,58.1,60.3,"4cdd34"],"i_raid":[-32.8,-32.8,65.3,58.8,"db1f6a"],"i_rang":[-26.3,-33.5,52.6,60.1,"0165b4"],"i_recolte":[-28.5,-27.0,56.8,54.6,"658517"],"i_reglages":[-29.0,-29.3,58.1,58.6,"f95eed"],"i_renaissance":[-27.3,-31.3,54.6,54.8,"43ab00"],"i_renfort":[-31.5,-24.8,62.6,51.3,"072518"],"i_sablier":[-23.5,-29.5,47.1,57.1,"0604a1"],"i_sceau":[-26.5,-26.8,53.1,53.6,"b22bba"],"i_skins":[-28.0,-26.0,55.8,51.1,"432e14"],"i_synergie":[-28.0,-28.3,56.1,54.6,"2ed938"],"i_veille":[-28.2,-25.2,53.9,55.4,"d6b351"],"i_vitesse":[-20.3,-33.8,41.1,67.6,"334bce"],"m_bambou":[-74.5,-121.6,162.6,148.6,"e8ffc5"],"m_braise":[-75.0,-112.5,159.1,143.6,"b9b609"],"m_braise2":[-73.5,-103.2,147.6,140.6,"fd462a"],"m_corail":[-70.5,-132.2,159.1,155.1,"d377e5"],"m_givre":[-75.0,-104.0,159.1,133.6,"ff9665"],"m_lanterne":[-74.5,-130.1,162.6,156.1,"cee207"],"m_nuage":[-71.0,-127.6,158.1,149.1,"f94f00"],"m_pierre":[-76.5,-95.6,155.6,133.6,"1c18d6"],"m_pierre2":[-69.0,-58.6,148.6,110.1,"26e1d4"],"m_spore":[-75.0,-110.5,154.6,141.1,"a39292"],"o_allumette":[-25.6,-2.9,54.4,5.9,"ed0823"],"o_boutonb":[-16.6,-16.6,33.3,33.3,"bffa8e"],"o_boutono":[-16.6,-16.6,33.3,33.3,"0fff94"],"o_boutonr":[-16.6,-16.6,33.3,33.3,"ea6244"],"o_boutonv":[-16.6,-16.6,33.3,33.3,"e40821"],"o_copeau":[-9.3,-9.8,19.5,18.6,"d725dc"],"o_coton":[-21.1,-22.9,44.5,48.5,"5f056c"],"o_fil1":[-23.4,-11.6,46.3,23.1,"01155f"],"o_fil2":[-22.0,-11.6,45.4,23.1,"390828"],"o_sequin":[-18.9,-20.3,37.8,36.5,"f448db"],"p_astro":[-101.5,-169.6,220.4,201.5,"cc6715"],"p_boba":[-98.7,-177.6,211.2,209.5,"95d8ca"],"p_celeste":[-104.9,-201.6,223.2,234.1,"61a21e"],"p_chef":[-98.7,-180.5,212.9,211.8,"2ec235"],"p_chevalier":[-99.8,-188.5,218.6,220.9,"1f5ef1"],"p_classique":[-97.0,-157.1,207.8,187.8,"8cbf12"],"p_cyborg":[-103.2,-157.1,214.7,189.5,"3b9692"],"p_dj":[-101.5,-167.3,215.8,200.4,"51cb4a"],"p_dragon":[-107.8,-198.2,224.9,230.6,"7cd7f4"],"p_gardien":[-106.7,-201.6,229.5,234.6,"0dcf09"],"p_glouton":[-104.4,-175.3,215.2,206.7,"0c0029"],"p_kungfu":[-105.5,-167.3,229.5,200.4,"f70c54"],"p_lanterne":[-101.5,-174.2,214.7,206.7,"165106"],"p_maitre":[-102.7,-167.3,219.8,199.8,"dec2d2"],"p_midas":[-98.7,-166.2,212.9,198.7,"9fa14b"],"p_ninja":[-113.5,-152.5,232.3,185.5,"765bf9"],"p_pasteque":[-100.9,-166.2,214.1,198.1,"7a094e"],"p_pirate":[-104.9,-160.5,227.8,193.0,"febf0f"],"p_samourai":[-104.4,-172.5,226.6,204.9,"3e8907"],"p_sorcier":[-106.7,-186.2,230.6,219.2,"9308bb"],"p_sushi":[-104.4,-152.5,223.2,185.5,"4ecb38"],"p_viking":[-102.7,-189.0,220.9,221.5,"92def3"],"pet0":[-49.1,-66.7,98.3,78.0,"de344b"],"pet1":[-46.6,-45.3,94.7,56.4,"ce64b8"],"pet10":[-52.2,-70.0,103.5,81.9,"165f91"],"pet11":[-50.5,-65.8,102.2,76.6,"c04448"],"pet2":[-49.7,-51.4,98.8,63.3,"1b96b4"],"pet3":[-41.4,-67.2,90.8,78.6,"f252b3"],"pet4":[-31.9,-74.5,85.2,84.9,"2438a7"],"pet5":[-53.3,-62.5,103.3,74.7,"f65e20"],"pet6":[-45.0,-67.8,96.3,76.9,"e57899"],"pet7":[-53.3,-74.5,105.5,86.3,"ce650f"],"pet8":[-51.4,-62.8,101.6,73.8,"d18367"],"pet9":[-47.2,-75.3,97.7,86.1,"2a6586"],"rond0":[-553.8,-531.2,1110.0,1111.2,"846b6b"],"rond1":[-556.2,-527.5,1112.5,1107.5,"c520a6"],"rond2":[-546.2,-533.8,1103.8,1113.8,"f11958"],"rond3":[-555.0,-526.2,1111.2,1106.2,"9347df"],"rond4":[-560.0,-527.5,1117.5,1106.2,"abf190"],"rond6":[-556.2,-520.0,1115.0,1100.0,"e27138"],"rond7":[-556.2,-517.5,1115.0,1097.5,"c79fc0"],"rond8":[-546.2,-522.5,1100.0,1102.5,"446263"],"rond9":[-540.0,-522.5,1093.8,1102.5,"9f59ce"],"s_baguettes_0":[-22.9,-5.4,47.4,10.4,"4edbb2"],"s_baguettes_1":[-18.7,-5.4,38.6,10.4,"18492f"],"s_baguettes_2":[-24.5,-5.0,50.7,10.0,"b0ef1a"],"s_coco":[-12.4,-12.4,25.2,24.7,"8d48eb"],"s_dragon_2":[-30.3,-14.6,48.2,23.3,"50e883"],"s_fusee_1":[-28.7,-11.7,47.0,23.3,"687cab"],"s_fusee_2":[-34.1,-14.6,54.9,29.1,"bfafb1"],"s_patate_0":[-13.3,-9.2,26.6,18.7,"621f60"],"s_patate_1":[-20.8,-17.1,31.6,27.8,"17bcd6"],"s_patate_2":[-13.7,-17.1,27.4,27.4,"1004b3"],"s_riz_0":[-10.8,-8.3,21.2,16.2,"e41046"],"s_riz_1":[-9.1,-9.6,19.5,19.1,"fe7857"],"s_sarbacane_0":[-16.2,-11.3,34.9,22.4,"78d8dd"],"s_sarbacane_1":[-37.4,-6.3,59.4,12.5,"4b895e"],"s_yang_0":[-13.7,-14.6,28.3,29.1,"989182"],"s_yin_0":[-16.6,-17.1,24.1,35.3,"7cb760"],"steamer":[-69.1,-43.9,139.4,94.1,"4cd8a0"],"tree0_1":[-109.0,-253.4,261.0,270.0,"5188e1"],"tree0_2":[-116.0,-245.4,270.0,262.0,"eeddd3"],"tree0_3":[-99.0,-261.4,251.0,278.0,"58d88a"],"tree1_1":[-105.0,-253.4,254.0,270.0,"a78300"],"tree1_2":[-116.0,-245.4,270.0,262.0,"ae26ea"],"tree1_3":[-99.0,-261.4,252.0,278.0,"683e1c"],"tree2_1":[-90.0,-254.4,240.0,271.0,"953957"],"tree2_2":[-90.0,-246.4,244.0,263.0,"4d32e7"],"tree2_3":[-84.0,-260.4,236.0,277.0,"b9d75a"],"tree3_1":[-98.0,-254.4,248.0,271.0,"5923fc"],"tree3_2":[-101.0,-245.4,255.0,262.0,"31fe17"],"tree3_3":[-101.0,-261.4,253.0,278.0,"f64c2e"],"tree4_1":[-107.0,-253.4,259.0,270.0,"7695ed"],"tree4_2":[-116.0,-246.4,270.0,263.0,"0fffbd"],"tree4_3":[-99.0,-260.4,251.0,277.0,"796d9d"],"tree5_1":[-86.8,-83.4,177.0,97.0,"091044"],"tree5_2":[-85.8,-97.4,183.0,111.0,"fa1fa3"],"tree5_3":[-83.8,-85.4,185.0,99.0,"9f0f15"],"tree7_1":[-101.0,-253.4,252.0,270.0,"e6a4bb"],"tree7_2":[-108.0,-245.4,262.0,262.0,"fdb59b"],"tree7_3":[-94.0,-261.4,246.0,278.0,"d575ae"],"tree8_1":[-101.0,-253.4,252.0,270.0,"e4bcd5"],"tree8_2":[-110.0,-245.4,264.0,262.0,"5a1172"],"tree8_3":[-84.0,-261.4,236.0,278.0,"e711cb"],"tree9_1":[-91.0,-254.4,242.0,271.0,"1d8b05"],"tree9_2":[-101.0,-245.4,255.0,262.0,"dd654f"],"tree9_3":[-84.0,-261.4,236.0,278.0,"e6d150"],"ui_barre":[6.0,4.0,485.0,39.0,"3439d7"],"ui_bleu":[0.0,2.0,387.0,211.0,"f20bf3"],"ui_bois":[3.0,1.0,266.0,65.0,"e5c3ee"],"ui_conseil":[5.0,4.0,485.0,58.0,"e07559"],"ui_grain":[0.0,0.0,384.0,384.0,"e565c7"],"ui_petit":[10.0,8.0,145.0,65.0,"755e71"],"ui_pilule":[4.0,2.0,321.0,79.0,"358a3d"],"ui_rouge":[2.0,2.0,388.0,210.0,"fd22b6"],"ui_sarc":[0.0,0.0,179.0,165.0,"53dde4"],"ui_sgris":[0.0,0.0,180.0,165.0,"951b16"],"ui_sor":[0.0,1.0,180.0,164.0,"088212"],"ui_srouge":[0.0,0.0,180.0,165.0,"ed25d7"],"ui_sviolet":[0.0,0.0,180.0,165.0,"3f9dae"],"ui_vert":[3.0,0.0,387.0,210.0,"2b7557"],"w_baguettes_0":[-31.8,-45.2,111.4,76.1,"bf4486"],"w_baguettes_1":[-31.8,-45.2,111.4,76.1,"d8c708"],"w_baguettes_10":[-31.8,-45.6,111.4,76.5,"3346c2"],"w_baguettes_11":[-31.8,-45.2,111.4,76.1,"f8a2c7"],"w_baguettes_2":[-31.8,-45.2,111.4,76.1,"bbda9d"],"w_baguettes_3":[-31.8,-45.2,111.4,76.1,"aa64a9"],"w_baguettes_4":[-31.8,-45.2,111.4,76.1,"2cf0ec"],"w_baguettes_5":[-31.8,-45.2,111.4,76.1,"1c0599"],"w_baguettes_6":[-31.8,-45.2,111.4,76.1,"5b7c5a"],"w_baguettes_7":[-31.8,-45.6,111.4,76.5,"87e347"],"w_baguettes_8":[-31.8,-45.2,111.4,76.1,"f1184d"],"w_baguettes_9":[-31.8,-45.2,111.4,76.1,"b94fd8"],"w_dragon_10":[-31.8,-36.4,116.1,55.7,"9a10e4"],"w_dragon_11":[-31.8,-36.4,115.7,55.7,"f0f966"],"w_dragon_8":[-31.8,-36.4,116.1,55.7,"d82bbd"],"w_dragon_9":[-31.8,-36.4,115.7,55.7,"53c581"],"w_fusee_10":[-30.2,-40.6,111.8,60.3,"a61c2f"],"w_fusee_11":[-30.2,-42.5,111.8,62.3,"4bca2a"],"w_fusee_4":[-30.2,-30.6,111.8,50.3,"fabfa2"],"w_fusee_5":[-30.2,-30.6,111.8,50.3,"795a1e"],"w_fusee_6":[-30.2,-30.6,111.8,50.3,"8ac86a"],"w_fusee_7":[-30.2,-30.6,111.8,50.3,"19d4d6"],"w_fusee_8":[-30.2,-37.1,111.8,56.9,"d5995c"],"w_fusee_9":[-30.2,-39.1,111.8,58.8,"59e8f7"],"w_jaderay_0":[-31.8,-29.1,113.0,48.4,"f067be"],"w_jaderay_1":[-31.8,-29.1,113.0,48.4,"1a145c"],"w_jaderay_10":[-31.8,-39.8,114.1,59.2,"ddf7c8"],"w_jaderay_11":[-31.8,-41.7,114.1,61.1,"c4dc62"],"w_jaderay_2":[-31.8,-29.1,113.0,48.4,"e0b876"],"w_jaderay_3":[-31.8,-29.4,113.0,48.8,"c6304e"],"w_jaderay_4":[-31.8,-29.4,113.0,48.8,"8686cd"],"w_jaderay_5":[-31.8,-29.1,113.0,48.4,"552e2c"],"w_jaderay_6":[-31.8,-29.4,113.0,48.8,"02a729"],"w_jaderay_7":[-31.8,-29.4,113.0,48.8,"325904"],"w_jaderay_8":[-31.8,-36.0,114.1,55.3,"ec75c2"],"w_jaderay_9":[-31.8,-37.9,114.1,57.3,"fff999"],"w_patate_0":[-31.8,-27.9,113.0,47.3,"7482f0"],"w_patate_1":[-31.8,-27.9,113.0,47.3,"175d98"],"w_patate_10":[-31.8,-37.5,113.0,56.9,"c36d36"],"w_patate_11":[-31.8,-39.1,113.0,58.4,"38e9f0"],"w_patate_2":[-31.8,-27.9,113.0,47.3,"caa151"],"w_patate_3":[-31.8,-27.9,113.0,47.3,"e1e8ac"],"w_patate_4":[-31.8,-27.9,113.0,47.3,"d4a8ff"],"w_patate_5":[-31.8,-27.9,113.0,47.3,"213e76"],"w_patate_6":[-31.8,-27.5,113.0,46.9,"4d5e22"],"w_patate_7":[-31.8,-27.9,113.0,47.3,"7aefda"],"w_patate_8":[-31.8,-34.1,113.0,53.4,"8d26bd"],"w_patate_9":[-31.8,-35.6,113.0,55.0,"d72bfd"],"w_riz_0":[-31.8,-40.2,100.3,59.6,"ec9b35"],"w_riz_1":[-31.8,-40.2,100.3,59.6,"04ff88"],"w_riz_2":[-31.8,-40.2,100.3,59.6,"01f8cd"],"w_riz_3":[-31.8,-40.2,100.3,59.6,"911e52"],"w_riz_4":[-31.8,-40.2,100.3,59.6,"de5de3"],"w_riz_5":[-31.8,-40.2,100.3,59.6,"232e38"],"w_riz_6":[-31.8,-40.2,100.3,59.6,"444b13"],"w_riz_7":[-31.8,-40.2,100.3,59.6,"1a4cd7"],"w_sarbacane_0":[-24.5,-19.1,99.9,38.4,"c30e79"],"w_sarbacane_1":[-24.5,-19.1,99.9,38.4,"d8a32d"],"w_sarbacane_2":[-24.5,-25.2,99.9,44.6,"e93b97"],"w_sarbacane_3":[-24.5,-31.0,101.1,50.3,"be86b9"],"w_yang_0":[-31.8,-33.7,113.8,53.0,"2c9710"],"w_yang_1":[-31.8,-33.7,113.8,53.0,"d07757"],"w_yang_10":[-31.8,-37.5,113.8,56.9,"9885eb"],"w_yang_11":[-31.8,-39.4,113.8,58.8,"e0c95d"],"w_yang_2":[-31.8,-33.7,113.8,53.0,"d0c3c8"],"w_yang_3":[-31.8,-33.7,113.8,53.0,"50afd8"],"w_yang_4":[-31.8,-33.7,113.8,53.0,"0c3149"],"w_yang_5":[-31.8,-33.7,113.8,53.0,"806f80"],"w_yang_6":[-31.8,-33.7,113.8,53.0,"6cb013"],"w_yang_7":[-31.8,-33.7,113.8,53.0,"bcca56"],"w_yang_8":[-31.8,-34.1,113.8,53.4,"509f4c"],"w_yang_9":[-31.8,-36.0,113.8,55.3,"79069b"],"w_yin_0":[-31.8,-48.3,104.9,81.9,"5fae37"],"w_yin_1":[-31.8,-48.3,104.9,81.9,"10712b"],"w_yin_10":[-31.8,-48.3,104.9,81.9,"68fe36"],"w_yin_11":[-31.8,-48.3,104.9,81.9,"db66d9"],"w_yin_2":[-31.8,-48.3,104.9,81.9,"049799"],"w_yin_3":[-31.8,-48.3,104.9,81.9,"f31bf7"],"w_yin_4":[-31.8,-48.3,104.9,81.9,"4e8aec"],"w_yin_5":[-31.8,-48.3,104.9,81.9,"2dc8e1"],"w_yin_6":[-31.8,-48.3,104.9,81.9,"a1524d"],"w_yin_7":[-31.8,-48.3,104.9,81.9,"eea314"],"w_yin_8":[-31.8,-48.3,104.9,81.9,"49d66a"],"w_yin_9":[-31.8,-48.3,104.9,81.9,"9aec43"],"b_crapaud_p":[-234.2,-358.6,505.2,465.2,"4557b2",12],"b_crapaud_n_p":[-234.2,-358.6,505.2,465.2,"e1c98b",12],"b_gyang_p":[-267.1,-450.4,589.9,536.3,"ad7549",12],"b_gyin_p":[-279.8,-450.4,603.6,541.8,"4f978e",12],"b_kraken_p":[-306.6,-433.8,653.5,558.1,"aef239",12],"b_kraken_n_p":[-311.1,-433.8,659.0,561.7,"fd15bc",12],"b_lave_p":[-309.7,-431.3,639.6,565.1,"2d4017",12],"b_lave_n_p":[-309.7,-431.3,639.6,563.3,"8c8d24",12],"b_lion_p":[-279.8,-450.4,603.6,539.9,"5aa6af",12],"b_lion_n_p":[-279.8,-450.4,603.6,543.6,"c7e5c7",12],"b_phenix_p":[-326.0,-500.9,703.9,600.3,"37797b",12],"b_phenix_n_p":[-328.7,-500.9,706.7,603.9,"74fbe0",12],"b_sanglier_p":[-212.2,-342.1,463.0,426.7,"bb0437",12],"b_sanglier_n_p":[-213.1,-342.1,463.9,425.7,"1ffafc",12],"b_singe_p":[-236.8,-364.9,527.8,450.6,"bc1fa0",12],"b_singe_n_p":[-236.8,-364.9,527.8,450.6,"f34680",12],"b_yeti_p":[-268.2,-383.4,568.3,497.4,"575816",12],"b_yeti_n_p":[-273.7,-383.4,575.6,499.2,"56a036",12],"dg_0_p":[-310.3,-527.6,662.6,619.9,"002e55",12],"dg_0a_p":[-316.7,-541.2,679.0,633.5,"65318c",12],"dg_1_p":[-304.9,-527.6,656.2,618.1,"5383e5",12],"dg_1a_p":[-316.7,-541.2,678.0,632.6,"51dcb9",12],"dg_2_p":[-304.9,-527.6,656.2,615.3,"f1796d",12],"dg_2a_p":[-316.7,-541.2,678.0,631.7,"7896b7",12],"dg_3_p":[-310.3,-527.6,662.6,619.0,"9de217",12],"dg_3a_p":[-316.7,-541.2,679.0,633.5,"24aa61",12],"dg_4_p":[-304.9,-527.6,657.1,615.3,"06bd00",12],"dg_4a_p":[-306.7,-541.2,668.0,631.7,"9867ba",12],"dg_5_p":[-304.9,-527.6,656.2,612.6,"6a7aa4",12],"dg_5a_p":[-304.9,-541.2,662.6,622.6,"0c77e2",12],"guide_joie_p":[-60.8,-168.8,116.4,172.9,"efecae",12],"guide_marche_p":[-51.7,-147.5,91.6,154.6,"1a7ee1",12],"guide_montre_p":[-49.1,-148.8,122.9,152.9,"60aef2",12],"guide_parle_p":[-50.4,-148.8,102.1,152.9,"cd662f",12],"guide_salut_p":[-63.4,-148.4,116.8,152.0,"825421",12],"m_bambou_p":[-77.9,-124.3,181.5,159.5,"57aba1",8],"m_braise_p":[-80.4,-118.7,175.0,158.5,"cade90",8],"m_braise2_p":[-77.9,-105.4,169.5,153.0,"636c14",8],"m_corail_p":[-76.4,-139.9,182.0,171.5,"215c9b",8],"m_givre_p":[-79.9,-105.2,176.0,144.0,"013fa2",8],"m_lanterne_p":[-78.4,-133.8,183.0,168.0,"18aedc",8],"m_nuage_p":[-74.4,-129.8,171.0,164.5,"5df6f1",8],"m_pierre_p":[-80.9,-98.4,177.0,148.0,"5acc13",8],"m_spore_p":[-79.9,-137.2,172.5,177.0,"3da3f9",8],"guide_pic":[-59.5,-143.6,112.1,147.2,"29beb1"],"sol0":[0,-1480,1044,2900,"2545a4"],"sol1":[0,-1480,1044,2900,"ab358e"],"sol2":[0,-1480,1044,2900,"edb2a4"],"sol3":[0,-1480,1044,2900,"26e3fc"],"sol4":[0,-1480,1044,2900,"0ab4b9"],"sol5":[0,-1480,1044,2900,"6441e7"],"sol7":[0,-1480,1044,2900,"89c367"],"sol8":[0,-1480,1044,2900,"7f144b"],"sol9":[0,-1480,1044,2900,"c5e6b1"],"etabli":[0,0,1040,2340,"81bd09"],"tt_avantd":[144.7,-274.3,267.5,320.8,"90af48"],"tt_avantg":[-410.3,-268.5,266.6,315.1,"307c08"],"tt_brasd":[133.3,-497.0,231.4,303.7,"2d9e22"],"tt_brasg":[-371.3,-488.5,239.9,296.1,"0ca83c"],"tt_cri":[-294.2,-658.9,587.4,432.2,"1e38b9"],"tt_dos":[-469.4,-803.6,966.3,423.7,"9209bf"],"tt_halo":[-432.2,-995.0,864.5,717.9,"410661"],"tt_p_casque":[-120.0,-716.0,240.9,292.3,"d4aedd"],"tt_p_epauled":[130.4,-558.0,268.5,270.4,"056068"],"tt_p_epauleg":[-399.9,-558.0,269.4,270.4,"a1727f"],"tt_p_gantd":[186.6,-223.8,233.3,186.6,"fffb15"],"tt_p_gantg":[-420.8,-223.8,235.2,183.7,"005ee5"],"tt_p_plastron":[-151.4,-410.4,301.8,210.4,"dce63c"],"tt_tete":[-293.2,-658.9,587.4,392.2,"52cf5a"],"tt_torse":[-247.5,-491.3,492.2,546.5,"d4dfba"],"salle":[-520,-1250,1040,2500,"3d99a1"],"salle_av":[-324.0,-40.0,673.0,175.0,"7dbf9a"],"i_titan":[-31.0,-23.7,62.0,47.4,"a195f9"],"pet0_p":[-49.8,-81.6,99.7,94.2,"b8d469",8],"pet1_p":[-44.8,-49.6,94.2,61.6,"b796d4",8],"pet2_p":[-52.8,-69.6,108.2,82.1,"fee653",8],"pet3_p":[-48.8,-70.6,102.2,82.6,"5d2104",8],"pet4_p":[-40.3,-85.6,95.7,97.2,"a53e9e",8],"pet5_p":[-53.8,-65.1,105.7,77.6,"8749b1",8],"pet6_p":[-50.3,-70.1,106.2,80.1,"ffc1c1",8],"pet7_p":[-53.3,-76.6,107.2,89.2,"617d1a",8],"pet8_p":[-50.3,-66.1,103.2,78.6,"0bb9a7",8],"pet9_p":[-49.3,-86.1,103.7,97.7,"4af200",8],"pet10_p":[-52.8,-72.6,106.2,85.2,"ce1d24",8],"pet11_p":[-49.8,-68.6,102.2,80.6,"cbe35e",8],"tt_i_casque":[-120.0,-716.0,240.9,292.3,"1ee87c"],"tt_i_epauled":[130.4,-558.0,268.5,270.4,"056068"],"tt_i_epauleg":[-399.9,-558.0,269.4,270.4,"a1727f"],"tt_i_gantd":[186.6,-223.8,233.3,188.5,"107a38"],"tt_i_gantg":[-420.8,-223.8,235.2,186.6,"fe1f8d"],"tt_i_plastron":[-151.4,-410.4,301.8,210.4,"e41410"],"tree10_1":[-93.0,-265.4,252.0,282.0,"94b386"],"tree10_2":[-101.0,-283.4,259.0,300.0,"acdf02"],"tree10_3":[-105.0,-283.4,263.0,300.0,"7b7d7b"],"tree10_4":[-134.0,-268.4,294.0,285.0,"c0f1d0"],"tree10_5":[-172.0,-286.0,366.0,323.0,"9e68de"],"tree10_6":[-106.0,-260.4,263.0,277.0,"251990"],"tree11_1":[-76.0,-239.4,233.0,256.0,"416d12"],"tree11_2":[-94.0,-265.4,251.0,282.0,"e54d30"],"tree11_3":[-91.0,-263.4,244.0,280.0,"6f93d7"],"tree11_4":[-113.0,-235.4,272.0,252.0,"6cc673"],"tree11_5":[-149.0,-270.0,341.0,303.0,"b35f50"],"tree11_6":[-96.0,-239.4,241.0,256.0,"c197d0"],"tree12_1":[-95.0,-275.4,254.0,292.0,"c452f4"],"tree12_2":[-105.0,-283.4,264.0,300.0,"c9f0dc"],"tree12_3":[-95.0,-283.4,253.0,300.0,"4652fd"],"tree12_4":[-112.0,-274.4,271.0,291.0,"9942b5"],"tree12_5":[-142.0,-300.0,336.0,337.0,"ebba90"],"tree12_6":[-111.0,-273.4,267.0,290.0,"4f5161"],"tree0_4":[-112.0,-235.4,271.0,252.0,"59271a"],"tree0_5":[-149.0,-270.0,341.0,307.0,"51c5d4"],"tree0_6":[-104.0,-238.4,251.0,255.0,"217c67"],"tree1_4":[-112.0,-235.4,271.0,252.0,"d5607b"],"tree1_5":[-149.0,-270.0,341.0,307.0,"802d30"],"tree1_6":[-107.0,-238.4,255.0,255.0,"f72aaa"],"tree2_4":[-111.0,-235.4,270.0,252.0,"f479f8"],"tree2_5":[-149.0,-269.0,341.0,300.0,"36bef8"],"tree2_6":[-108.0,-238.4,255.0,255.0,"6bb60c"],"tree3_4":[-112.0,-235.4,271.0,252.0,"da3726"],"tree3_5":[-149.0,-270.0,341.0,303.0,"41b67c"],"tree3_6":[-97.0,-238.4,243.0,255.0,"6766f0"],"tree4_4":[-116.0,-235.4,275.0,252.0,"c57b8f"],"tree4_5":[-149.0,-270.0,341.0,307.0,"44c670"],"tree4_6":[-117.0,-238.4,264.0,255.0,"8a4569"],"tree7_4":[-112.0,-235.4,271.0,252.0,"6dcd37"],"tree7_5":[-149.0,-270.0,341.0,306.0,"8af100"],"tree7_6":[-107.0,-238.4,253.0,255.0,"b5e5ce"],"tree8_4":[-112.0,-235.4,271.0,252.0,"87f6e5"],"tree8_5":[-149.0,-270.0,341.0,304.0,"63a93e"],"tree8_6":[-107.0,-238.4,253.0,255.0,"180422"],"tree9_4":[-121.0,-235.4,280.0,252.0,"a064db"],"tree9_5":[-149.0,-270.0,341.0,294.0,"ac285b"],"tree9_6":[-119.0,-238.4,266.0,255.0,"0720d8"],"sol10":[0,-1480,1044,2900,"84f4cd"],"sol11":[0,-1480,1044,2900,"05f735"],"sol12":[0,-1480,1044,2900,"a66b7c"],"b_renard":[-277.2,-476.5,610.3,570.3,"994f10"],"b_guimauve":[-245.4,-431.4,563.6,493.2,"051142"],"b_vapeur":[-265.4,-493.1,572.1,558.8,"a6c748"],"m_marron":[-75.5,-106.0,163.6,135.6,"a93b23"],"m_marron2":[-42.9,-86.0,93.1,89.6,"d75b3c"],"m_sucre":[-73.0,-114.1,156.6,140.1,"f4ee50"],"m_sucre2":[-71.0,-114.0,151.6,141.1,"19fa89"],"m_rouage":[-73.5,-115.6,160.6,142.6,"bda554"],"m_marron_p":[-79.9,-108.2,185.0,147.5,"0bbd45",8.0],"m_sucre_p":[-77.9,-116.8,172.5,153.0,"c943cb",8.0],"m_sucre2_p":[-76.4,-116.7,171.0,155.0,"d29d82",8.0],"m_rouage_p":[-79.9,-119.3,179.0,154.5,"001035",8.0],"m_bambou_a_p":[-110.9,-136.9,215.5,184.0,"6da55c",8.0],"m_lanterne_a_p":[-111.4,-136.9,216.5,184.0,"de1f59",8.0],"m_givre_a_p":[-109.4,-117.8,209.0,165.0,"48e1a5",8.0],"m_pierre_a_p":[-112.4,-113.0,205.0,171.0,"e7b009",8.0],"m_braise_a_p":[-111.9,-117.8,213.5,170.5,"55f208",8.0],"m_braise2_a_p":[-109.4,-108.5,198.5,166.5,"f98c59",8.0],"m_spore_a_p":[-111.9,-119.3,208.0,172.0,"e2223d",8.0],"m_marron_a_p":[-111.4,-119.3,216.5,168.5,"be2b2a",8.0],"m_rouage_a_p":[-110.4,-125.9,213.5,173.0,"79c09a",8.0],"m_corail_a_p":[-110.4,-143.0,216.0,187.5,"64edb4",8.0],"m_nuage_a_p":[-106.4,-133.4,209.0,176.5,"1463a9",8.0],"m_sucre_a_p":[-109.9,-126.4,209.0,175.5,"c0fcbd",8.0],"m_sucre2_a_p":[-107.4,-125.8,206.0,173.0,"bda6ba",8.0],"b_renard_n":[-281.7,-476.5,614.8,571.8,"bee477"],"b_guimauve_n":[-248.3,-431.4,568.0,496.2,"53e5f6"],"b_vapeur_n":[-266.9,-493.1,573.6,558.8,"340e93"],"cite_1":[-506.3,-431.5,1010.4,612.6,"644f0b"],"cite_2":[-506.3,-548.4,1010.4,729.7,"106639"],"cite_3":[-506.3,-710.4,1010.4,890.4,"235069"],"cite_4":[-506.3,-853.2,1010.4,1033.4,"295f3f"],"cite_5":[-506.3,-973.7,1011.1,1154.9,"4b3486"],"cite_6":[-506.3,-1083.3,1011.1,1281.5,"e3064a"],"cite_1_av":[-397.4,-265.6,799.3,222.2,"bfcdc0"],"cite_2_av":[-397.4,-344.7,798.5,269.6,"724f70"],"cite_3_av":[-397.4,-401.5,794.8,298.5,"6ccc5d"],"cite_4_av":[-397.4,-443.5,794.8,319.3,"592641"],"cite_5_av":[-398.2,-479.6,796.3,345.2,"fcaf1d"],"cite_6_av":[-397.4,-501.0,794.8,356.3,"bd547b"],"cite_r1":[-53.2,-280.1,95.9,288.9,"5c65f2"],"cite_r2":[-53.2,-253.8,95.9,262.7,"57b38c"],"cite_r3":[-53.6,-227.5,96.3,236.4,"d82ed6"],"cite_fond":[-511.5,-772.6,1023.0,824.8,"66a570"],"b_renard_p":[-312.1,-478.4,673.6,595.4,"5c1700",12.0],"b_guimauve_p":[-265.9,-454.5,606.7,541.3,"259c7e",12.0],"b_vapeur_p":[-289.8,-504.4,621.4,591.5,"2c995f",12.0],"b_renard_n_p":[-312.1,-478.4,673.6,595.4,"e427a3",12.0],"b_guimauve_n_p":[-275.9,-454.5,620.4,541.3,"ac654d",12.0],"b_vapeur_n_p":[-293.4,-504.4,625.1,591.5,"90f439",12.0],"rond10":[-555.0,-520.0,1115.0,1100.0,"fbeaba"],"rond11":[-543.8,-521.2,1100.0,1101.2,"5f812e"],"rond12":[-557.5,-515.0,1113.8,1095.0,"d3b907"],"ov_titre":[-498.8,-442.8,1015.9,605.9,"1fb943"],"ov_nuage1":[-307.8,-154.5,614.3,164.8,"a67d36"],"ov_nuage2":[-307.8,-133.9,614.3,145.9,"425f4e"],"ov_pilote_p":[-288.0,-279.7,451.0,353.6,"ae70ee",12.0],"ov_roux_p":[-190.7,-380.4,381.4,408.0,"3b4770",8.0],"ov_court0_p":[-53.7,-204.7,153.1,217.8,"89a6ba",8.0],"ov_court1_p":[-53.7,-238.9,153.1,252.0,"115992",8.0],"ov_pend_p":[-106.7,-220.9,213.3,254.3,"151450",8.0],"ov_assis_p":[-81.9,-239.4,195.2,270.5,"67601c",8.0],"ov_foret":[-550.0,-2550.4,1100.0,3200.0,"0a94a5"],"ov_avant":[-496.0,-2393.0,992.0,2240.0,"ebd7b9"],"ov_panneau":[-441.1,-404.5,876.0,725.3,"fad55d"],"i_infos":[-30.8,-28.5,67.1,61.7,"4d31d3"],"p_phenix":[-126.6,-197.3,252.6,232.6,"519d8f"],"p_phenixb":[-127.1,-197.3,254.3,232.0,"ce6c77"],"p_phenixo":[-126.0,-197.3,253.1,231.4,"7f76b6"],"sa_or":[-99.0,-174.8,204.0,204.0,"2aea3e"],"sa_roue":[-125.0,-125.0,250.5,250.0,"d35aa9"],"sa_cadre":[-148.1,-164.1,296.2,331.7,"1c9757"],"p_allumette":[-115.7,-192.8,238.3,224.6,"744ba8"],"p_piment":[-118.0,-193.3,241.7,226.3,"d57d1a"],"p_pompier":[-123.1,-160.2,257.7,194.3,"c04e9b"],"p_forgeron":[-120.3,-151.6,249.1,184.6,"2fc625"],"p_dompteur":[-122.0,-211.6,253.7,245.7,"0ab14c"],"p_oeuf":[-118.6,-197.3,242.3,230.9,"7b3f9b"],"phx":[-108.4,-211.6,164.1,262.5,"5c9596"],"phx_a":[22.0,-161.9,106.4,118.4,"8e894d"],"phx_b":[-134.7,-145.3,104.1,121.2,"740e36"]};
+const PATE={"ally":[-83.1,-202.6,170.7,210.1,"070661"],"at_b0":[-43.8,-46.3,94.1,96.6,"84a08a"],"at_b1":[-46.8,-48.8,95.1,94.1,"c77158"],"at_b2":[-47.3,-40.8,89.6,85.1,"2f90d0"],"at_b3":[-40.8,-34.8,81.6,67.6,"63bdd5"],"at_b4":[-41.3,-50.8,82.6,87.6,"869567"],"at_b5":[-39.3,-47.3,83.6,92.6,"360d5b"],"at_eclair":[-31.3,-102.5,62.7,217.4,"39c2b8"],"at_flamme":[-10.2,-20.9,20.4,31.3,"85bdae"],"at_p0":[-91.4,-128.4,183.8,148.4,"dfa886"],"at_p4":[-78.9,-161.1,157.4,177.3,"e60ce9"],"at_p5":[-83.9,-154.7,169.8,166.3,"74978a"],"at_tour":[-27.0,-27.5,59.0,57.5,"72a21c"],"at_z":[-15.4,-16.2,31.2,32.4,"f58d0a"],"b_crapaud":[-216.1,-342.0,467.2,432.4,"b2dfdb"],"b_crapaud_n":[-216.1,-342.0,467.2,432.4,"eb1122"],"b_gyang":[-243.7,-440.7,544.0,504.7,"627cbb"],"b_gyin":[-255.5,-440.7,555.9,509.9,"2e3a90"],"b_kraken":[-283.8,-426.4,605.0,529.5,"ceb18a"],"b_kraken_n":[-287.5,-426.4,608.7,530.2,"41c785"],"b_lave":[-282.5,-419.2,589.9,529.8,"34271a"],"b_lave_n":[-282.5,-419.2,589.9,529.8,"acacfb"],"b_lion":[-253.3,-440.7,553.6,509.2,"edede2"],"b_lion_n":[-253.3,-440.7,553.6,509.9,"30c5d2"],"b_phenix":[-287.8,-497.6,636.0,573.1,"e10712"],"b_phenix_n":[-296.7,-497.6,644.9,579.0,"9449a7"],"b_sanglier":[-196.5,-331.8,430.0,401.9,"13ea02"],"b_sanglier_n":[-196.5,-331.8,430.0,401.9,"c92efc"],"b_singe":[-210.5,-341.5,483.7,408.9,"b1ffd1"],"b_singe_n":[-212.0,-340.7,485.2,408.1,"d5db9f"],"b_yeti":[-245.5,-373.0,527.7,461.0,"1abf94"],"b_yeti_n":[-247.7,-373.0,529.9,466.2,"2f19a4"],"castle":[-158.8,-284.5,337.5,331.3,"08023d"],"cook":[-50.5,-161.2,106.1,112.6,"764f5d"],"d0":[-44.3,-31.1,99.3,92.0,"4e925a"],"d1":[-61.2,-27.6,123.6,90.1,"afb425"],"d10":[-62.0,-29.6,128.2,92.0,"6ab1f9"],"d11":[-61.6,-18.8,127.8,81.6,"71deeb"],"d12":[-62.0,-22.3,127.8,84.7,"62e43d"],"d13":[-61.6,-8.8,123.2,71.2,"e01076"],"d14":[-62.8,-24.9,128.2,87.4,"cc0b82"],"d15":[-62.4,-33.4,128.6,95.9,"a4c654"],"d2":[-61.6,-16.1,123.6,78.5,"4752e5"],"d3":[-61.6,-1.8,125.1,64.3,"e428db"],"d4":[-62.4,-4.2,126.3,66.6,"c69d6f"],"d5":[-61.6,-41.9,127.8,103.9,"0c37fd"],"d6":[-62.0,-24.9,127.0,87.4,"dc8476"],"d7":[-61.6,-0.3,123.6,62.8,"bd86bb"],"d8":[-62.0,-33.0,128.2,95.5,"9334e1"],"d9":[-62.4,-20.7,129.0,82.4,"bf488a"],"dc_cerisiers":[-186.6,-130.5,373.8,178.1,"4d5090"],"dc_fanions":[-157.8,-169.8,315.6,82.5,"cf6e61"],"dc_lanternes":[-176.6,-151.1,363.1,201.3,"4d2a40"],"dc_lucioles":[-167.8,-300.5,346.3,311.3,"cff48a"],"dc_statues":[-182.8,-77.3,369.4,128.1,"6da03e"],"dg_0":[-274.8,-522.2,604.9,590.1,"6614a2"],"dg_1":[-271.9,-522.2,601.9,590.1,"d82527"],"dg_2":[-271.1,-522.2,601.2,585.6,"977d95"],"dg_3":[-275.6,-522.2,605.6,590.1,"bcda6b"],"dg_4":[-271.1,-522.2,601.2,590.1,"d3ac89"],"dg_5":[-242.3,-522.2,570.8,581.9,"70e907"],"e_baguettes_0":[-23.0,-24.3,48.0,44.7,"e3ab69"],"e_baguettes_1":[-35.7,-37.7,81.3,78.0,"49df5d"],"e_baguettes_2":[-57.0,-53.0,106.7,112.7,"8f711e"],"e_baguettes_3":[-56.3,-57.0,107.3,114.7,"5c3e27"],"e_baguettes_4":[-57.0,-51.7,114.7,98.0,"8ab23c"],"e_dragon_0":[-23.0,-24.3,48.0,44.7,"7c7470"],"e_dragon_1":[-35.7,-37.7,81.3,78.0,"b0d641"],"e_dragon_2":[-57.0,-53.0,106.7,112.7,"345e0e"],"e_dragon_3":[-56.3,-57.0,107.3,114.7,"6a363d"],"e_dragon_4":[-57.0,-51.7,114.7,98.0,"64305f"],"e_fee_0":[-23.0,-24.3,48.0,44.7,"d4c77e"],"e_fee_1":[-35.7,-37.7,81.3,78.0,"dc6f8e"],"e_fee_2":[-57.0,-53.0,106.7,112.7,"0e151c"],"e_fee_3":[-56.3,-57.0,107.3,114.7,"5b4a9d"],"e_fee_4":[-57.0,-51.7,114.7,98.0,"240a01"],"e_fusee_0":[-23.0,-24.3,48.0,44.7,"ed1758"],"e_fusee_1":[-35.7,-37.7,81.3,78.0,"d2f156"],"e_fusee_2":[-57.0,-53.0,106.7,112.7,"3f9c9f"],"e_fusee_3":[-56.3,-57.0,107.3,114.7,"959e36"],"e_fusee_4":[-57.0,-51.7,114.7,98.0,"245c06"],"e_jaderay_0":[-23.0,-24.3,48.0,44.7,"8a9851"],"e_jaderay_1":[-35.7,-37.7,81.3,78.0,"6a70cc"],"e_jaderay_2":[-57.0,-53.0,106.7,112.7,"6513ed"],"e_jaderay_3":[-56.3,-57.0,107.3,114.7,"259fa6"],"e_jaderay_4":[-57.0,-51.7,114.7,98.0,"aebbcd"],"e_patate_0":[-23.0,-24.3,48.0,44.7,"c51d0e"],"e_patate_1":[-35.7,-37.7,81.3,78.0,"a0459e"],"e_patate_2":[-57.0,-53.0,106.7,112.7,"3c36b6"],"e_patate_3":[-56.3,-57.0,107.3,114.7,"e2eae4"],"e_patate_4":[-57.0,-51.7,114.7,98.0,"f79b09"],"e_riz_0":[-23.0,-24.3,48.0,44.7,"61415c"],"e_riz_1":[-35.7,-37.7,81.3,78.0,"646c10"],"e_riz_2":[-57.0,-53.0,106.7,112.7,"3dfedb"],"e_riz_3":[-56.3,-57.0,107.3,114.7,"c1c244"],"e_riz_4":[-57.0,-51.7,114.7,98.0,"a749e7"],"e_sarbacane_0":[-23.0,-24.3,48.0,44.7,"fe4238"],"e_sarbacane_1":[-35.7,-37.7,81.3,78.0,"09c2bf"],"e_sarbacane_2":[-57.0,-53.0,106.7,112.7,"1b5fe1"],"e_sarbacane_3":[-56.3,-57.0,107.3,114.7,"377c61"],"e_sarbacane_4":[-57.0,-51.7,114.7,98.0,"ae747d"],"e_yang_0":[-23.0,-24.3,48.0,44.7,"017627"],"e_yang_1":[-35.7,-37.7,81.3,78.0,"fa8e42"],"e_yang_2":[-57.0,-53.0,106.7,112.7,"ccd950"],"e_yang_3":[-56.3,-57.0,107.3,114.7,"8255c4"],"e_yang_4":[-57.0,-51.7,114.7,98.0,"f9537e"],"e_yin_0":[-23.0,-24.3,48.0,44.7,"20dbac"],"e_yin_1":[-35.7,-37.7,81.3,78.0,"478c00"],"e_yin_2":[-57.0,-53.0,106.7,112.7,"afcaf1"],"e_yin_3":[-56.3,-57.0,107.3,114.7,"4ddbcd"],"e_yin_4":[-57.0,-51.7,114.7,98.0,"d734a3"],"g_baguettes":[-46.0,-47.0,94.0,96.0,"c7a1e1"],"g_dragon":[-46.0,-47.0,94.0,96.0,"6b9c69"],"g_fee":[-46.0,-47.0,94.0,96.0,"91c5c5"],"g_fusee":[-46.0,-47.0,94.0,96.0,"e82cc1"],"g_jaderay":[-46.0,-47.0,94.0,96.0,"d3f2f8"],"g_patate":[-46.0,-47.0,94.0,96.0,"f8be54"],"g_riz":[-46.0,-47.0,94.0,96.0,"fec073"],"g_sarbacane":[-46.0,-47.0,94.0,96.0,"fb6dd9"],"g_yang":[-46.0,-47.0,94.0,96.0,"2c463a"],"g_yin":[-46.0,-47.0,94.0,96.0,"7b557c"],"i_ambre":[-24.8,-28.5,49.6,57.1,"f1614b"],"i_amis":[-29.3,-27.3,58.1,52.3,"d97436"],"i_arene":[-27.3,-31.8,54.6,58.6,"479286"],"i_armes":[-29.5,-28.8,60.1,53.1,"966a27"],"i_bambou":[-23.3,-28.3,46.1,62.1,"73b449"],"i_pub":[-28.5,-25.8,56.9,53.1,"3bda2b"],"i_barre":[-29.2,-23.6,58.7,57.6,"3cef36"],"i_zero":[-29.5,-23.9,60.0,57.9,"4bb3ef"],"i_auto":[-29.4,-26.7,58.7,58.4,"19a64b"],"i_boutique":[-31.4,-30.3,62.9,60.8,"32a671"],"i_boost":[-29.0,-30.5,49.3,63.6,"f4d6a1"],"i_boss":[-28.0,-30.5,56.6,56.8,"cdce25"],"i_cadenas":[-20.0,-29.0,40.1,57.3,"e9d39a"],"i_chasse":[-26.8,-26.8,53.6,53.6,"9a4b79"],"i_coffre":[-26.3,-19.5,52.6,45.1,"1a4eb6"],"i_combats":[-28.5,-29.1,56.9,59.6,"20351e"],"i_coupe":[-36.2,-26.7,72.4,63.2,"1e2c29"],"i_cuisine":[-27.8,-25.8,55.8,54.1,"ce4312"],"i_etoile":[-29.8,-30.3,59.6,56.8,"93a56a"],"i_graine":[-18.0,-28.3,36.1,56.1,"1bbca4"],"i_jade":[-25.5,-21.3,51.1,47.6,"08fdd6"],"i_menu":[-29.7,-33.5,59.3,66.8,"c34912"],"i_mine":[-29.5,-25.0,57.8,54.3,"85e404"],"i_missions":[-30.0,-27.0,60.1,55.6,"3fac0a"],"i_pagode":[-22.8,-32.8,45.3,64.6,"80dff0"],"i_passe":[-25.5,-31.5,51.1,65.3,"430ab7"],"i_perle":[-29.5,-29.0,59.3,58.3,"4f8917"],"i_puissance":[-27.3,-31.0,58.1,60.3,"4cdd34"],"i_raid":[-32.8,-32.8,65.3,58.8,"db1f6a"],"i_rang":[-26.3,-33.5,52.6,60.1,"0165b4"],"i_recolte":[-28.5,-27.0,56.8,54.6,"658517"],"i_reglages":[-29.0,-29.3,58.1,58.6,"f95eed"],"i_renaissance":[-27.3,-31.3,54.6,54.8,"43ab00"],"i_renfort":[-31.5,-24.8,62.6,51.3,"072518"],"i_sablier":[-23.5,-29.5,47.1,57.1,"0604a1"],"i_sceau":[-26.5,-26.8,53.1,53.6,"b22bba"],"i_skins":[-28.0,-26.0,55.8,51.1,"432e14"],"i_synergie":[-28.0,-28.3,56.1,54.6,"2ed938"],"i_veille":[-28.2,-25.2,53.9,55.4,"d6b351"],"i_vitesse":[-20.3,-33.8,41.1,67.6,"334bce"],"m_bambou":[-74.5,-121.6,162.6,148.6,"e8ffc5"],"m_braise":[-75.0,-112.5,159.1,143.6,"b9b609"],"m_braise2":[-73.5,-103.2,147.6,140.6,"fd462a"],"m_corail":[-70.5,-132.2,159.1,155.1,"d377e5"],"m_givre":[-75.0,-104.0,159.1,133.6,"ff9665"],"m_lanterne":[-74.5,-130.1,162.6,156.1,"cee207"],"m_nuage":[-71.0,-127.6,158.1,149.1,"f94f00"],"m_pierre":[-76.5,-95.6,155.6,133.6,"1c18d6"],"m_pierre2":[-69.0,-58.6,148.6,110.1,"26e1d4"],"m_spore":[-75.0,-110.5,154.6,141.1,"a39292"],"o_allumette":[-25.6,-2.9,54.4,5.9,"ed0823"],"o_boutonb":[-16.6,-16.6,33.3,33.3,"bffa8e"],"o_boutono":[-16.6,-16.6,33.3,33.3,"0fff94"],"o_boutonr":[-16.6,-16.6,33.3,33.3,"ea6244"],"o_boutonv":[-16.6,-16.6,33.3,33.3,"e40821"],"o_copeau":[-9.3,-9.8,19.5,18.6,"d725dc"],"o_coton":[-21.1,-22.9,44.5,48.5,"5f056c"],"o_fil1":[-23.4,-11.6,46.3,23.1,"01155f"],"o_fil2":[-22.0,-11.6,45.4,23.1,"390828"],"o_sequin":[-18.9,-20.3,37.8,36.5,"f448db"],"p_astro":[-101.5,-169.6,220.4,201.5,"cc6715"],"p_boba":[-98.7,-177.6,211.2,209.5,"95d8ca"],"p_celeste":[-104.9,-201.6,223.2,234.1,"61a21e"],"p_chef":[-98.7,-180.5,212.9,211.8,"2ec235"],"p_chevalier":[-99.8,-188.5,218.6,220.9,"1f5ef1"],"p_classique":[-97.0,-157.1,207.8,187.8,"8cbf12"],"p_cyborg":[-103.2,-157.1,214.7,189.5,"3b9692"],"p_dj":[-101.5,-167.3,215.8,200.4,"51cb4a"],"p_dragon":[-107.8,-198.2,224.9,230.6,"7cd7f4"],"p_gardien":[-106.7,-201.6,229.5,234.6,"0dcf09"],"p_glouton":[-104.4,-175.3,215.2,206.7,"0c0029"],"p_kungfu":[-105.5,-167.3,229.5,200.4,"f70c54"],"p_lanterne":[-101.5,-174.2,214.7,206.7,"165106"],"p_maitre":[-102.7,-167.3,219.8,199.8,"dec2d2"],"p_midas":[-98.7,-166.2,212.9,198.7,"9fa14b"],"p_ninja":[-113.5,-152.5,232.3,185.5,"765bf9"],"p_pasteque":[-100.9,-166.2,214.1,198.1,"7a094e"],"p_pirate":[-104.9,-160.5,227.8,193.0,"febf0f"],"p_samourai":[-104.4,-172.5,226.6,204.9,"3e8907"],"p_sorcier":[-106.7,-186.2,230.6,219.2,"9308bb"],"p_sushi":[-104.4,-152.5,223.2,185.5,"4ecb38"],"p_viking":[-102.7,-189.0,220.9,221.5,"92def3"],"pet0":[-49.1,-66.7,98.3,78.0,"de344b"],"pet1":[-46.6,-45.3,94.7,56.4,"ce64b8"],"pet10":[-52.2,-70.0,103.5,81.9,"165f91"],"pet11":[-50.5,-65.8,102.2,76.6,"c04448"],"pet2":[-49.7,-51.4,98.8,63.3,"1b96b4"],"pet3":[-41.4,-67.2,90.8,78.6,"f252b3"],"pet4":[-31.9,-74.5,85.2,84.9,"2438a7"],"pet5":[-53.3,-62.5,103.3,74.7,"f65e20"],"pet6":[-45.0,-67.8,96.3,76.9,"e57899"],"pet7":[-53.3,-74.5,105.5,86.3,"ce650f"],"pet8":[-51.4,-62.8,101.6,73.8,"d18367"],"pet9":[-47.2,-75.3,97.7,86.1,"2a6586"],"rond0":[-553.8,-531.2,1110.0,1111.2,"846b6b"],"rond1":[-556.2,-527.5,1112.5,1107.5,"c520a6"],"rond2":[-546.2,-533.8,1103.8,1113.8,"f11958"],"rond3":[-555.0,-526.2,1111.2,1106.2,"9347df"],"rond4":[-560.0,-527.5,1117.5,1106.2,"abf190"],"rond6":[-556.2,-520.0,1115.0,1100.0,"e27138"],"rond7":[-556.2,-517.5,1115.0,1097.5,"c79fc0"],"rond8":[-546.2,-522.5,1100.0,1102.5,"446263"],"rond9":[-540.0,-522.5,1093.8,1102.5,"9f59ce"],"s_baguettes_0":[-22.9,-5.4,47.4,10.4,"4edbb2"],"s_baguettes_1":[-18.7,-5.4,38.6,10.4,"18492f"],"s_baguettes_2":[-24.5,-5.0,50.7,10.0,"b0ef1a"],"s_coco":[-12.4,-12.4,25.2,24.7,"8d48eb"],"s_dragon_2":[-30.3,-14.6,48.2,23.3,"50e883"],"s_fusee_1":[-28.7,-11.7,47.0,23.3,"687cab"],"s_fusee_2":[-34.1,-14.6,54.9,29.1,"bfafb1"],"s_patate_0":[-13.3,-9.2,26.6,18.7,"621f60"],"s_patate_1":[-20.8,-17.1,31.6,27.8,"17bcd6"],"s_patate_2":[-13.7,-17.1,27.4,27.4,"1004b3"],"s_riz_0":[-10.8,-8.3,21.2,16.2,"e41046"],"s_riz_1":[-9.1,-9.6,19.5,19.1,"fe7857"],"s_sarbacane_0":[-16.2,-11.3,34.9,22.4,"78d8dd"],"s_sarbacane_1":[-37.4,-6.3,59.4,12.5,"4b895e"],"s_yang_0":[-13.7,-14.6,28.3,29.1,"989182"],"s_yin_0":[-16.6,-17.1,24.1,35.3,"7cb760"],"steamer":[-69.1,-43.9,139.4,94.1,"4cd8a0"],"tree0_1":[-109.0,-253.4,261.0,270.0,"5188e1"],"tree0_2":[-116.0,-245.4,270.0,262.0,"eeddd3"],"tree0_3":[-99.0,-261.4,251.0,278.0,"58d88a"],"tree1_1":[-105.0,-253.4,254.0,270.0,"a78300"],"tree1_2":[-116.0,-245.4,270.0,262.0,"ae26ea"],"tree1_3":[-99.0,-261.4,252.0,278.0,"683e1c"],"tree2_1":[-90.0,-254.4,240.0,271.0,"953957"],"tree2_2":[-90.0,-246.4,244.0,263.0,"4d32e7"],"tree2_3":[-84.0,-260.4,236.0,277.0,"b9d75a"],"tree3_1":[-98.0,-254.4,248.0,271.0,"5923fc"],"tree3_2":[-101.0,-245.4,255.0,262.0,"31fe17"],"tree3_3":[-101.0,-261.4,253.0,278.0,"f64c2e"],"tree4_1":[-107.0,-253.4,259.0,270.0,"7695ed"],"tree4_2":[-116.0,-246.4,270.0,263.0,"0fffbd"],"tree4_3":[-99.0,-260.4,251.0,277.0,"796d9d"],"tree5_1":[-86.8,-83.4,177.0,97.0,"091044"],"tree5_2":[-85.8,-97.4,183.0,111.0,"fa1fa3"],"tree5_3":[-83.8,-85.4,185.0,99.0,"9f0f15"],"tree7_1":[-101.0,-253.4,252.0,270.0,"e6a4bb"],"tree7_2":[-108.0,-245.4,262.0,262.0,"fdb59b"],"tree7_3":[-94.0,-261.4,246.0,278.0,"d575ae"],"tree8_1":[-101.0,-253.4,252.0,270.0,"e4bcd5"],"tree8_2":[-110.0,-245.4,264.0,262.0,"5a1172"],"tree8_3":[-84.0,-261.4,236.0,278.0,"e711cb"],"tree9_1":[-91.0,-254.4,242.0,271.0,"1d8b05"],"tree9_2":[-101.0,-245.4,255.0,262.0,"dd654f"],"tree9_3":[-84.0,-261.4,236.0,278.0,"e6d150"],"ui_barre":[6.0,4.0,485.0,39.0,"3439d7"],"ui_bleu":[0.0,2.0,387.0,211.0,"f20bf3"],"ui_bois":[3.0,1.0,266.0,65.0,"e5c3ee"],"ui_conseil":[5.0,4.0,485.0,58.0,"e07559"],"ui_grain":[0.0,0.0,384.0,384.0,"e565c7"],"ui_petit":[10.0,8.0,145.0,65.0,"755e71"],"ui_pilule":[4.0,2.0,321.0,79.0,"358a3d"],"ui_rouge":[2.0,2.0,388.0,210.0,"fd22b6"],"ui_sarc":[0.0,0.0,179.0,165.0,"53dde4"],"ui_sgris":[0.0,0.0,180.0,165.0,"951b16"],"ui_sor":[0.0,1.0,180.0,164.0,"088212"],"ui_srouge":[0.0,0.0,180.0,165.0,"ed25d7"],"ui_sviolet":[0.0,0.0,180.0,165.0,"3f9dae"],"ui_vert":[3.0,0.0,387.0,210.0,"2b7557"],"w_baguettes_0":[-31.8,-45.2,111.4,76.1,"bf4486"],"w_baguettes_1":[-31.8,-45.2,111.4,76.1,"d8c708"],"w_baguettes_10":[-31.8,-45.6,111.4,76.5,"3346c2"],"w_baguettes_11":[-31.8,-45.2,111.4,76.1,"f8a2c7"],"w_baguettes_2":[-31.8,-45.2,111.4,76.1,"bbda9d"],"w_baguettes_3":[-31.8,-45.2,111.4,76.1,"aa64a9"],"w_baguettes_4":[-31.8,-45.2,111.4,76.1,"2cf0ec"],"w_baguettes_5":[-31.8,-45.2,111.4,76.1,"1c0599"],"w_baguettes_6":[-31.8,-45.2,111.4,76.1,"5b7c5a"],"w_baguettes_7":[-31.8,-45.6,111.4,76.5,"87e347"],"w_baguettes_8":[-31.8,-45.2,111.4,76.1,"f1184d"],"w_baguettes_9":[-31.8,-45.2,111.4,76.1,"b94fd8"],"w_dragon_10":[-31.8,-36.4,116.1,55.7,"9a10e4"],"w_dragon_11":[-31.8,-36.4,115.7,55.7,"f0f966"],"w_dragon_8":[-31.8,-36.4,116.1,55.7,"d82bbd"],"w_dragon_9":[-31.8,-36.4,115.7,55.7,"53c581"],"w_fusee_10":[-30.2,-40.6,111.8,60.3,"a61c2f"],"w_fusee_11":[-30.2,-42.5,111.8,62.3,"4bca2a"],"w_fusee_4":[-30.2,-30.6,111.8,50.3,"fabfa2"],"w_fusee_5":[-30.2,-30.6,111.8,50.3,"795a1e"],"w_fusee_6":[-30.2,-30.6,111.8,50.3,"8ac86a"],"w_fusee_7":[-30.2,-30.6,111.8,50.3,"19d4d6"],"w_fusee_8":[-30.2,-37.1,111.8,56.9,"d5995c"],"w_fusee_9":[-30.2,-39.1,111.8,58.8,"59e8f7"],"w_jaderay_0":[-31.8,-29.1,113.0,48.4,"f067be"],"w_jaderay_1":[-31.8,-29.1,113.0,48.4,"1a145c"],"w_jaderay_10":[-31.8,-39.8,114.1,59.2,"ddf7c8"],"w_jaderay_11":[-31.8,-41.7,114.1,61.1,"c4dc62"],"w_jaderay_2":[-31.8,-29.1,113.0,48.4,"e0b876"],"w_jaderay_3":[-31.8,-29.4,113.0,48.8,"c6304e"],"w_jaderay_4":[-31.8,-29.4,113.0,48.8,"8686cd"],"w_jaderay_5":[-31.8,-29.1,113.0,48.4,"552e2c"],"w_jaderay_6":[-31.8,-29.4,113.0,48.8,"02a729"],"w_jaderay_7":[-31.8,-29.4,113.0,48.8,"325904"],"w_jaderay_8":[-31.8,-36.0,114.1,55.3,"ec75c2"],"w_jaderay_9":[-31.8,-37.9,114.1,57.3,"fff999"],"w_patate_0":[-31.8,-27.9,113.0,47.3,"7482f0"],"w_patate_1":[-31.8,-27.9,113.0,47.3,"175d98"],"w_patate_10":[-31.8,-37.5,113.0,56.9,"c36d36"],"w_patate_11":[-31.8,-39.1,113.0,58.4,"38e9f0"],"w_patate_2":[-31.8,-27.9,113.0,47.3,"caa151"],"w_patate_3":[-31.8,-27.9,113.0,47.3,"e1e8ac"],"w_patate_4":[-31.8,-27.9,113.0,47.3,"d4a8ff"],"w_patate_5":[-31.8,-27.9,113.0,47.3,"213e76"],"w_patate_6":[-31.8,-27.5,113.0,46.9,"4d5e22"],"w_patate_7":[-31.8,-27.9,113.0,47.3,"7aefda"],"w_patate_8":[-31.8,-34.1,113.0,53.4,"8d26bd"],"w_patate_9":[-31.8,-35.6,113.0,55.0,"d72bfd"],"w_riz_0":[-31.8,-40.2,100.3,59.6,"ec9b35"],"w_riz_1":[-31.8,-40.2,100.3,59.6,"04ff88"],"w_riz_2":[-31.8,-40.2,100.3,59.6,"01f8cd"],"w_riz_3":[-31.8,-40.2,100.3,59.6,"911e52"],"w_riz_4":[-31.8,-40.2,100.3,59.6,"de5de3"],"w_riz_5":[-31.8,-40.2,100.3,59.6,"232e38"],"w_riz_6":[-31.8,-40.2,100.3,59.6,"444b13"],"w_riz_7":[-31.8,-40.2,100.3,59.6,"1a4cd7"],"w_sarbacane_0":[-24.5,-19.1,99.9,38.4,"c30e79"],"w_sarbacane_1":[-24.5,-19.1,99.9,38.4,"d8a32d"],"w_sarbacane_2":[-24.5,-25.2,99.9,44.6,"e93b97"],"w_sarbacane_3":[-24.5,-31.0,101.1,50.3,"be86b9"],"w_yang_0":[-31.8,-33.7,113.8,53.0,"2c9710"],"w_yang_1":[-31.8,-33.7,113.8,53.0,"d07757"],"w_yang_10":[-31.8,-37.5,113.8,56.9,"9885eb"],"w_yang_11":[-31.8,-39.4,113.8,58.8,"e0c95d"],"w_yang_2":[-31.8,-33.7,113.8,53.0,"d0c3c8"],"w_yang_3":[-31.8,-33.7,113.8,53.0,"50afd8"],"w_yang_4":[-31.8,-33.7,113.8,53.0,"0c3149"],"w_yang_5":[-31.8,-33.7,113.8,53.0,"806f80"],"w_yang_6":[-31.8,-33.7,113.8,53.0,"6cb013"],"w_yang_7":[-31.8,-33.7,113.8,53.0,"bcca56"],"w_yang_8":[-31.8,-34.1,113.8,53.4,"509f4c"],"w_yang_9":[-31.8,-36.0,113.8,55.3,"79069b"],"w_yin_0":[-31.8,-48.3,104.9,81.9,"5fae37"],"w_yin_1":[-31.8,-48.3,104.9,81.9,"10712b"],"w_yin_10":[-31.8,-48.3,104.9,81.9,"68fe36"],"w_yin_11":[-31.8,-48.3,104.9,81.9,"db66d9"],"w_yin_2":[-31.8,-48.3,104.9,81.9,"049799"],"w_yin_3":[-31.8,-48.3,104.9,81.9,"f31bf7"],"w_yin_4":[-31.8,-48.3,104.9,81.9,"4e8aec"],"w_yin_5":[-31.8,-48.3,104.9,81.9,"2dc8e1"],"w_yin_6":[-31.8,-48.3,104.9,81.9,"a1524d"],"w_yin_7":[-31.8,-48.3,104.9,81.9,"eea314"],"w_yin_8":[-31.8,-48.3,104.9,81.9,"49d66a"],"w_yin_9":[-31.8,-48.3,104.9,81.9,"9aec43"],"b_crapaud_p":[-234.2,-358.6,505.2,465.2,"4557b2",12],"b_crapaud_n_p":[-234.2,-358.6,505.2,465.2,"e1c98b",12],"b_gyang_p":[-267.1,-450.4,589.9,536.3,"ad7549",12],"b_gyin_p":[-279.8,-450.4,603.6,541.8,"4f978e",12],"b_kraken_p":[-306.6,-433.8,653.5,558.1,"aef239",12],"b_kraken_n_p":[-311.1,-433.8,659.0,561.7,"fd15bc",12],"b_lave_p":[-309.7,-431.3,639.6,565.1,"2d4017",12],"b_lave_n_p":[-309.7,-431.3,639.6,563.3,"8c8d24",12],"b_lion_p":[-279.8,-450.4,603.6,539.9,"5aa6af",12],"b_lion_n_p":[-279.8,-450.4,603.6,543.6,"c7e5c7",12],"b_phenix_p":[-326.0,-500.9,703.9,600.3,"37797b",12],"b_phenix_n_p":[-328.7,-500.9,706.7,603.9,"74fbe0",12],"b_sanglier_p":[-212.2,-342.1,463.0,426.7,"bb0437",12],"b_sanglier_n_p":[-213.1,-342.1,463.9,425.7,"1ffafc",12],"b_singe_p":[-236.8,-364.9,527.8,450.6,"bc1fa0",12],"b_singe_n_p":[-236.8,-364.9,527.8,450.6,"f34680",12],"b_yeti_p":[-268.2,-383.4,568.3,497.4,"575816",12],"b_yeti_n_p":[-273.7,-383.4,575.6,499.2,"56a036",12],"dg_0_p":[-310.3,-527.6,662.6,619.9,"002e55",12],"dg_0a_p":[-316.7,-541.2,679.0,633.5,"65318c",12],"dg_1_p":[-304.9,-527.6,656.2,618.1,"5383e5",12],"dg_1a_p":[-316.7,-541.2,678.0,632.6,"51dcb9",12],"dg_2_p":[-304.9,-527.6,656.2,615.3,"f1796d",12],"dg_2a_p":[-316.7,-541.2,678.0,631.7,"7896b7",12],"dg_3_p":[-310.3,-527.6,662.6,619.0,"9de217",12],"dg_3a_p":[-316.7,-541.2,679.0,633.5,"24aa61",12],"dg_4_p":[-304.9,-527.6,657.1,615.3,"06bd00",12],"dg_4a_p":[-306.7,-541.2,668.0,631.7,"9867ba",12],"dg_5_p":[-304.9,-527.6,656.2,612.6,"6a7aa4",12],"dg_5a_p":[-304.9,-541.2,662.6,622.6,"0c77e2",12],"guide_joie_p":[-60.8,-168.8,116.4,172.9,"efecae",12],"guide_marche_p":[-51.7,-147.5,91.6,154.6,"1a7ee1",12],"guide_montre_p":[-49.1,-148.8,122.9,152.9,"60aef2",12],"guide_parle_p":[-50.4,-148.8,102.1,152.9,"cd662f",12],"guide_salut_p":[-63.4,-148.4,116.8,152.0,"825421",12],"m_bambou_p":[-77.9,-124.3,181.5,159.5,"57aba1",8],"m_braise_p":[-80.4,-118.7,175.0,158.5,"cade90",8],"m_braise2_p":[-77.9,-105.4,169.5,153.0,"636c14",8],"m_corail_p":[-76.4,-139.9,182.0,171.5,"215c9b",8],"m_givre_p":[-79.9,-105.2,176.0,144.0,"013fa2",8],"m_lanterne_p":[-78.4,-133.8,183.0,168.0,"18aedc",8],"m_nuage_p":[-74.4,-129.8,171.0,164.5,"5df6f1",8],"m_pierre_p":[-80.9,-98.4,177.0,148.0,"5acc13",8],"m_spore_p":[-79.9,-137.2,172.5,177.0,"3da3f9",8],"guide_pic":[-59.5,-143.6,112.1,147.2,"29beb1"],"sol0":[0,-1480,1044,2900,"2545a4"],"sol1":[0,-1480,1044,2900,"ab358e"],"sol2":[0,-1480,1044,2900,"edb2a4"],"sol3":[0,-1480,1044,2900,"26e3fc"],"sol4":[0,-1480,1044,2900,"0ab4b9"],"sol5":[0,-1480,1044,2900,"6441e7"],"sol7":[0,-1480,1044,2900,"89c367"],"sol8":[0,-1480,1044,2900,"7f144b"],"sol9":[0,-1480,1044,2900,"c5e6b1"],"etabli":[0,0,1040,2340,"81bd09"],"tt_avantd":[144.7,-274.3,267.5,320.8,"90af48"],"tt_avantg":[-410.3,-268.5,266.6,315.1,"307c08"],"tt_brasd":[133.3,-497.0,231.4,303.7,"2d9e22"],"tt_brasg":[-371.3,-488.5,239.9,296.1,"0ca83c"],"tt_cri":[-294.2,-658.9,587.4,432.2,"1e38b9"],"tt_dos":[-469.4,-803.6,966.3,423.7,"9209bf"],"tt_halo":[-432.2,-995.0,864.5,717.9,"410661"],"tt_p_casque":[-120.0,-716.0,240.9,292.3,"d4aedd"],"tt_p_epauled":[130.4,-558.0,268.5,270.4,"056068"],"tt_p_epauleg":[-399.9,-558.0,269.4,270.4,"a1727f"],"tt_p_gantd":[186.6,-223.8,233.3,186.6,"fffb15"],"tt_p_gantg":[-420.8,-223.8,235.2,183.7,"005ee5"],"tt_p_plastron":[-151.4,-410.4,301.8,210.4,"dce63c"],"tt_tete":[-293.2,-658.9,587.4,392.2,"52cf5a"],"tt_torse":[-247.5,-491.3,492.2,546.5,"d4dfba"],"salle":[-520,-1250,1040,2500,"3d99a1"],"salle_av":[-324.0,-40.0,673.0,175.0,"7dbf9a"],"i_titan":[-31.0,-23.7,62.0,47.4,"a195f9"],"pet0_p":[-49.8,-81.6,99.7,94.2,"b8d469",8],"pet1_p":[-44.8,-49.6,94.2,61.6,"b796d4",8],"pet2_p":[-52.8,-69.6,108.2,82.1,"fee653",8],"pet3_p":[-48.8,-70.6,102.2,82.6,"5d2104",8],"pet4_p":[-40.3,-85.6,95.7,97.2,"a53e9e",8],"pet5_p":[-53.8,-65.1,105.7,77.6,"8749b1",8],"pet6_p":[-50.3,-70.1,106.2,80.1,"ffc1c1",8],"pet7_p":[-53.3,-76.6,107.2,89.2,"617d1a",8],"pet8_p":[-50.3,-66.1,103.2,78.6,"0bb9a7",8],"pet9_p":[-49.3,-86.1,103.7,97.7,"4af200",8],"pet10_p":[-52.8,-72.6,106.2,85.2,"ce1d24",8],"pet11_p":[-49.8,-68.6,102.2,80.6,"cbe35e",8],"tt_i_casque":[-120.0,-716.0,240.9,292.3,"1ee87c"],"tt_i_epauled":[130.4,-558.0,268.5,270.4,"056068"],"tt_i_epauleg":[-399.9,-558.0,269.4,270.4,"a1727f"],"tt_i_gantd":[186.6,-223.8,233.3,188.5,"107a38"],"tt_i_gantg":[-420.8,-223.8,235.2,186.6,"fe1f8d"],"tt_i_plastron":[-151.4,-410.4,301.8,210.4,"e41410"],"tree10_1":[-93.0,-265.4,252.0,282.0,"94b386"],"tree10_2":[-101.0,-283.4,259.0,300.0,"acdf02"],"tree10_3":[-105.0,-283.4,263.0,300.0,"7b7d7b"],"tree10_4":[-134.0,-268.4,294.0,285.0,"c0f1d0"],"tree10_5":[-172.0,-286.0,366.0,323.0,"9e68de"],"tree10_6":[-106.0,-260.4,263.0,277.0,"251990"],"tree11_1":[-76.0,-239.4,233.0,256.0,"416d12"],"tree11_2":[-94.0,-265.4,251.0,282.0,"e54d30"],"tree11_3":[-91.0,-263.4,244.0,280.0,"6f93d7"],"tree11_4":[-113.0,-235.4,272.0,252.0,"6cc673"],"tree11_5":[-149.0,-270.0,341.0,303.0,"b35f50"],"tree11_6":[-96.0,-239.4,241.0,256.0,"c197d0"],"tree12_1":[-95.0,-275.4,254.0,292.0,"c452f4"],"tree12_2":[-105.0,-283.4,264.0,300.0,"c9f0dc"],"tree12_3":[-95.0,-283.4,253.0,300.0,"4652fd"],"tree12_4":[-112.0,-274.4,271.0,291.0,"9942b5"],"tree12_5":[-142.0,-300.0,336.0,337.0,"ebba90"],"tree12_6":[-111.0,-273.4,267.0,290.0,"4f5161"],"tree0_4":[-112.0,-235.4,271.0,252.0,"59271a"],"tree0_5":[-149.0,-270.0,341.0,307.0,"51c5d4"],"tree0_6":[-104.0,-238.4,251.0,255.0,"217c67"],"tree1_4":[-112.0,-235.4,271.0,252.0,"d5607b"],"tree1_5":[-149.0,-270.0,341.0,307.0,"802d30"],"tree1_6":[-107.0,-238.4,255.0,255.0,"f72aaa"],"tree2_4":[-111.0,-235.4,270.0,252.0,"f479f8"],"tree2_5":[-149.0,-269.0,341.0,300.0,"36bef8"],"tree2_6":[-108.0,-238.4,255.0,255.0,"6bb60c"],"tree3_4":[-112.0,-235.4,271.0,252.0,"da3726"],"tree3_5":[-149.0,-270.0,341.0,303.0,"41b67c"],"tree3_6":[-97.0,-238.4,243.0,255.0,"6766f0"],"tree4_4":[-116.0,-235.4,275.0,252.0,"c57b8f"],"tree4_5":[-149.0,-270.0,341.0,307.0,"44c670"],"tree4_6":[-117.0,-238.4,264.0,255.0,"8a4569"],"tree7_4":[-112.0,-235.4,271.0,252.0,"6dcd37"],"tree7_5":[-149.0,-270.0,341.0,306.0,"8af100"],"tree7_6":[-107.0,-238.4,253.0,255.0,"b5e5ce"],"tree8_4":[-112.0,-235.4,271.0,252.0,"87f6e5"],"tree8_5":[-149.0,-270.0,341.0,304.0,"63a93e"],"tree8_6":[-107.0,-238.4,253.0,255.0,"180422"],"tree9_4":[-121.0,-235.4,280.0,252.0,"a064db"],"tree9_5":[-149.0,-270.0,341.0,294.0,"ac285b"],"tree9_6":[-119.0,-238.4,266.0,255.0,"0720d8"],"sol10":[0,-1480,1044,2900,"84f4cd"],"sol11":[0,-1480,1044,2900,"05f735"],"sol12":[0,-1480,1044,2900,"a66b7c"],"b_renard":[-277.2,-476.5,610.3,570.3,"994f10"],"b_guimauve":[-245.4,-431.4,563.6,493.2,"051142"],"b_vapeur":[-265.4,-493.1,572.1,558.8,"a6c748"],"m_marron":[-75.5,-106.0,163.6,135.6,"a93b23"],"m_marron2":[-42.9,-86.0,93.1,89.6,"d75b3c"],"m_sucre":[-73.0,-114.1,156.6,140.1,"f4ee50"],"m_sucre2":[-71.0,-114.0,151.6,141.1,"19fa89"],"m_rouage":[-73.5,-115.6,160.6,142.6,"bda554"],"m_marron_p":[-79.9,-108.2,185.0,147.5,"0bbd45",8.0],"m_sucre_p":[-77.9,-116.8,172.5,153.0,"c943cb",8.0],"m_sucre2_p":[-76.4,-116.7,171.0,155.0,"d29d82",8.0],"m_rouage_p":[-79.9,-119.3,179.0,154.5,"001035",8.0],"m_bambou_a_p":[-110.9,-136.9,215.5,184.0,"6da55c",8.0],"m_lanterne_a_p":[-111.4,-136.9,216.5,184.0,"de1f59",8.0],"m_givre_a_p":[-109.4,-117.8,209.0,165.0,"48e1a5",8.0],"m_pierre_a_p":[-112.4,-113.0,205.0,171.0,"e7b009",8.0],"m_braise_a_p":[-111.9,-117.8,213.5,170.5,"55f208",8.0],"m_braise2_a_p":[-109.4,-108.5,198.5,166.5,"f98c59",8.0],"m_spore_a_p":[-111.9,-119.3,208.0,172.0,"e2223d",8.0],"m_marron_a_p":[-111.4,-119.3,216.5,168.5,"be2b2a",8.0],"m_rouage_a_p":[-110.4,-125.9,213.5,173.0,"79c09a",8.0],"m_corail_a_p":[-110.4,-143.0,216.0,187.5,"64edb4",8.0],"m_nuage_a_p":[-106.4,-133.4,209.0,176.5,"1463a9",8.0],"m_sucre_a_p":[-109.9,-126.4,209.0,175.5,"c0fcbd",8.0],"m_sucre2_a_p":[-107.4,-125.8,206.0,173.0,"bda6ba",8.0],"b_renard_n":[-281.7,-476.5,614.8,571.8,"bee477"],"b_guimauve_n":[-248.3,-431.4,568.0,496.2,"53e5f6"],"b_vapeur_n":[-266.9,-493.1,573.6,558.8,"340e93"],"cite_1":[-506.3,-431.5,1010.4,612.6,"644f0b"],"cite_2":[-506.3,-548.4,1010.4,729.7,"106639"],"cite_3":[-506.3,-710.4,1010.4,890.4,"235069"],"cite_4":[-506.3,-853.2,1010.4,1033.4,"295f3f"],"cite_5":[-506.3,-973.7,1011.1,1154.9,"4b3486"],"cite_6":[-506.3,-1083.3,1011.1,1281.5,"e3064a"],"cite_1_av":[-397.4,-265.6,799.3,222.2,"bfcdc0"],"cite_2_av":[-397.4,-344.7,798.5,269.6,"724f70"],"cite_3_av":[-397.4,-401.5,794.8,298.5,"6ccc5d"],"cite_4_av":[-397.4,-443.5,794.8,319.3,"592641"],"cite_5_av":[-398.2,-479.6,796.3,345.2,"fcaf1d"],"cite_6_av":[-397.4,-501.0,794.8,356.3,"bd547b"],"cite_r1":[-53.2,-280.1,95.9,288.9,"5c65f2"],"cite_r2":[-53.2,-253.8,95.9,262.7,"57b38c"],"cite_r3":[-53.6,-227.5,96.3,236.4,"d82ed6"],"cite_fond":[-511.5,-772.6,1023.0,824.8,"66a570"],"b_renard_p":[-312.1,-478.4,673.6,595.4,"5c1700",12.0],"b_guimauve_p":[-265.9,-454.5,606.7,541.3,"259c7e",12.0],"b_vapeur_p":[-289.8,-504.4,621.4,591.5,"2c995f",12.0],"b_renard_n_p":[-312.1,-478.4,673.6,595.4,"e427a3",12.0],"b_guimauve_n_p":[-275.9,-454.5,620.4,541.3,"ac654d",12.0],"b_vapeur_n_p":[-293.4,-504.4,625.1,591.5,"90f439",12.0],"rond10":[-555.0,-520.0,1115.0,1100.0,"fbeaba"],"rond11":[-543.8,-521.2,1100.0,1101.2,"5f812e"],"rond12":[-557.5,-515.0,1113.8,1095.0,"d3b907"],"ov_titre":[-498.8,-442.8,1015.9,605.9,"1fb943"],"ov_nuage1":[-307.8,-154.5,614.3,164.8,"a67d36"],"ov_nuage2":[-307.8,-133.9,614.3,145.9,"425f4e"],"ov_pilote_p":[-288.0,-279.7,451.0,353.6,"ae70ee",12.0],"ov_roux_p":[-190.7,-380.4,381.4,408.0,"3b4770",8.0],"ov_court0_p":[-53.7,-204.7,153.1,217.8,"89a6ba",8.0],"ov_court1_p":[-53.7,-238.9,153.1,252.0,"115992",8.0],"ov_pend_p":[-106.7,-220.9,213.3,254.3,"151450",8.0],"ov_assis_p":[-81.9,-239.4,195.2,270.5,"67601c",8.0],"ov_foret":[-550.0,-2550.4,1100.0,3200.0,"0a94a5"],"ov_avant":[-496.0,-2393.0,992.0,2240.0,"ebd7b9"],"ov_panneau":[-441.1,-404.5,876.0,725.3,"fad55d"],"i_infos":[-30.8,-28.5,67.1,61.7,"4d31d3"],"p_phenix":[-126.6,-197.3,252.6,232.6,"519d8f"],"p_phenixb":[-127.1,-197.3,254.3,232.0,"ce6c77"],"p_phenixo":[-126.0,-197.3,253.1,231.4,"7f76b6"],"sa_or":[-99.0,-174.8,204.0,204.0,"2aea3e"],"sa_roue":[-125.0,-125.0,250.5,250.0,"d35aa9"],"sa_cadre":[-148.1,-164.1,296.2,331.7,"1c9757"],"p_allumette":[-115.7,-192.8,238.3,224.6,"744ba8"],"p_piment":[-118.0,-193.3,241.7,226.3,"d57d1a"],"p_pompier":[-123.1,-160.2,257.7,194.3,"c04e9b"],"p_forgeron":[-120.3,-151.6,249.1,184.6,"2fc625"],"p_dompteur":[-122.0,-211.6,253.7,245.7,"0ab14c"],"p_oeuf":[-118.6,-197.3,242.3,230.9,"7b3f9b"],"phx":[-108.4,-211.6,164.1,262.5,"5c9596"],"phx_a":[22.0,-161.9,106.4,118.4,"8e894d"],"phx_b":[-134.7,-145.3,104.1,121.2,"740e36"],"arene":[-520,-1250,1040,2500,"3131d0"],"ar_cache":[-155.0,-200.5,316.7,275.0,"48afd5"],"i_pvbouclier":[-21.5,-25.2,43.1,50.6,"aaa702"],"i_pvsoin":[-31.8,-20.9,62.8,38.8,"95e87a"],"i_pvbombe":[-18.8,-25.7,46.1,48.8,"23094d"],"i_pvgel":[-24.5,-27.4,48.8,54.8,"964053"],"i_duel":[-27.3,-29.7,54.6,53.3,"d195fd"],"i_lig0":[-27.0,-26.9,53.8,53.8,"f72c37"],"i_lig1":[-27.0,-26.9,53.8,53.8,"45a282"],"i_lig2":[-29.3,-29.9,58.6,59.8,"1c9244"],"i_lig3":[-29.5,-29.4,59.1,58.8,"772c49"],"i_lig4":[-29.8,-30.2,59.6,60.1,"be4d30"],"i_lig5":[-30.0,-29.7,59.8,59.6,"4256b7"]};
 
 // ── 02-images.js
 // Adresse et cadre SVG d'une image en pâte (01-carte.js donne sa boîte)
@@ -676,7 +712,7 @@ Fin de la saison dans # j|Season ends in # d
 Terminé !|Complete!
 Gratuit|Free
 Premium|Premium
-Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.|Level up with daily missions, the arena, the mine, raids and hunts.
+Avance avec les missions du jour, la clairière, la mine, les raids et la chasse.|Level up with daily missions, the clearing, the mine, raids and hunts.
 Mine|Mine
 Économie de batterie|Battery saver
 # images par seconde au lieu de #|# frames per second instead of #
@@ -686,7 +722,7 @@ Nouveau !|New!
 Prochaine nouveauté|Next unlock
 Voir|Show me
 Le mode Jouer|Play mode
-Nettoie l'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.|Clear the arena in one minute to earn jade. Jade gets you new weapons.
+Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.|Clear the clearing in one minute to earn jade. Jade gets you new weapons.
 Les missions|Missions
 Un cadeau chaque jour, et du jade pour chaque mission réussie.|A gift every day, and jade for each mission you complete.
 Les skins|Skins
@@ -729,7 +765,7 @@ Un bug pouvait faire perdre le jade gagné à la mine. Il est corrigé, et voici
 Merci !|Thanks!
 Coupé|Off
 Une arme gratuite t'attend !|A free weapon is waiting!
-Nettoie une arène pour gagner du jade|Clear an arena to earn jade
+Nettoie une clairière pour gagner du jade|Clear a clearing to earn jade
 Échange ton jade contre une arme|Trade your jade for a weapon
 Glisse une arme sur une autre du même palier pour les fusionner|Drag a weapon onto another of the same tier to merge them
 Un boss ! Touche « Renfort » : le panda roux vient t'aider|A boss! Tap "Backup": the red panda comes to help
@@ -813,27 +849,27 @@ Retour à la cuisine|Back to the kitchen
 Première victoire !|First win!
 Première victoire ! |First win! 
 Jouer|Play
-Arène # : #/#|Arena #: #/#
-Arène #|Arena #
+Clairière # : #/#|Clearing #: #/#
+Clairière #|Clearing #
 # bambous en # secondes|# bamboos in # seconds
 # jades|# jade
 si tu coupes tout avant la fin du temps|if you cut everything before time runs out
 Points de vie d'un bambou : #|Bamboo health: #
 Ta bande est prête !|Your crew is ready!
 Ta bande est encore juste : récolte du bambou et améliore-la|Your crew is a bit weak: farm bamboo and upgrade it
-Rejouer l'arène #|Replay arena #
-Reviens demain, ou passe à l'arène suivante|Come back tomorrow, or try the next arena
+Rejouer la clairière #|Replay clearing #
+Reviens demain, ou passe à la clairière suivante|Come back tomorrow, or try the next clearing
 Atteins l'étape # pour ouvrir la cuisine|Reach stage # to open the kitchen
-Atteins l'étape # pour ouvrir l'arène|Reach stage # to open the arena
-Arène nettoyée !|Arena cleared!
-L'arène # est ouverte : ses bambous sont plus solides.|Arena # is open: its bamboos are tougher.
+Atteins l'étape # pour ouvrir la clairière|Reach stage # to open the clearing
+Clairière nettoyée !|Clearing cleared!
+La clairière # est ouverte : ses bambous sont plus solides.|Clearing # is open: its bamboos are tougher.
 Temps écoulé !|Time's up!
 Il restait # bambou. Récolte dans l'aventure, renforce ta bande, puis reviens.|# bamboo left. Farm in the adventure, power up your crew, then come back.
 Il restait # bambous. Récolte dans l'aventure, renforce ta bande, puis reviens.|# bamboos left. Farm in the adventure, power up your crew, then come back.
-Arène suivante|Next arena
+Clairière suivante|Next clearing
 Retour à l'aventure|Back to adventure
 Coupe tout avant la fin du temps !|Cut everything before time runs out!
-Nettoie une arène|Clear an arena
+Nettoie une clairière|Clear a clearing
 Glisse un plat sur son jumeau pour cuisiner le plat au-dessus.|Drag a dish onto its twin to cook the next one up.
 Livre de recettes|Recipe book
 La cuisine est pleine : fusionne des plats|The kitchen is full: merge some dishes
@@ -1714,7 +1750,7 @@ const starBonus=n=>n?STARS[n-1][1]:0;
 // Missions de raid, à réclamer chaque semaine
 const WEEKLY=[['try',1,30,'Défie le raid 1 fois'],['lv',5,20,'Raid : bats le niveau 5'],['lv',10,30,'Raid : bats le niveau 10'],['lv',20,40,'Raid : bats le niveau 20'],['lv',30,50,'Raid : bats le niveau 30'],['lv',45,60,'Raid : bats le niveau 45']];
 // Missions du jour (jade) et cadeaux de connexion
-const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une arène']];
+const DAILY=[['cut',200,15,'Coupe 200 bambous'],['boss',3,15,'Bats 3 boss'],['merge',5,15,'Fusionne 5 armes'],['frenzy',5,15,'Déclenche 5 fringales'],['arena',1,15,'Nettoie une clairière']];
 const GIFTS=[['jade',20],['jade',30],['jade',40],['seal',8],['jade',60],['jade',80],['seal',25]];
 // Cuisine : 20 paniers vapeur. Une fusion vaut toujours mieux que deux plats séparés
 const PANS=20;
@@ -2010,7 +2046,7 @@ function nidFin(win){
 // ── Le Panda Doré se bat : toutes les 6 secondes, un éclair d'or frappe tous les ennemis en vue. Pour toujours dans la partie normale, et dans la saison où il a été trouvé ──
 const doreFrappe=()=>S.sk?S.orS:S.dore;
 function stepDore(dt){
-  if(!doreFrappe()||G.ti||G.duel||G.mode==='guerre'||G.over)return;G.orT=(G.orT||0)+dt;if(G.orT<SAIS.or)return;
+  if(!doreFrappe()||G.ti||G.ar||G.duel||G.mode==='guerre'||G.over)return;G.orT=(G.orT||0)+dt;if(G.orT<SAIS.or)return;
   const l=alive().filter(inRange);if(!l.length)return;G.orT=0;const d=(flatMode()?flatDps():bandDps())*SAIS.orK;
   emit('orfrappe',{l:l.map(t=>({u:t.u,v:t.v}))});for(const t of l)hit(t,d,false);
 }
@@ -2389,7 +2425,7 @@ function syncSquad(){
 }
 function addTree(u,v,hp,o={}){const t={u,v,hp,max:hp,shake:0,born:G.time,r:44,...o};G.trees.push(t);return t}
 function startStage(){
-  if(G.duel)endDuel();if(G.ti)endTitan();
+  if(G.ar)pvpQuitte();if(G.duel)endDuel();if(G.ti)endTitan();
   if(G.round)view(false);
   G.mode='stage';G.nid=false;G.trees=[];G.shots=[];G.throws=[];G.done=0;G.clearT=0;G.timer=0;G.over=null;
   if(isBoss()){
@@ -2693,7 +2729,7 @@ function changeScene(){
   syncSquad();startStage();G.events=G.events.filter(e=>e.t==='boss');
 }
 function tap(u,v){
-  if(G.over)return;if(G.duel){G.duel.fast=3;return}
+  if(G.over)return;if(G.ar){pvpTap(u,v);return}if(G.duel){G.duel.fast=3;return}
   if(atkTap(u,v))return;if(G.ti){titanTap(u,v);return}
   for(const c of G.throws)if(Math.hypot(c.u-u,c.v-v)<92){c.gone=true;emit('parry',{u:c.u,v:c.v});const b=alive()[0];if(b)hit(b,b.max*.02,true);return}
   if(G.thief&&Math.hypot(G.thief.u-u,G.thief.v-34-v)<100){
@@ -2708,7 +2744,7 @@ function tap(u,v){
   if(G.frenzy<=0){G.gauge+=fringP()/45;if(G.gauge>=1){G.gauge=0;G.frenzy=fringT();daily('frenzy');emit('frenzy',{})}}
 }
 function step(dt){
-  G.time+=dt;if(G.duel){if(!G.over)duelStep(dt);return}
+  G.time+=dt;if(G.ar){if(!G.over)pvpStep(dt);return}if(G.duel){if(!G.over)duelStep(dt);return}
   if(G.pandas.length!==squad()+(G.guest?1:0))syncSquad();
   if(G.over)return;
   if(G.guest)guestStep(dt);G.aimT-=dt;
@@ -2987,7 +3023,7 @@ function moveGuards(dt){
 // Un ami très avancé ne porte personne : la force de l'invité reste proche de celle du meilleur panda du joueur.
 const GUEST={time:900,min:.6,max:1.1,friends:50};
 const WKEY=/^(sarbacane|riz|baguettes|patate|jaderay|fusee|dragon|yin|yang)_(\d|1[01])$/;
-const eqOf=i=>G.duel?duelF(i).w:i<4?S.eq[i]:G.guest?G.guest.w:null,wearOf=i=>G.duel?duelF(i).s:i<4?S.tenue&&i===chefI()?S.tenue:S.wear[i]:G.guest?G.guest.skin:'classique';
+const eqOf=i=>G.ar?(G.ar.f[i]||{}).w:G.duel?duelF(i).w:i<4?S.eq[i]:G.guest?G.guest.w:null,wearOf=i=>G.ar?(G.ar.f[i]||{}).s||'classique':G.duel?duelF(i).s:i<4?S.tenue&&i===chefI()?S.tenue:S.wear[i]:G.guest?G.guest.skin:'classique';
 // Le panda d'un maître aide son disciple deux fois plus longtemps la première semaine
 const guestMax=c=>{const m=typeof window!=='undefined'&&NET.sp&&NET.sp.m;return GUEST.time*(m&&m.code===c&&Date.now()/1000-m.at<604800?2:1)};
 const guestLeft=c=>Math.max(0,guestMax(c)-(S.gT[c]||0));
@@ -3168,6 +3204,216 @@ function duelStep(dt){
   else for(let n=0;n<(w.t==='riz'?4:1);n++)G.shots.push({p:p.i,w:w.t,r:w.r,a:at,t,q:-n*.03,d:0,bend:w.t==='patate'?70:w.t==='riz'?(n-1.5)*34:12,hits:n?null:[m,i,hits]});
   emit('fire',{p:p.i,w:w.t,r:w.r});
 }
+
+// ── 47b-arene.js
+// L'Arène, joueur contre joueur : les règles, sans affichage. Force égale pour tous : l'avancée du joueur n'ouvre que du choix.
+// Une équipe : 4 pandas sur 6 cases, {a: famille d'arme, c: colonne 0 à 2, r: 0 devant, 1 derrière, s: skin}, 10 points au plus, et un pouvoir.
+// Le combat avance par pas fixes : la même suite de gestes donne toujours le même résultat. Équilibre mesuré par tools/arene.mjs
+const PVP={temps:30,pts:10,dup:2,pas:1/30,from:27,jauge:11,orbe:.3,orbes:[5,12,19,26],orbeT:2.4,couvert:.5,fin:20,finK:1.7,prepa:1.6,jour:5};
+// c: prix, hp: vie, d: dégâts, t: secondes entre deux tirs, w: le dessin de l'arme, from: étape qui l'ouvre
+const PARM={
+ sarbacane:{c:1,hp:2850,d:66,t:.5,w:'sarbacane_2',from:0,n:'Sarbacane',x:'Petit prix, grosse santé. Empêche sa cible de se soigner.'},
+ riz:{c:2,hp:3000,d:122,t:.8,w:'riz_4',from:0,n:'Lance-riz',x:'Le plus solide. Très fort placé devant, faible derrière.'},
+ baguettes:{c:2,hp:2320,d:121,t:.85,w:'baguettes_4',from:0,n:'Arbalète',x:'Traverse : touche aussi le panda de la même colonne.'},
+ patate:{c:3,hp:2140,d:160,t:1.25,w:'patate_4',from:0,n:'Lance-patate',x:'Explose : touche aussi les voisins. Punit les bandes serrées.'},
+ jaderay:{c:3,hp:2120,d:0,h0:92,h1:256,t:.25,w:'jaderay_4',from:30,n:'Rayon',x:'Chauffe : plus il reste sur la même cible, plus il fait mal.'},
+ fusee:{c:3,hp:2240,d:252,t:1.3,w:'fusee_5',from:40,n:'Fusées',x:'Passe au-dessus : vise derrière, sans gêne.'},
+ dragon:{c:4,hp:2290,d:166,t:1.2,w:'dragon_8',from:55,n:'Dragon',x:'Traverse et explose à la fois. Cher, mais redoutable.'}};
+// dur: durée de l'effet, k: sa force, ch: temps pendant lequel l'adversaire le voit venir
+const PPOW={
+ bouclier:{n:'Bouclier',from:0,ch:.25,dur:3,k:.36,x:'3 secondes presque sans dégâts. Lance-le quand l\'autre prépare son coup.'},
+ soin:{n:'Thé chaud',from:0,ch:.9,k:.32,x:'Rend un tiers de leur vie à tes pandas debout.'},
+ bombe:{n:'Bombe',from:33,ch:1.5,k:430,x:'Frappe toute la bande adverse. On la voit venir.'},
+ gel:{n:'Gel',from:45,ch:.8,dur:2.7,x:'Fige la bande adverse et arrête le pouvoir qu\'elle prépare.'}};
+// La règle de la semaine, la même pour tout le monde : elle change chaque lundi
+const PREGLE=[
+ {n:'Semaine du souffle',x:'Les pouvoirs se chargent plus vite.',jauge:7.5},
+ {n:'Semaine à découvert',x:'Devant ne protège plus derrière.',couvert:1},
+ {n:'Semaine des bambous dorés',x:'Deux fois plus de bambous dorés à attraper.',orbes:[4,7.5,11,14.5,18,21.5,25,28]},
+ {n:'Semaine des costauds',x:'Tous les pandas ont plus de vie.',vie:1.3},
+ {n:'Semaine du sprint',x:'Les dégâts montent dès la 10e seconde.',fin:10}];
+const pvpSem=(d=Date.now())=>Math.floor((d/864e5+3)/7),pvpRegle=(w=pvpSem())=>PREGLE[((w-2976)%PREGLE.length+PREGLE.length)%PREGLE.length];
+// Les ligues : nom, points pour y entrer, couleur, cadeau donné une seule fois, jade de fin de mois
+const PLIG=[['Bambou',0,'#6fae45',null,40],['Grue',300,'#5fa9cf',{jade:100},80],['Tigre',600,'#e2892f',{deco:'ligtigre'},130],['Lion',900,'#e0b02e',{jade:200,box:1},190],['Phénix',1200,'#d9493c',{deco:'ligphenix'},260],['Dragon',1500,'#7a5cc0',{deco:'ligdragon',jade:300},350]];
+const ligDe=p=>PLIG.reduce((a,l,i)=>p>=l[1]?i:a,0);
+// Trois marches par ligue, de III à I ; la dernière ligue n'en a pas
+const ligNom=p=>{const i=ligDe(p);return PLIG[i][0]+(i<PLIG.length-1?' '+['III','II','I'][Math.min(2,Math.floor((p-PLIG[i][1])/100))]:'')};
+const pvpOuvre=(k,max=mainS().max)=>max>=(PARM[k]||PPOW[k]).from;
+const pvpPrix=l=>l.reduce((a,f)=>a+PARM[f.a].c,0);
+// Pourquoi une équipe ne peut pas combattre, ou rien
+function pvpFaute(l,pow){
+  if(!Array.isArray(l)||l.length!==4)return 'nombre';if(new Set(l.map(f=>f.c+3*f.r)).size!==4)return 'case';
+  if(l.some(f=>!PARM[f.a]||l.filter(q=>q.a===f.a).length>PVP.dup))return 'double';if(pvpPrix(l)>PVP.pts)return 'points';if(!PPOW[pow])return 'pouvoir';return '';
+}
+
+// ── Le combat ── A : le joueur (camp 0), B : l'adversaire (camp 1). ia : adresse du camp joué par le jeu, de 0 à 1, ou null si un doigt le dirige
+function pvpNeuf(A,B,o={}){
+  const g={...PVP,vie:1,...(o.regle||{})};
+  const u=[A,B].flatMap((T,m)=>T.team.map((f,n)=>({i:m*10+n,m,n,a:f.a,c:f.c,r:f.r,s:f.s,max:Math.round(PARM[f.a].hp*g.vie),hp:Math.round(PARM[f.a].hp*g.vie),cd:.25+.09*((n*3+m*0)%4),heat:0,foc:null,nosoin:0,gel:0,dmg:0})));
+  const h=T=>T.team.reduce((a,f)=>a*31%9973+f.c*7+f.r*3+f.a.length,T.pow.length);
+  // pile : à adresse égale, qui attrape le premier bambou doré. Le tirage suit les équipes, pas le camp
+  return {g,pile:+(h(A)>h(B)),t:0,u,ev:[],orb:null,on:0,over:null,sc:[0,0],c:[A,B].map((T,m)=>({pow:T.pow,j:0,ch:null,bouc:0,foc:null,focT:0,ia:(o.ia||[null,.5])[m],vu:0,n:0,or:0}))};
+}
+const pvpVifs=(B,m)=>B.u.filter(x=>x.m===m&&x.hp>0);
+const pvpCouvert=(B,x)=>x.r===1&&B.u.some(y=>y.m===x.m&&y.c===x.c&&y.r===0&&y.hp>0);
+// Sans ordre du joueur : devant d'abord, au plus près de sa colonne. Les fusées commencent par derrière
+function pvpCible(B,x){
+  const L=pvpVifs(B,1-x.m);if(!L.length)return null;const f=B.c[x.m].foc;if(f!==null){const t=L.find(y=>y.i===f);if(t)return t}
+  const v=x.a==='fusee'?1:0;return L.sort((a,b)=>(a.r===v?0:10)+Math.abs(a.c-x.c)+a.c*.01-(b.r===v?0:10)-Math.abs(b.c-x.c)-b.c*.01)[0];
+}
+function pvpMal(B,x,y,d,o={}){
+  if(y.hp<=0)return 0;const c=B.c[y.m];if(!o.perce&&pvpCouvert(B,y))d*=B.g.couvert;if(c.bouc>0)d*=PPOW.bouclier.k;if(B.t>=B.g.fin)d*=B.g.finK;
+  d=Math.min(y.hp,Math.round(d));y.hp-=d;if(x)x.dmg+=d;B.ev.push({k:'mal',de:x?x.i:-1,a:y.i,d,laser:o.laser,bouc:c.bouc>0});
+  if(y.hp<=0){B.c[1-y.m].j=Math.min(1,B.c[1-y.m].j+.08);B.ev.push({k:'ko',a:y.i});for(const q of B.c)if(q.foc===y.i)q.foc=null}return d;
+}
+function pvpTir(B,x,y){
+  const p=PARM[x.a],L=pvpVifs(B,y.m),col=L.filter(z=>z!==y&&z.c===y.c),pres=L.filter(z=>z!==y&&Math.abs(z.c-y.c)<2);
+  if(x.a==='jaderay'){if(x.sur!==y.i){x.sur=y.i;x.heat=0}x.heat=Math.min(1,x.heat+p.t/4.5);B.ev.push({k:'laser',de:x.i,a:y.i,h:x.heat});pvpMal(B,x,y,(p.h0+p.h1*x.heat)*p.t,{laser:1});return}
+  B.ev.push({k:'tir',de:x.i,a:y.i,w:p.w});
+  if(x.a==='sarbacane'){pvpMal(B,x,y,p.d);y.nosoin=3}
+  else if(x.a==='riz')pvpMal(B,x,y,p.d*(x.r===0&&y.r===0?1.1:x.r===1?.85:1));
+  else if(x.a==='baguettes'){pvpMal(B,x,y,p.d,{perce:1});for(const z of col)pvpMal(B,x,z,p.d*.8,{perce:1})}
+  else if(x.a==='patate'){pvpMal(B,x,y,p.d);for(const z of pres)pvpMal(B,x,z,p.d*.5,{perce:1})}
+  else if(x.a==='fusee')pvpMal(B,x,y,p.d,{perce:1});
+  else{pvpMal(B,x,y,p.d,{perce:1});for(const z of pres)pvpMal(B,x,z,p.d*(z.c===y.c?.7:.35),{perce:1})}
+}
+// Gestes du joueur : viser, lancer son pouvoir, attraper le bambou doré
+function pvpVise(B,m,i){const y=B.u.find(x=>x.i===i);if(!y||y.hp<=0||y.m===m)return false;B.c[m].foc=i;B.c[m].focT=B.t;return true}
+function pvpLance(B,m){const c=B.c[m];if(c.j<1||c.ch||B.over||B.t<B.g.prepa)return false;c.j=0;c.n++;c.ch={k:c.pow,t:PPOW[c.pow].ch,d:PPOW[c.pow].ch};B.ev.push({k:'charge',m,p:c.pow});return true}
+function pvpOrbe(B,m){if(!B.orb)return false;B.orb=null;const c=B.c[m];c.or++;c.j=Math.min(1,c.j+B.g.orbe);B.ev.push({k:'orbe',m});return true}
+function pvpEffet(B,m,k){
+  const p=PPOW[k],c=B.c[m],e=B.c[1-m];B.ev.push({k:'pouvoir',m,p:k});
+  if(k==='bouclier')c.bouc=p.dur;
+  else if(k==='soin')for(const x of pvpVifs(B,m)){if(x.nosoin>0&&x.hp<x.max){B.ev.push({k:'nosoin',a:x.i});continue}const d=Math.min(x.max-x.hp,Math.round(x.max*p.k));x.hp+=d;if(d)B.ev.push({k:'soin',a:x.i,d})}
+  else if(k==='bombe')for(const x of pvpVifs(B,1-m))pvpMal(B,null,x,p.k,{perce:1});
+  else if(e.bouc>0)B.ev.push({k:'bloque',m:1-m});
+  else{for(const x of pvpVifs(B,1-m))x.gel=p.dur;if(e.ch){e.ch=null;B.ev.push({k:'coupe',m:1-m})}}
+}
+// Le camp joué par le jeu. s : adresse, de 0 (lent, sans calcul) à 1 (vif et malin)
+function pvpIA(B,m,s){
+  const c=B.c[m],e=B.c[1-m],moi=pvpVifs(B,m),eux=pvpVifs(B,1-m),reac=1-.65*s;
+  if(B.orb&&B.orb.t>1.75-.95*s+((B.on+m+B.pile)%2)*.12)pvpOrbe(B,m);
+  if(s>.3&&(c.foc===null||B.t-c.focT>5)&&B.t>B.g.prepa+reac){const v=y=>y.hp*(pvpCouvert(B,y)?1/B.g.couvert:1)/(s>.6?PARM[y.a].c+2:1),t=eux.slice().sort((a,b)=>v(a)-v(b))[0];if(t&&t.i!==c.foc)pvpVise(B,m,t.i);c.focT=B.t}
+  if(c.j<1){c.vu=0;return}
+  const perdu=1-moi.reduce((a,x)=>a+x.hp,0)/moi.reduce((a,x)=>a+x.max,0),menace=e.ch&&(e.ch.k==='bombe'||e.ch.k==='gel');c.vu+=B.g.pas;
+  const veut=c.pow==='bombe'?c.vu>reac&&e.bouc<=0:c.pow==='gel'?c.vu>reac&&(e.ch||c.vu>2):c.pow==='soin'?perdu>.3&&c.vu>reac:menace&&e.ch.d-e.ch.t>reac*.9||c.vu>4||B.t>25;
+  if(veut)pvpLance(B,m);
+}
+function pvpPas(B){
+  if(B.over)return;const dt=B.g.pas;B.t+=dt;
+  if(B.on<B.g.orbes.length&&B.t>=B.g.orbes[B.on]){B.on++;B.orb={t:0,x:[-1,1,0][B.on%3]};B.ev.push({k:'orbeNe'})}else if(B.orb&&(B.orb.t+=dt)>PVP.orbeT)B.orb=null;
+  if(B.t>=B.g.prepa){
+    for(const c of B.c){if(!c.ch){const a=c.j;c.j=Math.min(1,c.j+dt/B.g.jauge);if(a<1&&c.j>=1)B.ev.push({k:'pret',m:B.c.indexOf(c)})}c.bouc=Math.max(0,c.bouc-dt)}
+    // L'ordre change à chaque pas : aucun avantage de place
+    const o=Math.round(B.t/dt)%2;
+    for(const m of [o,1-o]){const c=B.c[m];if(c.ia!==null&&c.ia!==undefined)pvpIA(B,m,c.ia)}
+    // Deux pouvoirs qui partent au même instant ont lieu tous les deux, le bouclier d'abord
+    const K=[o,1-o].filter(m=>B.c[m].ch&&(B.c[m].ch.t-=dt)<=0).map(m=>{const k=B.c[m].ch.k;B.c[m].ch=null;return [m,k]});for(const [m,k] of K.sort((a,b)=>(b[1]==='bouclier')-(a[1]==='bouclier')))pvpEffet(B,m,k);
+    const F=[];
+    for(const x of o?[...B.u].reverse():B.u){if(x.hp<=0)continue;x.nosoin=Math.max(0,x.nosoin-dt);if(x.gel>0){x.gel-=dt;continue}x.cd-=dt;if(x.cd>0)continue;const y=pvpCible(B,x);if(y){x.cd+=PARM[x.a].t;F.push([x,y])}}
+    for(const [x,y] of F)if(y.hp>0)pvpTir(B,x,y);else x.cd=.1;
+  }
+  const v=[0,1].map(m=>B.u.filter(x=>x.m===m).reduce((a,x)=>a+x.hp/x.max,0)/4);B.sc=v;
+  if(v[0]<=0||v[1]<=0||B.t>=B.g.temps)B.over={win:v[0]>v[1],nul:v[0]===v[1],t:B.t,sc:v,temps:v[0]>0&&v[1]>0};
+}
+
+// ── 47c-arene-jeu.js
+// L'Arène dans le jeu : relie les règles (47b) aux pandas de l'écran. G.ar : ph 'prepa' (on pose ses pandas) ou 'combat'
+// La colonne c et la rangée r deviennent une place sur la piste, peinte par art/arene.py : mêmes mesures des deux côtés
+const PVX=290,PVV=[[130,370],[-330,-560]],pvpXY=(m,c,r)=>({u:G.cu+(c-1)*PVX,v:PVV[m][r]});
+const pvpFoeVu=f=>f&&PARM[f.a];
+function pvpScene(ph){
+  view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,cu:G.cam+MIDU,rad:2000,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
+  G.ar.ph=ph;G.ar.f={};
+}
+function pvpPose(f,m,n){
+  const i=m*10+n,p={i,n,c:f.c,r:f.r,foe:m,cd:0,kick:0,stun:0,born:G.time-9,hp:1,max:0,face:m?-1:1,...pvpXY(m,f.c,f.r)};
+  G.ar.f[i]={w:PARM[f.a].w,s:SKIN[f.s]?f.s:'classique'};return p;
+}
+// ── Préparation ── o : {titre, foe:{name,bot,team}|null, regle, moi:{team,pow}, go, back, bouton}
+function pvpPrepa(o){
+  if(G.ar)G.ar=null;G.ar={...o,sel:-1,drag:null,at:null};pvpScene('prepa');pvpRange();emit('pvpPrepa',{});
+}
+// Les pandas de l'équipe, et ceux de l'adversaire que l'on a le droit de voir
+function pvpRange(){
+  const a=G.ar;a.f={};G.pandas=[...a.moi.team.map((f,n)=>pvpPose({...f,s:S.wear[n]},0,n)),...(a.foe?a.foe.team.map((f,n)=>pvpFoeVu(f)?pvpPose(f,1,n):null).filter(Boolean):[])];a.neuf=true;
+}
+const pvpPres=(u,v,m=0)=>{let b=null;for(let c=0;c<3;c++)for(let r=0;r<2;r++){const x=pvpXY(m,c,r),d=Math.hypot(x.u-u,(x.v-60-v));if(!b||d<b.d)b={c,r,d}}return b};
+const pvpEn=(c,r)=>G.ar.moi.team.findIndex(f=>f.c===c&&f.r===r);
+// Une arme touchée : elle remplace celle du panda choisi, sinon elle entre sur la meilleure case libre
+function pvpMet(a){
+  const A=G.ar,T=A.moi.team,o=T[A.sel],reste=PVP.pts-pvpPrix(T)+(o?PARM[o.a].c:0);
+  if(!pvpOuvre(a))return `S'ouvre à l'étape ${stageName(PARM[a].from)}`;if(!o&&T.length>=4)return 'Choisis d\'abord le panda à changer';
+  if(T.filter((f,i)=>f.a===a&&i!==A.sel).length>=PVP.dup)return 'Deux fois la même arme au maximum';if(PARM[a].c>reste)return 'Plus assez de points';
+  if(o)o.a=a;else{const dv=a==='riz'||a==='sarbacane'?[0,1]:[1,0];let c=null;for(const r of dv)for(const k of [1,0,2])if(!c&&pvpEn(k,r)<0)c=[k,r];T.push({a,c:c[0],r:c[1]})}
+  A.vu=a;pvpRange();return '';
+}
+function pvpOte(){const A=G.ar;if(A.sel<0)return;A.moi.team.splice(A.sel,1);A.sel=-1;pvpRange()}
+function pvpBouge(i,c,r){const T=G.ar.moi.team,j=pvpEn(c,r),f=T[i];if(j===i)return false;if(j>=0){T[j].c=f.c;T[j].r=f.r}f.c=c;f.r=r;pvpRange();return true}
+function pvpPrepTap(u,v){
+  const A=G.ar,b=pvpPres(u,v);A.at=null;if(b.d>185){const e=A.foe&&pvpPres(u,v,1);if(e&&e.d<170){const f=A.foe.team.find(f=>f.c===e.c&&f.r===e.r);if(f){if(f.a)A.vu=f.a;A.neuf=true;emit('ui',{});if(!f.a)emit('pvpDit',{s:'Son arme est cachée : devine-la !'})}}return}
+  const j=pvpEn(b.c,b.r);emit('ui',{});
+  if(j>=0){A.at=j;A.sel=A.sel===j?-1:j;if(A.sel>=0)A.vu=A.moi.team[j].a}else if(A.sel>=0){pvpBouge(A.sel,b.c,b.r);A.sel=-1}A.neuf=true;
+}
+// ── Combat ── o : {moi, foe:{name,team,pow}, ia, regle, fin(o)}
+function pvpCombat(o){
+  G.ar={...o};const a=G.ar;pvpScene('combat');
+  a.moi={pow:o.moi.pow,team:o.moi.team.map((f,n)=>({...f,s:S.wear[n]||'classique'}))};
+  const B=a.B=pvpNeuf(a.moi,a.foe,{regle:a.regle,ia:[a.auto===undefined?null:a.auto,a.ia]});
+  G.pandas=[...a.moi.team.map((f,n)=>pvpPose(f,0,n)),...a.foe.team.map((f,n)=>pvpPose(f,1,n))];
+  for(const p of G.pandas){const x=B.u.find(x=>x.i===p.i);p.hp=p.max=x.max;p.v1=p.v;p.v+=p.foe?-190:190;p.run=true}
+  a.acc=0;a.fin=0;a.neuf=true;emit('pvpGo',{});
+}
+const pvpP=i=>G.pandas.find(p=>p.i===i);
+function pvpCoup(h){
+  const p=pvpP(h.a);if(!p||p.hp<=0)return;p.hp=Math.max(0,p.hp-h.d);p.hurt=1;
+  if(!h.laser||Math.random()<.34)emit('hit',{u:p.u,v:p.v,d:h.laser?h.d*3:h.d,crit:h.d>240,tr:p});
+  if(h.bouc&&Math.random()<.5)emit('pvpPare',{u:p.u,v:p.v});if(p.hp<=0){p.dead=G.time;p.beam=null;emit('ko',{u:p.u,v:p.v,foe:p.foe})}
+}
+// Ce que les règles annoncent devient un tir, un chiffre ou un effet. Un coup ne se voit qu'à l'arrivée du tir
+function pvpJoue(E){
+  const a=G.ar;let tir=null;
+  for(const e of E){
+    if(e.k==='tir'){
+      const p=pvpP(e.de),t=pvpP(e.a),w=wpn(e.w),at={u:p.u,v:p.v};p.kick=1;p.tgt=t;tir={hits:[]};
+      for(let n=0;n<(w.t==='riz'?4:1);n++)G.shots.push({p:p.i,w:w.t,r:w.r,a:at,t,q:-n*.05,d:0,bend:w.t==='patate'?90:w.t==='fusee'?120:w.t==='riz'?(n-1.5)*34:10,hits:n?null:tir.hits});
+      emit('fire',{p:p.i,w:w.t,r:w.r});
+    }else if(e.k==='laser'){const p=pvpP(e.de),t=pvpP(e.a),r=Math.min(5,1+Math.round(e.h*4));tir=null;p.tgt=t;p.kick=.3;p.beam={t,till:G.time+.34,r};if(Math.random()<.3)emit('burn',{u:t.u,v:t.v,r})}
+    else if(e.k==='mal'){if(tir&&e.de>=0&&!e.laser)tir.hits.push(e);else pvpCoup(e)}
+    else if(e.k==='soin'){const p=pvpP(e.a);if(p.hp>0){p.hp=Math.min(p.max,p.hp+e.d);emit('pvpSoin',{u:p.u,v:p.v,d:e.d})}}
+    else if(e.k==='nosoin'){const p=pvpP(e.a);emit('pvpNon',{u:p.u,v:p.v})}
+    else if(e.k==='pouvoir'){tir=null;emit('pvpPouvoir',{m:e.m,p:e.p})}
+    else if(e.k!=='ko')emit('pvp_'+e.k,e);
+  }
+}
+function pvpStep(dt){
+  const a=G.ar;for(const p of G.pandas){p.kick=Math.max(0,p.kick-dt*7);p.hurt=Math.max(0,(p.hurt||0)-dt*5)}
+  if(a.ph==='prepa'){
+    // Un panda tenu au doigt suit le doigt, puis tombe sur la case la plus proche
+    if(G.steer&&a.at!==null&&a.at!==undefined){const p=pvpP(a.at);if(p){a.drag=a.at;p.u=G.cam+G.steer.u;p.v=G.steer.v+60;p.run=false}}
+    else if(a.drag!==null){const p=pvpP(a.drag),b=p&&pvpPres(p.u,p.v-60),i=a.drag;a.drag=null;a.at=null;a.sel=-1;if(!b||b.d>230||!pvpBouge(i,b.c,b.r))pvpRange();else emit('pvpPose',{})}
+    return;
+  }
+  const B=a.B;a.acc+=dt;
+  for(const p of G.pandas){const q=p.v1-p.v;if(q){p.v=Math.abs(q)<dt*190?p.v1:p.v+Math.sign(q)*dt*190;p.run=p.v!==p.v1}}
+  while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}
+  for(const x of B.u){const p=pvpP(x.i);p.ko=x.gel>0&&x.hp>0?{k:0,t:x.gel,d:PPOW.gel.dur,at:p.ko?p.ko.at:G.time}:null;if(p.ko)p.beam=null}
+  for(const s of G.shots){const d=Math.max(60,Math.hypot(s.t.u-s.a.u,s.t.v-s.a.v));s.q+=dt*1750/d;if(s.q>=1){s.gone=true;emit('impact',{u:s.t.u,v:s.t.v,w:s.w,r:s.r});if(s.hits)s.hits.forEach(pvpCoup)}}
+  G.shots=G.shots.filter(s=>!s.gone);
+  if(B.over&&!G.shots.length&&!G.over){
+    // À la fin, l'écran dit exactement ce que disent les règles
+    if(!a.fin)for(const x of B.u){const p=pvpP(x.i);if(p.hp>0&&x.hp<=0)pvpCoup({a:x.i,d:p.hp});else if(x.hp>0)p.hp=x.hp;p.beam=null;p.ko=null}
+    if((a.fin+=dt)>.9){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,sc:B.over.sc,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}
+  }
+}
+function pvpTap(u,v){
+  const a=G.ar;if(a.ph==='prepa')return pvpPrepTap(u,v);const B=a.B;if(B.over)return;
+  if(B.orb&&Math.hypot(G.cu+B.orb.x*PVX-u,-100-v)<135){pvpOrbe(B,0);return}
+  const t=G.pandas.filter(p=>p.foe&&p.hp>0).map(p=>[Math.hypot(p.u-u,p.v-70-v),p]).sort((a,b)=>a[0]-b[0])[0];
+  if(t&&t[0]<165&&pvpVise(B,0,t[1].i)){emit('pvpVise',{u:t[1].u,v:t[1].v});return}
+  emit('tap',{u,v});
+}
+function pvpQuitte(){G.ar=null;G.pandas=[];G.shots=[];G.cv=0;syncSquad();emit('pvpBye',{})}
 
 // ── 48-eveil.js
 // Boss éveillés : chaque boss déjà vaincu en aventure revient en version de nuit, sur 10 niveaux.
@@ -3568,7 +3814,7 @@ function draw(s,x,y,sx=1,sy=sx,rot=0,alpha=1){
 }
 // Rang d'un décor = numéro de ses images : la mine et la Pagode gardent 5 et 6, les mondes 6 à 8 suivent
 const LANDS=[...WORLDS.slice(0,5),CAVE,PAGODA,...WORLDS.slice(5)];
-const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:LANDS.indexOf(G.mode==='stage'?world():G.mode==='eveil'?WORLDS[G.evb]:G.mode==='arena'?WORLDS[(G.lvl-1)%WORLDS.length]:G.mode==='hunt'||G.mode==='guerre'||G.mode==='titan'?WORLDS[1]:WORLDS[4]);
+const wi=()=>G.mode==='mine'?5:G.mode==='pagode'?6:LANDS.indexOf(G.mode==='stage'?world():G.mode==='eveil'?WORLDS[G.evb]:G.mode==='arena'?WORLDS[(G.lvl-1)%WORLDS.length]:G.mode==='hunt'||G.mode==='guerre'||G.mode==='titan'||G.mode==='pvp'?WORLDS[1]:WORLDS[4]);
 const treeSprite=(i,n=1)=>pate(`tree${i===6?0:i}_${n}`);
 // Six formes de bambou par monde : trois touffes droites, un géant coupé, un éventail courbé, une nurserie de pousses. La mine garde ses trois cristaux
 const formeB=(t,i)=>1+Math.floor(hash(t.u)*(t.rock||i===5||i===6?3:6));
@@ -3687,7 +3933,7 @@ function hurtText(e,x,y){
 }
 // Traduit les événements de la simulation en effets, sons et messages
 function onEvent(e){
-  if(atkFx(e)||titanFx(e))return;
+  if(pvpFx(e)||atkFx(e)||titanFx(e))return;
   const x=e.u===undefined?0:toX(e.u),y=e.u===undefined?0:toY(e.u,e.v);
   switch(e.t){
     case 'fire':muzzleFx(e);sfx('shot',e.w);break;
@@ -3709,12 +3955,13 @@ function onEvent(e){
     case 'floorWon':R.flash=.22;for(let i=0;i<2;i++)part({k:'ring',x:toX(G.cu),y:toY(G.cu,0),s:260+i*160,c:i?'#ffd75e':'#fff',life:.5+i*.15});sfx('win');break;
     case 'mine':banner('Mine de jade','Descends le plus bas possible !','#7bffb0');sfx('boss');break;
     case 'rock':burst(x,y-50,14,['#45e0a2','#dcfff0','#8d94b3'],420);part({k:'ring',x,y:y-40,s:80,c:'#b8ffdf',life:.22});sfx('cut');break;
-    case 'arena':banner('Arène '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
+    case 'arena':banner('Clairière '+e.n,'Coupe tout avant la fin du temps !','#7bffb0');sfx('boss');break;
     case 'loot':for(let i=0;i<e.n;i++)loot(x,y-rand(10,120),'gold');text(x,y-30,'+'+fmt(e.g),'#ffe066',e.n>5?46:30);break;
     case 'jade':for(let i=0;i<e.n;i++)loot(x,y-30,'jade');break;
     case 'tap':{const X=toX(e.u),Y=toY(e.u,e.v);part({k:'ring',x:X,y:Y,s:46,c:'#fff',life:.25});break}
     case 'parry':burst(x,y,14,['#8a5836','#fff3d6'],380);text(x,y-20,'PAF !','#ffe066',44);sfx('parry');break;
     case 'dodge':burst(x,y+40,8,['#8a5836','#fff3d6'],240);text(x,y-20,'Esquivé !','#7be08a',38);sfx('parry');break;
+    case 'ui':sfx('ui');break;
     case 'stun':{const [a,b]=muzzle(e.p);burst(a-50,b,10,['#8a5836','#fff3d6']);text(a-40,b-60,'Aïe !','#ffb0a0',34);sfx('stun');break}
     case 'boss':R.bossIn=1;G.mode==='raid'?(G.won&&(G.lvl-1)%4?banner:(...a)=>entree('dg_'+dragonForm(G.lvl),...a))(DRAGONS[dragonForm(G.lvl)][0],'Niveau '+G.lvl,'#ff6b5a'):G.nid?entree('b_'+WORLDS[G.evb].boss,LeBoss(),'Il garde la Grande Roue','#ffb04a'):G.mode==='eveil'?(G.won?banner:(...a)=>entree('b_'+WORLDS[G.evb].boss+'_n',...a))(BOSS[WORLDS[G.evb].boss][0],'Éveil '+G.lvl,'#f0a03a'):entree('b_'+world().boss+(nightLap()?'_n':''),BOSS[world().boss][0],'Éclate ses noix de coco !','#ff6b5a',S.s>=S.max?2.1:1.1);sfx('boss');break;
     case 'bossdead':startDance();if(e.foe)morceaux(e.foe,x,y-120,true);R.flash=.4;for(let i=0;i<3;i++)part({k:'ring',x,y:y-120,s:140+i*90,c:['#fff','#ffe066','#ff8a2a'][i],life:.4+i*.15});burst(x,y-120,26,CONF,760,{life:1.3,s:9});sfx('win');break;
@@ -3753,7 +4000,7 @@ function scene(dt){
   const q=R.k*R.dpr,i=wi();
   // L'écran ne tremble et ne zoome jamais : cela donne la nausée (demande d'Alan)
   R.flash=Math.max(0,R.flash-dt*1.8);
-  cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.ti)drawSalle();else if(G.round)clearing(i);else ground(i);
+  cx.setTransform(q*Z,0,0,q*Z,0,0);if(G.ti)drawSalle();else if(G.ar)drawPiste();else if(G.round)clearing(i);else ground(i);
   drawMarks(dt);
   const L=[];
   // Barres de vie : seulement les quatre bambous touchés les plus entamés
@@ -3769,7 +4016,7 @@ function scene(dt){
   if(G.thief){const m=G.thief;L.push([toY(m.u,m.v),()=>{const w=pate('m_'+FOES[WORLDS.indexOf(world())][0]+'_p'),X=toX(m.u),Y=toY(m.u,m.v);if(w)drawCase(w,Math.floor(G.time*17)%8,X,Y-Math.abs(Math.sin(G.time*13.4))*5,1+m.hurt*.05,1-m.hurt*.05,-.06);else draw(thiefSprite(),X,Y,1+m.hurt*.05,1-m.hurt*.05)}])}
   if(G.ti)for(const p of G.ti.poings){drawCible(p);L.push([toY(p.u,p.v)+30,()=>drawPoing(p)])}
   drawMarques();L.sort((a,b)=>a[0]-b[0]);for(const l of L)try{l[1]()}catch(e){faute(e);cx.setTransform(q*Z,0,0,q*Z,0,0);cx.globalAlpha=1}
-  drawBeams();
+  if(G.ar)drawPisteHaut();drawBeams();
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   if(!G.ti)drawAttaque();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
@@ -3874,7 +4121,7 @@ function drawPanda(p,a){
   if(p.i===4&&G.guest)ecrit(G.guest.name,x,y+34,22,'#8fe8ff');const g=eqOf(p.i)&&gunSprite(eqOf(p.i)),t=p.tgt&&p.tgt.hp>0?p.tgt:null,hx=x+HOLD[0]*F,hy=y-hop+HOLD[1];
   const want=t?(([X,Y])=>clamp(Math.atan2(Y-hy,Math.max(1,(X-hx)*F)),-1.3,1))(targetXY(t)):aimOf(p);p.ang=aimOf(p)+(want-aimOf(p))*.16;
   if(g&&!dn&&!dodo){cx.save();cx.translate(hx-Math.cos(p.ang)*k*11*F,hy-Math.sin(p.ang)*k*11);cx.scale(F,1);cx.rotate(p.ang-k*.07);cx.scale(f*born,f*born);cx.drawImage(g.c,...g.vb.slice(0,4));cx.restore()}
-  if(p.max){const X=x-38,Y=y-186;bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
+  if(p.max){const X=x-38,Y=y-186;G.ar?bar(X-12,Y-6,100,17,p.hp/p.max,p.foe?'#ff5a44':'#58b8f0'):bar(X,Y,76,12,p.hp/p.max,p.foe?'#d9493c':'#5fd46a');if(!G.ar)clsBadge(X-13,Y+6,clsOf(eqOf(p.i)))}
   if(p.ko)drawKo(p,x,y);
   if(p.stun>0&&!p.ko)for(let i=0;i<3;i++){const t=G.time*5+i*2.1;star(x+Math.cos(t)*42,y-160+Math.sin(t)*12,13,'#ffe066',t)}
 }
@@ -4223,6 +4470,75 @@ Object.assign(EN,{'Titan vaincu !':'Titan defeated!','Titan niveau #':'Titan lev
  'Gantelet gauche':'Left gauntlet','Gantelet droit':'Right gauntlet','Épaulière gauche':'Left pauldron','Épaulière droite':'Right pauldron','Plastron':'Breastplate','Couronne':'Crown',
  'Change de côté !':'Switch sides!','Gantelet gauche brisé !':'Left gauntlet broken!','Gantelet droit brisé !':'Right gauntlet broken!','Épaulière gauche brisée !':'Left pauldron broken!','Épaulière droite brisée !':'Right pauldron broken!','Plastron brisé !':'Breastplate broken!','Couronne brisée !':'Crown broken!'});
 
+// ── 56-arene.js
+// Dessin de l'Arène : la piste, les cases, la cible, les pouvoirs, le bambou doré. Rien ne tremble.
+const CAMP=['#4fb3e8','#ff6b57'];
+// La piste est une grande image : elle couvre le haut de l'écran, et la rangée du fond reste au-dessus des boutons
+function pvpCadre(){
+  const e=$('#pvpb'),bas=e&&e.offsetHeight?e.offsetHeight/R.k:200,y=(R.H-bas-(G.ar.ph==='prepa'?34:26))/Z;G.cv=0;const c=Math.max(0,toY(G.cu,20)-1250,toY(G.cu,PVV[0][1])-y);G.cv=G.ar.cv===undefined?c:G.ar.cv+(c-G.ar.cv)*Math.min(1,(R.dt||.016)*9);G.ar.cv=G.cv;
+}
+function drawPiste(){
+  pvpCadre();const s=pate('arene'),x=toX(G.cu),y=toY(G.cu,20);if(cx.aplat)cx.aplat('#6f9a42');else{cx.fillStyle='#6f9a42';cx.fillRect(0,0,WW,R.WH)}
+  if(s)cx.drawImage(s.c,x-520,y-1250,1040,2500);
+  const a=G.ar;if(a.ph==='prepa'){
+    // Cases libres, case visée par le doigt, panda choisi
+    const d=a.drag!==null&&pvpP(a.drag),b=d&&pvpPres(d.u,d.v-60);
+    for(let c=0;c<3;c++)for(let r=0;r<2;r++){const q=pvpXY(0,c,r),j=pvpEn(c,r),on=b?b.c===c&&b.r===r&&b.d<230:j>=0&&j===a.sel,X=toX(q.u),Y=toY(q.u,q.v);if(on)pvpRond(X,Y,'#ffe066',1);else if(j<0&&(a.sel>=0||b||a.moi.team.length<4)){cx.globalAlpha=.55+.25*Math.sin(G.time*4);pvpPlus(X,Y-6);cx.globalAlpha=1}}
+    if(a.foe)for(const f of a.foe.team)if(!pvpFoeVu(f)){const q=pvpXY(1,f.c,f.r),k=pate('ar_cache');if(k)draw(k,toX(q.u),toY(q.u,q.v)+22,.86)}
+    return;
+  }
+  const B=a.B,f=B.c[0].foc;
+  if(f!==null){const p=pvpP(f);if(p&&p.hp>0)pvpRond(toX(p.u),toY(p.u,p.v),'#ff5a3a',1,1)}
+  // Le coup qui se prépare se voit au sol, du côté qui va le recevoir
+  for(const m of [0,1]){const c=B.c[m].ch;if(!c||c.k!=='bombe'&&c.k!=='gel')continue;const q=1-c.t/c.d;for(const p of G.pandas)if(p.foe===1-m&&p.hp>0){const X=toX(p.u),Y=toY(p.u,p.v);cx.globalAlpha=.34;cx.fillStyle=c.k==='gel'?'#7fd4f5':'#ff4a2a';cx.beginPath();cx.ellipse(X,Y,92*q,44*q,0,0,7);cx.fill();cx.globalAlpha=1}}
+}
+function pvpPlus(x,y){cx.fillStyle='#fff8e6';rr(x-26,y-6,52,12,6);rr(x-6,y-24,12,48,6)}
+function pvpRond(x,y,c,z,vise){
+  const t=G.time*(vise?1.5:.7);cx.lineCap='round';for(const [k,w] of [[BROWN,14],[c,8]]){cx.strokeStyle=k;cx.lineWidth=w;for(let i=0;i<(vise?4:7);i++){const s=t+i*6.283/(vise?4:7);cx.beginPath();cx.ellipse(x,y,104*z,50*z,0,s%6.283,s%6.283+(vise?.95:.5));cx.stroke()}}
+}
+// Par-dessus les pandas
+function drawPisteHaut(){
+  const a=G.ar;if(a.ph==='prepa'){
+    for(const f of a.moi.team){const q=pvpXY(0,f.c,f.r);if(a.drag===null)pvpPrixRond(toX(q.u)+62,toY(q.u,q.v)-8,PARM[f.a].c)}return}
+  pvpVif();const B=a.B;
+  for(const m of [0,1]){
+    const c=B.c[m];if(c.bouc>0){const k=Math.min(1,c.bouc*3,(PPOW.bouclier.dur-c.bouc)*6+.2);for(const p of G.pandas)if(p.foe===m&&p.hp>0)pvpBulle(toX(p.u),toY(p.u,p.v)-72,k)}
+    if(c.ch){const q=1-c.ch.t/c.ch.d,x=toX(G.cu),y=toY(G.cu,m?-430:250)-150,s=pate('i_pv'+c.ch.k);
+      if(c.ch.k==='bombe'){const Y=toY(G.cu,m?250:-430)-90-(1-q*q)*420;if(s)draw(s,x,Y,2+q*1.6,2+q*1.6,Math.sin(G.time*9)*.1)}
+      else if(s&&q<1)draw(s,x,y,1.4+q*1.9,1.4+q*1.9,0,.95)}
+  }
+  if(B.orb){const o=B.orb,x=toX(G.cu+o.x*PVX),y=toY(G.cu,-100)-22+Math.sin(G.time*5)*7,n=Math.min(1,o.t*5),s=pate('i_bambou'),q=1-o.t/PVP.orbeT;draw(lueur('#ffd257'),x,y,3.1*n);
+    cx.lineCap='round';cx.lineWidth=15;cx.strokeStyle='rgba(58,36,24,.6)';cx.beginPath();cx.arc(x,y,76*n,0,7);cx.stroke();cx.lineWidth=9;cx.strokeStyle='#ffe066';cx.beginPath();cx.arc(x,y,76*n,-1.571,-1.571+6.283*Math.max(.01,q));cx.stroke();if(s)draw(s,x,y,2.1*n,2.1*n,Math.sin(G.time*3)*.12)}
+}
+function pvpPrixRond(x,y,n){draw(once('prix'+n,54,54,g=>{g.fillStyle=BROWN;g.beginPath();g.arc(0,1,25,0,7);g.fill();g.fillStyle='#eab23f';g.beginPath();g.arc(0,0,20,0,7);g.fill();g.fillStyle='#fff8e6';g.font='30px Lilita';g.textAlign='center';g.textBaseline='middle';g.strokeStyle=BROWN;g.lineWidth=7;g.lineJoin='round';g.strokeText(n,0,2);g.fillText(n,0,2)}),x,y)}
+function pvpBulle(x,y,k){const s=once('bulle',260,290,g=>{const q=g.createRadialGradient(-30,-40,20,0,0,125);q.addColorStop(0,'rgba(220,246,255,.18)');q.addColorStop(.72,'rgba(127,208,245,.3)');q.addColorStop(1,'rgba(79,179,232,.85)');g.fillStyle=q;g.beginPath();g.ellipse(0,0,108,124,0,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#dff6ff';g.stroke();g.lineCap='round';g.lineWidth=11;g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(0,0,86,100,0,3.5,4.3);g.stroke()});draw(s,x,y,k*(1+.015*Math.sin(G.time*6)),k,0,.9)}
+// Sons, textes et éclats
+function pvpFx(e){
+  if(!e.t.startsWith('pvp'))return false;const x=e.u===undefined?0:toX(e.u),y=e.u===undefined?0:toY(e.u,e.v),mi=m=>toY(G.cu,m?-430:250);
+  switch(e.t){
+    case 'pvpGo':banner('À l\'attaque !','Touche un adversaire pour le viser','#ff8f80');sfx('gong');break;
+    case 'pvpPose':sfx('ui');break;
+    case 'pvpDit':toast(e.s);break;
+    case 'pvpVise':part({k:'ring',x,y:y-60,s:120,c:'#ff5a3a',life:.3});sfx('ui');break;
+    case 'pvpPare':part({k:'ring',x,y:y-72,s:96,c:'#bfeaff',life:.22});sfx('parry');break;
+    case 'pvpSoin':for(let i=0;i<5;i++)part({k:'dot',x:x+rand(-46,46),y:y-rand(20,110),vx:0,vy:rand(-170,-80),c:pick(['#7be08a','#ff8fa6','#e9ffe0']),s:rand(8,13),life:.8});text(x,y-120,'+'+e.d,'#7be08a',34);break;
+    case 'pvpNon':text(x,y-120,'Soin bloqué !','#ffb0a0',28);break;
+    case 'pvp_orbeNe':sfx('jade');break;
+    case 'pvp_orbe':{const X=toX(G.cu),Y=toY(G.cu,-100);miettes(X,Y,16,['#ffd257','#fff0b0','#e8a02e'],460);text(X,Y-50,e.m?'Il a pris le bambou !':'Pouvoir +30 % !',e.m?'#ffb0a0':'#ffe066',38);sfx(e.m?'no':'frenzy');break}
+    case 'pvp_pret':if(!e.m)sfx('win');break;
+    case 'pvp_charge':sfx('charge');break;
+    case 'pvp_coupe':text(toX(G.cu),mi(e.m)-170,'Pouvoir arrêté !','#8fe8ff',46);sfx('fissure',0);break;
+    case 'pvp_bloque':text(toX(G.cu),mi(e.m)-170,'Bloqué !','#bfeaff',54);sfx('parry');break;
+    case 'pvpPouvoir':{const X=toX(G.cu),moi=mi(e.m),lui=mi(1-e.m),b=G.ar.B.c[1-e.m].bouc>0;
+      if(e.p==='bouclier'){part({k:'ring',x:X,y:moi-70,s:430,c:'#8fd8ff',life:.5});sfx('parry')}
+      else if(e.p==='soin'){part({k:'ring',x:X,y:moi-70,s:400,c:'#7be08a',life:.6});sfx('jade')}
+      else if(e.p==='gel'){if(b)break;part({k:'ring',x:X,y:lui-70,s:440,c:'#bfeaff',life:.5});R.flash=.2;sfx('fissure',0)}
+      else{R.flash=.34;for(const p of G.pandas)if(p.foe===1-e.m&&p.hp>0)blast(toX(p.u),toY(p.u,p.v)-50,7,'patate',{u:p.u,v:p.v});blast(X,lui-60,11,'patate');if(b)text(X,lui-190,'Bien paré !','#bfeaff',56);sfx('boom',9)}break}
+    case 'pvpGagne':startDance();for(let i=0;i<30;i++)part({k:'conf',x:rand(60,WW-60),y:rand(-60,160),vx:rand(-60,60),vy:rand(180,420),g:200,vr:rand(-8,8),c:pick(CONF),s:rand(9,15),life:1.5});sfx('win');break;
+  }
+  return true;
+}
+
 // ── 60-audio.js
 // Bruitages et musiques : enregistrements CC0 (src/snd/LICENCE.md), préparés par tools/sons.py.
 // Les bruitages sont dans la page ; les musiques sont chargées à la première écoute.
@@ -4301,7 +4617,7 @@ function sfx(k,o){
 const MUS={"aventure": 92.60118, "clairiere": 69.81819, "voyage": 57.72986, "action": 72.0, "combat": 53.49853, "boss": 12.0, "pagode": 79.23719, "antre": 48.0, "brigade": [16.9, 79.7668]};
 // [début joué une seule fois, durée de la boucle], ou la durée seule
 const musN=n=>Array.isArray(MUS[n])?MUS[n]:[0,MUS[n]],musAt=(n,p)=>{const [d,l]=musN(n);return p<d+l?p:d+(p-d)%l};
-const track=()=>OUV.ph?'brigade':G.mode==='titan'?'antre':G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['brigade','aventure','clairiere','voyage'][wi()%4];
+const track=()=>OUV.ph?'brigade':G.mode==='titan'?'antre':G.ar&&G.ar.ph==='combat'||G.duel||G.mode==='raid'||G.mode==='eveil'?'combat':G.mode==='pagode'?'pagode':G.mode!=='stage'?'action':isBoss()?'boss':['brigade','aventure','clairiere','voyage'][wi()%4];
 function loadMus(n){
   if(A.mbuf[n]!==undefined||location.protocol==='file:')return;A.mbuf[n]=null;
   fetch('mus/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).then(b=>{A.mbuf[n]=b}).catch(()=>{setTimeout(()=>{delete A.mbuf[n]},30000)});
@@ -4326,7 +4642,7 @@ function music(){
 // [nom, étape, étape avant la v0.18, bouton, titre, image, à quoi ça sert]
 const NEWS=[
  ['armes',1,0,'#b-armes'],
- ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie l\'arène en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
+ ['arene',2,2,'#b-arene','Le mode Jouer','arene','Nettoie la clairière en une minute pour gagner du jade. Le jade sert à obtenir de nouvelles armes.'],
  ['missions',4,0,'#b-missions','Les missions','missions','Un cadeau chaque jour, et du jade pour chaque mission réussie.'],
  ['renfort',4,4,'#b-renfort'],
  ['skins',6,0,'#b-skins','Les skins','skins','Chaque skin rend toute la bande plus forte, même si tu ne le portes pas.'],
@@ -4339,6 +4655,7 @@ const NEWS=[
  ['fete',18,2,'#b-missions'],
  ['passe',21,0,'#b-missions','Le passe','passe','Tout ce que tu fais le remplit. Chaque niveau donne une récompense.'],
  ['pagode',25,12,'#b-pagode','La Pagode','pagode','Grimpe le plus haut possible. Des armes uniques t\'attendent en chemin.'],
+ ['duel',27,99,'#b-duel','L\'Arène','duel','Ta bande contre celle d\'un autre joueur. Force égale pour tous : c\'est la tactique qui gagne. Monte de Bambou à Dragon !'],
  ['amis',30,7,'#b-cuisine','Les copains','amis','Adopte de petits compagnons : trois peuvent te suivre et t\'aider.'],
  ['renaissance',35,15,'#b-renaissance','La renaissance','renaissance','Ce boss te résiste ? Repars de l\'étape 1-1 avec des bonus pour toujours. Tes armes, tes skins et ton jade restent.'],
  ['eveil',42,99,'#b-raid','Les boss éveillés','boss','Les boss que tu as vaincus reviennent plus forts, dans les Raids. Chaque niveau gagné renforce ta bande pour toujours.']];
@@ -4389,6 +4706,7 @@ const wname=k=>{const w=wpn(k);return WTYPES[w.t].n+' · '+RAR[w.r][0]};
 const QUOI={
  arene:['Des défis d\'une minute','Coupe tous les bambous en 60 secondes. Le jade sert à acheter des armes.',['jade']],
  mine:['Casse des cristaux, 2 fois par jour','Casse un maximum de cristaux en une minute. C\'est ta plus grosse source de jade.',['jade']],
+ duel:['Affronte les autres joueurs'],
  raid:['Bats le dragon chaque jour','Bats le dragon. Les sceaux renforcent tes armes et ouvrent les plus beaux skins.',['sceau']],
  pagode:['Grimpe le plus haut possible','Bats les gardiens, étage après étage. Des armes uniques t\'attendent en chemin.',['jade','perle']],
  chasse:['Défends ton château','Empêche les ennemis de toucher ton château. L\'ambre sert à adopter des copains.',['ambre']],
@@ -4424,9 +4742,9 @@ function buildHud(){SUI.k=SUI.l="";
   <div class="side l">${sq('armes','Armes')}${sq('skins','Skins')}<button class="sq" id="b-pousse" data-g="pousse"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Pousse</span></button></div><button id="suite"></button>
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
-  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
+  ${grp('combats','<p>Tout est facultatif : choisis ce qui te plaît.</p>'+sq('arene','Jade')+sq('duel','Arène')+sq('raid','Raid')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
   ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('cuisine','Équipe')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
-  <div id="titan"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
+  <div id="titan"></div><div id="pvp"></div><div id="pvpb"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
     if(G.mode==='titan'){if(!G.over)modal('<h2>Quitter le combat ?</h2><p>Tes dégâts déjà faits comptent, mais cet essai est utilisé.</p>',[['Quitter','r',()=>titanEnd(1)],['Continuer','g']]);return}
@@ -4464,10 +4782,10 @@ function hud(force){
   const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
   const flat=G.mode!=='stage',boss=G.trees.find(t=>t.boss&&t.hp>0),timed=G.timer>0&&(flat||isBoss());
   const max=G.mode==='raid'?RULES.raidTime:G.mode==='arena'?RULES.arenaTime:G.mode==='mine'?RULES.mineTime:G.mode==='pagode'?PAG.time:G.nid?SAIS.temps:G.mode==='eveil'?EV.time:G.mode==='titan'?TITAN.time:RULES.bossTime;
-  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid'||G.mode==='eveil');cls($('#hud'),'guerre',G.mode==='guerre');cls($('#hud'),'titan',G.mode==='titan');titanHud();
+  const round=G.round,bar=timed&&!round,f=bar?G.timer/max:clamp(G.done/G.total,0,1);cls($('#hud'),'duel',round);cls($('#hud'),'raid',G.mode==='raid'||G.mode==='eveil');cls($('#hud'),'guerre',G.mode==='guerre');cls($('#hud'),'titan',G.mode==='titan');titanHud();pvpHud();
   if(round){const h=G.mode==='hunt',l=h?alive().length:0;$('#chrono i').style.transform=`scaleX(${clamp(h?l/G.total:G.timer/max,0,1)})`;set($('#chrono b'),h?l+' / '+G.total:Math.ceil(Math.max(0,G.timer))+' s');cls($('#chrono'),'vite',!h&&G.timer<10);cls($('#chrono'),'foes',h)}
   cls($('#prog'),'t',bar);$('#prog i').style.transform=`scaleX(${f})`;set($('#prog b'),bar?clock(G.timer):Math.round(f*100)+' %');
-  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.nid?'Le gardien de la saison':G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Arène ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:(SAI.on?'Saison · ':'Étape ')+stageName());
+  set($('#sname'),G.mode==='raid'?'Raid niveau '+G.lvl:G.nid?'Le gardien de la saison':G.mode==='eveil'?'Éveil '+G.lvl:G.mode==='arena'?`Clairière ${G.lvl}`:G.mode==='mine'?'Galerie '+G.lvl:G.mode==='hunt'?'Vague '+G.wave:G.mode==='titan'?'':G.mode==='guerre'?'Duel amical':G.mode==='pagode'?`Étage ${G.lvl}${G.hard?' · Difficile':''}`:(SAI.on?'Saison · ':'Étape ')+stageName());
   const d=flat?'':S.s%5+(isBoss()?'b':'');if($('#dots')._t!==d){$('#dots')._t=d;$('#dots').innerHTML=flat?'':[0,1,2,3].map(i=>`<i class="${i<S.s%5?'d':i===S.s%5?'n':''}"></i>`).join('')+icon('boss').replace('<svg','<svg class="'+(isBoss()?'n':'')+'"')}
   {const o=objectif();set($('#but'),o);$('#but').style.display=o?'':'none'}cupHud();$('#bossbtn').style.display=S.farm&&!flat?'inline-flex':'none';
   set($('#pg span'),fmt(S.gold));set($('#pj span'),fmt(skinJade()));set($('#ps span'),fmt(S.seal));
@@ -4490,7 +4808,7 @@ function hud(force){
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
   avecMain(()=>marque('infos',false,S.max>=3?NOUV.length:0));
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
-  news();groups();tuto();suiteHud();saisonHud();bulleHud();
+  arVeille();news();groups();tuto();suiteHud();saisonHud();bulleHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
@@ -4508,7 +4826,7 @@ const STEPS=[
  ['vitesse',()=>S.max>=1&&S.gold>=upCost('v'),()=>S.lv.v>1,'Vitesse : tes pandas tirent plus vite','.up[data-k=v]'],
  ['recolte',()=>S.max>=2&&S.gold>=upCost('r'),()=>S.lv.r>1,'Récolte : chaque bambou rapporte plus','.up[data-k=r]'],
  ['doigt',()=>S.max>=2,()=>S.tuto4,'Garde le doigt appuyé pour diriger ta bande'],
- ['arene',()=>arenaReady(),()=>S.arena>1,'Nettoie une arène pour gagner du jade','#b-arene'],
+ ['arene',()=>arenaReady(),()=>S.arena>1,'Nettoie une clairière pour gagner du jade','#b-arene'],
  ['invoque',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>Object.keys(S.disc).length>3,'Échange ton jade contre l\'arme de ton choix','#b-armes'],
  ['fusion',()=>pairs(),()=>(S.dn.merge||0)>0||Object.keys(S.disc).some(k=>wpn(k).r>0),'Glisse une arme sur une autre du même palier pour les fusionner','#b-armes'],
  ['bande',()=>squad()>1,()=>squad()>2,'Chaque arme équipée amène un panda dans ta bande'],
@@ -4550,8 +4868,8 @@ function groups(){for(const g of ['combats','menu']){const l=inGroup(g),b=$('#b-
 function openSheet(k){
   if(SAI.on&&!SAIECR.includes(k)){if(k==='reglages')k='sreglages';else if(k==='skins')k='boutsai';else return}
   if(!(enSocial(k)?avecMain(()=>isOpen(k)):isOpen(k))){const n=NEWS.find(n=>n[0]===k);sfx('no');toast(`<b>${n[4]||'Nouveau !'}</b> <span>${quand(n).replace('S','s')}</span>`);return}
-  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
-  sfx('ui');if(SAI.on&&(enSocial(k)||k==='infos'))avecMain(()=>vuDe(k));else vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
+  if((k==='raid'||k==='mine'||k==='arene'||k==='chasse'||k==='pagode'||k==='eveil'||k==='renaissance'||k==='duel')&&G.mode!=='stage'){sfx('no');toast('Termine d\'abord ton défi');return}
+  sfx('ui');if(SAI.on&&(enSocial(k)||k==='infos'))avecMain(()=>vuDe(k));else vuDe(k);UI.sheet=k;UI.view='inv';newDay();drawSheet();if(k==='duel'){if(!AR.d||Date.now()-AR.at>20000)arLoad();setTimeout(arCadeaux,300)}if(k==='rang'){refreshBoard();loadGuild();loadTalks();if(pseudoManque()&&!UI.nomVu){UI.nomVu=true;setTimeout(()=>{if(UI.sheet&&pseudoManque()&&!$('#modal').classList.contains('on'))joinModal()},250)}}if(k==='admin'){ADM.p=null;admList()}if(k==='passe'){const e=$('#pnow'),b=$('#sheet .body');b.scrollTop=e.offsetTop-b.offsetTop-e.offsetHeight}$('#sheet').classList.add('on');hud(true);
 }
 // Une tuile tenue au doigt vit hors du panneau : le panneau n'est jamais redessiné pendant le geste, et le fermer la lâche
 function closeSheet(){if(UI.drag)UI.drag();UI.sheet=null;$('#sheet').classList.remove('on');hud(true)}
@@ -4644,7 +4962,7 @@ const SHEETS={
   return ['Passe du bambou',`<div class="phead"><div><b>Niveau ${lv}</b><span>Fin de la saison dans ${seasonLeft()} j</span></div><span class="pb"><i style="width:${lv>=n?100:x/PASS.xp*100}%"></i><em>${lv>=n?'Terminé !':`${x}/${PASS.xp}`}</em></span></div>
   <div class="lanes"><b>Gratuit</b><i></i>${prem?'<b class="gold">Premium</b>':'<i></i>'}</div>
   <div class="body pass">${PASSF.map((_,i)=>`<div class="prow ${i<lv?'ok':''}" ${i===Math.max(0,lv-1)?'id="pnow"':''}>${box(i,0)}<b>${i+1}</b>${prem?box(i,1):'<div></div>'}</div>`).join('')}</div>
-  <div class="hint">Avance avec les missions du jour, l'arène, la mine, les raids et la chasse.${prem?'<br>Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':''}</div>
+  <div class="hint">Avance avec les missions du jour, la clairière, la mine, les raids et la chasse.${prem?'<br>Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':''}</div>
   ${SORTIE?'':BOU.on?S.pass.pay?'':`<div class="foot"><button class="btn g" data-a="premium">Passe Premium · ${prix('passe')}</button></div>`:`<div class="foot"><button class="btn no" data-a="premium">${icon('cadenas')}Premium : bientôt</button></div>`}`]},
  missions(){const g=giftReady();return ['Missions du jour',`<div class="body"><h3 style="margin-top:0">Cadeau de connexion</h3>${loyal()?`<div class="stat">Bonus de fidélité : +${Math.round(loyal()*100)}\u00a0%</div>`:'<div class="stat">Chaque semaine terminée ajoute 10\u00a0% aux cadeaux. Un jour raté ne fait rien perdre.</div>'}<div class="gifts">${GIFTS.map((_,i)=>[giftAt(i),i]).map(([x,i])=>`<button class="card ${i<S.giftN%7||(!g&&S.giftN%7===0)?'got':''} ${g&&i===S.giftN%7?'dot':''}" style="background:${g&&i===S.giftN%7?'#ffe27a':'#fff'}" ${g&&i===S.giftN%7?'data-a="gift"':''}>Jour ${i+1}${icon(x[0]==='jade'?'jade':'sceau',34)}${x[1]}</button>`).join('')}</div>
   <p>${g?'Touche le cadeau du jour pour le prendre.':'Reviens demain pour le suivant. Un jour manqué ne fait rien perdre.'}</p>
@@ -4654,11 +4972,11 @@ const SHEETS={
   <div class="row">${icon('jade')}<div><b>${RULES.mineJade(n)} jades et plus</b>${RULES.mineStep} de plus à chaque galerie nettoyée</div></div>
   <div class="row">${icon('bambou')}<div><b>Beaucoup de bambou doré</b>chaque galerie en donne plus que la précédente</div></div>
   <p>Choisis bien ton moment : tes armes, tes améliorations, tes boosts et la fringale comptent tous. Vas-y quand tu es au plus fort, et avant de renaître.</p></div>`]},
- arene(){const n=S.arena,left=RULES.arenaDay-S.arenaN,w=WORLDS[(n-1)%WORLDS.length];return ['Jouer',`<div class="body"><div class="hero arena" style="background:linear-gradient(${w.far},${w.ground})"><div>${[0,1,2,3,4].map(i=>`<svg viewBox="-80 -250 160 275">${pateImg(`tree${LANDS.indexOf(w)}_${i%3+1}`)}</svg>`).join('')}</div><b class="o">Arène ${n}</b><span class="o">${RULES.arenaTrees(n)} bambous en 60 secondes</span></div>
+ arene(){const n=S.arena,left=RULES.arenaDay-S.arenaN,w=WORLDS[(n-1)%WORLDS.length];return ['Jouer',`<div class="body"><div class="hero arena" style="background:linear-gradient(${w.far},${w.ground})"><div>${[0,1,2,3,4].map(i=>`<svg viewBox="-80 -250 160 275">${pateImg(`tree${LANDS.indexOf(w)}_${i%3+1}`)}</svg>`).join('')}</div><b class="o">Clairière ${n}</b><span class="o">${RULES.arenaTrees(n)} bambous en 60 secondes</span></div>
   <div class="row">${icon('jade')}<div><b>${RULES.arenaJade(n)} jades</b>si tu coupes tout avant la fin du temps</div></div>
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
-  ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer l'arène ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>${left>0?'':`<div style="text-align:center">${pubBtn('arene')}</div>`}`:''}</div>`]},
+  ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer la clairière ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>${left>0?'':`<div style="text-align:center">${pubBtn('arene')}</div>`}`:''}</div>`]},
  renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}</div></div>${g?bilan(g):''}
   <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?BOU.on&&!S.bou.conf?pubMot('Une fois par jour'):'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].slice(0,SAI.on?1:3).map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
   ${SAI.on?'':`<div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>`}
@@ -4729,7 +5047,7 @@ const ACT={
  eveil(v){closeSheet();const w=WORLDS[+v];pret([anim('b_'+w.boss+'_n'),'sol'+LANDS.indexOf(w)],()=>{if(startEveil(+v))hud(true)})},
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
- arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
+ arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à la clairière suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
  rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
  reborn(k){k=+k||0;const g=seedsNow(),x=[1,RULES.superX,RULES.ultraX][k],n=['Renaître','Super Renaître','Ultra Renaître'][k];if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
   if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
@@ -4753,7 +5071,7 @@ function modal(html,btns,garde=0){
   $('#modal').querySelectorAll('[data-i]').forEach(e=>on(e,()=>{if(box.classList.contains('garde'))return;sfx('ui');$('#modal').classList.remove('on');const f=btns[e.dataset.i][2];if(f)f();if(modalQ.length&&!$('#modal').classList.contains('on'))modal(...modalQ.shift());hud(true)}));
 }
 // Toucher la réserve de jade montre d'où il vient et où il est parti
-const JWHY={mine:'Mine',jouer:'Mode Jouer',chasse:'Chasse',voleur:'Voleur attrapé',boss:'Première victoire',mission:'Mission du jour',cadeau:'Cadeau',passe:'Passe',titan:'Titan des Guildes',pagode:'La Pagode',eveil:'Boss éveillés',equipe:'Équipe du jeu',parrain:'Parrainage',arme:'Arme achetée',plat:'Plat acheté',copain:'Copain invoqué',skin:'Skin acheté',echange:'Autre sauvegarde chargée',autre:'Autre'};
+const JWHY={mine:'Mine',jouer:'Mode Jouer',chasse:'Chasse',voleur:'Voleur attrapé',boss:'Première victoire',mission:'Mission du jour',cadeau:'Cadeau',passe:'Passe',titan:'Titan des Guildes',arene:'L\'Arène',pagode:'La Pagode',eveil:'Boss éveillés',equipe:'Équipe du jeu',parrain:'Parrainage',arme:'Arme achetée',plat:'Plat acheté',copain:'Copain invoqué',skin:'Skin acheté',echange:'Autre sauvegarde chargée',autre:'Autre'};
 function jadeModal(){
   const l=S.jl||[],h=t=>new Date(t).toLocaleString(LANG==='en'?'en-GB':'fr-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
   modal(`<h2>Ton jade</h2><div class="big">${icon('jade')}${fmt(skinJade())}</div>${l.length?`<div class="jl">${l.map(([t,d,w,n])=>`<div><i>${h(t)}</i><span>${JWHY[w]||JWHY.autre}</span><b class="${d<0?'moins':''}">${d<0?'−':'+'}${fmt(Math.abs(d))}</b><em>${fmt(n)}</em></div>`).join('')}</div><p>À droite : ta réserve après chaque mouvement.</p>`:'<p>Tes prochains gains et achats de jade s\'afficheront ici.</p>'}`,[['Fermer','']]);
@@ -4841,11 +5159,11 @@ function dragDishes(){
 function merged(n){sfx('merge');toast(`<span style="width:calc(90*var(--k))">${weaponPic(n,100)}</span>${wname(n)} !`)}
 function overModal(o){
   if(o.kind==='nid'){nidMontre(o);return}
-  if(o.kind==='guerre'){sparOver(o);return}if(o.kind==='titan'){titanOver(o);return}
+  if(o.kind==='pvp'){pvpOver(o);return}if(o.kind==='guerre'){sparOver(o);return}if(o.kind==='titan'){titanOver(o);return}
   if(o.kind==='arena'&&!o.pub&&pubDue()){o.pub=1;pubAuto(()=>overModal(o));return}
   const back=[['Continuer','g',()=>{startStage();hud(true)}]],x2=doubleBtn(o),fin=[...x2,...back];
-  if(o.kind==='arena')modal(o.win?`<h2>Arène nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>L'arène ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
-   o.win&&o.first&&arenaReady()?[...x2,['Arène suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:fin);
+  if(o.kind==='arena')modal(o.win?`<h2>Clairière nettoyée !</h2><div class="big">${icon('jade')}+${o.jade}</div>${o.first?`<p>La clairière ${o.n+1} est ouverte : ses bambous sont plus solides.</p>`:''}`:`<h2>Temps écoulé !</h2><p>Il restait ${o.left} bambou${o.left>1?'s':''}. Récolte dans l'aventure, renforce ta bande, puis reviens.</p>`,
+   o.win&&o.first&&arenaReady()?[...x2,['Clairière suivante','g',()=>{startArena();hud(true)}],["Retour à l'aventure",'',back[0][2]]]:fin);
   else if(o.kind==='mine')modal(`<h2>Remontée de la mine !</h2><p>${o.jade?`Dernière galerie nettoyée : ${o.n}.`:'Aucune galerie nettoyée cette fois.'}</p><div class="big">${icon('jade')}+${o.jade}</div><div class="big">${icon('bambou')}+${fmt(o.gold)}</div>${o.rec?'<p>Nouveau record !</p>':''}`,fin);
   else if(o.kind==='eveil'){const q=['jade','seal'].filter(k=>o.gain[k]);modal(`<h2>${o.win?'Vaincu pour de bon !':o.won?`Éveils vaincus : ${o.won}`:'Il résiste encore…'}</h2>${q.length?`<div class="both huge">${q.map(k=>cur(k,o.gain[k])).join('')}</div><p>Dégâts de toute la bande : ${pct(evBonus())}</p>`:''}${o.win?'':`<p>Il lui reste ${Math.ceil(o.left*100)}\u00a0% de sa vie. Étoiles, skins, cuisine et renaissances t'aideront à passer.</p>`}`,[...(o.win?[]:[['Réessayer','r',()=>{startEveil(o.i);hud(true)}]]),['Boss éveillés','g',()=>{startStage();hud(true);openSheet('eveil')}],['Retour à l\'aventure','',back[0][2]]])}
   else if(o.kind==='pagode'){const g=o.gain,q=['jade','seal','amber','perle'].filter(k=>g[k]);modal(`<h2>${o.win?'Tu es au sommet !':o.won?`Étages montés : ${o.won}`:'L\'étage résiste…'}</h2>${q.length?`<div class="both huge">${q.map(k=>cur(k,g[k])).join('')}</div>`:''}<p>${o.win?(o.hard?'La Pagode n\'a plus aucun secret pour toi.':'Le mode difficile t\'attend.'):`Tu reprendras à l'étage ${o.lvl}. Faiblesse : ${WTYPES[pagWeak(o.lvl)].f}.`}</p>`,[...(o.win?[]:[['Réessayer','r',()=>{startPagode(o.hard);hud(true)}]]),['Retour à l\'aventure','',back[0][2]]]);
@@ -5037,7 +5355,7 @@ const SUITE=[
  ['graines',()=>Object.keys(S.rb).some(k=>S.seeds>=rbCost(k)),()=>'Dépense tes graines','renaissance'],
  ['fusion',()=>pairs(),()=>'Fusionne tes armes','armes'],
  ['cuisine',()=>freeDish()>=3&&S.fish.length<PANS,()=>'Prends tes plats gratuits','cuisine'],
- ['arene',()=>arenaReady(),()=>`Gagne une arène : ${RULES.arenaJade(S.arena)} jades`,'arene'],
+ ['arene',()=>arenaReady(),()=>`Gagne une clairière : ${RULES.arenaJade(S.arena)} jades`,'arene'],
  ['achat',()=>S.jade>=RULES.cratePrice&&!bagFull(),()=>'Achète une arme avec ton jade','armes'],
  ['skins',()=>SKINS.some(canBuy),()=>'Achète un nouveau skin','skins'],
  ['boostb',()=>!boosts1()&&bossJuste(),()=>`Lance tes boosts contre ${LEB[world(S.s+1).boss][0]}`,'boost'],
@@ -5071,7 +5389,7 @@ const SUIQ={armes:['De nouveaux pandas dans ta bande'],skins:['Son bonus compte 
 const on2=(b,l)=>on(b,()=>{const i=b.dataset.i;showGroup(null);
   if(i==='g')openSheet('guide');else if(i==='m'){S.opt.sansP=true;sfx('ui');save();hud(true);toast('Pousse se repose. Pour le rappeler : Menu, tout en haut')}else suiteVa(l[+i])});
 const suiteVa=x=>{if(!x)return;SUI.vu[x[0]]=Date.now()+6e5;SUI.k='';if(x[4])x[4]();openSheet(x[3])};
-Object.assign(EN,{'graines':'seeds','Dans cet ordre, à ton rythme':'In this order, at your own pace','Rien d\'urgent : profite du jeu !':'Nothing urgent: enjoy the game!','Découvrir':'Discover','Masquer':'Hide','Pousse se repose. Pour le rappeler : Menu, tout en haut':'Sprout is resting. To call him back: Menu, at the very top','Rappeler Pousse':'Call Sprout back','Ses conseils reviennent en bas à gauche':'His tips return at the bottom left','Pousse est de retour !':'Sprout is back!','De nouveaux pandas dans ta bande':'New pandas for your squad','Son bonus compte sans le porter':'Its bonus counts even if not worn','Quelques minutes de bonus':'A few minutes of bonuses','Conseils de Pousse':'Sprout\'s tips','Une chose à faire à la fois, en bas à gauche':'One thing to do at a time, bottom left','Prends tes cadeaux':'Collect your gifts','Prends tes récompenses':'Collect your rewards','Prends ton arme gratuite':'Take your free weapon','Prends tes plats gratuits':'Take your free dishes','Dépense tes graines':'Spend your seeds','Va à la mine : # jades et plus':'Go to the mine: # jade or more','Lance tes boosts avant la mine':'Start your boosts before the mine','Frappe le Titan avec ta guilde':'Strike the Titan with your guild','Renais plus fort : graines ×#':'Be reborn stronger: seeds ×#','Renais plus fort':'Be reborn stronger','Bats le dragon du jour':'Beat today\'s dragon','Gagne une arène : # jades':'Win an arena: # jade','Fusionne tes armes':'Merge your weapons','Achète un nouveau skin':'Buy a new skin','Achète une arme avec ton jade':'Buy a weapon with your jade','Tout est facultatif : choisis ce qui te plaît.':'Everything here is optional: pick what you like.'});
+Object.assign(EN,{'graines':'seeds','Dans cet ordre, à ton rythme':'In this order, at your own pace','Rien d\'urgent : profite du jeu !':'Nothing urgent: enjoy the game!','Découvrir':'Discover','Masquer':'Hide','Pousse se repose. Pour le rappeler : Menu, tout en haut':'Sprout is resting. To call him back: Menu, at the very top','Rappeler Pousse':'Call Sprout back','Ses conseils reviennent en bas à gauche':'His tips return at the bottom left','Pousse est de retour !':'Sprout is back!','De nouveaux pandas dans ta bande':'New pandas for your squad','Son bonus compte sans le porter':'Its bonus counts even if not worn','Quelques minutes de bonus':'A few minutes of bonuses','Conseils de Pousse':'Sprout\'s tips','Une chose à faire à la fois, en bas à gauche':'One thing to do at a time, bottom left','Prends tes cadeaux':'Collect your gifts','Prends tes récompenses':'Collect your rewards','Prends ton arme gratuite':'Take your free weapon','Prends tes plats gratuits':'Take your free dishes','Dépense tes graines':'Spend your seeds','Va à la mine : # jades et plus':'Go to the mine: # jade or more','Lance tes boosts avant la mine':'Start your boosts before the mine','Frappe le Titan avec ta guilde':'Strike the Titan with your guild','Renais plus fort : graines ×#':'Be reborn stronger: seeds ×#','Renais plus fort':'Be reborn stronger','Bats le dragon du jour':'Beat today\'s dragon','Gagne une clairière : # jades':'Win a clearing: # jade','Fusionne tes armes':'Merge your weapons','Achète un nouveau skin':'Buy a new skin','Achète une arme avec ton jade':'Buy a weapon with your jade','Tout est facultatif : choisis ce qui te plaît.':'Everything here is optional: pick what you like.'});
 for(const [f,e] of Object.values(LEB))EN[`Lance tes boosts contre ${f}`]=`Start your boosts against ${e}`;
 
 // ── 75-compte.js
@@ -5597,7 +5915,7 @@ Object.assign(SHEETS,{deco(){
   ${S.shard?`<div class="row"><span class="price">${shardI}${S.shard}</span><div><b>Tes éclats</b>Une décoration reçue en double en donne. Ils servent à choisir celle que tu veux</div></div>`:''}
   <div class="chips">${Object.keys(DKIND).map(x=>`<button class="chip ${x===k?'on':''}" data-a="dkind" data-v="${x}">${DKIND[x][0]}</button>`).join('')}</div>
   <div class="hint">${DKIND[k][1]}.</div><div class="grid">${l.map(d=>decoCard(d)).join('')}</div>
-  <h3>Gagner des coffres</h3><div class="stat">Les 5 missions du jour<br>Toutes les 5 arènes et tous les 5 dragons<br>Tous les 20 étages de la Pagode<br>Chaque chef vaincu au château<br>Chaque chasse au Titan gagnée</div>
+  <h3>Gagner des coffres</h3><div class="stat">Les 5 missions du jour<br>Toutes les 5 clairières et tous les 5 dragons<br>Tous les 20 étages de la Pagode<br>Chaque chef vaincu au château<br>Chaque chasse au Titan gagnée</div>
   <p>Un coffre contient une décoration au hasard : ${RARE.map(r=>`${r[0]} ${r[3]}\u00a0%`).join(', ')}. Un doublon devient des éclats, pour choisir celle que tu veux. Les coffres ne se vendent pas : ils se gagnent en jouant.</p></div>`]}});
 Object.assign(ACT,{
  decos(){UI.sheet='deco';sfx('ui');drawSheet()},
@@ -5614,7 +5932,7 @@ Object.assign(EN,{'Coffres à ouvrir':'Chests to open','Aucun coffre à ouvrir':
  'Décorations':'Decorations','Commun':'Common','Rare':'Rare','Épique':'Epic','Auras':'Auras','Elle entoure tes pandas':'Surrounds your pandas','Traînées':'Trails','Elle suit tes pandas quand ils courent':'Follows your pandas when they run','Explosions':'Bursts','Quand un bambou tombe':'When a bamboo falls','Château':'Castle','Autour du château, pendant la chasse':'Around the castle, during the hunt','Danses':'Dances','Après un boss ou une victoire':'After a boss or a win','Cadres':'Frames','Autour de ton leader, chez tes amis':'Around your leader, shown to friends','Titres':'Titles','Sous ton nom, chez tes amis':'Under your name, shown to friends',
  'Pluie de feuilles':'Leaf rain','Bulles de savon':'Soap bubbles','Fleurs de cerisier':'Cherry blossom','Braises':'Embers','Orage':'Storm','Constellation':'Constellation','Sentier vert':'Green path','Musique':'Music','Petits cœurs':'Little hearts','Flammes':'Flames','Givre':'Frost','Arc-en-ciel':'Rainbow','Bonbons':'Candy','Bouquet':'Bouquet','Coup de cœur':'Love burst','Trésor':'Treasure','Papillons':'Butterflies','Galaxie':'Galaxy','Lanternes':'Lanterns','Fanions':'Bunting','Cerisiers':'Cherry trees','Pandas de pierre':'Stone pandas','Lucioles et lune':'Fireflies and moon',
  'Petits bonds':'Little hops','Balancé':'Sway','La ola':'The wave','Toupie':'Spin','Salto':'Backflip','Bambou':'Bamboo','Corail':'Coral','Glace':'Ice','Or':'Gold','Nébuleuse':'Nebula','Ventre sur pattes':'Belly on legs','Lève-tôt':'Early bird','Terreur des bambous':'Bamboo terror','Gardien du château':'Castle keeper','Fin stratège':'Sharp strategist','Ami des dragons':'Dragon friend','Empereur de la forêt':'Forest emperor','Légende vivante':'Living legend',
- 'Coffres':'Chests','Ouvrir':'Open','Gagner des coffres':'Earn chests','Les # missions du jour':'The # daily missions','Toutes les # arènes et tous les # dragons':'Every # arenas and every # dragons','Tous les # étages de la Pagode':'Every # Pagoda floors','Chaque chef vaincu au château':'Every chief beaten at the castle','Chaque chasse au Titan gagnée':'Every Titan hunt won',
+ 'Coffres':'Chests','Ouvrir':'Open','Gagner des coffres':'Earn chests','Les # missions du jour':'The # daily missions','Toutes les # clairières et tous les # dragons':'Every # clearings and every # dragons','Tous les # étages de la Pagode':'Every # Pagoda floors','Chaque chef vaincu au château':'Every chief beaten at the castle','Chaque chasse au Titan gagnée':'Every Titan hunt won',
  'Un coffre contient une décoration au hasard : Commun #, Rare #, Épique #. Un doublon devient des éclats, pour choisir celle que tu veux. Les coffres ne se vendent pas : ils se gagnent en jouant.':'A chest holds one random decoration: Common #, Rare #, Epic #. A duplicate turns into shards, to pick the one you want. Chests are never sold: you earn them by playing.',
  'Tu peux la prendre avec tes éclats.':'You can get it with your shards.','Il te manque # éclats. Elle peut aussi sortir d\'un coffre.':'You need # more shards. It can also come from a chest.','Prendre':'Get','Pas de coffre : gagne-les en jouant':'No chest: earn them by playing','Doublon !':'Duplicate!','Nouvelle décoration !':'New decoration!','Tu l\'as déjà : elle devient des éclats.':'You already have it: it turns into shards.','Encore':'Another','Super !':'Great!','Coffre gagné !':'Chest earned!','Voir les décorations':'See decorations'
 });
@@ -5629,13 +5947,13 @@ Object.assign(SHEETS,{fete(){
   const f=feteNow();if(!f)return ['Fête','<div class="body"><p>La fête est finie. À la prochaine saison !</p></div>'];
   const p=fetePts(),max=FPRIZE.length*FSTEP;
   return [f.n,`<div class="body"><div class="hero fetb" style="background:linear-gradient(${f.bg})">${[0,1,2,3,4,5].map(i=>`<svg class="fl${i}" viewBox="-16 -18 32 36" aria-hidden="true"><path d="${SHAPE[f.s]}" fill="${f.c[i%2]}"/></svg>`).join('')}${decoPic(DEC[f.deco])}<b class="o">${p} / ${max}</b><span class="o">Fin dans ${feteLeft(f)} j</span></div>
-  <p>Missions, arène, mine, raids, Pagode et château : tout ce qui remplit ton passe fait aussi avancer la fête.</p>
+  <p>Missions, clairière, mine, raids, Pagode et château : tout ce qui remplit ton passe fait aussi avancer la fête.</p>
   ${FPRIZE.map(([k,v],i)=>{const got=S.fete.g.includes(i),need=(i+1)*FSTEP,can=feteCan(i),own=k==='deco';return `<div class="row ${got?'done':''}">${fetePic(f)}<div><b>${own?DEC[f.deco].n:k==='box'?'Coffre surprise':k==='shard'?`<span class="price">${shardI}${v}</span>`:cur(k,v)}</b>${got?'':`<span class="pb"><i style="width:${clamp((p-need+FSTEP)/FSTEP,0,1)*100}%"></i><em>${Math.min(p,need)}/${need}</em></span>`}</div>${got?'<span>Reçu ✓</span>':`<button class="btn ${can?'g':'no'}" data-a="fete" data-v="${i}">Prendre</button>`}</div>`}).join('')}
   <p>Tu la manques ? Cette décoration sort aussi des coffres, toute l'année.</p></div>`]}});
 Object.assign(ACT,{fete(i){const g=claimFete(+i);if(!g){sfx('no');toast('Continue à jouer pour avancer dans la fête');return}sfx('win');if(g[0]==='deco')toast(`${DEC[feteNow().deco].n} !`);save();drawSheet();hud(true)}});
 Object.assign(EN,{
  'Fête':'Festival','Fête de la neige':'Snow festival','Fête des cerisiers':'Cherry blossom festival','Fête du soleil':'Sun festival','Fête de la moisson':'Harvest festival','La fête est finie. À la prochaine saison !':'The festival is over. See you next season!','Fin dans # j':'Ends in # d',
- 'Missions, arène, mine, raids, Pagode et château : tout ce qui remplit ton passe fait aussi avancer la fête.':'Missions, arena, mine, raids, Pagoda and castle: everything that fills your pass also moves the festival forward.','Coffre surprise':'Surprise chest','Reçu':'Received','Tu la manques ? Cette décoration sort aussi des coffres, toute l\'année.':'Missed it? This decoration also comes from chests, all year round.','Continue à jouer pour avancer dans la fête':'Keep playing to move the festival forward',
+ 'Missions, clairière, mine, raids, Pagode et château : tout ce qui remplit ton passe fait aussi avancer la fête.':'Missions, clearing, mine, raids, Pagoda and castle: everything that fills your pass also moves the festival forward.','Coffre surprise':'Surprise chest','Reçu':'Received','Tu la manques ? Cette décoration sort aussi des coffres, toute l\'année.':'Missed it? This decoration also comes from chests, all year round.','Continue à jouer pour avancer dans la fête':'Keep playing to move the festival forward',
  'Blizzard':'Blizzard','Pluie de pétales':'Petal rain','Plein soleil':'Full sun','Feuilles d\'or':'Golden leaves','Rejoins la fête de saison':'Join the seasonal festival'
 });
 
@@ -5837,6 +6155,214 @@ Object.assign(EN,{
  'Ta place : # sur #':'Your rank: # of #','Tous les joueurs te voient ici':'All players can see you here','Pour l\'instant, toi seul te vois ici':'For now, only you can see yourself here','Me cacher':'Hide me','Participer':'Take part',
  'Les pandas marqués « Fictif » sont animés par le jeu. Ils partiront quand la communauté aura grandi.':'Pandas marked “Bot” are run by the game. They will leave once the community has grown.','Tu participes au classement général !':'You are now on the global leaderboard!','Les autres joueurs ne te voient plus ici':'Other players no longer see you here'
 });
+
+// ── 80b-arene.js
+// L'Arène à l'écran : l'accueil, la préparation, le combat, le résultat, le classement. Règles dans 47b, scène dans 47c, dessin dans 56.
+// Demande d'Alan, 1er janvier 2027 : équilibrée, tactique, intense, avec des rangs. Partie normale seulement.
+const AR={d:null,at:0,busy:false,err:false,top:null,vu:{}};
+const nomJ=(n,c='b')=>`<${c} data-t="${encodeURIComponent(n)}"></${c}>`;
+// Mes équipes restent dans la partie : t et p pour attaquer, dt et dp pour défendre
+const arMoi=()=>{const m=mainS();if(!m.ar)m.ar={t:[{a:'riz',c:0,r:0},{a:'riz',c:2,r:0},{a:'patate',c:0,r:1},{a:'patate',c:2,r:1}],p:'bouclier',dt:null,dp:null,lg:0,mo:'',vu:0,ec:0};return m.ar};
+const arEquipe=d=>{const a=arMoi(),t=d&&a.dt||a.t;return {team:t.map(f=>({...f})),pow:d&&a.dp||a.p}};
+const arSkins=l=>l.map((f,n)=>({a:f.a,c:f.c,r:f.r,s:S.wear[n]||'classique'}));
+// Les maîtres de l'entraînement : des personnages du jeu, sans points ni limite, même sans connexion
+const PECOLE=[
+ {n:'Petit Mochi',s:'glouton',ia:.05,pow:'soin',team:[['sarbacane',0,0],['riz',1,0],['sarbacane',1,1],['patate',2,1]]},
+ {n:'Tante Litchi',s:'chef',ia:.25,pow:'bouclier',team:[['riz',0,0],['riz',1,0],['baguettes',0,1],['patate',1,1]]},
+ {n:'Vieux Tambour',s:'lanterne',ia:.45,pow:'bombe',team:[['riz',1,0],['baguettes',0,0],['patate',0,1],['patate',2,1]]},
+ {n:'Dame Jade',s:'celeste',ia:.65,pow:'soin',team:[['riz',0,0],['riz',2,0],['jaderay',0,1],['jaderay',2,1]]},
+ {n:'Capitaine Mèche',s:'pirate',ia:.82,pow:'gel',team:[['riz',0,0],['baguettes',1,0],['fusee',0,1],['fusee',2,1]]},
+ {n:'L\'Ancien',s:'dragon',ia:1,pow:'bombe',team:[['riz',1,0],['sarbacane',2,0],['dragon',1,1],['jaderay',0,1]]}];
+const ecolePrete=()=>PECOLE.map(e=>({...e,s:SKIN[e.s]?e.s:'classique',team:e.team.map(([a,c,r])=>({a,c,r,s:SKIN[e.s]?e.s:'classique'}))}));
+const ligPic=(p,c='')=>`<span class="lig ${c}">${icon('lig'+ligDe(p))}</span>`;
+const arPret=()=>NET.state==='ok'&&!!myRow();
+// ── Données en ligne ──
+async function arLoad(){
+  if(AR.busy||!arPret()||SAI.on)return;AR.busy=true;AR.at=Date.now();
+  try{const a=box.get('arfin');if(a){await rpc('arena_end',a).catch(()=>{});box.set('arfin',null)}AR.d=await rpc('arena');AR.err=!AR.d;if(AR.d)arRecu()}catch(e){AR.err=true}
+  AR.busy=false;if(UI.sheet==='duel'){drawSheet();arCadeaux()}
+}
+// Ce que le serveur annonce : les attaques reçues, la fin du mois, une nouvelle ligue
+function arRecu(){
+  const a=arMoi(),d=AR.d,n=d.log.filter(l=>!l.moi&&l.id>a.vu);
+  if(n.length&&G.mode==='stage'&&UI.sheet!=='duel'){const g=n.filter(l=>l.win).length;toast(n.length>1?`${icon('duel',26)} ${n.length} attaques : ta défense en a gagné ${g}`:`${icon('duel',26)} ${nomJ(n[0].name,'span')} <span>${g?'t\'a attaqué : ta défense a gagné !':'t\'a attaqué et a gagné'}</span>`)}
+  AR.neufs=n.length;
+}
+const arVu=()=>{if(AR.d&&AR.d.log.length){arMoi().vu=Math.max(arMoi().vu,...AR.d.log.map(l=>l.id));AR.neufs=0}};
+// Les cadeaux se prennent sur l'écran de l'Arène : une ligue atteinte pour la première fois, puis la fin du mois
+function arCadeaux(){
+  const a=arMoi(),d=AR.d;if(!d||UI.sheet!=='duel')return;const i=ligDe(d.best);
+  if(d.fin&&a.mo!==d.fin.k){a.mo=d.fin.k;const L=PLIG[ligDe(d.fin.pts)];S.jade+=L[4];noteJade('arene');save();sfx('win');modal(`<h2>Fin du mois d'Arène</h2><div class="ligb">${ligPic(d.fin.pts)}</div><h3>Ligue ${L[0]}</h3><div class="big">${icon('jade')}+${L[4]}</div><p>Un nouveau mois commence : chacun garde la moitié de ses points.</p>`,[['Merci !','g',()=>sfx('jade')]])}
+  while(a.lg<i){a.lg++;const L=PLIG[a.lg],c=L[3]||{};if(c.jade){S.jade+=c.jade;noteJade('arene')}if(c.box)giveBox(c.box);if(c.deco)decoPlus(c.deco);save();sfx('win');
+    modal(`<h2>Nouvelle ligue !</h2><div class="ligb">${ligPic(L[1])}</div><h3>Ligue ${L[0]}</h3>${arCadTxt(c)}<p>Tu ne peux plus redescendre en dessous ce mois-ci.</p>`,[['Magnifique !','g',()=>sfx('jade')]])}
+}
+const arCadTxt=c=>`<div class="prices arcad">${c.jade?cur('jade',c.jade):''}${c.box?`<span class="price">${icon('coffre')}1</span>`:''}${c.deco?`<span>${DEC[c.deco].k==='cadre'?'Cadre':'Titre'} « ${DEC[c.deco].n} »</span>`:''}</div>`;
+for(const [k,id,n,r,s,c] of [['cadre','ligtigre','Griffe du tigre',1,'',['#ffb85c','#7a3a12']],['titre','ligphenix','Phénix de l\'Arène',2],['cadre','ligdragon','Écailles du dragon',2,'',['#c9a6ff','#3c2470']]]){const d={k,id,n,r,s,c};DECOS.push(d);DEC[id]=d}
+
+// ── L'accueil de l'Arène ──
+const jusque=t=>{const s=Math.max(0,(new Date(t)-Date.now())/1000);return s>172800?`${Math.floor(s/86400)} jours`:clock(s)};
+// Une équipe vue de loin : les six cases, devant en haut, avec les pandas cachés
+const arMini=(t,foe)=>`<span class="arm6 ${foe?'foe':''}">${[0,1].flatMap(r=>[0,1,2].map(c=>{const f=t.find(f=>f.c===c&&f.r===(foe?1-r:r));return `<i class="${f?f.a?'on':'qui':''}">${f&&f.a?weaponPic(PARM[f.a].w,96):f?'?':''}</i>`})).join('')}</span>`;
+function arLigne(f,i){return `<div class="row arf"><span class="arq">${pandaPic(SKIN[f.skin]?f.skin:'classique',88)}</span><div><b class="arn"><span data-t="${encodeURIComponent(f.name)}"></span>${f.bot?BOT:''}</b><span class="arp">${icon('lig'+ligDe(f.pts))}${f.pts} <em class="g">+${f.plus}</em> <em class="r">−${f.moins}</em></span></div>${arMini(f.team,1)}<button class="btn r" data-a="arva" data-v="${i}">Défier</button></div>`}
+SHEETS.duel=()=>{
+  const d=AR.d,a=arMoi(),v=UI.arv||0,g=pvpRegle(),tabs=`<div class="tabs">${['Combats','Défense','Classement','Ligues'].map((t,i)=>`<button data-a="arv" data-v="${i}" class="${v===i?'on':''} ${i===1&&AR.neufs?'dot':''}">${t}</button>`).join('')}</div>`;
+  const pts=d?d.pts:0,i=ligDe(pts),nx=PLIG[i+1],lo=PLIG[i][1];
+  const tete=`<div class="hero arh" style="--lc:${PLIG[i][2]}">${ligPic(pts)}<div><b class="o">Ligue ${ligNom(pts)}</b><span class="pb"><i style="width:${nx?(pts-lo)/(nx[1]-lo)*100:100}%"></i><em>${nx?`${pts} / ${nx[1]}`:`${pts} points`}</em></span><small>${d?`${d.rank?`Place ${d.rank} · `:''}Fin du mois dans ${jusque(d.end)}`:'Gagne des points pour monter'}</small></div></div>`;
+  const regle=`<div class="row arr">${icon('sablier')}<div><b>${g.n}</b>${g.x} Change lundi.</div></div>`;
+  const ecole=`<h3>Entraînement</h3><p>Sans points et sans limite, pour essayer tes équipes.</p><div class="grid are">${ecolePrete().map((e,n)=>`<button class="card ${n<=a.ec?'':'off'}" data-a="arecole" data-v="${n}">${pandaPic(e.s,72)}<span>${e.n}</span><small>${n<a.ec?'Battu ✓':n===a.ec?'À battre':'Bats le précédent'}</small></button>`).join('')}</div>`;
+  let h='';
+  if(v===0){
+    h=tete+regle+(pseudoManque()||!arPret()&&NET.state!=='ok'?`<div class="row"><div><b>Combats classés</b>Choisis un pseudo pour affronter les autres joueurs et gagner des points.</div><button class="btn g" data-a="join">Choisir</button></div>`:
+     !d?`<p>${AR.err?'Connexion impossible, réessaie plus tard':'Connexion…'}</p>`:
+     `<h3 class="arti"><span>Choisis ton adversaire</span><em>${d.left} / ${PVP.jour} aujourd'hui</em></h3>${d.foes.length?d.foes.map(arLigne).join(''):'<p>Pas d\'adversaire pour l\'instant.</p>'}${d.left?'':'<p>Tes combats du jour sont faits. Il te reste les revanches et l\'entraînement.</p>'}`)+ecole;
+  }else if(v===1){
+    const t=arEquipe(1);h=`<div class="row ardef">${arMini(t.team)}<div><b>Ta défense</b>Elle combat toute seule quand on t'attaque. Une défense gagnée rapporte 8 points.</div><div class="two"><span class="arpo">${icon('pv'+t.pow)}</span><button class="btn g" data-a="ardef">Changer</button></div></div>
+     <h3>Derniers combats</h3>${d&&d.log.length?d.log.map((l,n)=>`<div class="row arlog ${l.win?'done':'foe'}"><div><b class="arn"><span>${l.moi?'Contre':''}</span><span data-t="${encodeURIComponent(l.name)}"></span>${l.bot?BOT:''}</b>${l.moi?l.win?'Ton attaque a gagné':'Ton attaque a perdu':l.win?'Ta défense a gagné':'Ta défense a perdu'} · ${arIlya(l.at)}</div><em class="${l.d<0?'r':'g'}">${l.d<0?'−'+-l.d:'+'+l.d}</em>${l.rev?`<button class="btn r" data-a="arrev" data-v="${n}">Revanche</button>`:''}</div>`).join(''):'<p>Aucun combat pour l\'instant.</p>'}`;
+  }else if(v===2){
+    const q=AR.top;let last=0;h=!arPret()?'<p>Choisis un pseudo pour entrer au classement.</p>':!q?'<p>Connexion…</p>':q.l.map((r,n)=>{const gap=r.rk>last+1?'<div class="gap">···</div>':'';last=r.rk;return `${gap}<div class="row rk ${r.me?'done':''} p${r.rk-1}" data-a="prof" data-v="${r.pid}"><i>${r.rk}</i><span class="lead">${pandaPic(SKIN[r.skin]?r.skin:'classique',92)}</span><div><b><span data-t="${encodeURIComponent(r.name)}"></span>${r.bot?BOT:''}</b>Ligue ${ligNom(r.pts)}</div>${ligPic(r.pts,'pt')}<span class="rw">${r.pts}</span></div>`}).join('')+'<p>Tes combats te rendent visible ici, sous ton pseudo.</p>';
+  }else{
+    h=`<div class="stat">À la fin du mois, ta ligue te donne du jade. La première fois que tu y entres, tu reçois aussi son cadeau.</div>${PLIG.map((L,n)=>`<div class="row arlg ${d&&n===i?'done':''}">${ligPic(L[1])}<div><b>${L[0]}</b>${n?`Dès ${L[1]} points`:'Le début de la route'}${L[3]?`<span class="arc1">${a.lg>=n?'<em class="g">Cadeau reçu</em>':'<small>Cadeau :</small>'+arCadTxt(L[3])}</span>`:''}</div><span class="armo"><small>Fin du mois</small><span class="price">${icon('jade')}${L[4]}</span></span></div>`).join('')}
+     <p>Victoire : ${ARGAIN[0]} jades. Défaite : ${ARGAIN[1]} jades. Perdre ne te retire jamais rien d'autre que des points.</p>`;
+  }
+  return ['L\'Arène',tabs+`<div class="body arb">${h}</div>`];
+};
+const ARGAIN=[10,3];
+const arIlya=t=>{const m=Math.max(1,Math.round((Date.now()-new Date(t))/6e4));return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.floor(m/60)} h`:`il y a ${Math.floor(m/1440)} j`};
+
+// ── Préparation et combat ──
+function arFerme(){closeSheet();showGroup(null)}
+const arRange=(d)=>{const a=arMoi(),m=G.ar.moi;if(d){a.dt=m.team.map(({a,c,r})=>({a,c,r}));a.dp=m.pow}else{a.t=m.team.map(({a,c,r})=>({a,c,r}));a.p=m.pow}save()};
+function arRetour(v=UI.arv||0){if(G.ar)startStage();UI.arv=v;openSheet('duel');arLoad();hud(true)}
+// o : {foe:{name,bot,pts,team,plus,moins}, lance(moi) → combat}
+function arPrepare(o){
+  arFerme();const moi=o.moi||arEquipe(o.def);pvpPrepa({...o,regle:o.def?null:o.regle===undefined?pvpRegle():o.regle,moi});hud(true);
+}
+const arPasPret=()=>{sfx('no');toast('Connexion impossible, réessaie plus tard')};
+function arDefi(f,rev){
+  arPrepare({foe:f,enjeu:1,lance:async moi=>{
+    let r;try{if(!await push())await syncSave();r=await rpc('arena_go',{p_foe:f.pid,p_team:arSkins(moi.team),p_pow:moi.pow,p_rev:rev||null})}catch(e){return arPasPret()}
+    if(!r||r.no){sfx('no');toast(ARNON[r&&r.no]||'Ce joueur n\'est plus là');return}
+    AR.d=null;box.set('arfin',{p_id:r.id,p_win:false,p_left:0,p_t:5});
+    arCombat({foe:{...f,...r.foe},moi,ia:r.foe.ia,rang:r});
+  }});
+}
+const ARNON={jour:'Tes combats du jour sont faits',fiche:'Choisis d\'abord un pseudo',equipe:'Cette équipe n\'est pas permise',deja:'Cette revanche est déjà faite',attente:'Attends un instant avant le prochain combat',autre:'Cet adversaire n\'est plus disponible'};
+function arCombat(o){box.set('arjeu',1);pvpCombat({regle:pvpRegle(),...o});hud(true)}
+function arEcole(n){
+  const e=ecolePrete()[n];arPrepare({foe:{name:e.n,ecole:1,skin:e.s,team:e.team,pow:e.pow},ecole:n,lance:moi=>arCombat({foe:{name:e.n,ecole:1,skin:e.s,team:e.team,pow:e.pow},moi,ia:e.ia,ecole:n})});
+}
+// Entre amis : mêmes règles, sans points ni limite
+async function arAmi(p){
+  let r;try{r=await rpc('arena_spar',{p_id:p.pid})}catch(e){return arPasPret()}if(!r||r.no){sfx('no');toast('Ce joueur n\'a pas encore ouvert l\'Arène');return}
+  const f={name:p.name,pid:p.pid,skin:r.skin,bot:p.bot,team:r.team,pow:r.pow},ca=l=>l.map((x,i)=>i===r.h[0]||i===r.h[1]?{c:x.c,r:x.r}:x);
+  arPrepare({foe:{...f,team:ca(f.team)},ami:1,lance:moi=>arCombat({foe:f,moi,ia:.65,ami:p})});
+}
+Object.assign(ACT,{
+ arv(v){sfx('ui');UI.arv=+v;if(+v===1)arVu();if(+v===2){AR.top=null;if(arPret())rpc('arena_top').then(r=>{AR.top=r;if(UI.sheet==='duel')drawSheet()}).catch(oops)}drawSheet();$('#sheet .body').scrollTop=0},
+ arva(i){const f=AR.d&&AR.d.foes[i];if(!f)return;if(!AR.d.left){sfx('no');toast(ARNON.jour);return}arDefi(f)},
+ arrev(i){const l=AR.d.log[i];arDefi({...l.foe},l.id)},
+ ardef(){arPrepare({def:1})},
+ arecole(n){n=+n;if(n>arMoi().ec){sfx('no');toast('Bats d\'abord le maître précédent');return}arEcole(n)},
+ jodefi(){arAmi(UI.jo)}
+});
+
+// ── Bandeau du haut et panneau du bas ──
+const ecranAr=()=>G.mode==='pvp'&&!!G.ar;
+function pvpHud(){
+  const h=$('#hud'),a=G.ar,on=ecranAr();cls(h,'pvp',on);if(!on)return;const e=$('#pvp'),b=$('#pvpb');if(!a.neuf)return;a.neuf=false;
+  const nom=f=>`<b data-t="${encodeURIComponent(f.name)}"></b>`,pose=x=>x.querySelectorAll('[data-t]').forEach(q=>{q.textContent=f2(q)}),f2=q=>decodeURIComponent(q.dataset.t);
+  if(a.ph==='prepa'){
+    const T=a.moi.team,p=pvpPrix(T),f=a.foe,g=a.regle,ok=T.length===4;
+    e.innerHTML=trHTML(`<div class="pvt">${a.def?'<b>Ta défense</b><small>Elle combat seule quand on t\'attaque</small>':`<div class="pvf"><span class="arq">${pandaPic(SKIN[f.skin]?f.skin:'classique',88)}</span><div>${nom(f)}${f.bot?BOT:''}${a.enjeu?`<small>${icon('lig'+ligDe(f.pts))}${f.pts} <em class="g">+${f.plus}</em> <em class="r">−${f.moins}</em></small>`:`<small>${a.ami?'Duel amical, sans points':'Entraînement, sans points'}</small>`}</div></div>`}${g?`<small class="pvr">${icon('sablier')}<span>${g.x}</span></small>`:''}</div>`);
+    const q=a.vu&&PARM[a.vu],tip=a.vuP?`<b>${PPOW[a.vuP].n}</b> ${PPOW[a.vuP].x}`:q?`<b>${q.n}</b> ${q.x}`:a.sel>=0?'':'Touche une arme pour l\'ajouter. Glisse un panda pour le déplacer.';
+    b.innerHTML=trHTML(`<div class="pvp1"><div class="pvbud ${p>PVP.pts?'trop':''}"><small>Points</small><span>${Array.from({length:PVP.pts},(_,i)=>`<i class="${i<p?'on':''}"></i>`).join('')}</span><b>${p}/${PVP.pts}</b></div>${Object.keys(PPOW).map(k=>`<button class="pvpo ${a.moi.pow===k?'sel':''} ${pvpOuvre(k)?'':'off'}" data-pp="${k}" aria-label="${PPOW[k].n}">${icon('pv'+k)}${pvpOuvre(k)?'':icon('cadenas')}</button>`).join('')}</div>
+     <div class="pvar">${Object.keys(PARM).map(k=>{const P=PARM[k],o=pvpOuvre(k),n=T.filter(f=>f.a===k).length;return `<button class="pva ${o?'':'off'} ${a.sel>=0&&T[a.sel]&&T[a.sel].a===k?'sel':''}" data-pa="${k}" aria-label="${P.n}">${weaponPic(P.w,100)}<i>${P.c}</i>${o?n?`<u>${n>1?'×2':'✓'}</u>`:'':`<em>${stageName(P.from)}</em>`}</button>`}).join('')}</div>
+     <p class="pvtip">${tip}</p>
+     <div class="pvgo"><button class="btn" data-po="non">Retour</button>${a.sel>=0?'<button class="btn r" data-po="ote">Retirer</button>':''}<button class="btn ${ok?'g':'no'} play" data-po="oui">${a.def?'Enregistrer':'Combat !'}</button></div>`);
+    b.querySelectorAll('[data-pa]').forEach(x=>toucheVif(x,()=>{const r=pvpMet(x.dataset.pa);a.vu=x.dataset.pa;a.vuP=null;a.neuf=true;if(r){sfx('no');toast(r)}else{sfx('merge');a.sel=-1}}));
+    b.querySelectorAll('[data-pp]').forEach(x=>toucheVif(x,()=>{const k=x.dataset.pp;a.vuP=k;a.neuf=true;if(!pvpOuvre(k)){sfx('no');toast(`S'ouvre à l'étape ${stageName(PPOW[k].from)}`);return}a.moi.pow=k;sfx('ui')}));
+    b.querySelectorAll('[data-po]').forEach(x=>toucheVif(x,()=>{const k=x.dataset.po;
+      if(k==='ote'){pvpOte();sfx('ui');return}
+      if(k==='non'){sfx('ui');if(a.moi.team.length===4)arRange(a.def);arRetour();return}
+      if(!ok){sfx('no');toast('Il te faut 4 pandas');return}if(a.lanceT)return;
+      arRange(a.def);if(a.def){sfx('win');toast('Défense enregistrée');if(arPret())push().then(()=>rpc('arena_def',{p_team:arSkins(a.moi.team),p_pow:a.moi.pow})).then(r=>{if(r&&r.no)toast(ARNON[r.no])}).catch(arPasPret);arRetour(1);return}
+      a.lanceT=true;sfx('ui');Promise.resolve(a.lance(a.moi)).finally(()=>{a.lanceT=false});
+    }));
+  }else{
+    const f=a.foe,P=a.moi.pow;
+    e.innerHTML=trHTML(`<div class="pvs"><div class="pvm">${nom(a.moiNom||{name:myRow()?myRow().name:tr('Toi')})}<span class="pvv"><i></i></span></div><div class="pvc o"></div><div class="pvm foe">${nom(f)}<span class="pvv"><i></i></span></div></div>
+      <div class="pve">${icon('pv'+f.pow)}<span><i></i></span></div><div class="pvch o"></div>`);
+    b.innerHTML=trHTML(`<button class="pvfuite btn">Abandonner</button><button class="pvbig" aria-label="${PPOW[P].n}"><svg viewBox="-60 -60 120 120" class="rond" aria-hidden="true"><circle r="52"/><circle r="52" class="j" pathLength="100" stroke-dasharray="0 100"/></svg>${icon('pv'+P)}</button><span class="pvn o"></span>`);
+    a.q={v:e.querySelectorAll('.pvv i'),c:e.querySelector('.pvc'),e:e.querySelector('.pve i'),ch:e.querySelector('.pvch'),j:b.querySelector('.j'),big:b.querySelector('.pvbig'),n:b.querySelector('.pvn')};
+    toucheVif(b.querySelector('.pvbig'),()=>{if(pvpLance(a.B,0))a.q.big.animate([{transform:'scale(.86)'},{transform:'none'}],180);else sfx('no')});
+    toucheVif(b.querySelector('.pvfuite'),()=>{if(a.B.over)return;sfx('ui');modal('<h2>Abandonner ?</h2><p>Le combat sera perdu.</p>',[['Abandonner','r',()=>{if(!a.B.over){for(const x of a.B.u)if(x.m===0)x.hp=0;a.B.over={win:false,nul:false,t:a.B.t,sc:[0,a.B.sc[1]],temps:false}}}],['Continuer','g']])});
+  }
+  pose(e);pose(b);
+}
+// Un bouton de combat répond dès que le doigt se pose
+function toucheVif(el,f){let d=false;el.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();d=true;audioOn();f()});el.addEventListener('click',()=>{if(d)d=false;else{audioOn();f()}})}
+function pvpVif(){
+  const a=G.ar,q=a&&a.q,B=a&&a.B;if(!q||a.ph!=='combat')return;
+  for(const m of [0,1]){const v=G.pandas.filter(p=>p.foe===m).reduce((s,p)=>s+p.hp/p.max,0)/4;q.v[m].style.transform=`scaleX(${v.toFixed(3)})`}
+  const r=Math.max(0,Math.ceil(B.g.temps-B.t)),c=B.c[0],e=B.c[1],s=String(r);set(q.c,s);cls(q.c,'vite',B.t>=B.g.fin);
+  q.e.style.transform=`scaleX(${e.ch?1:e.j.toFixed(3)})`;q.j.setAttribute('stroke-dasharray',`${((c.ch?1:c.j)*100).toFixed(1)} 100`);cls(q.big,'pret',c.j>=1&&!B.over);
+  set(q.n,c.ch?'':c.bouc>0?'Protégés !':c.j>=1?`${PPOW[c.pow].n} : touche !`:PPOW[c.pow].n);
+  const t=e.ch?{bombe:'Il prépare sa bombe !',gel:'Il prépare son gel !',soin:'Il prépare son thé !',bouclier:'Bouclier !'}[e.ch.k]:B.t>=B.g.fin&&B.t<B.g.fin+2?'Dégâts augmentés !':'';set(q.ch,t);cls(q.ch,'on',!!t);cls(q.ch,'mal',!!e.ch&&(e.ch.k==='bombe'||e.ch.k==='gel'));
+}
+
+// ── Résultat ──
+async function pvpOver(o){
+  const a=o.a,B=a.B,moi=B.u.filter(x=>x.m===0),max=Math.max(1,...moi.map(x=>x.dmg)),tot=moi.reduce((s,x)=>s+x.dmg,0);
+  const det=`<div class="pvres">${moi.map(x=>`<div class="${x.hp>0?'':'ko'}"><span class="arq">${pandaPic(SKIN[x.s]?x.s:'classique',84)}</span>${weaponPic(PARM[x.a].w,80)}<span class="pb"><i style="width:${x.dmg/max*100}%"></i></span><small>${tot?Math.round(x.dmg/tot*100):0}\u00a0%</small></div>`).join('')}</div><small>Part des dégâts de chacun</small>`;
+  const t=o.nul?'Égalité !':o.win?o.sc[0]>.6?'Victoire éclatante !':'Victoire !':o.temps?'Temps écoulé':'Défaite',sub=o.temps&&!o.nul?`<p>Vie restante : ${Math.round(o.sc[0]*100)}\u00a0% contre ${Math.round(o.sc[1]*100)}\u00a0%</p>`:'',
+   encore=f=>()=>{const m=a.moi;arPrepare({...f,moi:{pow:m.pow,team:m.team.map(({a,c,r})=>({a,c,r}))}})};
+  // Revoir ce même adversaire à l'entraînement, équipe découverte : perdre apprend quelque chose
+  const meme=['S\'entraîner contre lui','',encore({foe:{...a.foe,enjeu:0},lance:moi=>arCombat({foe:a.foe,moi,ia:a.ia,re:1})})],conseil=o.win?'':`<p class="arco">${pvpConseil(a)}</p>`;
+  if(!a.rang){
+    if(a.ecole!==undefined&&o.win&&arMoi().ec===a.ecole){arMoi().ec=a.ecole+1;S.jade+=20;noteJade('arene');save();o.pr=20}
+    const n=a.ecole!==undefined&&o.win&&PECOLE[a.ecole+1]?[['Maître suivant','g',()=>arEcole(a.ecole+1)]]:[['Rejouer','r',a.ecole!==undefined?()=>arEcole(a.ecole):a.ami?()=>arAmi(a.ami):meme[2]]];
+    modal(`<h2>${t}</h2>${sub}${o.pr?`<div class="big">${icon('jade')}+${o.pr}</div>`:''}${det}${conseil}`,[...n,['L\'Arène','',()=>arRetour(0)]]);return;
+  }
+  const p={p_id:a.rang.id,p_win:!!o.win,p_left:Math.round(o.sc[0]*100),p_t:Math.round(o.t*10)/10};box.set('arfin',p);let r=null;try{r=await rpc('arena_end',p);box.set('arfin',null)}catch(e){}
+  const j=ARGAIN[o.win?0:1];S.jade+=j;noteJade('arene');save();
+  const i=r?ligDe(r.pts):0,nx=PLIG[i+1],lo=PLIG[i][1],pc=x=>nx?clamp((x-lo)/(nx[1]-lo),0,1)*100:100;
+  modal(`<h2>${t}</h2>${sub}${r?`<div class="arpt">${ligPic(r.pts)}<div><b class="${r.d<0?'r':'g'}">${r.d<0?'−'+-r.d:'+'+r.d} points</b><span class="pb"><i style="width:${pc(r.pts-r.d)}%" data-va="${pc(r.pts)}"></i><em>${r.pts}${nx?' / '+nx[1]:''}</em></span><small>Ligue ${ligNom(r.pts)}</small></div><span class="price">${icon('jade')}+${j}</span></div>`:'<p>Résultat envoyé dès que la connexion revient.</p>'}${det}${conseil}`,[['Continuer','g',()=>arRetour(0)],...(o.win?[]:[meme])]);
+  setTimeout(()=>document.querySelectorAll('[data-va]').forEach(e=>{e.style.width=e.dataset.va+'%'}),350);
+}
+// Un seul conseil après une défaite, tiré de ce qui s'est vraiment passé
+function pvpConseil(a){
+  const B=a.B,c=B.c[0],e=a.foe.team,eux=B.u.filter(x=>x.m===1).sort((x,y)=>y.dmg-x.dmg)[0],n=k=>e.filter(f=>f.a===k).length;
+  if(c.n===0)return 'Tu n\'as pas lancé ton pouvoir. Touche le gros bouton dès qu\'il brille.';
+  if(c.or===0)return 'Attrape le bambou doré : il remplit ton pouvoir d\'un coup.';
+  if(c.focT===0)return 'Touche un adversaire : toute ta bande le vise. Commence par le plus faible.';
+  if(c.pow!=='bouclier'&&B.c[1].pow==='bombe')return 'Il lance une bombe : essaie le Bouclier, à poser quand elle arrive.';
+  if(eux.a==='patate'||eux.a==='dragon')return 'Ses explosions touchent les voisins : écarte tes pandas.';
+  if(eux.a==='baguettes')return 'Son arbalète traverse : ne mets pas deux pandas dans la même colonne.';
+  if(eux.a==='fusee')return 'Ses fusées visent derrière : mets-y tes pandas les plus solides.';
+  if(eux.a==='jaderay')return 'Son rayon chauffe avec le temps : vise-le en premier.';
+  return n('riz')>1?'Ses lance-riz sont solides devant : passe derrière avec les fusées ou l\'arbalète.':'Change une arme ou une place, puis réessaie.';
+}
+// Relu de temps en temps, pour annoncer les attaques reçues
+function arVeille(){if(!SAI.on&&isOpen('duel')&&arPret()&&G.mode==='stage'&&!document.hidden&&Date.now()-AR.at>(AR.d?600000:45000))arLoad();marque('duel',false,AR.d?AR.neufs||0:0);if(AR.neufs){cls($('#b-duel'),'dot',true)}}
+Object.assign(EN,{'L\'Arène':'The Arena','Arène':'Arena','Affronte les autres joueurs':'Face other players','Ta bande contre celle d\'un autre joueur. Force égale pour tous : c\'est la tactique qui gagne. Monte de Bambou à Dragon !':'Your squad against another player\'s. Equal strength for everyone: tactics win. Climb from Bamboo to Dragon!',
+ 'Combats':'Fights','Défense':'Defense','Classement':'Ranking','Ligues':'Leagues','Ligue':'League','Bambou':'Bamboo','Grue':'Crane','Tigre':'Tiger','Lion':'Lion','Phénix':'Phoenix','Dragon':'Dragon',
+ ...Object.fromEntries([['Bambou','Bamboo'],['Grue','Crane'],['Tigre','Tiger'],['Lion','Lion'],['Phénix','Phoenix'],['Dragon','Dragon']].flatMap(([f,e])=>['',' I',' II',' III'].map(n=>[`Ligue ${f}${n}`,`${e} league${n}`]))),
+ 'Gagne des points pour monter':'Earn points to climb','Fin du mois dans #:#':'Month ends in #:#','Fin du mois dans # h #':'Month ends in # h #','Fin du mois dans # jours':'Month ends in # days','Place #':'Rank #','# points':'# points','# / #':'# / #',
+ 'Semaine du souffle':'Breath week','Les pouvoirs se chargent plus vite.':'Powers charge faster.','Semaine à découvert':'No cover week','Devant ne protège plus derrière.':'The front no longer protects the back.','Semaine des bambous dorés':'Golden bamboo week','Deux fois plus de bambous dorés à attraper.':'Twice as many golden bamboos to grab.','Semaine des costauds':'Tough week','Tous les pandas ont plus de vie.':'All pandas have more health.','Semaine du sprint':'Sprint week','Les dégâts montent dès la #e seconde.':'Damage rises from second #.','Change lundi.':'Changes on Monday.',
+ ...Object.fromEntries([['Les pouvoirs se chargent plus vite.','Powers charge faster.'],['Devant ne protège plus derrière.','The front no longer protects the back.'],['Deux fois plus de bambous dorés à attraper.','Twice as many golden bamboos to grab.'],['Tous les pandas ont plus de vie.','All pandas have more health.'],['Les dégâts montent dès la #e seconde.','Damage rises from second #.']].map(([f,e])=>[f+' Change lundi.',e+' Changes on Monday.'])),
+ 'Combats classés':'Ranked fights','Choisis un pseudo pour affronter les autres joueurs et gagner des points.':'Pick a nickname to face other players and earn points.','Choisir':'Choose','Choisis ton adversaire':'Choose your opponent','# / # aujourd\'hui':'# / # today','Défier':'Challenge','Pas d\'adversaire pour l\'instant.':'No opponent right now.','Tes combats du jour sont faits. Il te reste les revanches et l\'entraînement.':'Today\'s fights are done. Rematches and training are still open.',
+ 'Entraînement':'Training','Sans points et sans limite, pour essayer tes équipes.':'No points, no limit: try out your teams.','Battu ✓':'Beaten ✓','À battre':'To beat','Bats le précédent':'Beat the previous one','Bats d\'abord le maître précédent':'Beat the previous master first','Petit Mochi':'Little Mochi','Tante Litchi':'Aunt Lychee','Vieux Tambour':'Old Drum','Dame Jade':'Lady Jade','Capitaine Mèche':'Captain Fuse','L\'Ancien':'The Elder',
+ 'Ta défense':'Your defense','Elle combat toute seule quand on t\'attaque. Une défense gagnée rapporte # points.':'It fights on its own when you are attacked. A won defense earns # points.','Elle combat seule quand on t\'attaque':'It fights on its own when you are attacked','Changer':'Change','Derniers combats':'Latest fights','Aucun combat pour l\'instant.':'No fights yet.','Contre':'Against','Ton attaque a gagné':'Your attack won','Ton attaque a perdu':'Your attack lost','Ta défense a gagné':'Your defense won','Ta défense a perdu':'Your defense lost','il y a # min':'# min ago','il y a # h':'# h ago','il y a # j':'# d ago','Revanche':'Rematch',
+ 'Choisis un pseudo pour entrer au classement.':'Pick a nickname to enter the ranking.','Tes combats te rendent visible ici, sous ton pseudo.':'Your fights make you visible here, under your nickname.','À la fin du mois, ta ligue te donne du jade. La première fois que tu y entres, tu reçois aussi son cadeau.':'At the end of the month, your league gives you jade. The first time you enter it, you also get its gift.','Dès # points':'From # points','Le début de la route':'Where the road begins','Cadeau reçu':'Gift received','Cadeau :':'Gift:','Fin du mois':'Month end','Victoire : # jades. Défaite : # jades. Perdre ne te retire jamais rien d\'autre que des points.':'Win: # jade. Loss: # jade. Losing never costs you anything but points.',
+ 'Cadre « Griffe du tigre »':'Frame “Tiger claw”','Titre « Phénix de l\'Arène »':'Title “Arena phoenix”','Cadre « Écailles du dragon »':'Frame “Dragon scales”','Griffe du tigre':'Tiger claw','Phénix de l\'Arène':'Arena phoenix','Écailles du dragon':'Dragon scales','Nouvelle ligue !':'New league!','Tu ne peux plus redescendre en dessous ce mois-ci.':'You can\'t drop below it this month.','Fin du mois d\'Arène':'End of the Arena month','Un nouveau mois commence : chacun garde la moitié de ses points.':'A new month begins: everyone keeps half of their points.',
+ 'Duel amical, sans points':'Friendly duel, no points','Entraînement, sans points':'Training, no points','Points':'Points','Touche une arme pour l\'ajouter. Glisse un panda pour le déplacer.':'Tap a weapon to add it. Drag a panda to move it.','Retirer':'Remove','Enregistrer':'Save','Combat !':'Fight!','Il te faut # pandas':'You need # pandas','Défense enregistrée':'Defense saved','Choisis d\'abord le panda à changer':'First pick the panda to change','Deux fois la même arme au maximum':'The same weapon twice at most','Plus assez de points':'Not enough points','Son arme est cachée : devine-la !':'Its weapon is hidden: guess it!','S\'ouvre à l\'étape #-#':'Opens at stage #-#',
+ 'Petit prix, grosse santé. Empêche sa cible de se soigner.':'Cheap and sturdy. Stops its target from healing.','Le plus solide. Très fort placé devant, faible derrière.':'The toughest. Great in front, weak at the back.','Traverse : touche aussi le panda de la même colonne.':'Pierces: also hits the panda in the same column.','Explose : touche aussi les voisins. Punit les bandes serrées.':'Explodes: also hits neighbours. Punishes tight squads.','Chauffe : plus il reste sur la même cible, plus il fait mal.':'Heats up: the longer on one target, the more it hurts.','Passe au-dessus : vise derrière, sans gêne.':'Flies over: hits the back freely.','Traverse et explose à la fois. Cher, mais redoutable.':'Pierces and explodes at once. Costly but fearsome.',
+ 'Bouclier':'Shield','Thé chaud':'Hot tea','Bombe':'Bomb','Gel':'Freeze','# secondes presque sans dégâts. Lance-le quand l\'autre prépare son coup.':'# seconds with almost no damage. Use it when the other side is preparing.','Rend un tiers de leur vie à tes pandas debout.':'Restores a third of your standing pandas\' health.','Frappe toute la bande adverse. On la voit venir.':'Hits the whole enemy squad. Everyone sees it coming.','Fige la bande adverse et arrête le pouvoir qu\'elle prépare.':'Freezes the enemy squad and stops the power it is preparing.',
+ 'À l\'attaque !':'Attack!','Touche un adversaire pour le viser':'Tap an opponent to target it','Abandonner':'Give up','Abandonner ?':'Give up?','Le combat sera perdu.':'The fight will be lost.','Toi':'You','Protégés !':'Protected!','Bouclier : touche !':'Shield: tap!','Thé chaud : touche !':'Hot tea: tap!','Bombe : touche !':'Bomb: tap!','Gel : touche !':'Freeze: tap!','Il prépare sa bombe !':'Bomb incoming!','Il prépare son gel !':'Freeze incoming!','Il prépare son thé !':'It is brewing tea!','Bouclier !':'Shield!','Dégâts augmentés !':'Damage up!','Soin bloqué !':'Healing blocked!','Il a pris le bambou !':'It took the bamboo!','Pouvoir +# % !':'Power +#%!','Pouvoir arrêté !':'Power stopped!','Bloqué !':'Blocked!','Bien paré !':'Well parried!',
+ 'Égalité !':'Draw!','Victoire éclatante !':'Flawless win!','Victoire !':'Victory!','Temps écoulé':'Time\'s up','Défaite':'Defeat','Vie restante : # % contre # %':'Health left: #% against #%','Part des dégâts de chacun':'Share of damage dealt','Maître suivant':'Next master','Rejouer':'Play again','S\'entraîner contre lui':'Train against this team','+# points':'+# points','−# points':'−# points','Résultat envoyé dès que la connexion revient.':'The result will be sent once you are back online.',
+ 'Tes combats du jour sont faits':'Today\'s fights are done','Cette équipe n\'est pas permise':'This team isn\'t allowed','Cette revanche est déjà faite':'You already took this rematch','Attends un instant avant le prochain combat':'Wait a moment before the next fight','Cet adversaire n\'est plus disponible':'This opponent is no longer available','Ce joueur n\'a pas encore ouvert l\'Arène':'This player hasn\'t opened the Arena yet','Défier à l\'Arène':'Challenge in the Arena','t\'a attaqué : ta défense a gagné !':'attacked you: your defense won!','t\'a attaqué et a gagné':'attacked you and won','# attaques : ta défense en a gagné #':'# attacks: your defense won #',
+ 'Tu n\'as pas lancé ton pouvoir. Touche le gros bouton dès qu\'il brille.':'You never used your power. Tap the big button as soon as it glows.','Attrape le bambou doré : il remplit ton pouvoir d\'un coup.':'Grab the golden bamboo: it fills your power at once.','Touche un adversaire : toute ta bande le vise. Commence par le plus faible.':'Tap an opponent: your whole squad targets it. Start with the weakest.','Il lance une bombe : essaie le Bouclier, à poser quand elle arrive.':'They use a bomb: try the Shield, just as it arrives.','Ses explosions touchent les voisins : écarte tes pandas.':'Their blasts hit neighbours: spread your pandas out.','Son arbalète traverse : ne mets pas deux pandas dans la même colonne.':'Their crossbow pierces: don\'t put two pandas in one column.','Ses fusées visent derrière : mets-y tes pandas les plus solides.':'Their rockets hit the back: put your toughest pandas there.','Son rayon chauffe avec le temps : vise-le en premier.':'Their beam heats up over time: target it first.','Ses lance-riz sont solides devant : passe derrière avec les fusées ou l\'arbalète.':'Their rice launchers are tough in front: reach the back with rockets or the crossbow.','Change une arme ou une place, puis réessaie.':'Change a weapon or a spot, then try again.',
+ 'Clairière suivante':'Next clearing'});
 
 // ── 81-roue.js
 // Le gardien de la saison, la Grande Roue et l'arrivée du Panda Doré. Règles, lots et chances dans 29-saison.js ; le tirage est fait par le serveur.
@@ -6107,7 +6633,7 @@ const pctFin=x=>vir((x*100).toFixed(3).replace(/0$/,''))+'\u00a0%';
 
 // ── Panda Doré : il marche à côté du chef, dans toutes les saisons et dans la partie normale ──
 function doreDraw(L,dt){
-  const p=G.pandas[0];if(!doreFrappe()||!p||p.u===undefined||G.duel||G.ti)return;const s=pate('sa_or');if(!s)return;
+  const p=G.pandas[0];if(!doreFrappe()||!p||p.u===undefined||G.ar||G.duel||G.ti)return;const s=pate('sa_or');if(!s)return;
   const q=R.dor=R.dor||{},gu=p.u-(p.face||1)*128,gv=Math.max(G.round?-1e9:-VMAX,p.v-26);
   if(q.u===undefined||Math.hypot(q.u-gu,q.v-gv)>600){q.u=gu;q.v=gv}
   const du=gu-q.u,dv=gv-q.v,d=Math.hypot(du,dv);q.go=d>(q.go?14:52);const v=q.go?Math.min(560,60+d*2.4)*dt:0;
@@ -6930,6 +7456,7 @@ SHEETS.joueur=()=>{
   <div class="pdeux">${proCarte('pnor',0,'Partie normale',`<small>Étape atteinte</small><b>${stageName(p.stage)}</b><p>Renaissances : ${p.rebirths}</p>${p.cx===undefined||p.cx===null?'':`<p>Niveau de compte ${nivDe(+p.cx||0)[0]}</p>`}`)}${m!==null?proCarte('psai',0,'Saison',`<small>Étape atteinte</small><b>${stageName(m)}</b><p>${i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`}</p>`,SAI.def&&SAI.def.k===q.k&&clNet(q.cl)?'<button class="btn" data-a="joarb">Son arbre</button>':''):proCarte('psai off',0,'Saison',`<p>${p.bot?'Les fictifs n\'y jouent pas':q?'Pas encore commencée':'Rien à montrer'}</p>`)}</div>
   ${t.length?`<h3>Son équipe</h3>${proBande(t)}`:''}
   ${p.guild?`<div class="row gl">${flagPic(p.guild.flag)}<div><b data-t="${encodeURIComponent(p.guild.name)}"></b>${p.guild.chief?'Chef':'Membre'}</div></div>`:'<p>Pas encore de guilde</p>'}
+  ${isOpen('duel')&&!SAI.on&&G.mode==='stage'?`<button class="btn r parb" data-a="jodefi">${icon('duel')}Défier à l'Arène</button>`:''}
   <div class="pbas">${p.friend?'<button class="btn" data-a="joret">Retirer cet ami</button>':''}${p.bot?'':'<button class="btn" data-a="josig">Signaler ou bloquer</button>'}</div></div>
   <div class="foot foot2">${UI.joR?'<button class="btn" data-a="jofin">Retour</button>':''}${p.friend&&!p.bot?'<button class="btn g" data-a="jomsg">Message</button>':''}</div>`];
 };
@@ -6962,6 +7489,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.71','01/01','duel','L\'Arène : joueur contre joueur','Dans Combats, dès l\'étape 6-3. Compose une bande de 4 pandas avec 10 points, place-la sur 6 cases et affronte l\'équipe d\'un autre joueur en 30 secondes. Vise, attrape les bambous dorés et lance ton pouvoir au bon moment. Tout le monde a la même force : la tactique fait gagner. Six ligues, de Bambou à Dragon.'],
  ['0.70','01/01','rang','Tes messages en un toucher','Quand un ami ou ta guilde t\'écrit, une bulle apparaît à droite de l\'écran de jeu, aussi en saison. Touche-la : la conversation s\'ouvre. Quand tu as tout lu, elle disparaît.'],
  ['0.69','01/01','boost','Le Phénix vient t\'aider','En saison, un bébé phénix remplace le panda roux : 30 secondes de renfort toutes les 10 minutes, aussi fort que ta bande. Son bouton Renfort est à droite.'],
  ['0.69','01/01','skins','La boutique de saison','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes 3 pour toujours dans ta partie normale.'],
@@ -7034,6 +7562,7 @@ Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .b
 Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En saison, un bébé phénix remplace le panda roux : # secondes de renfort toutes les # minutes, aussi fort que ta bande. Son bouton Renfort est à droite.':'During the season, a baby phoenix replaces the red panda: # seconds of backup every # minutes, as strong as your crew. Its Backup button is on the right.',
  'La boutique de saison':'The season shop','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes # pour toujours dans ta partie normale.':'Six season skins await you behind the Skins button, during the season. You pay for them with jade earned in the season. At the end, you keep # forever in your normal game.',
  'Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
+ 'L\'Arène : joueur contre joueur':'The Arena: player versus player','Dans Combats, dès l\'étape #-#. Compose une bande de # pandas avec # points, place-la sur # cases et affronte l\'équipe d\'un autre joueur en # secondes. Vise, attrape les bambous dorés et lance ton pouvoir au bon moment. Tout le monde a la même force : la tactique fait gagner. Six ligues, de Bambou à Dragon.':'In Fights, from stage #-#. Build a squad of # pandas with # points, place it on # spots and face another player\'s team in # seconds. Aim, grab the golden bamboos and use your power at the right time. Everyone has the same strength: tactics win. Six leagues, from Bamboo to Dragon.',
  'Tes messages en un toucher':'Your messages in one tap','Quand un ami ou ta guilde t\'écrit, une bulle apparaît à droite de l\'écran de jeu, aussi en saison. Touche-la : la conversation s\'ouvre. Quand tu as tout lu, elle disparaît.':'When a friend or your guild writes to you, a bubble appears on the right of the game screen, in the season too. Tap it to open the chat. Once you have read everything, it disappears.','Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
  'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
  
@@ -7386,7 +7915,7 @@ async function boot(){const ouv=modeOuverture();gradBox=$('#defs defs');gradBox.
   last=performance.now();requestAnimationFrame(frame);if(!ouv)startNet();saisonBoot();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={AR,pvpPas,pvpFaute,PVP,PARM,PPOW,PREGLE,PLIG,PECOLE,arMoi,arEcole,arPrepare,arCombat,arRetour,arCadeaux,arLoad,pvpVise,pvpLance,pvpOrbe,pvpIA,pvpRegle,ACT,rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
