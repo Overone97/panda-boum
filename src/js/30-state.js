@@ -62,7 +62,9 @@ const synDone=y=>y.l.every(skinActif);
 const synBonus=()=>SYN.reduce((a,y)=>a+(synDone(y)?y.b:0),0);
 const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);
 const wSynBonus=()=>RAR.reduce((a,_,r)=>a+(wSynDone(r)?wSyn(r):0),0);
-const rbMult=k=>Math.pow(RULES.rb[k][2],S.rb[k]);
+// Un palier tous les 10 niveaux de graines, avec un gros bonus. Pas dans la saison classée : ses règles ne changent pas en cours de route
+const rbPalier=(k,n=S.rb[k])=>S.sk?0:Math.floor(n/RULES.rbPas);
+const rbMult=(k,n=S.rb[k])=>Math.pow(RULES.rb[k][2],n)*Math.pow(RULES.rbBonus[k],rbPalier(k,n));
 const dishPow=()=>S.fish.reduce((a,r)=>a+FPOW(r),0);
 const critRate=()=>Math.min(.85,.08+cN('crit')*.04+S.fish.reduce((a,r)=>a+FCRIT(r),0));
 const critMult=()=>4*(1+cN('critd')*.2)*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
@@ -94,16 +96,20 @@ function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]
 // Graines gagnées depuis le début : celles en poche et celles déjà dépensées en niveaux
 const seedsTot=()=>Object.keys(S.rb).reduce((n,k)=>{const [a,b]=RULES.rb[k];return n+a*(Math.pow(b,S.rb[k])-1)/(b-1)},S.seeds);
 // Ce que rapporte un Renaître ici. Les niveaux coûtent toujours plus cher : sans la part du total, recommencer finissait par payer un seul niveau
-const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor((1+cN('graines')*.1)*Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
+// Record battu depuis la dernière renaissance : chaque nouvelle étape ajoute une part de graines (partie normale)
+const renPlus=(s=S.s)=>S.sk||!S.rebirths?0:Math.min(RULES.recMax,Math.max(0,s-(S.renMax??S.max))*RULES.recPart);
+const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor((1+cN('graines')*.1)*(1+renPlus(s))*Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
 // Ce que ces graines permettront d'acheter, en prenant toujours le niveau le moins cher : [niveaux, dégâts par seconde, récolte]
 function seedsBuy(g){const l={...S.rb},c=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],l[k]));let r=S.seeds+g,n=0;
   for(;n<200;n++){const k=['p','v','r'].sort((a,b)=>c(a)-c(b))[0];if(c(k)>r)break;r-=c(k);l[k]++}
-  const m=k=>Math.pow(RULES.rb[k][2],l[k]-S.rb[k]);return [n,m('p')*m('v'),m('r')]}
+  const m=k=>rbMult(k,l[k])/rbMult(k);return [n,m('p')*m('v'),m('r'),l]}
+// Dépense tout, toujours le niveau le moins cher : exactement ce que seedsBuy annonce
+function buyRbAll(){let n=0;for(;n<999;n++)if(!buyRb(['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0]))break;return n}
 // k : 0 normal, 1 Super (une fois par jour), 2 Ultra (gagné avec les quêtes). Seules les graines sont multipliées
 function rebirth(k=0){
   if(k===1&&!superPret()||k===2&&S.ultra<1)return 0;
   const g=seedsNow()*[1,RULES.superX,RULES.ultraX][k];if(!g)return 0;if(k===1)S.superJ=today();if(k===2)S.ultra--;
-  S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
+  S.seeds+=g;S.rebirths++;S.renMax=S.max;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
 }
 
 const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>skinActif(s.id));
