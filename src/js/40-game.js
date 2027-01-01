@@ -131,7 +131,7 @@ function stepAlly(dt){
   const t=alive().filter(inRange).sort((x,y)=>(y.boss?1:0)-(x.boss?1:0)||Math.hypot(x.u-m.u,x.v-m.v)-Math.hypot(y.u-m.u,y.v-m.v))[0];
   if(!t){G.allyCd=.1;return}
   const crit=Math.random()<critRate();G.allyCd=RULES.allyRate;G.allyT=t;
-  G.shots.push({p:0,ally:1,w:'sarbacane',r:7,a:{u:a.u,v:a.v},m:S.sk?[a.f<0?-24:24,-318]:[a.f<0?-70:70,-245],t,q:0,d:bandDps()*RULES.allyRate*(crit?critMult():1)*(G.frenzy>0?RULES.frenzyMult:1),crit,bend:10});emit('allyFire',{});
+  G.shots.push({p:0,ally:1,w:'sarbacane',r:7,a:{u:a.u,v:a.v},m:S.sk?[a.f<0?-46:46,-322]:[a.f<0?-60:60,-243],t,q:0,d:bandDps()*RULES.allyRate*(crit?critMult():1)*(G.frenzy>0?RULES.frenzyMult:1),crit,bend:10});emit('allyFire',{});
 }
 const alive=()=>G.trees.filter(t=>t.hp>0);
 // Chaque panda vit sa vie : il choisit un bambou, s'en approche, tourne autour, puis passe au suivant,

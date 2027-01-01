@@ -51,7 +51,6 @@ const thiefSprite=()=>pate('m_'+FOES[WORLDS.indexOf(world())][0]);
 const allure=k=>PATE[k+'_p']&&pate(k+'_p')||(k.startsWith('b_')?bossSprite(k.slice(2).replace('_n',''),k.endsWith('_n')):pate(k));
 const drawBoss=(s,t,x,y,sx,sy,r,o=1)=>{if(s.vb[5]){cx.globalAlpha=o;drawCase(s,Math.floor(t*s.vb[5])%s.vb[5],x,y,sx,sy,r);cx.globalAlpha=1}else draw(s,x,y,sx,sy,r,o)};
 const castleSprite=()=>pate('castle');
-const allySprite=()=>pate('ally');
 const lootSprite=()=>pate('i_bambou');
 const jadeSprite=()=>pate('i_jade');
 const glow=(k,c)=>{if(R.sp[k])return R.sp[k];const s=document.createElement('canvas');s.width=s.height=128;const g=s.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c);r.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=r;g.fillRect(0,0,128,128);return R.sp[k]={vb:[-64,-64,128,128],scale:1,c:s}};
@@ -166,7 +165,7 @@ function onEvent(e){
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<6;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-160,220),vy:rand(-420,-120),g:1150,vr:rand(-9,9),r:Math.random()*3,s:rand(14,24),fl:y+rand(-10,46),c:c[i%2?0:2],life:.85});miettes(x,y-60,4,[c[0],c[3],'#c98a52'],330,1.1);puff(x,y-14,17,0,.6);boumFx(x,y);sfx('cut');break}
     case 'orfrappe':doreEclair(e.l);break;
     case 'ally':R.flash=.3;banner('Renfort !',S.sk?'Le Phénix arrive, aussi fort que ta bande':'Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
-    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:S.sk?'dragon':'jaderay',x:X+(S.sk?24:70)*f,y:Y+(S.sk?-55:20),s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
+    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:S.sk?'dragon':'jaderay',x:X+(S.sk?46:60)*f,y:Y+(S.sk?-58:22),s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
     case 'duel':banner('À l\'attaque !','Touche l\'écran pour accélérer','#ff8f80');sfx('boss');break;
     case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
     case 'duelWon':startDance();R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;
@@ -243,7 +242,7 @@ function scene(dt){
   for(const s of G.shots){if(!s.m){const m=muzzle(s.p);s.m=[m[0]-toX(s.a.u),m[1]-toY(s.a.u,s.a.v)]}const x0=toX(s.a.u)+s.m[0],y0=toY(s.a.u,s.a.v)+s.m[1],[x1,y1]=targetXY(s.t),e=Math.min(1,s.q),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*s.bend;if(e>0)drawShot(s,x,y,Math.atan2(y1-y0-Math.cos(e*Math.PI)*s.bend*3,x1-x0))}
   if(!G.ti)drawAttaque();
   for(const c of G.throws){const x=toX(c.u),y=toY(c.u,c.v),z=1+.12*Math.sin(G.time*16);cx.strokeStyle='#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,54*z,0,7);cx.stroke();draw(pate('s_coco'),x,y,2,2,saute(G.time)*8)}
-  if(G.ally>0&&G.mode==='stage')drawAlly();
+  if(G.ally>0&&G.mode==='stage')drawAlly();else renfortRange();
   doreEclairDraw(dt);drawParts(dt);drawLoot(dt);
   const au=G.steer?G.cam+G.steer.u:G.aim&&G.aim.u,av=G.steer?G.steer.v:G.aim&&G.aim.v;
   if(G.steer||G.aimT>0&&G.aim){const x=toX(au),y=toY(au,av);cx.globalAlpha=G.steer?1:clamp(G.aimT,0,1);cx.strokeStyle=G.steer?'#ffe066':'#fff';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,22,0,7);for(let a=0;a<4;a++){const c=Math.cos(a*1.571+G.time),s=Math.sin(a*1.571+G.time);cx.moveTo(x+c*15,y+s*15);cx.lineTo(x+c*31,y+s*31)}cx.stroke();cx.globalAlpha=1}
@@ -314,16 +313,6 @@ function drawEnnemi(t,x,y,age){
 function allyXY(){
   const a=G.allyPos||{u:G.cam,v:0},i=clamp(1-G.allyAge/.8,0,1),o=clamp(1-G.ally/.7,0,1);
   return [toX(a.u),toY(a.u,a.v)-265+Math.sin(G.time*1.8)*7-i*i*900-o*o*900];
-}
-function drawAlly(){
-  const s=S.sk?pate('phx'):allySprite(),a=G.allyPos;if(!s||!a)return;const [x,y]=allyXY(),t=G.allyT;
-  if(t&&t.hp>0){const d=toX(t.u)-x;if(d*(a.f||1)<-30)a.f=-(a.f||1)}const f=a.f||1;
-  cx.globalAlpha=.2;cx.fillStyle=INK;cx.beginPath();cx.ellipse(x,toY(a.u,a.v)+14,46,13,0,0,7);cx.fill();cx.globalAlpha=1;
-  if(S.sk){// Le Phénix : deux ailes de pâte qui battent autour de l'épaule, sans secouer le corps, et quelques braises
-    cx.save();cx.translate(x,y+52);cx.scale(f,1);const b=Math.sin(G.time*8);for(const [k,px,s] of [['phx_b',-36,-1],['phx_a',28,1]]){const w=pate(k);if(!w)continue;cx.save();cx.translate(px,-70);cx.rotate(s*(.1+.34*b));cx.scale(1,1-.14*b);draw(w,-px,70);cx.restore()}cx.restore();
-    draw(s,x,y+52,f,1);if(S.opt.fx&&Math.random()<.18)part({k:'dot',x:x-30*f+rand(-22,22),y:y+66,vx:rand(-20,20),vy:rand(20,60),g:-40,c:pick(['#ffb340','#ff7a2a','#ffd257']),s:rand(3,5.5),life:.7});return}
-  draw(s,x,y+52,f,1);
-  for(const X0 of [-63,63]){const X=x+X0*f,Y=y-143,w=.55+.45*Math.abs(Math.sin(G.time*31+X0));cx.globalAlpha=.5;cx.fillStyle='#fff6e4';cx.beginPath();cx.ellipse(X,Y,44,8,0,0,7);cx.fill();cx.globalAlpha=1;cx.strokeStyle=BROWN;cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(X-42*w,Y-2);cx.lineTo(X+42*w,Y+2);cx.stroke()}
 }
 function drawCastle(){
   const x=toX(G.cu),y=toY(G.cu,0),d=decoOn('decor');

@@ -2,12 +2,14 @@
 // Repère du panda, en unités de sculpture (46 = une unité du jeu) : x vers sa gauche, y vers son dos, z vers le haut. yaw = 0 de face, 50° = l'allure du jeu.
 const MU=46,MCP=Math.cos(.2443)*MU,MSP=Math.sin(.2443)*MU,MD=Math.PI/180,MYAW=50*MD;
 // Dans une fenêtre (cabine d'essai, profil), le dessin se fait sur un petit canvas ordinaire, avec les images telles quelles
-let MUI=false;const UIM={};
+let MUI=false,MUQ=1;const UIM={};
 function imgUI(u,vb){let s=UIM[u];if(!s){s=UIM[u]={c:null,q:1,scale:1,vb};const i=new Image();i.onload=()=>s.c=i;i.onerror=()=>delete UIM[u];i.src=u}return s.c?s:null}
-function surToile(g,f){const a=cx,b=MUI;cx=g;MUI=true;try{f()}finally{cx=a;MUI=b}}
+// Version réduite, pour montrer beaucoup de pandas différents à la fois sans remplir la mémoire
+function petiteUI(u,t){const q=MUQ,k=u+'@'+q;let s=UIM[k];if(!s){s=UIM[k]={c:null,q,scale:1};const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=Math.ceil(t[0]*q);c.height=Math.ceil(t[1]*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,t[0]*q,t[1]*q);s.c=c};i.onerror=()=>delete UIM[k];i.src=u}return s.c?s:null}
+function surToile(g,f,q=1){const a=cx,b=MUI,d=MUQ;cx=g;MUI=true;MUQ=q;try{f()}finally{cx=a;MUI=b;MUQ=d}}
 // Planche d'un panda, réduite à la taille de l'écran. dos : les vues de dos, chargées seulement pour danser
 function marPlanche(k,dos){
-  const M=MAR[k],n='mr_'+k+(dos?'_d':'');if(!M)return null;const t=dos?M.b:M.a;if(MUI)return imgUI(`pate/${n}.webp?v=${t[2]}`);let s=R.sp[n];if(s){s.at=G.time;return s.c?s:null}
+  const M=MAR[k],n='mr_'+k+(dos?'_d':'');if(!M)return null;const t=dos?M.b:M.a;if(MUI)return MUQ<1?petiteUI(`pate/${n}.webp?v=${t[2]}`,t):imgUI(`pate/${n}.webp?v=${t[2]}`);let s=R.sp[n];if(s){s.at=G.time;return s.c?s:null}
   s=R.sp[n]={vb:[0,0,9,9],scale:1,c:null,at:G.time,q:1};const img=new Image();img.decoding='async';
   img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>file(()=>{if(R.sp[n]!==s)return;const q=s.q=Math.min(1,R.k*R.dpr*Z*1.15/1.75),c=document.createElement('canvas');c.width=Math.ceil(t[0]*q);c.height=Math.ceil(t[1]*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,t[0]*q,t[1]*q);s.c=garde(c)}));
   img.onerror=()=>{setTimeout(()=>{if(R.sp[n]===s)delete R.sp[n]},4000)};img.src=`pate/${n}.webp?v=${t[2]}`;return null;
@@ -63,6 +65,13 @@ function marMarche(o,ph,w,dx,dy,vite=0){
   const b=Math.sin(T*2*ph-.5);o.z+=0;o.sq*=1+.035*b*w;o.roll+=Math.sin(T*ph+.4)*.075*w+dx*.05*vite*w;o.hz+=.03*Math.sin(T*2*ph-1.5)*w;o.hr-=Math.sin(T*ph-.2)*.06*w;
   return o;
 }
+function marTient(o,ang,kick=0){
+  // Les mains vont chercher l'arme : la plus proche à la poignée, l'autre sous le canon. Pendant le demi-tour, l'arme passe devant lui
+  const c=Math.cos(o.yaw),s=Math.sin(o.yaw),S=s/Math.sin(MYAW),co=Math.cos(ang),si=Math.sin(ang),hy=HOLD[1]-(o.sq-1)*40,
+    main=(d,pr)=>{const X=(HOLD[0]+co*d)*S/MU,Yp=-(hy+si*d+6),y2=-pr;return [X*c+y2*s,-X*s+y2*c,(Yp-y2*MSP)/MCP/o.sq]},pres=s>=0?'hR':'hL',loin=s>=0?'hL':'hR',a=kick*-9;
+  o[pres]=main(-3+a,.98);o[loin]=main(20+a,.86);
+  return [S,hy];
+}
 // Le panda du jeu : il marche dans le sens où il va (en reculant s'il vise derrière lui), se retourne vraiment, et ses mains tiennent l'arme
 const MPAS=62;                                          // chemin parcouru en un cycle de deux pas, en unités du jeu
 function pandaArticule(p,k,x,y,z,pose,arme){
@@ -77,9 +86,6 @@ function pandaArticule(p,k,x,y,z,pose,arme){
   // À l'arrêt : il respire et jette un œil autour de lui
   const r=1-w,t=G.time+p.i*2.3;o.sq*=1+.012*r*Math.sin(t*2.6);o.hz+=.012*r*Math.sin(t*2.6-.7);if(p.stun>0)o.roll+=Math.sin(G.time*4)*.08;
   if(!arme){marDessine(k,o,x,y,z);return}
-  // Les mains vont chercher l'arme : la plus proche à la poignée, l'autre sous le canon. Pendant le demi-tour, l'arme passe devant lui
-  const c=Math.cos(o.yaw),s=Math.sin(o.yaw),F=s>=0?1:-1,S=s/Math.sin(MYAW),co=Math.cos(p.ang),si=Math.sin(p.ang),hy=HOLD[1]-(o.sq-1)*40,
-    main=(d,pr)=>{const X=(HOLD[0]+co*d)*S/MU,Yp=-(hy+si*d+6),y2=-pr;return [X*c+y2*s,-X*s+y2*c,(Yp-y2*MSP)/MCP/o.sq]},pres=s>=0?'hR':'hL',loin=s>=0?'hL':'hR',a=p.kick*-9;
-  o[pres]=main(-3+a,.98);o[loin]=main(20+a,.86);
-  marDessine(k,o,x,y,z,()=>{cx.save();arme(HOLD[0]*S,hy,Math.abs(S)<.12?.12*F:S,1);cx.restore()});
+  const [S,hy]=marTient(o,p.ang,p.kick);
+  marDessine(k,o,x,y,z,()=>{cx.save();arme(HOLD[0]*S,hy,Math.abs(S)<.12?(S<0?-.12:.12):S,1);cx.restore()});
 }
