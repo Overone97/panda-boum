@@ -102,5 +102,8 @@ const RULES={
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
  // Part de toutes les graines déjà gagnées qu'un Renaître rapporte au moins, au record. Chaque étape en dessous du record la divise par 1,2
  rbPart:.65,
+ // Palier tous les 10 niveaux, et +5 % de graines par étape au-delà du record de la dernière renaissance (50 % au plus), hors saison.
+ // Simulé (tools/balance.mjs, SEMAINE=1 CONSEIL=1 REN=2) : étape 30 au lieu de 26 en une semaine, 44 au lieu de 37 en trois
+ rbPas:10,rbBonus:{p:2,v:1.25,r:1.5},recPart:.05,recMax:.5,
  superX:4,ultraX:10,ultraJours:5,
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};

@@ -608,7 +608,7 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 #bulle.on{display:inline-flex;animation:bulle .35s cubic-bezier(.3,1.5,.5,1)}#bulle:active{transform:scale(.95)}#bulle svg{width:calc(46*var(--k));height:calc(42*var(--k));flex:none}#bulle b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bulle i{flex:none;font-style:normal;font-size:calc(21*var(--k));color:#fff;background:#d0382f;border-radius:calc(14*var(--k));padding:calc(2*var(--k)) calc(8*var(--k))}#bulle i:empty{display:none}
 @keyframes bulle{from{transform:scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#bulle.on{animation:none}}
-</style><script>window.BUILD='842397b471'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='a16161400a'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -646,7 +646,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.70';                                 // affichée en bas des réglages
+const VERSION='0.71';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -1036,6 +1036,16 @@ Renaissance|Rebirth
 À ton étape record : #|At your best stage: #
 De quoi acheter # niveaux|Enough for # levels
 De quoi acheter # niveau|Enough for # level
+Record battu : # de graines|Record beaten: # seeds
+Tout acheter : # niveaux|Buy all: # levels
+Tout acheter : # niveau|Buy all: # level
+# paliers à franchir !|# milestones to reach!
+Un palier à franchir !|One milestone to reach!
+Au palier : Dégâts #|At the milestone: Damage #
+Au palier : Vitesse #|At the milestone: Speed #
+Au palier : Récolte #|At the milestone: Harvest #
+Palier atteint !|Milestone reached!
+Ce bonus est à toi pour toujours.|This bonus is yours forever.
 Dégâts par seconde|Damage per second
 Renaître maintenant en donne #|Being reborn now gives #
 Tu repars de l'étape # sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :|You restart from stage # with no bamboo or upgrades. You keep your weapons, skins, dishes, companions, jade, seals and these permanent bonuses:
@@ -1754,6 +1764,9 @@ const RULES={
  rb:{p:[3,1.35,1.12],v:[3,1.35,1.06],r:[3,1.35,1.1]},
  // Part de toutes les graines déjà gagnées qu'un Renaître rapporte au moins, au record. Chaque étape en dessous du record la divise par 1,2
  rbPart:.65,
+ // Palier tous les 10 niveaux, et +5 % de graines par étape au-delà du record de la dernière renaissance (50 % au plus), hors saison.
+ // Simulé (tools/balance.mjs, SEMAINE=1 CONSEIL=1 REN=2) : étape 30 au lieu de 26 en une semaine, 44 au lieu de 37 en trois
+ rbPas:10,rbBonus:{p:2,v:1.25,r:1.5},recPart:.05,recMax:.5,
  superX:4,ultraX:10,ultraJours:5,
  seeds:s=>s<15?0:Math.floor(10*Math.pow(1.06,s-15))};
 
@@ -2200,7 +2213,9 @@ const synDone=y=>y.l.every(skinActif);
 const synBonus=()=>SYN.reduce((a,y)=>a+(synDone(y)?y.b:0),0);
 const wSynDone=r=>fams(r).every(t=>S.disc[t+'_'+r]);
 const wSynBonus=()=>RAR.reduce((a,_,r)=>a+(wSynDone(r)?wSyn(r):0),0);
-const rbMult=k=>Math.pow(RULES.rb[k][2],S.rb[k]);
+// Un palier tous les 10 niveaux de graines, avec un gros bonus. Pas dans la saison classée : ses règles ne changent pas en cours de route
+const rbPalier=(k,n=S.rb[k])=>S.sk?0:Math.floor(n/RULES.rbPas);
+const rbMult=(k,n=S.rb[k])=>Math.pow(RULES.rb[k][2],n)*Math.pow(RULES.rbBonus[k],rbPalier(k,n));
 const dishPow=()=>S.fish.reduce((a,r)=>a+FPOW(r),0);
 const critRate=()=>Math.min(.85,.08+cN('crit')*.04+S.fish.reduce((a,r)=>a+FCRIT(r),0));
 const critMult=()=>4*(1+cN('critd')*.2)*(1+S.fish.reduce((a,r)=>a+FCD(r),0)*.2);
@@ -2232,16 +2247,20 @@ function buyRb(k){const c=rbCost(k);if(S.seeds<c)return false;S.seeds-=c;S.rb[k]
 // Graines gagnées depuis le début : celles en poche et celles déjà dépensées en niveaux
 const seedsTot=()=>Object.keys(S.rb).reduce((n,k)=>{const [a,b]=RULES.rb[k];return n+a*(Math.pow(b,S.rb[k])-1)/(b-1)},S.seeds);
 // Ce que rapporte un Renaître ici. Les niveaux coûtent toujours plus cher : sans la part du total, recommencer finissait par payer un seul niveau
-const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor((1+cN('graines')*.1)*Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
+// Record battu depuis la dernière renaissance : chaque nouvelle étape ajoute une part de graines (partie normale)
+const renPlus=(s=S.s)=>S.sk||!S.rebirths?0:Math.min(RULES.recMax,Math.max(0,s-(S.renMax??S.max))*RULES.recPart);
+const seedsNow=(s=S.s)=>{const g=RULES.seeds(s);return g&&Math.floor((1+cN('graines')*.1)*(1+renPlus(s))*Math.max(g,RULES.rbPart*seedsTot()*Math.pow(1.2,Math.min(0,s-S.max))))};
 // Ce que ces graines permettront d'acheter, en prenant toujours le niveau le moins cher : [niveaux, dégâts par seconde, récolte]
 function seedsBuy(g){const l={...S.rb},c=k=>Math.ceil(RULES.rb[k][0]*Math.pow(RULES.rb[k][1],l[k]));let r=S.seeds+g,n=0;
   for(;n<200;n++){const k=['p','v','r'].sort((a,b)=>c(a)-c(b))[0];if(c(k)>r)break;r-=c(k);l[k]++}
-  const m=k=>Math.pow(RULES.rb[k][2],l[k]-S.rb[k]);return [n,m('p')*m('v'),m('r')]}
+  const m=k=>rbMult(k,l[k])/rbMult(k);return [n,m('p')*m('v'),m('r'),l]}
+// Dépense tout, toujours le niveau le moins cher : exactement ce que seedsBuy annonce
+function buyRbAll(){let n=0;for(;n<999;n++)if(!buyRb(['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0]))break;return n}
 // k : 0 normal, 1 Super (une fois par jour), 2 Ultra (gagné avec les quêtes). Seules les graines sont multipliées
 function rebirth(k=0){
   if(k===1&&!superPret()||k===2&&S.ultra<1)return 0;
   const g=seedsNow()*[1,RULES.superX,RULES.ultraX][k];if(!g)return 0;if(k===1)S.superJ=today();if(k===2)S.ultra--;
-  S.seeds+=g;S.rebirths++;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
+  S.seeds+=g;S.rebirths++;S.renMax=S.max;S.gold=0;S.s=0;S.farm=false;S.lv={p:1,v:1,r:1};S.gps=0;return g;
 }
 
 const tierOpen=t=>t<4||SKINS.filter(s=>s.t===3).every(s=>skinActif(s.id));
@@ -4659,11 +4678,11 @@ const SHEETS={
   <div class="stat">Points de vie d'un bambou : ${fmt(RULES.arenaHp(n))}<br>${arenaReady()?'Ta bande est prête !':'Ta bande est encore juste : récolte du bambou et améliore-la'}</div>
   <div style="text-align:center"><button class="btn g play" data-a="arena">${icon('arene')}Jouer</button></div>
   ${n>1?`<div class="row" style="margin-top:calc(18*var(--k))"><div><b>Rejouer l'arène ${n-1}</b>${cur('jade',Math.round(RULES.arenaJade(n-1)/2))}</div><button class="btn ${left>0?'':'no'}" data-a="arena" data-v="1">${left}/${RULES.arenaDay} aujourd'hui</button></div>${left>0?'':`<div style="text-align:center">${pubBtn('arene')}</div>`}`:''}</div>`]},
- renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}</div></div>${g?bilan(g):''}
+ renaissance(){const g=seedsNow(),N={p:'Dégâts',v:'Vitesse',r:'Récolte'};return ['Renaissance',`<div class="body"><div class="row" style="background:#f0dcff">${icon('graine')}<div><b>${fmt(S.seeds)} graines</b>Renaître maintenant en donne ${fmt(g)}${seedsNow(S.max)>g*1.2?`<br>À ton étape record : ${fmt(seedsNow(S.max))}`:''}${g&&renPlus()?`<br><em class="live">Record battu : +${Math.round(renPlus()*100)} % de graines</em>`:''}</div></div>${(n=>n?`<div style="text-align:center;margin-bottom:calc(10*var(--k))"><button class="btn v" data-a="rball">Tout acheter : ${n} niveau${n>1?'x':''}</button></div>`:'')(seedsBuy(0)[0])}${g?bilan(g):''}
   <div class="ren">${[['Renaître',1,'Autant de fois que tu veux',g],['Super Renaître',RULES.superX,superPret()?BOU.on&&!S.bou.conf?pubMot('Une fois par jour'):'Prêt ! Une fois par jour':'Reviens demain',g&&superPret()],['Ultra Renaître',RULES.ultraX,S.ultra?`Tu en as ${S.ultra}`:`Quêtes : ${Math.min(S.qj,RULES.ultraJours)} jours sur ${RULES.ultraJours}`,g&&S.ultra]].slice(0,SAI.on?1:3).map(([n,x,t,o],k)=>`<button class="card ren${k} ${o?'':'off'}" data-a="reborn" data-v="${k}"><b>${n}</b><i>×${x}</i><span>${icon('graine',26)}${fmt(g*x)}</span><small>${t}</small></button>`).join('')}</div>
   ${SAI.on?'':`<div class="stat">Finis tes 5 quêtes du jour pendant ${RULES.ultraJours} jours dans la semaine : un Ultra Renaître offert.${SORTIE||BOU.on?'':'<br>À l\'unité : 0,99 €, bientôt.'}</div>`}
   <p>Tu repars de l'étape 1-1 sans bambou ni améliorations. Tu gardes tes armes, tes skins, ton jade, tes sceaux et ces bonus permanents :</p>
-  ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k)*RULES.rb[k][2])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
+  ${Object.keys(N).map(k=>`<div class="row">${icon(UPN[k][1])}<div><b>${N[k]} ×${fmtX(rbMult(k))}</b>Niveau ${S.rb[k]}, puis ×${fmtX(rbMult(k,S.rb[k]+1))}${SAI.on?'':palBar(k,N[k])}</div><button class="btn ${S.seeds>=rbCost(k)?'v':'no'}" data-a="rb" data-v="${k}">${cur('seeds',rbCost(k))}</button></div>`).join('')}</div>`]},
  reglages(){return ['Réglages',`<div class="body">${NET.cfg&&peutMaitre()?`<div class="row">${pandaPic('maitre',14)}<div><b>J'ai un maître</b>Un ami t'a invité ? Tape son code</div><button class="btn g" data-a="macode">Écrire</button></div>`:''}<div class="row">${pousseImg(.5)}<div><b>Conseils de Pousse</b>Une chose à faire à la fois, en bas à gauche</div><button class="btn ${S.opt.sansP?'no':'g'}" data-a="opt" data-v="sansP">${S.opt.sansP?'Non':'Oui'}</button></div>
   <div class="row"><div><b>Bruitages</b></div><button class="btn ${S.opt.snd?'g':'no'}" data-a="opt" data-v="snd">${S.opt.snd?'Oui':'Non'}</button></div>
   <div class="row"><div><b>Musique</b></div><button class="btn ${S.opt.mus?'g':'no'}" data-a="opt" data-v="mus">${S.opt.mus?'Oui':'Non'}</button></div>
@@ -4681,7 +4700,15 @@ const SHEETS={
 const byTurn=(l,ready,got)=>{const o=i=>got.includes(i)?2:ready(i)?0:1;return l.map((_,i)=>i).sort((a,b)=>o(a)-o(b)||a-b)};
 const mission=(n,a,b,c,v,ready,done,act,i)=>`<div class="row ${done?'done':''}" data-m="${act+i}"><div><b>${n}</b>${cur(c,v)}<span class="pb"><i style="width:${a/b*100}%"></i><em>${a}/${b}</em></span></div>${done?'<span>Reçu ✓</span>':`<button class="btn ${ready?'g':'no'}" data-a="${act}" data-v="${i}">Prendre</button>`}</div>`;
 // Ce qu'un Renaître va changer, avant de se décider
-const bilan=g=>{const [n,d,r]=seedsBuy(g);return n?`<p class="bilan"><b>De quoi acheter ${n} niveau${n>1?'x':''}</b><br><span>Dégâts par seconde ×${fmtX(d)}</span> <span>Récolte ×${fmtX(r)}</span></p>`:''};
+const bilan=g=>{const [n,d,r,l]=seedsBuy(g),q=palN(l)-palN();return n?`<p class="bilan"><b>De quoi acheter ${n} niveau${n>1?'x':''}</b><br>${q?`<em class="live">${q>1?`${q} paliers à franchir !`:'Un palier à franchir !'}</em><br>`:''}<span>Dégâts par seconde ×${fmtX(d)}</span> <span>Récolte ×${fmtX(r)}</span></p>`:''};
+const palN=(l=S.rb)=>Object.keys(l).reduce((n,k)=>n+rbPalier(k,l[k]),0);
+// Avancée vers le prochain palier de graines
+const palBar=(k,n)=>{const P=RULES.rbPas,a=S.rb[k]%P;return `<span class="pb"><i style="width:${a/P*100}%"></i><em>${a}/${P}</em></span><small>Au palier : ${n} ×${fmtB(RULES.rbBonus[k])}</small>`};
+// Achat de graines : un palier franchi se fête
+function rbFait(f){const a={...S.rb},ok=f();if(!ok){sfx('no');return}const N={p:'Dégâts',v:'Vitesse',r:'Récolte'},l=Object.keys(N).map(k=>[k,rbPalier(k)-rbPalier(k,a[k])]).filter(x=>x[1]);
+  save();drawSheet();if(!l.length){sfx('merge');return}sfx('win');R.flash=1;
+  modal(`<h2>Palier atteint !</h2>${l.map(([k,n])=>`<div class="big">${icon(UPN[k][1])}${N[k]} ×${fmtB(Math.pow(RULES.rbBonus[k],n))}</div>`).join('')}<p>Ce bonus est à toi pour toujours.</p>`,[['Super !','g']])}
+const fmtB=x=>x<100?vir(String(+x.toFixed(2))):fmt(x);
 const fmtX=x=>x<100?vir(x.toFixed(2)):fmt(x);
 // L'arme invoquée tombe directement dans une case du sac
 function pull(free){
@@ -4730,7 +4757,7 @@ const ACT={
  climb(v){if(pagDone(+v)>=PAG.top){sfx('no');toast('Sommet atteint ! Reviens le mois prochain');return}closeSheet();pret(foePics(99),()=>startPagode(+v))},
  yy(t){if(upYY(t)){sfx('merge');save();drawSheet()}else{sfx('no');toast('Pas assez de perles : bats les gardiens de la Pagode')}},
  arena(v){if(v&&S.arenaN>=RULES.arenaDay){sfx('no');toast('Reviens demain, ou passe à l\'arène suivante');return}closeSheet();startArena(v?S.arena-1:S.arena)},
- rb(k){if(buyRb(k)){sfx('merge');drawSheet()}else sfx('no')},
+ rb(k){rbFait(()=>buyRb(k))},rball(){rbFait(buyRbAll)},
  reborn(k){k=+k||0;const g=seedsNow(),x=[1,RULES.superX,RULES.ultraX][k],n=['Renaître','Super Renaître','Ultra Renaître'][k];if(!g){sfx('no');toast('Reviens à l\'étape 4-1 pour gagner des graines');return}
   if(k===1&&!superPret()){sfx('no');toast('Ton prochain Super Renaître arrive demain');return}
   if(k===2&&!S.ultra){sfx('no');toast('Finis tes quêtes 5 jours dans la semaine pour en gagner un');return}
@@ -6962,6 +6989,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.71','01/01','renaissance','Des paliers à la renaissance','Tous les 10 niveaux achetés avec tes graines, un gros bonus : dégâts ×2, vitesse ×1,25 ou récolte ×1,5. Tes niveaux déjà achetés comptent. Battre ton record rapporte aussi plus de graines, et un bouton achète tout d\'un coup.'],
  ['0.70','01/01','rang','Tes messages en un toucher','Quand un ami ou ta guilde t\'écrit, une bulle apparaît à droite de l\'écran de jeu, aussi en saison. Touche-la : la conversation s\'ouvre. Quand tu as tout lu, elle disparaît.'],
  ['0.69','01/01','boost','Le Phénix vient t\'aider','En saison, un bébé phénix remplace le panda roux : 30 secondes de renfort toutes les 10 minutes, aussi fort que ta bande. Son bouton Renfort est à droite.'],
  ['0.69','01/01','skins','La boutique de saison','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes 3 pour toujours dans ta partie normale.'],
@@ -7031,6 +7059,7 @@ const pageInfos={
 SHEETS.infos=()=>{const t=UI.info||'nouv',b=(k,n)=>`<button data-a="infot" data-v="${k}" class="${t===k?'on':''}">${n}</button>`;
  return ['Infos',`<div class="tabs">${b('nouv','Nouveautés')}${b('astu','Astuces')}${b('vid','Vidéos')}</div><div class="body infos">${DISCORD?`<div class="row disc">${icon('discord',58)}<div><b>Le Discord de la Brigade</b>Tutos, annonces et entraide</div><button class="btn" data-a="discorde">Ouvrir</button></div>`:''}${pageInfos[t]()}</div>`]};
 Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .body');if(b)b.scrollTop=0},video(id){sfx('ui');vaVers(YT(id))},discorde(){sfx('ui');if(DISCORD)vaVers(DISCORD)}});
+Object.assign(EN,{'Des paliers à la renaissance':'Rebirth milestones','Tous les # niveaux achetés avec tes graines, un gros bonus : dégâts #, vitesse # ou récolte #. Tes niveaux déjà achetés comptent. Battre ton record rapporte aussi plus de graines, et un bouton achète tout d\'un coup.':'Every # levels bought with your seeds give a big bonus: damage #, speed # or harvest #. Levels you already bought count. Beating your record also earns more seeds, and one button buys everything at once.'});
 Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En saison, un bébé phénix remplace le panda roux : # secondes de renfort toutes les # minutes, aussi fort que ta bande. Son bouton Renfort est à droite.':'During the season, a baby phoenix replaces the red panda: # seconds of backup every # minutes, as strong as your crew. Its Backup button is on the right.',
  'La boutique de saison':'The season shop','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes # pour toujours dans ta partie normale.':'Six season skins await you behind the Skins button, during the season. You pay for them with jade earned in the season. At the end, you keep # forever in your normal game.',
  'Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
@@ -7386,7 +7415,7 @@ async function boot(){const ouv=modeOuverture();gradBox=$('#defs defs');gradBox.
   last=performance.now();requestAnimationFrame(frame);if(!ouv)startNet();saisonBoot();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,rbMult,rbPalier,renPlus,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
