@@ -55,7 +55,7 @@ const lootSprite=()=>pate('i_bambou');
 const jadeSprite=()=>pate('i_jade');
 const glow=(k,c)=>{if(R.sp[k])return R.sp[k];const s=document.createElement('canvas');s.width=s.height=128;const g=s.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c);r.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=r;g.fillRect(0,0,128,128);return R.sp[k]={vb:[-64,-64,128,128],scale:1,c:s}};
 // Images du moment : chargées pendant l'écran de démarrage. La suite arrive ensuite, sans bloquer
-const needNow=()=>[...[1,2,3].map(n=>`tree${wi()}_${n}`),'sol'+wi(),'i_bambou','o_coton','b_'+world().boss+(nightLap()?'_n':''),...S.eq.flatMap((e,i)=>e?['p_'+wearOf(i),'w_'+e,...fxOf(e)]:[]),...(S.sk?['phx','phx_a','phx_b','at_flamme']:[])];
+const needNow=()=>[...[1,2,3].map(n=>`tree${wi()}_${n}`),'sol'+wi(),'i_bambou','o_coton','b_'+world().boss+(nightLap()?'_n':''),...S.eq.flatMap((e,i)=>e?['p_'+wearOf(i),'w_'+e,...fxOf(e)]:[]),...(S.sk?['at_flamme']:[])];
 const fxOf=e=>{const {t,r}=wpn(e);return [...(t==='jaderay'?[]:[shotKey(t,r)]),...[0,1,2,3,4].map(n=>`e_${t}_${n}`),...(BIG[t]?['g_'+t]:[])]};
 function preload(){needNow().forEach(pate)}
 const preloadNext=()=>{for(const k of ['i_jade','s_coco',...BTN,'o_allumette','o_sequin','o_copeau','o_fil1','o_fil2','sol'+LANDS.indexOf(world(S.s+5))])pate(k)};
