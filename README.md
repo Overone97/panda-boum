@@ -106,4 +106,4 @@ Accord d'Alan du 1er janvier 2027 : moins de boutons et moins de texte, aucun mo
 - Boost : à gauche seulement si un boss résiste ou si un boost est actif, sinon dans le Menu (`#b-boostm`). Sceaux : classe `sceaux` du `#hud`.
 - Combats : `reste()` affiche les essais du jour de la mine et du raid. Missions de la semaine des raids : dans Cadeaux.
 - Textes longs : `AIDE` et `aideBtn()` dans 70-ui.js. Un nouveau mode garde une image, un gain, un gros bouton, et met le reste là. Textes anglais : 89b-epure.js.
-- Essai : `node tools/onglets.mjs`.
+- Essais : `node tools/onglets.mjs`, et `node tools/classement.mjs` avec la base d'essai.
