@@ -22,7 +22,7 @@ const PREGLE=[
  {n:'Semaine du souffle',x:'Les pouvoirs se chargent plus vite.',jauge:7.5},
  {n:'Semaine à découvert',x:'Devant ne protège plus derrière.',couvert:1},
  {n:'Semaine des bambous dorés',x:'Deux fois plus de bambous dorés à attraper.',orbes:[4,7.5,11,14.5,18,21.5,25,28]},
- {n:'Semaine des costauds',x:'Tous les pandas ont plus de vie.',vie:1.3},
+ {n:'Semaine des costauds',x:'Tous les pandas ont plus de vie.',vie:1.2},
  {n:'Semaine du sprint',x:'Les dégâts montent dès la 10e seconde.',fin:10}];
 const pvpSem=(d=Date.now())=>Math.floor((d/864e5+3)/7),pvpRegle=(w=pvpSem())=>PREGLE[((w-2976)%PREGLE.length+PREGLE.length)%PREGLE.length];
 // Les ligues : nom, points pour y entrer, couleur, cadeau donné une seule fois, jade de fin de mois

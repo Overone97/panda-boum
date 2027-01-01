@@ -141,7 +141,7 @@ function pvpHud(){
   pose(e);pose(b);
 }
 // Un bouton de combat répond dès que le doigt se pose
-function toucheVif(el,f){let d=false;el.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();d=true;audioOn();f()});el.addEventListener('click',()=>{if(d)d=false;else{audioOn();f()}})}
+function toucheVif(el,f){let d=false;el.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();d=true;audioOn();f();hudT=0});el.addEventListener('click',()=>{if(d)d=false;else{audioOn();f()}})}
 function pvpVif(){
   const a=G.ar,q=a&&a.q,B=a&&a.B;if(!q||a.ph!=='combat')return;
   for(const m of [0,1]){const v=G.pandas.filter(p=>p.foe===m).reduce((s,p)=>s+p.hp/p.max,0)/4;q.v[m].style.transform=`scaleX(${v.toFixed(3)})`}

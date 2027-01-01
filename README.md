@@ -79,3 +79,12 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 
 ## Paliers de renaissance (v0.71)
 `30-state.js` : tous les 10 niveaux d'un bonus de graines, `RULES.rbBonus` s'ajoute (`rbPalier`, calculé depuis `S.rb`, donc valable pour les parties existantes). `renPlus` : +5 % de graines par étape gagnée depuis la dernière renaissance (`S.renMax`), 50 % au plus. Ni l'un ni l'autre dans la saison classée. Test : `node tools/renaitre.mjs`.
+
+## L'Arène, joueur contre joueur (0.72)
+Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). Quatre pandas, six cases, 10 points, un pouvoir, 30 secondes.
+- `src/js/47b-arene.js` : les règles, sans affichage, à pas fixes (armes, pouvoirs, règle de la semaine, ligues, adversaire joué par le jeu). Changer un chiffre, puis `node tools/arene.mjs [équipes] [règle]` pour voir l'équilibre (règle 0 à 4, rien = aucune).
+- `47c-arene-jeu.js` : la scène (préparation et combat, `G.ar`). `56-arene.js` : le dessin. `80b-arene.js` : accueil, panneaux, résultat, classement, partie en ligne.
+- Les prix et les étapes d'ouverture des armes sont aussi dans la migration 037 du dépôt orbiluce (`panda_ar_team`), et les points dans `panda_ar_gain` : changer les deux côtés ensemble.
+- Images : `art/arene.py`, puis `python3 art/emballe_un.py arene …`.
+- Essais : `tools/arene-doigts.mjs` (vrais touchers), `tools/arene-serveur.mjs` (vraie migration sur Postgres), `tools/arene-ecran.mjs` (captures), `tools/film-arene.mjs` (film).
+- Le combat se joue dans le téléphone de l'attaquant. Le serveur choisit les adversaires, cache deux pandas sur quatre, vérifie l'équipe, la durée et la limite du jour, et compte les points ; il ne rejoue pas le combat.
