@@ -1,8 +1,8 @@
 // Le Duel de châteaux, joueur contre joueur : les règles, sans affichage. Les deux camps partent de zéro avec la même suite d'ennemis.
 // On invoque, on fusionne, on améliore ; chaque ennemi battu part attaquer l'autre château. Force égale pour tous : l'avancée n'ouvre que du choix.
 // Tout l'état tient dans B, en données simples : on peut l'enregistrer et reprendre le duel. Équilibre mesuré par tools/chateaux.mjs
-const PVP={pas:1/30,temps:120,orage:62,cases:12,coeurs:5,deck:4,rang:7,pal:2.15,b0:60,c0:10,cp:2.2,rev:2.2,up0:40,upk:1.9,upd:.6,upmax:4,
- hp0:34,hpk:1.061,sp:1/13,ne:1.55,ne2:.95,env:.5,envo:.9,vol:1.1,boss:[22,48,74],bhp:13,jauge:26,jkill:.022,or:[9,19,31,42,53,64,76,88,100],orT:3,orv:26};
+const PVP={pas:1/30,temps:110,orage:65,cases:12,coeurs:5,deck:4,rang:7,pal:2.15,b0:60,c0:10,cp:2.2,rev:2.2,up0:40,upk:1.9,upd:.6,upmax:4,
+ hp0:32,hpk:1.045,sp:1/13,ne:2,ne2:1.7,env:.9,envo:1.3,vol:1.1,boss:[20,42,64],bhp:13,ork:.014,recul:.15,foule:12,elan:1.5,jauge:26,jkill:.022,or:[9,19,31,42,53,64,76,88,100],orT:3,orv:26};
 // d: dégâts, t: secondes entre deux tirs, w: le dessin de l'arme du palier 1 au dernier, from: étape qui l'ouvre
 const PARM={
  sarbacane:{co:'#35b4ff',d:7.4,t:.5,from:0,n:'Sarbacane',x:'Tire vite et ralentit sa cible.'},
@@ -14,8 +14,8 @@ const PARM={
  dragon:{co:'#ee3a30',d:7.5,t:1.4,from:55,n:'Dragon',x:'Met le feu : la brûlure continue toute seule.'}};
 // ch: temps de préparation, dur: durée de l'effet
 const PPOW={
- bouclier:{n:'Bouclier',from:0,ch:.2,dur:7,x:'Les ennemis qui touchent ton château repartent chez l\'autre !'},
- soin:{n:'Thé chaud',from:0,ch:.6,dur:6,k:.6,x:'Rend 1 cœur et réveille ta bande : elle tire plus vite.'},
+ bouclier:{n:'Bouclier',from:0,ch:.2,dur:9,x:'Les ennemis qui touchent ton château repartent chez l\'autre !'},
+ soin:{n:'Thé chaud',from:0,ch:.6,dur:8,k:.8,x:'Rend 1 cœur et réveille ta bande : elle tire plus vite.'},
  bombe:{n:'Bombe',from:33,ch:.9,k:.24,x:'Explose sur tout ton chemin. Parfaite quand il est plein.'},
  gel:{n:'Gel',from:45,ch:.3,dur:4,x:'Fige tous les ennemis devant ton château.'}};
 // Les ennemis du chemin. h: vie, v: vitesse, b: bambous donnés
@@ -40,7 +40,7 @@ const PREGLE=[
  {n:'Semaine des coureurs',x:'Tous les ennemis courent plus vite.',sp:1/11},
  {n:'Semaine dorée',x:'Tu commences avec deux fois plus de bambous.',b0:120},
  {n:'Semaine des murailles',x:'Chaque château a 6 cœurs.',coeurs:6},
- {n:'Semaine des géants',x:'Les boss arrivent plus tôt.',boss:[15,40,65]}];
+ {n:'Semaine des géants',x:'Les boss arrivent plus tôt.',boss:[14,34,56]}];
 const pvpSem=(d=Date.now())=>Math.floor((d/864e5+3)/7),pvpRegle=(w=pvpSem())=>PREGLE[((w-2976)%PREGLE.length+PREGLE.length)%PREGLE.length];
 // Les ligues : nom, points pour y entrer, couleur, cadeau donné une seule fois, jade de fin de mois
 const PLIG=[['Bambou',0,'#6fae45',null,40],['Grue',300,'#5fa9cf',{jade:100},80],['Tigre',600,'#e2892f',{deco:'ligtigre'},130],['Lion',900,'#e0b02e',{jade:200,box:1},190],['Phénix',1200,'#d9493c',{deco:'ligphenix'},260],['Dragon',1500,'#7a5cc0',{deco:'ligdragon',jade:300},350]];
@@ -63,7 +63,7 @@ function pvpNeuf(A,D,o={}){
 }
 const pvpPrixInv=(B,m)=>{const c=B.c[m];return Math.round((B.g.c0+c.ni*B.g.cp)*(c.bon.solde?.75:1))};
 const pvpPrixUp=(B,m,a)=>{const n=B.c[m].up[a]||0;return n>=B.g.upmax?null:Math.round(B.g.up0*Math.pow(B.g.upk,n))};
-const pvpVieN=B=>B.g.hp0*Math.pow(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)*.03:1);
+const pvpVieN=B=>B.g.hp0*Math.pow(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)**2*B.g.ork:1);
 const pvpForce=(B,m,x)=>Math.pow(B.g.pal,x.n-1)*(1+B.g.upd*(B.c[m].up[x.a]||0));
 // ── Gestes ──
 function pvpInv(B,m){
@@ -94,7 +94,7 @@ function pvpNait(B,m,t,o={}){
 }
 function pvpEnvoi(B,m,e,f=1){
   const c=B.c[m],n=c.bon.double&&pvpHas(B)<.34?2:1;
-  for(let k=0;k<n;k++){B.c[1-m].arr.push({t:e.t,d:B.g.vol+k*.25,h:(PENN[e.t]||PENN.n).h*(B.t>B.g.orage?B.g.envo:B.g.env)*f*(c.bon.dur?1.45:1),v:(PENN[e.t]||PENN.n).v*1.1*(c.bon.course?1.25:1)});c.n.en++}
+  for(let k=0;k<n;k++){B.c[1-m].arr.push({t:e.t,d:B.g.vol+k*.25,h:(PENN[e.t]||PENN.n).h*(B.t>B.g.orage?B.g.envo:B.g.env)*f*(1+B.g.elan*(.45-Math.min(1,Math.max(0,e.s))))*(c.bon.dur?1.45:1),v:(PENN[e.t]||PENN.n).v*1.1*(c.bon.course?1.25:1)});c.n.en++}
   B.ev.push({k:'envoi',m,e:e.i,s:e.s,t:e.t,n});
 }
 function pvpMort(B,m,e){
@@ -125,7 +125,7 @@ function pvpTir(B,m,x,i){
 function pvpCoeur(B,m,n){
   const c=B.c[m];c.h-=n;B.ev.push({k:'coeur',m,n});
   // Le château touché souffle tout le chemin : on perd un cœur, pas la partie
-  for(const e of c.e)if(e.hp>0)e.s=Math.max(0,e.s-(e.boss?.12:.28));c.b+=18;
+  for(const e of c.e)if(e.hp>0)e.s=Math.max(0,e.s-(e.boss?.12:B.g.recul));c.b+=18;
 }
 function pvpEffet(B,m,k){
   const p=PPOW[k],c=B.c[m];B.ev.push({k:'pouvoir',m,p:k});
@@ -167,7 +167,7 @@ function pvpPas(B){
     const c=B.c[m];if(c.ia!==null&&c.ia!==undefined)pvpIA(B,m,c.ia,dt);
     if(!c.ch){const a=c.j;c.j=Math.min(1,c.j+dt/g.jauge*(c.bon.charge?1.4:1));if(a<1&&c.j>=1)B.ev.push({k:'pret',m})}else if((c.ch.t-=dt)<=0){const k=c.ch.k;c.ch=null;pvpEffet(B,m,k)}
     c.b+=g.rev*dt;c.bouc=Math.max(0,c.bouc-dt);c.gel=Math.max(0,c.gel-dt);c.the=Math.max(0,c.the-dt);
-    for(const a of c.arr)if((a.d-=dt)<=0)pvpNait(B,m,a.t,{h:a.h,v:a.v,b:a.boss?25:2,env:1,boss:a.boss});c.arr=c.arr.filter(a=>a.d>0);
+    let pl=g.foule-c.e.length;for(const a of c.arr)if((a.d-=dt)<=0&&(a.boss||pl-->0)){a.ok=1;pvpNait(B,m,a.t,{h:a.h,v:a.v,b:a.boss?25:2,env:1,boss:a.boss})}c.arr=c.arr.filter(a=>!a.ok);
     const vit=(c.bon.vite?1.12:1)*(c.the>0?1+PPOW.soin.k:1);
     c.u.forEach((x,i)=>{if(!x)return;x.cd-=dt*vit;if(x.cd<=0)x.cd=pvpTir(B,m,x,i)?x.cd+PARM[x.a].t:.08});
     for(const e of c.e){
