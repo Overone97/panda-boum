@@ -92,6 +92,9 @@ Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). On
 ## Pandas articulés, danses et décorations
 Chaque panda est rendu en pièces (tête, corps, pieds, bras) sous une trentaine d'angles, puis assemblé sur un squelette 3D dans le jeu : marche réelle, vrai demi-tour, mains sur l'arme, danses sans aucune image de plus.
 - Images : `python3 art/marionnette.py skin` (environ 3 minutes par panda sur une machine libre), puis `python3 art/marionnette_emballe.py skin`. Deux planches par skin : `mr_<skin>` (marche) et `mr_<skin>_d` (vues de dos, chargées seulement si le joueur porte une danse). Un skin sans planche garde son image fixe : tout nouveau skin doit donc passer par ces deux commandes.
+- Un skin à longue cape ou robe s'ajoute à `MCAPE` (`51-marionnette.js`), sinon son pied levé passe par-dessus quand il danse de dos.
+- Renfort : `python3 art/renforts.py roux` (ou `phx`), puis `python3 art/renforts.py range`. Boucles entières en volume (20 et 12 images, 5 angles), dessinées par `52b-renfort.js`, chargées à l'arrivée et libérées au départ.
+- Cité de guilde (`77-cite.js`) : les pandas marchent avec des planches réduites (0,55) pour montrer 17 joueurs sans remplir la mémoire. Profil et podiums gardent l'image fixe.
 - `51-marionnette.js` : squelette, marche, demi-tour (aussi pour le Duel). `51b-danses.js` : les 8 danses en poses clés, originales (ne jamais reprendre une chorégraphie existante).
 - `52-deco.js` : auras (une fonction du temps, derrière puis devant le panda), traînées (marques posées au sol, en coordonnées du monde), explosions, vie autour du château. Petites pièces : `python3 art/eclats.py`, puis `… eclats.py range`. Cadres de profil : `python3 art/cadres.py`.
 - `77-deco.js` : écran des décorations et cabine d'essai. `surToile(g, f)` dessine avec les fonctions du jeu sur un canvas ordinaire de la page.

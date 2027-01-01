@@ -21,6 +21,8 @@ function marPiece(k,n,x,y,rot=0,sx=1,sy=1){
   const M=MAR[k];let b=M.A[n],s;if(b)s=marPlanche(k);else{b=M.B[n];s=b&&marPlanche(k,1)}if(!s||!b)return false;const q=s.q;
   cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(sx!==1||sy!==1)cx.scale(sx,sy);cx.drawImage(s.c,b[0]*q,b[1]*q,b[2]*q,b[3]*q,b[4],b[5],b[2]*b[6],b[3]*b[6]);cx.restore();return true;
 }
+// Les skins à longue cape : vus de dos, un pied levé reste dessous
+const MCAPE={midas:1,gardien:1,sorcier:1};
 const MVUES={t:[-110,-100,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50,60,70,80,90,100,110,120,140,160,180,200,220,240],p:[-50,-25,0,25,50,90,135,180,225,270]};
 // La vue sculptée la plus proche d'un angle, et l'écart qui reste (en radians)
 function marVue(t,a){let d=a/MD;d=((d+110)%360+360)%360-110;if(t==='p'&&d<-70)d+=360;let m=0,e=1e9;for(const v of MVUES[t]){const q=Math.abs(v-d);if(q<e){e=q;m=v}}return [((m+110)%360+360)%360-110===m?m:m,(d-m)*MD]}
@@ -36,7 +38,7 @@ function marDessine(k,o,x,y,z=1,arme){
   // Point du corps vers l'écran : penché dans le plan de l'image (roll), tourné (yaw), écrasé (sq)
   const pr=(X,Y,H,pied)=>{const a=(X*cy-Y*sy)*(pied?1:q),b=X*sy+Y*cy;if(pied)return [a*MU,-H*MCP-b*MSP,b];const h=H*o.sq-.3;return [(a*cr+h*sr)*MU,-((h*cr-a*sr)+.3)*MCP-b*MSP,b]};
   const L=[],[tc,ec]=marNom('c',o.yaw),[tt,et]=marNom('t',o.yaw+o.hy);
-  for(const s of ['fL','fR']){const f=o[s],p=pr(f[0],f[1],f[2],1),[n]=marNom('p',o.yaw);L.push([p[2],()=>marPiece(k,n,p[0],p[1],f[3]*(sy>=0?1:-1))])}
+  for(const s of ['fL','fR']){const f=o[s],p=pr(f[0],f[1],f[2],1),[n]=marNom('p',o.yaw);L.push([MCAPE[k]&&cy<-.1?Math.max(p[2],.03):p[2],()=>marPiece(k,n,p[0],p[1],f[3]*(sy>=0?1:-1))])}
   const c=pr(0,0,.82);L.push([0,()=>marPiece(k,tc,c[0]+ec*10,c[1],o.roll,q,o.sq)]);
   // La tête pivote sur le cou
   const n=pr(0,-.05,M.h-.75),a=o.roll+o.hr,H=.75+o.hz;L.push([-.06,()=>marPiece(k,tt,n[0]+(Math.sin(a)*H+o.hx)*MU+et*20,n[1]-Math.cos(a)*H*MCP,a)]);
