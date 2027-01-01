@@ -33,6 +33,8 @@ Police Lilita One (licence OFL). Aucun autre élément externe.
 ## Amis et messages (v0.16)
 Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami). `79-messages.js` : conversations entre amis et discussion de guilde, lues toutes les 4 secondes quand elles sont ouvertes. Base : migration 017 (`panda_say`, `panda_chat`, `panda_talks`, `panda_block`, `panda_flag`). Tests : `node tools/compte.mjs` et `node tools/leader.mjs`.
 
+Bulle de message (v0.70) : `79b-bulle.js`, sur l'écran de jeu en partie normale et en saison ; nouveaux messages lus toutes les 30 secondes. Test : `BASE=<base> node tools/bulle.mjs`.
+
 ## Sons et musiques (v0.17)
 `tools/sons.py DOSSIER` prépare les enregistrements CC0 listés dans `src/snd/LICENCE.md` : bruitages dans `src/snd` (intégrés à la page), musiques en boucle dans `src/web/mus` (chargées à la première écoute, gardées par `sw.js`). `60-audio.js` les joue. Test : `node tools/audio.mjs`.
 

@@ -603,6 +603,11 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 .sksp{background:#ffe3bd;border:calc(5*var(--k)) solid var(--ink);border-radius:calc(28*var(--k));padding:calc(10*var(--k)) 0;margin-bottom:calc(12*var(--k))}
 .gsk .card.sel{outline:calc(6*var(--k)) solid #2fae5f;outline-offset:calc(1*var(--k))}.gsk .card:not(.sel){opacity:.6}
 .bsai{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(10*var(--k)) calc(26*var(--k));margin-bottom:calc(14*var(--k))}.bsai span{display:grid;justify-items:center}.bsai b{font-weight:400;font-size:calc(32*var(--k))}.bsai small{font-size:calc(20*var(--k));opacity:.8}
+/* Bulle de message, sous le bouton Saison */
+#bulle{display:none;position:absolute;right:calc(10*var(--k));top:calc(296*var(--k) + var(--st));max-width:calc(330*var(--k));min-height:calc(72*var(--k));box-sizing:border-box;align-items:center;gap:calc(8*var(--k));border:0;padding:calc(8*var(--k)) calc(16*var(--k)) calc(9*var(--k)) calc(11*var(--k));border-radius:calc(24*var(--k));background:#fff8e6;box-shadow:inset 0 0 0 calc(3*var(--k)) #5fae3a,0 calc(4*var(--k)) calc(8*var(--k)) rgba(40,20,10,.45);color:#4a2c1c;font:inherit;font-size:calc(25*var(--k));line-height:1.1;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bulle.on{display:inline-flex;animation:bulle .35s cubic-bezier(.3,1.5,.5,1)}#bulle:active{transform:scale(.95)}#bulle svg{width:calc(46*var(--k));height:calc(42*var(--k));flex:none}#bulle b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bulle i{flex:none;font-style:normal;font-size:calc(21*var(--k));color:#fff;background:#d0382f;border-radius:calc(14*var(--k));padding:calc(2*var(--k)) calc(8*var(--k))}#bulle i:empty{display:none}
+@keyframes bulle{from{transform:scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#bulle.on{animation:none}}
 </style></head><body>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div id="app"><canvas id="c"></canvas>
 <div id="hud"></div><div id="tip"></div><div id="sheet"></div><div id="pousse"></div><div id="fleche" aria-hidden="true"></div><div id="modal"></div><div id="toast"></div><div id="mesure"></div>
@@ -638,7 +643,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.69';                                 // affichée en bas des réglages
+const VERSION='0.70';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -4482,7 +4487,7 @@ function hud(force){
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
   avecMain(()=>marque('infos',false,S.max>=3?NOUV.length:0));
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
-  news();groups();tuto();suiteHud();saisonHud();
+  news();groups();tuto();suiteHud();saisonHud();bulleHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie
@@ -5186,7 +5191,7 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{saisonTick();if(SAI.on){if(NET.state==='ok'&&Date.now()-(NET.socAt||0)>60000){NET.socAt=Date.now();loadTalks()}inboxTick();chatTick();if(UI.sheet==='rang')ladderTick();return}if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
+const netTick=()=>{saisonTick();if(NET.state==='ok'&&!document.hidden&&Date.now()-(NET.socAt||0)>30000){NET.socAt=Date.now();loadTalks()}if(SAI.on){inboxTick();chatTick();if(UI.sheet==='rang')ladderTick();return}if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}
@@ -5636,27 +5641,28 @@ Object.assign(EN,{
 // les liens et numéros sont refusés, et chaque message reçu peut être signalé. Le texte des joueurs n'est jamais lu comme du code.
 const CHAT={who:null,name:'',list:[],busy:false,at:0,gone:false},TALK={f:{},g:null};
 const seenMsg=()=>box.get('lus')||{};
-const unread=c=>{const last=c===null?TALK.g:TALK.f[c];return !!last&&last>(seenMsg()[c===null?'*':c]||0)};
-const unreadAny=()=>NET.state==='ok'&&(ASK.l.length>0||unread(null)||Object.keys(TALK.f).some(unread));
-function markRead(){
-  const last=CHAT.list.filter(m=>!m.me).pop(),k=CHAT.who===null?'*':CHAT.who,s=seenMsg();
-  if(last&&last.id>(s[k]||0)){s[k]=last.id;box.set('lus',s)}
+const unread=(c,s=seenMsg())=>{const last=c===null?TALK.g:TALK.f[c];return !!last&&last>(s[c===null?'*':c]||0)};
+const unreadAny=()=>NET.state==='ok'&&(ASK.l.length>0||unread(null)||Object.keys(TALK.f).some(c=>unread(c)));
+// vu : dernier message annoncé avant la lecture. Il compte comme lu même si la conversation ne le montre plus, sinon la bulle resterait
+function markRead(vu){
+  const last=CHAT.list.filter(m=>!m.me).pop(),k=CHAT.who===null?'*':CHAT.who,s=seenMsg(),n=Math.max(last?last.id:0,vu||0);
+  if(n>(s[k]||0)){s[k]=n;box.set('lus',s)}
 }
 async function loadTalks(){
   if(NET.state!=='ok'||!myRow())return;const was=unreadAny(),n=ASK.l.length;
-  try{const t=await rpc('talks');TALK.f=t.f||{};TALK.g=t.g;ASK.l=t.asks||[]}catch(e){return}
-  if(UI.sheet==='chat')return;if(ASK.l.length>n)toast('Nouvelle demande d\'ami !');else if(unreadAny()&&!was)toast('Nouveau message !');if(UI.sheet==='rang'&&unreadAny()!==was)drawSheet();hud(true);
+  try{const t=await rpc('talks');TALK.f=t.f||{};TALK.g=t.g;ASK.l=t.asks||[];if(Object.keys(TALK.f).some(c=>unread(c)&&!NET.board.some(r=>r.code===c)))NET.board=await rpc('board')}catch(e){return}
+  if(UI.sheet==='chat')return;if(ASK.l.length>n)toast('Nouvelle demande d\'ami !');else if(unreadAny()&&!was){if(bullePeut())sfx('ui');else toast('Nouveau message !')}if(UI.sheet==='rang'&&unreadAny()!==was)drawSheet();hud(true);
 }
 async function loadChat(){
-  if(CHAT.busy||NET.state!=='ok')return;CHAT.busy=true;CHAT.at=Date.now();const who=CHAT.who;
+  if(CHAT.busy||NET.state!=='ok')return;CHAT.busy=true;CHAT.at=Date.now();const who=CHAT.who,vu=who===null?TALK.g:TALK.f[who];
   try{
     const l=await rpc('chat',{p_with:who,p_after:CHAT.list.length?CHAT.list[CHAT.list.length-1].id:0});
-    if(who===CHAT.who){CHAT.gone=!l;if(l&&l.length)CHAT.list=[...CHAT.list,...l].slice(-100);CHAT.ready=true;if(UI.sheet==='chat'){markRead();fillChat(!!(l&&l.length))}}
+    if(who===CHAT.who){CHAT.gone=!l;if(l&&l.length)CHAT.list=[...CHAT.list,...l].slice(-100);CHAT.ready=true;if(UI.sheet==='chat'){markRead(vu);fillChat(!!(l&&l.length))}}
   }catch(e){}
   CHAT.busy=false;if(who!==CHAT.who)loadChat();
 }
 function openChat(who,name){
-  Object.assign(CHAT,{who,name,list:[],ready:false,gone:false});UI.sheet='chat';sfx('ui');drawSheet();$('#sheet').classList.add('on');hud(true);loadChat();
+  Object.assign(CHAT,{who,name,list:[],ready:false,gone:false,jeu:false});UI.sheet='chat';sfx('ui');drawSheet();$('#sheet').classList.add('on');hud(true);loadChat();
 }
 // Conversation ouverte : une lecture toutes les 4 secondes
 const chatTick=()=>{if(UI.sheet==='chat'&&!document.hidden&&Date.now()-CHAT.at>4000)loadChat()};
@@ -5694,7 +5700,7 @@ Object.assign(SHEETS,{chat(){return ['Messages',`<div class="body chat" id="msgs
 Object.assign(ACT,{
  chat(c){const f=(NET.board||[]).find(r=>r.code===c);if(f)regles(()=>openChat(c,f.name))},
  gchat(){if(GU&&GU.guild)regles(()=>openChat(null,GU.guild.name))},
- chatback(){openSheet('rang');loadTalks()},
+ chatback(){if(CHAT.jeu){sfx('ui');closeSheet();loadTalks();return}openSheet('rang');loadTalks()},
  saymsg(){sendMsg()},
  async blocked(){
   sfx('ui');let l;try{l=await rpc('blocked')}catch(e){toast('Connexion impossible, réessaie plus tard');return}
@@ -5712,6 +5718,31 @@ Object.assign(EN,{
  'Discussion de guilde':'Guild chat','En ligne':'Online','Reste #':'# left','Chaque ami te prête son panda 15 minutes par jour. Plus tu as d\'amis, plus tu as de renfort.':'Each friend lends you their panda 15 minutes a day. More friends means more backup.','Chaque ami te prête son panda # minutes par jour. Plus tu as d\'amis, plus tu as de renfort.':'Each friend lends you their panda # minutes a day. More friends means more backup.',
  'Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.':'You have no friends here yet. Send your code to your friends, or enter theirs.','Les amis marchent sur la page web du jeu, pas dans cet aperçu.':'Friends work on the game\'s web page, not in this preview.','Tes amis':'Your friends','Reviens demain : tu as utilisé les # minutes de cet ami':'Come back tomorrow: you used this friend\'s # minutes','Invite un ami : son panda viendra t\'aider':'Invite a friend: their panda will come and help you'
 });
+
+// ── 79b-bulle.js
+// Bulle de message sur l'écran de jeu (demande d'Alan, 1er janvier 2027) : un toucher ouvre la conversation, elle part quand tout est lu.
+// Même bulle en partie normale et en saison ; pendant un combat chronométré elle attend le retour à l'aventure.
+const nonLus=()=>{
+  if(NET.state!=='ok')return [];const s=seenMsg(),l=Object.keys(TALK.f).filter(c=>unread(c,s)).map(c=>({c,id:TALK.f[c]}));
+  if(unread(null,s))l.push({c:null,id:TALK.g});
+  // Un ami passe avant la guilde, puis le message le plus récent
+  return l.sort((a,b)=>(a.c===null)-(b.c===null)||b.id-a.id);
+};
+const nomConv=c=>{if(c===null)return GU&&GU.guild?GU.guild.name:tr('Ma guilde');const f=(NET.board||[]).find(r=>r.code===c);return f?f.name:tr('Un ami')};
+const bullePeut=()=>G.mode==='stage'&&!G.nid&&!UI.sheet&&!UI.grp&&avecMain(()=>isOpen('rang'));
+function bulleHud(){
+  const l=bullePeut()?nonLus():[];let e=$('#bulle');if(!e&&!l.length)return;
+  if(!e){
+    e=document.createElement('button');e.id='bulle';
+    e.innerHTML='<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M8 3H40Q46 3 46 10V25Q46 32 40 32H23L12 41V32H8Q2 32 2 25V10Q2 3 8 3Z" fill="#5fae3a" stroke="#2f6a1c" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="18" r="3.6" fill="#fff8e6"/><circle cx="24" cy="18" r="3.6" fill="#fff8e6"/><circle cx="34" cy="18" r="3.6" fill="#fff8e6"/></svg><b></b><i></i>';
+    $('#hud').append(e);on(e,()=>{const m=nonLus()[0];if(m)regles(()=>{openChat(m.c,nomConv(m.c));CHAT.jeu=true})});
+  }
+  cls(e,'on',l.length>0);if(!l.length)return;
+  // Le nom vient d'un joueur : jamais traduit, jamais lu comme du code
+  const n=nomConv(l[0].c),b=e.querySelector('b'),i=e.querySelector('i');if(b.textContent!==n){b.textContent=n;e.setAttribute('aria-label',tr('Ouvrir le message')+' : '+n)}
+  const k=l.length>1?'+'+(l.length-1):'';if(i.textContent!==k)i.textContent=k;
+}
+Object.assign(EN,{'Ma guilde':'My guild','Un ami':'A friend','Ouvrir le message':'Open the message'});
 
 // ── 80-communaute.js
 // Profil des joueurs, demandes d'ami et classement général. Le duel amical et le classement de la Chasse sont retirés de l'écran (accord d'Alan, 31 décembre 2026).
@@ -6928,6 +6959,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.70','01/01','rang','Tes messages en un toucher','Quand un ami ou ta guilde t\'écrit, une bulle apparaît à droite de l\'écran de jeu, aussi en saison. Touche-la : la conversation s\'ouvre. Quand tu as tout lu, elle disparaît.'],
  ['0.69','01/01','boost','Le Phénix vient t\'aider','En saison, un bébé phénix remplace le panda roux : 30 secondes de renfort toutes les 10 minutes, aussi fort que ta bande. Son bouton Renfort est à droite.'],
  ['0.69','01/01','skins','La boutique de saison','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes 3 pour toujours dans ta partie normale.'],
  ['0.68','31/12','rang','Tes amis te suivent en saison','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.'],
@@ -6999,6 +7031,7 @@ Object.assign(ACT,{infot(k){UI.info=k;sfx('ui');drawSheet();const b=$('#sheet .b
 Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En saison, un bébé phénix remplace le panda roux : # secondes de renfort toutes les # minutes, aussi fort que ta bande. Son bouton Renfort est à droite.':'During the season, a baby phoenix replaces the red panda: # seconds of backup every # minutes, as strong as your crew. Its Backup button is on the right.',
  'La boutique de saison':'The season shop','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes # pour toujours dans ta partie normale.':'Six season skins await you behind the Skins button, during the season. You pay for them with jade earned in the season. At the end, you keep # forever in your normal game.',
  'Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
+ 'Tes messages en un toucher':'Your messages in one tap','Quand un ami ou ta guilde t\'écrit, une bulle apparaît à droite de l\'écran de jeu, aussi en saison. Touche-la : la conversation s\'ouvre. Quand tu as tout lu, elle disparaît.':'When a friend or your guild writes to you, a bubble appears on the right of the game screen, in the season too. Tap it to open the chat. Once you have read everything, it disappears.','Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
  'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
  
  'Infos':'Info','Arène':'Arena','Nouveautés':'News','Astuces':'Tips','Vidéos':'Videos',
@@ -7350,7 +7383,7 @@ async function boot(){const ouv=modeOuverture();gradBox=$('#defs defs');gradBox.
   last=performance.now();requestAnimationFrame(frame);if(!ouv)startNet();saisonBoot();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script></body></html>

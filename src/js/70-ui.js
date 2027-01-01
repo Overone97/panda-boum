@@ -115,7 +115,7 @@ function hud(force){
   marque('raid',S.max>=9&&WEEKLY.some((_,i)=>weekReady(i)),S.max>=9&&S.raidN<RULES.raidDay?jour:0);marque('arene',false,arenaReady()?S.arena:0);
   avecMain(()=>marque('infos',false,S.max>=3?NOUV.length:0));
   marque('renaissance',false,Object.keys(S.rb).some(k=>S.seeds>=rbCost(k))||S.s>=RULES.rebirthAt&&(S.farm||S.ultra>0)?S.rebirths+1:0);
-  news();groups();tuto();suiteHud();saisonHud();
+  news();groups();tuto();suiteHud();saisonHud();bulleHud();
   if(UI.sheet==='armes'){const e=$('#free');if(e){const r=crateReady();cls(e,'no',!r);cls(e,'g',r);set(e.querySelector('span'),r?'Gratuit !':clock((S.crateAt-Date.now())/1000))}}
 }
 // L'arène est à portée quand la puissance de la bande couvre ses points de vie

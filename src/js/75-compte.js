@@ -117,7 +117,7 @@ async function autoPush(){
   NET.busy=false;
 }
 // Appelé par la boucle du jeu : un envoi par minute, plus un à chaque mise en veille
-const netTick=()=>{saisonTick();if(SAI.on){if(NET.state==='ok'&&Date.now()-(NET.socAt||0)>60000){NET.socAt=Date.now();loadTalks()}inboxTick();chatTick();if(UI.sheet==='rang')ladderTick();return}if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();loadTalks();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
+const netTick=()=>{saisonTick();if(NET.state==='ok'&&!document.hidden&&Date.now()-(NET.socAt||0)>30000){NET.socAt=Date.now();loadTalks()}if(SAI.on){inboxTick();chatTick();if(UI.sheet==='rang')ladderTick();return}if(NET.state==='ok'&&!NET.busy&&Date.now()-NET.pushAt>60000){NET.pushAt=Date.now();autoPush();if(GU&&GU.guild&&G.mode==='stage'&&(NET.gn=(NET.gn||0)+1)%4===0)loadGuild()}inboxTick();chatTick();ladderTick()};
 
 // ── Classement ──
 async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NET.board=await rpc('board')}catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet()}

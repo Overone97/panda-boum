@@ -2,27 +2,28 @@
 // les liens et numéros sont refusés, et chaque message reçu peut être signalé. Le texte des joueurs n'est jamais lu comme du code.
 const CHAT={who:null,name:'',list:[],busy:false,at:0,gone:false},TALK={f:{},g:null};
 const seenMsg=()=>box.get('lus')||{};
-const unread=c=>{const last=c===null?TALK.g:TALK.f[c];return !!last&&last>(seenMsg()[c===null?'*':c]||0)};
-const unreadAny=()=>NET.state==='ok'&&(ASK.l.length>0||unread(null)||Object.keys(TALK.f).some(unread));
-function markRead(){
-  const last=CHAT.list.filter(m=>!m.me).pop(),k=CHAT.who===null?'*':CHAT.who,s=seenMsg();
-  if(last&&last.id>(s[k]||0)){s[k]=last.id;box.set('lus',s)}
+const unread=(c,s=seenMsg())=>{const last=c===null?TALK.g:TALK.f[c];return !!last&&last>(s[c===null?'*':c]||0)};
+const unreadAny=()=>NET.state==='ok'&&(ASK.l.length>0||unread(null)||Object.keys(TALK.f).some(c=>unread(c)));
+// vu : dernier message annoncé avant la lecture. Il compte comme lu même si la conversation ne le montre plus, sinon la bulle resterait
+function markRead(vu){
+  const last=CHAT.list.filter(m=>!m.me).pop(),k=CHAT.who===null?'*':CHAT.who,s=seenMsg(),n=Math.max(last?last.id:0,vu||0);
+  if(n>(s[k]||0)){s[k]=n;box.set('lus',s)}
 }
 async function loadTalks(){
   if(NET.state!=='ok'||!myRow())return;const was=unreadAny(),n=ASK.l.length;
-  try{const t=await rpc('talks');TALK.f=t.f||{};TALK.g=t.g;ASK.l=t.asks||[]}catch(e){return}
-  if(UI.sheet==='chat')return;if(ASK.l.length>n)toast('Nouvelle demande d\'ami !');else if(unreadAny()&&!was)toast('Nouveau message !');if(UI.sheet==='rang'&&unreadAny()!==was)drawSheet();hud(true);
+  try{const t=await rpc('talks');TALK.f=t.f||{};TALK.g=t.g;ASK.l=t.asks||[];if(Object.keys(TALK.f).some(c=>unread(c)&&!NET.board.some(r=>r.code===c)))NET.board=await rpc('board')}catch(e){return}
+  if(UI.sheet==='chat')return;if(ASK.l.length>n)toast('Nouvelle demande d\'ami !');else if(unreadAny()&&!was){if(bullePeut())sfx('ui');else toast('Nouveau message !')}if(UI.sheet==='rang'&&unreadAny()!==was)drawSheet();hud(true);
 }
 async function loadChat(){
-  if(CHAT.busy||NET.state!=='ok')return;CHAT.busy=true;CHAT.at=Date.now();const who=CHAT.who;
+  if(CHAT.busy||NET.state!=='ok')return;CHAT.busy=true;CHAT.at=Date.now();const who=CHAT.who,vu=who===null?TALK.g:TALK.f[who];
   try{
     const l=await rpc('chat',{p_with:who,p_after:CHAT.list.length?CHAT.list[CHAT.list.length-1].id:0});
-    if(who===CHAT.who){CHAT.gone=!l;if(l&&l.length)CHAT.list=[...CHAT.list,...l].slice(-100);CHAT.ready=true;if(UI.sheet==='chat'){markRead();fillChat(!!(l&&l.length))}}
+    if(who===CHAT.who){CHAT.gone=!l;if(l&&l.length)CHAT.list=[...CHAT.list,...l].slice(-100);CHAT.ready=true;if(UI.sheet==='chat'){markRead(vu);fillChat(!!(l&&l.length))}}
   }catch(e){}
   CHAT.busy=false;if(who!==CHAT.who)loadChat();
 }
 function openChat(who,name){
-  Object.assign(CHAT,{who,name,list:[],ready:false,gone:false});UI.sheet='chat';sfx('ui');drawSheet();$('#sheet').classList.add('on');hud(true);loadChat();
+  Object.assign(CHAT,{who,name,list:[],ready:false,gone:false,jeu:false});UI.sheet='chat';sfx('ui');drawSheet();$('#sheet').classList.add('on');hud(true);loadChat();
 }
 // Conversation ouverte : une lecture toutes les 4 secondes
 const chatTick=()=>{if(UI.sheet==='chat'&&!document.hidden&&Date.now()-CHAT.at>4000)loadChat()};
@@ -60,7 +61,7 @@ Object.assign(SHEETS,{chat(){return ['Messages',`<div class="body chat" id="msgs
 Object.assign(ACT,{
  chat(c){const f=(NET.board||[]).find(r=>r.code===c);if(f)regles(()=>openChat(c,f.name))},
  gchat(){if(GU&&GU.guild)regles(()=>openChat(null,GU.guild.name))},
- chatback(){openSheet('rang');loadTalks()},
+ chatback(){if(CHAT.jeu){sfx('ui');closeSheet();loadTalks();return}openSheet('rang');loadTalks()},
  saymsg(){sendMsg()},
  async blocked(){
   sfx('ui');let l;try{l=await rpc('blocked')}catch(e){toast('Connexion impossible, réessaie plus tard');return}
