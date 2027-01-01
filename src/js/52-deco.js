@@ -46,7 +46,7 @@ function auraDraw(id,x,y,devant,T,i){
     for(let k=0,m=N(7);k<m;k++){const p=tour(k*2.4+i+T*.15,44+26*hash(k*3),14+150*hash(k*7+2)),b=Math.pow(Math.max(0,Math.sin(T*2.3+k*1.7)),3);if(p&&b>.05)etoile(p[0],p[1],11*b,'#fff6c9',.2,4)}}
 }
 // ── Traînées ── L : la liste des marques, u et v : où est le panda, pas : chemin depuis la dernière marque
-const TRACE={sentier:[34,1.5],flammes:[27,.95],givre:[32,1.5],musique:[46,1.3],coeurs:[36,1.15],hanami:[24,1.5],moisson:[24,1.4],arcenciel:[14,1]};
+const TRACE={sentier:[34,1.5],flammes:[27,.95],givre:[32,1.5],musique:[46,1.3],coeurs:[36,1.15],hanami:[24,1.5],moisson:[24,1.4],arcenciel:[14,.85]};
 function traceSeme(L,id,p,u,v,court){
   const d=TRACE[id];if(!d)return;if(p.tu===undefined||Math.hypot(u-p.tu,v-p.tv)>170){p.tu=u;p.tv=v;return}
   const pas=Math.hypot(u-p.tu,v-p.tv);if(pas<d[0]*(court&&id!=='arcenciel'?2:1))return;p.tu=u;p.tv=v;if(L.length>110)return;const n=p.tn=(p.tn||0)+1,c=n%2?1:-1;
@@ -69,9 +69,12 @@ function traceDraw(L,dt,ou){
   }
   // Cinq boudins de pâte, qui se resserrent vers le bout
   for(const k in A){const P=A[k];if(P.length<3)continue;const C=['#ef5b4c','#f79a2c','#ffd84a','#5fbf4a','#4aa3ee'],b=12.5;
-    const bande=(c,o,w)=>{cx.fillStyle=c;const U=[],D=[];for(const q of P){const r=Math.sqrt(Math.min(1,q[2]*1.15)),m=-44;U.push([q[0],q[1]+m+(o-w/2)*r]);D.push([q[0],q[1]+m+(o+w/2)*r])}
-      if(Math.abs(P[P.length-1][0]-P[0][0])<6)return;if(cx.ruban){cx.ruban(U,D);return}cx.beginPath();for(const v of U)cx.lineTo(v[0],v[1]);for(const v of D.reverse())cx.lineTo(v[0],v[1]);cx.closePath();cx.fill()};
-    C.forEach((c,i)=>{const o=(i-2)*b;bande(mix(c,BROWN,.28),o+1.5,b+1.5);bande(c,o-.6,b-1.6);bande(lite(c,.34),o-3,2.6)});
+    // L'écart entre les bandes suit la pente du chemin : le ruban garde sa largeur, même quand il monte ou descend
+    const Q=P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1,s=x<0?-1:1,r=Math.sqrt(Math.min(1,q[2]*1.15));return [q[0],q[1]-44,-y/l*s*r,x/l*s*r,r]});
+    if(Math.hypot(Q[Q.length-1][0]-Q[0][0],Q[Q.length-1][1]-Q[0][1])<8)continue;
+    cx.lineCap='round';cx.lineJoin='round';
+    const bande=(c,o,w)=>{cx.strokeStyle=c;for(let i=0;i<Q.length-1;i+=4){cx.lineWidth=Math.max(1,w*Q[Math.min(Q.length-1,i+2)][4]);cx.beginPath();for(let k=i;k<=Math.min(Q.length-1,i+4);k++){const q=Q[k];cx[k===i?'moveTo':'lineTo'](q[0]+q[2]*o,q[1]+q[3]*o)}cx.stroke()}};
+    C.forEach((c,i)=>{const o=(i-2)*b;bande(mix(c,BROWN,.28),o+1.2,b+2.5);bande(c,o-.6,b-.5);bande(lite(c,.34),o-3,2.4)});
     for(const q of P)if(q[3]%4===0)ecl(['etoile_j','etoile_r','etoile_b'][q[3]%3],q[0],q[1]-44-46*(1-q[2])*(q[3]%8?1:-.9),21*Math.sqrt(q[2]),G.time*.9+q[3]*.3)}
   let j=0;for(const m of L)if(!m.fin)L[j++]=m;L.length=j;
 }

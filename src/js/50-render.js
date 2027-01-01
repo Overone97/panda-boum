@@ -165,7 +165,7 @@ function onEvent(e){
     case 'cut':{const c=LANDS[wi()].bam;for(let i=0;i<6;i++)part({k:'stick',x:x+rand(-30,30),y:y-rand(20,170),vx:rand(-160,220),vy:rand(-420,-120),g:1150,vr:rand(-9,9),r:Math.random()*3,s:rand(14,24),fl:y+rand(-10,46),c:c[i%2?0:2],life:.85});miettes(x,y-60,4,[c[0],c[3],'#c98a52'],330,1.1);puff(x,y-14,17,0,.6);boumFx(x,y);sfx('cut');break}
     case 'orfrappe':doreEclair(e.l);break;
     case 'ally':R.flash=.3;banner('Renfort !',S.sk?'Le Phénix arrive, aussi fort que ta bande':'Le panda roux arrive, aussi fort que ta bande','#ffb35a');sfx('ally');break;
-    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:S.sk?'dragon':'jaderay',x:X+(S.sk?46:60)*f,y:Y+(S.sk?-58:22),s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
+    case 'allyFire':{const [X,Y]=allyXY(),f=G.allyPos.f<0?-1:1;part({k:'eclat',w:S.sk?'dragon':'jaderay',x:X+(S.sk?54:70)*f,y:Y+(S.sk?-61:25),s:.3,r:0,life:.13,n:2});sfx('shot','sarbacane');break}
     case 'duel':banner('À l\'attaque !','Touche l\'écran pour accélérer','#ff8f80');sfx('boss');break;
     case 'ko':puff(x,y-30,30,'#fff',.6);puff(x,y-20,26,'#d9cfe4',.7);part({k:'ring',x,y:y-40,s:110,c:e.foe?'#7be08a':'#ff8f80',life:.3});sfx('stun');break;
     case 'duelWon':startDance();R.flash=.3;burst(toX(G.cu),toY(G.cu,0)-80,46,CONF,760,{life:1.3,s:9});sfx('win');break;

@@ -1,6 +1,6 @@
 // Le Renfort, image par image (art/renforts.py) : le panda roux sur sa balançoire, ou le bébé phénix pendant la saison.
 // Il se retourne en passant par les vues de face, penche dans le sens du vol, et sa boucle ne s'arrête jamais. Il ne tremble pas quand il tire.
-const RFE={roux:.8,phx:.84},RFV={roux:[1.55,20],phx:[.68,12]};   // taille ; durée de la boucle et nombre d'images
+const RFE={roux:.95,phx:1},RFV={roux:[1.55,20],phx:[.68,12]};   // taille ; durée de la boucle et nombre d'images
 function renfortPlanche(k){
   const M=RENF[k],n='rf_'+k;let s=R.sp[n];if(s){s.at=G.time;return s.c?s:null}
   s=R.sp[n]={vb:[0,0,9,9],scale:1,c:null,at:G.time,q:1};const img=new Image();img.decoding='async';
@@ -14,7 +14,7 @@ function drawAlly(){
   // Demi-tour en un tiers de seconde, et il penche quand il accélère
   if(a.yaw===undefined)a.yaw=50*f;const d=50*f-a.yaw,m=dt*300;a.yaw+=Math.abs(d)<m?d:Math.sign(d)*m;
   const vx=a.px===undefined||!dt?0:(a.u-a.px)*VX/dt;a.px=a.u;a.pen=(a.pen||0)+(clamp(vx/900,-.16,.16)-(a.pen||0))*Math.min(1,dt*4);
-  const s=renfortPlanche(k),Y=y+(k==='phx'?45:14);
+  const s=renfortPlanche(k),Y=y+(k==='phx'?62:20);
   if(!s)return;
   const V=RENF.v;let n=0;for(let i=1;i<V.length;i++)if(Math.abs(V[i]-a.yaw)<Math.abs(V[n]-a.yaw))n=i;
   const [T,N]=RFV[k],c=RENF[k].k[n][Math.floor(G.time/T*N)%N],q=s.q,pv=k==='phx'?-80:-225;
@@ -25,7 +25,7 @@ function drawAlly(){
     const w=V[n]*MD,C=Math.cos(w)*1.58,B=Math.sin(w)*1.58;
     for(const e of [-1,1]){const X=e*C*MU,H=-5.52*MCP-e*B*MSP,l=.5+.5*Math.abs(Math.sin(G.time*31+e));cx.globalAlpha=.45;cx.fillStyle='#fff6e4';cx.beginPath();cx.ellipse(X,H,46,11,0,0,7);cx.fill();cx.globalAlpha=1;cx.strokeStyle=BROWN;cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(X-44*l,H-3);cx.lineTo(X+44*l,H+3);cx.stroke()}}
   cx.restore();
-  if(k==='phx'&&S.opt.fx&&Math.random()<dt*14)part({k:'deco',n:'flamme',f0:Math.random(),fr:1.5,s:rand(13,22),x:x-46*Math.sin(a.yaw*MD)+rand(-16,16),y:Y-20,vx:rand(-25,25),vy:rand(20,55),g:-60,life:.75});
+  if(k==='phx'&&S.opt.fx&&Math.random()<dt*14)part({k:'dot',x:x-50*Math.sin(a.yaw*MD)+rand(-20,20),y:Y-26,vx:rand(-20,20),vy:rand(20,60),g:-40,c:pick(['#ffb340','#ff7a2a','#ffd257']),s:rand(3,5.5),life:.7});
 }
 // Reparti depuis un moment : sa planche est rendue à la mémoire
 function renfortRange(){for(const k in RFE){const s=R.sp['rf_'+k];if(s&&s.c&&G.time-s.at>25){delete R.sp['rf_'+k];if(cx.oublie)cx.oublie(s.c)}}}
