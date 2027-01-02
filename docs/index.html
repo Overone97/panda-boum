@@ -659,7 +659,8 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 #g-combats .sq.dot::after{display:none!important}
 #hud .rst{position:absolute;right:calc(64*var(--k));top:50%;transform:translateY(-50%);padding:calc(5*var(--k)) calc(13*var(--k)) calc(6*var(--k));border-radius:calc(14*var(--k));background:#3f9b3a;color:#fff;font-style:normal;font-size:calc(21*var(--k));line-height:1.1}#hud .rst.fini{background:#a08a6c}
 .aide{text-align:center;margin:calc(16*var(--k)) 0 calc(6*var(--k))}.duob{display:flex;gap:calc(12*var(--k));margin-top:calc(14*var(--k))}.duob .btn{flex:1}.expl p{text-align:left}
-</style><script>window.BUILD='e4875bf206'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+.dirv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0}.dirv>:first-child{width:calc(150*var(--k))!important;height:auto!important}.dirv b{font-size:calc(30*var(--k));color:#5a3a1c}
+</style><script>window.BUILD='bc9f16634f'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -697,7 +698,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.76';                                 // affichée en bas des réglages
+const VERSION='0.77';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -3308,27 +3309,34 @@ const pvpFaute=(d,pow)=>!Array.isArray(d)||d.length!==PVP.deck||new Set(d).size!
 
 // ── Le duel ── A : le joueur (camp 0), D : l'adversaire (camp 1), {deck, pow, st}. ia : adresse du camp joué par le jeu, de 0 à 1, ou null
 // st, la façon de jouer relevée sur les vraies parties du joueur : am (goût des améliorations), me (fusions pareilles), v (vitesse)
-const pvpHas=B=>(B.gr=(B.gr*16807)%2147483647)/2147483647,pvpTire=(B,l)=>l[Math.floor(pvpHas(B)*l.length)];
+// Chaque camp a ses propres tirages : gi pour ses gestes, gr pour ses tirs, gb pour ses atouts. Un geste de l'un ne change donc jamais ce que l'autre va tirer
+const pvpDe=(o,k)=>(o[k]=(o[k]*16807)%2147483647)/2147483647,pvpHas=(B,m)=>pvpDe(B.c[m],'gr'),pvpTire=(B,l,m)=>l[Math.floor((m===undefined?pvpDe(B,'gr'):pvpDe(B.c[m],'gi'))*l.length)];
+// Une puissance au même résultat sur tous les téléphones : Math.pow peut différer d'un navigateur à l'autre, et deux amis doivent voir le même duel
+const pvpPui=(b,x)=>{let r=1,n=Math.floor(x);for(let i=0;i<n;i++)r*=b;return r*(1+(b-1)*(x-n))};
+// Les numéros : chacun les siens, pour que ceux d'un camp ne dépendent jamais de l'autre. B.o : l'ordre des camps, le même sur les deux téléphones d'un duel en direct
+const pvpNum=(B,m,k)=>{const c=B.c[m];return (B.o[m]+1)*1e6+k*3e5+(c.id[k]=(c.id[k]||0)+1)};
+// Un duel gardé avant la 0.77 reçoit ce qui lui manque
+function pvpRemet(B){B.g={...PVP,...B.g};if(!B.o)B.o=[0,1];B.c.forEach((c,m)=>{if(!c.gr){c.gr=1+(B.gr+m*7919)%2147483645;c.gi=1+(B.gr+m*104729+31)%2147483645}if(!c.gb)c.gb=1+(B.gr+m*15485863+77)%2147483645;if(!c.id)c.id=[B.id,B.id,B.id]});return B}
 function pvpNeuf(A,D,o={}){
   const g={...PVP,...(o.regle||{})};delete g.n;delete g.x;const gr=1+(o.graine===undefined?Math.floor(Math.random()*2e9):o.graine)%2147483645;
-  const B={g,gr,ge:(gr*48271)%2147483647,t:0,id:1,ev:[],nx:.5,bs:0,on:0,orb:null,pre:null,over:null,
-   c:[A,D].map((T,m)=>({deck:[...T.deck],pow:T.pow,ia:(o.ia||[null,.5])[m],st:{am:.5,me:.5,v:.5,...(T.st||{})},h:g.coeurs,b:g.b0,ni:0,u:Array(g.cases).fill(null),up:{},e:[],arr:[],j:0,ch:null,bouc:0,gel:0,the:0,foc:null,bon:{},choix:null,at:.6,
+  const gc=k=>1+(gr*(k+2)*69621)%2147483645,O=o.ordre||[0,1],B={g,gr,ge:(gr*48271)%2147483647,o:O,t:0,ev:[],nx:.5,bs:0,on:0,orb:null,pre:null,over:null,
+   c:[A,D].map((T,m)=>({deck:[...T.deck],pow:T.pow,gr:gc(O[m]),gi:gc(O[m]+2),gb:gc(O[m]+4),id:[],ia:(o.ia||[null,.5])[m],st:{am:.5,me:.5,v:.5,...(T.st||{})},h:g.coeurs,b:g.b0,ni:0,u:Array(g.cases).fill(null),up:{},e:[],arr:[],j:0,ch:null,bouc:0,gel:0,the:0,foc:null,bon:{},choix:null,at:.6,
     n:{k:0,or:0,i:0,f:0,fp:0,u:0,p:0,en:0,d:0,du:{}}}))};
-  for(const m of [0,1])pvpChoix(B,m);return B;
+  if(o.direct)B.di={k:0,pz:0,cw:0};for(const m of B.o)pvpChoix(B,m);return B;
 }
 const pvpPrixInv=(B,m)=>{const c=B.c[m];return Math.round((B.g.c0+c.ni*B.g.cp)*(c.bon.solde?.75:1))};
-const pvpPrixUp=(B,m,a)=>{const n=B.c[m].up[a]||0;return n>=B.g.upmax?null:Math.round(B.g.up0*Math.pow(B.g.upk,n))};
-const pvpVieN=B=>B.g.hp0*Math.pow(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)**2*B.g.ork:1);
-const pvpForce=(B,m,x)=>Math.pow(B.g.pal,x.n-1)*(1+B.g.upd*(B.c[m].up[x.a]||0));
+const pvpPrixUp=(B,m,a)=>{const n=B.c[m].up[a]||0;return n>=B.g.upmax?null:Math.round(B.g.up0*pvpPui(B.g.upk,n))};
+const pvpVieN=B=>B.g.hp0*pvpPui(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)*(B.t-B.g.orage)*B.g.ork:1);
+const pvpForce=(B,m,x)=>pvpPui(B.g.pal,x.n-1)*(1+B.g.upd*(B.c[m].up[x.a]||0));
 // ── Gestes ──
 function pvpInv(B,m){
   const c=B.c[m],p=pvpPrixInv(B,m),L=c.u.map((x,i)=>x?-1:i).filter(i=>i>=0);if(B.over||c.choix||!L.length||c.b<p)return -1;
-  c.b-=p;c.ni++;c.n.i++;const i=pvpTire(B,L);c.u[i]={id:B.id++,a:pvpTire(B,c.deck),n:c.bon.chance&&pvpHas(B)<.25?2:1,cd:.25,heat:0,sur:null};B.ev.push({k:'inv',m,i});return i;
+  c.b-=p;c.ni++;c.n.i++;const i=pvpTire(B,L,m);c.u[i]={id:pvpNum(B,m,0),a:pvpTire(B,c.deck,m),n:c.bon.chance&&pvpDe(c,'gi')<.25?2:1,cd:.25,heat:0,sur:null};B.ev.push({k:'inv',m,i});return i;
 }
 const pvpPeut=(B,m,i,j)=>{const c=B.c[m],x=c.u[i],y=c.u[j];return i!==j&&!!x&&!!y&&x.n===y.n&&x.n<B.g.rang};
 // Deux pandas du même palier en donnent un plus fort. Même arme : on la garde. Armes différentes : surprise parmi les quatre
 function pvpFus(B,m,i,j){
-  if(B.over||!pvpPeut(B,m,i,j))return false;const c=B.c[m],x=c.u[i],y=c.u[j],pa=x.a===y.a;c.u[i]=null;c.u[j]={id:B.id++,a:pa?x.a:pvpTire(B,c.deck),n:x.n+1,cd:.15,heat:0,sur:null};
+  if(B.over||!pvpPeut(B,m,i,j))return false;const c=B.c[m],x=c.u[i],y=c.u[j],pa=x.a===y.a;c.u[i]=null;c.u[j]={id:pvpNum(B,m,0),a:pa?x.a:pvpTire(B,c.deck,m),n:x.n+1,cd:.15,heat:0,sur:null};
   c.n.f++;c.n.fp+=pa;c.j=Math.min(1,c.j+.05);if(c.bon.fusion)c.b+=5+4*x.n;B.ev.push({k:'fus',m,i:j,de:i,pa,n:x.n+1});return true;
 }
 function pvpUp(B,m,a){const c=B.c[m],p=pvpPrixUp(B,m,a);if(B.over||c.choix||!c.deck.includes(a)||p===null||c.b<p)return false;c.b-=p;c.up[a]=(c.up[a]||0)+1;c.n.u++;B.ev.push({k:'up',m,a,n:c.up[a]});return true}
@@ -3337,7 +3345,7 @@ function pvpLance(B,m){const c=B.c[m];if(c.j<1||c.ch||B.over)return false;c.j=0;
 // Le bambou doré tombe entre les deux châteaux : le premier qui le touche le garde
 function pvpOrbe(B,m){if(!B.orb||B.over)return false;const c=B.c[m],v=Math.round(B.g.orv+B.t*.5);B.orb=null;c.b+=v;c.n.or++;B.ev.push({k:'orbe',m,v});return true}
 function pvpChoix(B,m){
-  const c=B.c[m],L=Object.keys(PATOUT).filter(k=>!c.bon[k]||k==='pluie'),r=[];if(!B.t)L.splice(L.indexOf('coeur'),1);while(r.length<3){const k=pvpTire(B,L);if(!r.includes(k))r.push(k)}c.choix=r;B.ev.push({k:'choix',m});
+  const c=B.c[m],L=Object.keys(PATOUT).filter(k=>!c.bon[k]||k==='pluie'),r=[];if(!B.t)L.splice(L.indexOf('coeur'),1);while(r.length<3){const k=L[Math.floor(pvpDe(c,'gb')*L.length)];if(!r.includes(k))r.push(k)}c.choix=r;B.ev.push({k:'choix',m});
 }
 function pvpPrend(B,m,n){
   const c=B.c[m],k=c.choix&&c.choix[n];if(!k)return false;c.choix=null;c.bon[k]=(c.bon[k]||0)+1;
@@ -3345,10 +3353,10 @@ function pvpPrend(B,m,n){
 }
 // ── Ennemis ──
 function pvpNait(B,m,t,o={}){
-  const T=PENN[t]||PENN.n,c=B.c[m],h=Math.round(pvpVieN(B)*(o.h||T.h));const e={i:B.id++,t,s:o.s||0,v:B.g.sp*(o.v||T.v),hp:h,max:h,b:o.b===undefined?T.b:o.b,env:!!o.env,boss:!!o.boss,q:o.q||0,sl:0,fe:0,fd:0};c.e.push(e);return e;
+  const T=PENN[t]||PENN.n,c=B.c[m],h=Math.round(pvpVieN(B)*(o.h||T.h));const e={i:pvpNum(B,m,o.env?2:1),t,s:o.s||0,v:B.g.sp*(o.v||T.v),hp:h,max:h,b:o.b===undefined?T.b:o.b,env:!!o.env,boss:!!o.boss,q:o.q||0,sl:0,fe:0,fd:0};c.e.push(e);return e;
 }
 function pvpEnvoi(B,m,e,f=1){
-  const c=B.c[m],n=c.bon.double&&pvpHas(B)<.34?2:1;
+  const c=B.c[m],n=c.bon.double&&pvpHas(B,m)<.34?2:1;
   for(let k=0;k<n;k++){B.c[1-m].arr.push({t:e.t,d:B.g.vol+k*.25,h:(PENN[e.t]||PENN.n).h*(B.t>B.g.orage?B.g.envo:B.g.env)*f*(1+B.g.elan*(.45-Math.min(1,Math.max(0,e.s))))*(c.bon.dur?1.45:1),v:(PENN[e.t]||PENN.n).v*1.1*(c.bon.course?1.25:1)});c.n.en++}
   B.ev.push({k:'envoi',m,e:e.i,s:e.s,t:e.t,n});
 }
@@ -3359,7 +3367,7 @@ function pvpMort(B,m,e){
 }
 const pvpBossFin=(B,m)=>{if(!B.c[m].choix)pvpChoix(B,m)};
 function pvpMal(B,m,x,e,d){
-  if(!e||e.hp<=0)return;const c=B.c[m];let cr=false;if(x){if(e.boss&&c.bon.boss)d*=2;if(c.bon.crit&&x.a!=='jaderay'&&pvpHas(B)<.125){d*=3;cr=true}}
+  if(!e||e.hp<=0)return;const c=B.c[m];let cr=false;if(x){if(e.boss&&c.bon.boss)d*=2;if(c.bon.crit&&x.a!=='jaderay'&&pvpHas(B,m)<.125){d*=3;cr=true}}
   d=Math.min(e.hp,d);e.hp-=d;c.n.d+=d;if(x)c.n.du[x.a]=(c.n.du[x.a]||0)+d;B.ev.push({k:'mal',m,e:e.i,d,cr,a:x&&x.a});if(e.hp<=.01)pvpMort(B,m,e);
 }
 function pvpTir(B,m,x,i){
@@ -3389,17 +3397,17 @@ function pvpEffet(B,m,k){
 }
 // Le camp joué par le jeu : il fait les mêmes gestes qu'un doigt, l'un après l'autre. s : adresse, st : façon de jouer
 function pvpIA(B,m,s,dt){
-  const c=B.c[m];if(B.orb&&B.orb.v[m]===undefined)B.orb.v[m]=2.9-2.1*s+(pvpHas(B)-.5)*.9;if(B.orb&&B.orb.t>B.orb.v[m]){pvpOrbe(B,m);return}if((c.at-=dt)>0)return;const pre=c.e.reduce((a,e)=>Math.max(a,e.s),0),st=c.st;
-  c.at=(2.9-2.3*s)*(1.2-.4*st.v)*(.8+.4*pvpHas(B));
-  if(c.choix){let n=Math.floor(pvpHas(B)*3);if(st.at)for(const k of st.at)if(c.choix.includes(k)){n=c.choix.indexOf(k);break}pvpPrend(B,m,n);return}
+  const c=B.c[m];if(B.orb&&B.orb.v[m]===undefined)B.orb.v[m]=2.9-2.1*s+(pvpHas(B,m)-.5)*.9;if(B.orb&&B.orb.t>B.orb.v[m]){pvpOrbe(B,m);return}if((c.at-=dt)>0)return;const pre=c.e.reduce((a,e)=>Math.max(a,e.s),0),st=c.st;
+  c.at=(2.9-2.3*s)*(1.2-.4*st.v)*(.8+.4*pvpHas(B,m));
+  if(c.choix){let n=Math.floor(pvpHas(B,m)*3);if(st.at)for(const k of st.at)if(c.choix.includes(k)){n=c.choix.indexOf(k);break}pvpPrend(B,m,n);return}
   // Le pouvoir : au bon moment pour un bon joueur, au hasard pour un débutant
-  if(c.j>=1&&!c.ch){const q=c.e.length,bon=c.pow==='bouclier'?pre>.9:c.pow==='bombe'?q>=6||pre>.85:c.pow==='gel'?pre>.75:c.h<B.g.coeurs||q>=7;if(bon||pvpHas(B)<.16*(1-s)){pvpLance(B,m);return}}
+  if(c.j>=1&&!c.ch){const q=c.e.length,bon=c.pow==='bouclier'?pre>.9:c.pow==='bombe'?q>=6||pre>.85:c.pow==='gel'?pre>.75:c.h<B.g.coeurs||q>=7;if(bon||pvpHas(B,m)<.16*(1-s)){pvpLance(B,m);return}}
   const boss=c.e.find(e=>e.boss&&e.hp>0);if(s>.5&&boss&&c.foc!==boss.i&&pre<.6&&c.e.length<6){c.foc=boss.i;return}if(boss&&c.foc===boss.i&&pre>.8&&boss.s<pre)c.foc=null;
   const U=c.u.map((x,i)=>x&&{x,i}).filter(Boolean),li=c.u.length-U.length,pi=pvpPrixInv(B,m),val=a=>U.filter(q=>q.x.a===a).reduce((z,q)=>z+Math.pow(B.g.pal,q.x.n-1),0);
   // Fusionner : deux pareils de préférence, sinon quand la place manque
   const P=[];for(const a of U)for(const b of U)if(a.i<b.i&&a.x.n===b.x.n&&a.x.n<B.g.rang)P.push([a.i,b.i,a.x.a===b.x.a,a.x.n]);
   const pa=P.filter(p=>p[2]).sort((a,b)=>a[3]-b[3]);
-  const fus=()=>{const l=pa.length&&pvpHas(B)<.35+.65*Math.max(s,st.me)?pa:P;if(!l.length)return false;const p=l.sort((a,b)=>a[3]-b[3]||val(c.u[a[0]].a)-val(c.u[b[0]].a))[0];return pvpFus(B,m,p[0],p[1])};
+  const fus=()=>{const l=pa.length&&pvpHas(B,m)<.35+.65*Math.max(s,st.me)?pa:P;if(!l.length)return false;const p=l.sort((a,b)=>a[3]-b[3]||val(c.u[a[0]].a)-val(c.u[b[0]].a))[0];return pvpFus(B,m,p[0],p[1])};
   if(pa.length&&(li<=7-4*(1-st.me)||c.b<pi)&&fus())return;if(li<=(st.me>.6?0:1+Math.round(2*(1-st.me)))&&fus())return;
   // Améliorer l'arme la plus présente, selon le goût du joueur
   const best=c.deck.slice().sort((a,b)=>val(b)-val(a))[0],pu=pvpPrixUp(B,m,best),tot=c.deck.reduce((z,a)=>z+val(a),0);
@@ -3408,17 +3416,19 @@ function pvpIA(B,m,s,dt){
 }
 const pvpVague=B=>{const r=()=>(B.ge=(B.ge*16807)%2147483647)/2147483647,z=r();return B.t<7?'n':z<.5?'n':z<.68?'r':z<.84?'c':'g'};
 function pvpPas(B){
-  if(B.over)return;const dt=B.g.pas,g=B.g;
+  if(B.over)return;const dt=B.g.pas,g=B.g,D=B.di;
+  // En direct, le temps ne se fige jamais longtemps : sans réponse, le premier atout est pris. Puis un court décompte
+  if(D){D.k++;if(B.c.some(c=>c.choix)){D.cw+=dt;D.pz=B.t?.8:3;if(D.cw<(B.t?8:15))return;for(const m of B.o)if(B.c[m].choix)pvpPrend(B,m,0)}D.cw=0;if(D.pz>0){D.pz-=dt;return}}
   // Un atout à choisir arrête le temps pour tout le monde
-  for(const m of [0,1])if(B.c[m].choix&&B.c[m].ia!==null){B.c[m].at=0;pvpIA(B,m,B.c[m].ia,dt)}if(B.c.some(c=>c.choix))return;
+  for(const m of B.o)if(B.c[m].choix&&B.c[m].ia!==null){B.c[m].at=0;pvpIA(B,m,B.c[m].ia,dt)}if(B.c.some(c=>c.choix))return;
   const t0=B.t;B.t+=dt;
   // La même suite d'ennemis des deux côtés
-  if(B.t>=B.nx){const t=pvpVague(B);for(let k=0;k<(t==='g'?3:1);k++)for(const m of [0,1])pvpNait(B,m,t,{s:-k*.03});const q=Math.min(1,B.t/g.orage);B.nx=B.t+(g.ne+(g.ne2-g.ne)*q)*(t==='g'||t==='c'?1.25:1)}
-  if(B.bs<g.boss.length&&B.t>=g.boss[B.bs]){B.bs++;for(const m of [0,1])pvpNait(B,m,'b'+B.bs,{h:g.bhp,v:.5,b:45,boss:1,q:B.bs});B.ev.push({k:'boss',n:B.bs})}
+  if(B.t>=B.nx){const t=pvpVague(B);for(let k=0;k<(t==='g'?3:1);k++)for(const m of B.o)pvpNait(B,m,t,{s:-k*.03});const q=Math.min(1,B.t/g.orage);B.nx=B.t+(g.ne+(g.ne2-g.ne)*q)*(t==='g'||t==='c'?1.25:1)}
+  if(B.bs<g.boss.length&&B.t>=g.boss[B.bs]){B.bs++;for(const m of B.o)pvpNait(B,m,'b'+B.bs,{h:g.bhp,v:.5,b:45,boss:1,q:B.bs});B.ev.push({k:'boss',n:B.bs})}
   if(B.on<g.or.length&&B.t>=g.or[B.on]){B.on++;B.orb={t:0,x:pvpTire(B,[-1,-.5,0,.5,1]),v:{}};B.ev.push({k:'orbeNe'})}else if(B.orb&&(B.orb.t+=dt)>g.orT)B.orb=null;
   if(t0<g.orage&&B.t>=g.orage)B.ev.push({k:'orage'});
   const o=Math.round(B.t/dt)%2;
-  for(const m of [o,1-o]){
+  for(const m of [B.o[o],B.o[1-o]]){
     const c=B.c[m];if(c.ia!==null&&c.ia!==undefined)pvpIA(B,m,c.ia,dt);
     if(!c.ch){const a=c.j;c.j=Math.min(1,c.j+dt/g.jauge*(c.bon.charge?1.4:1));if(a<1&&c.j>=1)B.ev.push({k:'pret',m})}else if((c.ch.t-=dt)<=0){const k=c.ch.k;c.ch=null;pvpEffet(B,m,k)}
     c.b+=g.rev*dt;c.bouc=Math.max(0,c.bouc-dt);c.gel=Math.max(0,c.gel-dt);c.the=Math.max(0,c.the-dt);
@@ -3439,6 +3449,18 @@ function pvpPas(B){
 }
 // La façon de jouer d'un joueur, relevée sur son duel : elle guidera son double quand d'autres l'affronteront
 function pvpStyle(B,m=0){const n=B.c[m].n,a=(n.i+n.f+n.u)/Math.max(20,B.t);return {am:+Math.min(1,n.u/Math.max(4,n.i)*3).toFixed(2),me:+(n.f?n.fp/n.f:.5).toFixed(2),v:+clamp((a-.35)/.7,0,1).toFixed(2)}}
+// ── Les gestes datés d'un duel en direct ── [moment, geste, …]. Rien de ce qui vient de l'autre téléphone n'est cru sans contrôle
+function pvpActe(B,m,A){
+  const [,k,x,y]=A,ca=i=>Number.isInteger(i)&&i>=0&&i<B.g.cases;
+  if(k==='i')return pvpInv(B,m)>=0;if(k==='f')return ca(x)&&ca(y)&&pvpFus(B,m,x,y);if(k==='u')return typeof x==='string'&&pvpUp(B,m,x);if(k==='v')return pvpVise(B,m,x);
+  if(k==='p')return pvpLance(B,m);if(k==='o')return pvpOrbe(B,m);if(k==='c')return Number.isInteger(x)&&pvpPrend(B,m,x);
+  if(k==='q'&&!B.over){const h=[B.c[0].h,B.c[1].h];h[m]=0;B.over={win:m===1,nul:false,t:B.t,h,temps:false,parti:m};return true}return false;
+}
+// Avance S jusqu'au moment K avec les gestes des deux camps, L : [les miens, les siens], à partir de J. Toujours dans le même ordre des deux côtés
+function pvpVers(S,K,L,J,f){
+  while(S.di.k<K&&!S.over){for(const m of S.o)while(J[m]<L[m].length&&L[m][J[m]][0]<=S.di.k){const n=S.ev.length;pvpActe(S,m,L[m][J[m]++]);if(f)f(m,S.ev.slice(n),J[m])}pvpPas(S)}
+  return S;
+}
 
 // ── 47c-arene-jeu.js
 // Le Duel de châteaux à l'écran : relie les règles (47b) au dessin (56). G.ar : {B, moi, foe, ia, …, v : ce que l'œil retient}
@@ -3461,12 +3483,12 @@ function pvpCombat(o){
   view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
   const B=o.B||pvpNeuf(o.moi,o.foe,{regle:o.regle,graine:o.graine,ia:[o.auto===undefined?null:o.auto,o.ia]});delete o.B;
   // Un duel commencé avant une mise à jour garde ses règles, et reçoit celles qui n'existaient pas encore
-  B.g={...PVP,...B.g};
+  pvpRemet(B);
   G.ar={...o,ph:'combat',B,acc:0,fin:0,neuf:true,t0:3.2,shots:[],vols:[],tir:null,main:null,sel:-1,garde:0,v:{u:{},e:{}}};
   if(B.t>0)G.ar.t0=1.6;B.ev=[];R.marks=[];emit('pvpGo',{});
 }
 // Ce qu'il faut pour reprendre plus tard : tout le duel, sans ce qui n'est que du dessin
-function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}})}
+function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over||a.live)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}})}
 function pvpJoue(E){
   const a=G.ar,v=a.v;
   for(const e of E){
@@ -3481,30 +3503,30 @@ const chArme=(a,n)=>a+'_'+(a==='sarbacane'?Math.min(3,(n-1)>>1):a==='riz'?Math.m
 const chR=n=>Math.min(11,Math.round((n-1)*1.84));
 function pvpStep(dt){
   const a=G.ar,B=a.B,v=a.v;
-  if(a.t0>0&&!B.c[0].choix){const n=Math.ceil(a.t0);a.t0-=dt;if(Math.ceil(a.t0)!==n)emit('pvpCompte',{n:Math.ceil(a.t0)});if(a.t0>1.0)return}
-  if((!B.c[0].choix||B.c[0].ia!==null)&&a.t0<=0&&!a.pause&&!a.fige){a.acc=Math.min(a.acc+dt,.2);while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}}
+  if(a.live)dirPas(a);else if(a.t0>0&&!B.c[0].choix){const n=Math.ceil(a.t0);a.t0-=dt;if(Math.ceil(a.t0)!==n)emit('pvpCompte',{n:Math.ceil(a.t0)});if(a.t0>1.0)return}
+  if(!a.live&&(!B.c[0].choix||B.c[0].ia!==null)&&a.t0<=0&&!a.pause&&!a.fige){a.acc=Math.min(a.acc+dt,.2);while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}}
   else if(B.ev.length)pvpJoue(B.ev.splice(0));
   for(const s of a.shots)s.q+=dt*(s.w==='patate'||s.w==='fusee'?2.5:4.2);a.shots=a.shots.filter(s=>s.q<1||(emit('pvpTouche',s),false));
   for(const o of a.vols)o.q+=dt/B.g.vol;a.vols=a.vols.filter(o=>o.q<1);
   if((a.garde+=dt)>3){a.garde=0;pvpGarde()}
-  if(B.over&&!G.over){if(!a.fin){box.set('duelgarde',null);emit('pvpChute',{})}if((a.fin+=dt)>1.5){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,h:B.over.h,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}}
+  if(B.over&&!G.over&&(!a.live||a.live.sur)){if(!a.fin){box.set('duelgarde',null);emit('pvpChute',{})}if((a.fin+=dt)>1.5){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,h:B.over.h,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}}
 }
 // ── Le doigt ── k : 'd' posé, 'm' glissé, 'u' levé ; x, y dans le repère du terrain
 const chPres=(x,y)=>{let b=null;for(let i=0;i<PVP.cases;i++){const [X,Y]=chCase(0,i),d=Math.hypot(X-x,Y-58-y);if(!b||d<b.d)b={i,d}}return b};
 function pvpDoigt(k,x,y){
   const a=G.ar,B=a&&a.B;if(!B||B.over||B.c[0].choix||a.t0>0){if(a)a.main=null;return}const U=B.c[0].u;
   if(k==='d'){
-    if(B.orb&&Math.hypot(chOr(B.orb)[0]-x,chOr(B.orb)[1]-y)<100){pvpOrbe(B,0);return}
+    if(B.orb&&Math.hypot(chOr(B.orb)[0]-x,chOr(B.orb)[1]-y)<100){arGeste(a,'o');return}
     const b=chPres(x,y);
     if(b.d<78&&U[b.i]){if(a.sel>=0&&a.sel!==b.i){if(chFus(a.sel,b.i))return}a.main={i:b.i,x,y,x0:x,y0:y,g:false};return}
     a.sel=-1;let t=null;for(const e of B.c[0].e){const p=chSur(0,e.s),d=Math.hypot(p.x-x,p.y-40-y);if(d<(e.boss?120:80)&&(!t||d<t.d))t={d,e}}
-    if(t){pvpVise(B,0,t.e.i);emit('pvpVise',{x:t.e})}
+    if(t){arGeste(a,'v',t.e.i);emit('pvpVise',{x:t.e})}
   }else if(k==='m'&&a.main){a.main.x=x;a.main.y=y;if(Math.hypot(x-a.main.x0,y-a.main.y0)>22)a.main.g=true}
   else if(k==='u'&&a.main){
     const q=a.main;a.main=null;if(!q.g){a.sel=a.sel===q.i?-1:q.i;if(a.sel>=0)sfx('ui');return}a.sel=-1;const b=chPres(q.x,q.y);if(b.i===q.i||b.d>110||!U[b.i])return;chFus(q.i,b.i);
   }
 }
-function chFus(i,j){const a=G.ar,U=a.B.c[0].u;if(pvpFus(a.B,0,i,j)){a.sel=-1;return true}if(U[i]&&U[j]){a.sel=-1;emit('pvpNon',{i:j,max:U[i].n===U[j].n})}return false}
+function chFus(i,j){const a=G.ar,U=a.B.c[0].u;if(arGeste(a,'f',i,j)){a.sel=-1;return true}if(U[i]&&U[j]){a.sel=-1;emit('pvpNon',{i:j,max:U[i].n===U[j].n})}return false}
 const chOr=o=>[516+o.x*330,CHF+6];
 function pvpQuitte(){box.set('duelgarde',null);G.ar=null;G.pandas=[];G.shots=[];G.cv=0;syncSquad();emit('pvpBye',{})}
 
@@ -5542,7 +5564,8 @@ const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
 // garde : pendant ce temps (ms), les boutons sont pâles et ne répondent pas, pour qu'un double appui ne valide rien
 function modal(html,btns,garde=0){
-  if($('#modal').classList.contains('on')){modalQ.push([html,btns,garde]);return}
+  // Pendant un duel en direct, seule la question « Abandonner ? » passe : les annonces attendent la fin
+  if($('#modal').classList.contains('on')||G.ar&&G.ar.live&&!G.over&&running&&garde!==1){modalQ.push([html,btns,garde]);return}
   const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');if(html.includes('data-essai'))essVit();
   // Un champ à remplir : la fenêtre se cale en haut et le bouton principal vient juste dessous, sinon le clavier du téléphone le cache
@@ -6776,9 +6799,9 @@ SHEETS.duel=()=>{
     h+=`<div class="ardx"><button class="btn g" data-a="aramis">${icon('duel')}<span>Défier un ami</span></button><button class="btn" data-a="artuto">${icon('etoile')}<span>Comment jouer</span></button></div>`;
     h+=`<h3>Entraînement</h3><p>Sans points ni ticket, autant que tu veux.</p><div class="grid are">${PECOLE.map((e,n)=>`<button class="card ${n<=a.ec?'':'off'}" data-a="arecole" data-v="${n}">${pandaPic(SKIN[e.s[0]]?e.s[0]:'classique',72)}<span>${e.n}</span><small>${n<a.ec?'Battu ✓':n===a.ec?'À battre':'Bats le précédent'}</small></button>`).join('')}</div>`;
   }else if(v===4){
-    const A=mates(),vu=new Set(A.map(r=>r.code)),g=(GU&&GU.guild?GU.guild.members:[]).filter(m=>!m.me&&!vu.has(m.code)),ligne=(r,k,i)=>`<div class="row"><span class="lead">${pandaPic(r.lead&&SKIN[r.lead.skin]?r.lead.skin:'classique',92)}</span><div><b class="arn"><span data-t="${encodeURIComponent(r.name)}"></span>${r.bot?BOT:''}</b></div><button class="btn r" data-a="ardef" data-v="${k}${i}">Défier</button></div>`;
+    const A=mates(),vu=new Set(A.map(r=>r.code)),g=(GU&&GU.guild?GU.guild.members:[]).filter(m=>!m.me&&!vu.has(m.code)),ligne=(r,k,i)=>`<div class="row"><span class="lead">${pandaPic(r.lead&&SKIN[r.lead.skin]?r.lead.skin:'classique',92)}</span><div><b class="arn"><span data-t="${encodeURIComponent(r.name)}"></span>${r.bot?BOT:r.on?'<em class="live">En ligne</em>':''}</b></div>${r.bot?`<button class="btn" data-a="ardef" data-v="${k}${i}">Sa bande</button>`:`<button class="btn ${r.on?'g':''}" data-a="arinv" data-v="${k}${i}">Inviter</button>`}</div>`;
     UI.ard={a:A,g};
-    h=`<p>Duel amical contre la bande d'un ami ou d'un membre de ta guilde, conduite par le jeu. Sans points ni ticket, autant que tu veux.</p>${!arPret()?'<p>Choisis un pseudo pour entrer au classement.</p>':`<h3>Mes amis</h3>${A.length?A.map((r,i)=>ligne(r,'a',i)).join(''):'<p>Pas encore d\'ami. Ajoute-les dans Menu, puis Amis.</p>'}<h3>Ma guilde</h3>${g.length?g.map((r,i)=>ligne(r,'g',i)).join(''):'<p>Aucun autre membre à défier.</p>'}`}<button class="btn" data-a="arv" data-v="0">Retour</button>`;
+    h=`<p>Invite un ami ou un membre de ta guilde : vous jouez l'un contre l'autre, chacun sur son téléphone. Sans points ni ticket.</p>${!arPret()?'<p>Choisis un pseudo pour entrer au classement.</p>':`<h3>Mes amis</h3>${A.length?A.map((r,i)=>ligne(r,'a',i)).join(''):'<p>Pas encore d\'ami. Ajoute-les dans Menu, puis Amis.</p>'}<h3>Ma guilde</h3>${g.length?g.map((r,i)=>ligne(r,'g',i)).join(''):'<p>Aucun autre membre à défier.</p>'}`}<button class="btn" data-a="arv" data-v="0">Retour</button>`;
   }else if(v===1){
     const vu=UI.arw||a.d[0],P=PARM[vu]||PPOW[vu];
     h=`<p>Tes quatre armes et ton pouvoir. Cette bande défend aussi ton château quand on te défie.</p><div class="arbd">${a.d.map(k=>`<button class="${vu===k?'sel':''} cou" style="--ac:${PARM[k].co}" data-a="arw" data-v="${k}">${armePic(k,94)}<span>${PARM[k].n}</span></button>`).join('')}</div>
@@ -6831,9 +6854,10 @@ Object.assign(ACT,{
  arrem(k){const a=arMoi(),i=a.d.indexOf(k);if(i<0||!PARM[UI.arw]||!pvpOuvre(UI.arw)||a.d.includes(UI.arw))return;a.d[i]=UI.arw;save();sfx('merge');arPoste();drawSheet()},
  arp(k){UI.arw=k;if(pvpOuvre(k)){arMoi().p=k;save();sfx('ui');arPoste()}else sfx('no');drawSheet()},
  arecole(n){n=+n;if(n>arMoi().ec){sfx('no');toast('Bats d\'abord le maître précédent');return}arEcole(n)},
- jodefi(){arAmi(UI.jo)},
+ jodefi(){const p=UI.jo;if(p.bot)arAmi(p);else arInvite(p)},
  aramis(){sfx('ui');UI.arv=4;drawSheet();$('#sheet .body').scrollTop=0;if(arPret()){rpc('board').then(r=>{NET.board=r;if(UI.sheet==='duel'&&UI.arv===4)drawSheet()}).catch(()=>{});loadGuild().then(()=>{if(UI.sheet==='duel'&&UI.arv===4)drawSheet()}).catch(()=>{})}},
  ardef(v){const r=UI.ard[v[0]][+v.slice(1)];arAmi({name:r.name,pid:r.pid||r.code,bot:r.bot,lead:r.lead})},
+ arinv(v){const r=UI.ard[v[0]][+v.slice(1)];arInvite({name:r.name,pid:r.pid||r.code,lead:r.lead})},
  artuto(){sfx('ui');arTuto()}
 });
 // La bande enregistrée en ligne, une fois le choix posé
@@ -6843,17 +6867,17 @@ let arPT=0;function arPoste(){clearTimeout(arPT);arPT=setTimeout(()=>{if(!arPret
 function pvpHud(){
   const h=$('#hud'),a=G.ar,on=G.mode==='pvp'&&!!a;cls(h,'pvp',on);if(!on)return;const e=$('#pvp'),b=$('#pvpb');if(!a.neuf)return;a.neuf=false;
   const f=a.foe,M=a.moi,f2=q=>decodeURIComponent(q.dataset.t);
-  e.innerHTML=trHTML(`<div class="duh"><button class="btn dux" aria-label="Abandonner">✕</button><div><b data-t="${encodeURIComponent(f.name)}"></b><small>${a.rang?`Ligue ${ligNom(f.pts)}`:a.ecole!==undefined?'Entraînement':'Duel amical'}</small></div>${f.bot?BOT:''}</div><div class="dut o"></div><div id="pvc"></div><div id="pva"></div>`);
+  e.innerHTML=trHTML(`<div class="duh"><button class="btn dux" aria-label="Abandonner">✕</button><div><b data-t="${encodeURIComponent(f.name)}"></b><small>${a.rang?`Ligue ${ligNom(f.pts)}`:a.ecole!==undefined?'Entraînement':a.live?'Duel en direct':'Duel amical'}</small></div>${f.bot?BOT:''}</div><div class="dut o"></div><div id="pvc"></div><div id="pva"></div>`);
   b.innerHTML=trHTML(`<div class="duc">${M.deck.map((k,i)=>`<button data-up="${k}" style="--ac:${PARM[k].co}" aria-label="Améliorer ${PARM[k].n}"><span class="dua">${pandaPic(M.skins[i],100)}</span>${armePic(k,88)}<span class="duv">${'<i></i>'.repeat(PVP.upmax)}</span><em>${icon('bambou',26)}<b></b></em></button>`).join('')}</div>
    <div class="dub"><span class="dun">${icon('bambou',54)}<b class="o">0</b></span><button class="btn dui"><b>Invoquer</b><em>${icon('bambou',34)}<i></i></em></button><button class="dup" aria-label="${PPOW[M.pow].n}"><svg viewBox="-60 -60 120 120" class="rond" aria-hidden="true"><circle r="52"/><circle r="52" class="j" pathLength="100" stroke-dasharray="0 100"/></svg>${icon('pv'+M.pow)}</button></div>`);
   e.querySelectorAll('[data-t]').forEach(q=>{q.textContent=f2(q)});
   a.q={c:e.querySelector('#pvc'),t:e.querySelector('.dut'),at:e.querySelector('#pva'),n:b.querySelector('.dun b'),i:b.querySelector('.dui'),ip:b.querySelector('.dui i'),p:b.querySelector('.dup'),j:b.querySelector('.j'),
    up:[...b.querySelectorAll('[data-up]')].map(x=>({x,k:x.dataset.up,p:x.querySelector('em b'),n:x.querySelectorAll('.duv i')}))};
   const B=a.B;
-  toucheVif(a.q.i,()=>{if(a.t0>0)return;if(pvpInv(B,0)<0){sfx('no');if(!B.c[0].u.includes(null))toast('Plus de place : fusionne deux pandas')}});
-  toucheVif(a.q.p,()=>{if(pvpLance(B,0))a.q.p.animate([{transform:'scale(.86)'},{transform:'none'}],180);else sfx('no')});
-  for(const u of a.q.up)toucheVif(u.x,()=>{if(a.t0>0)return;if(!pvpUp(B,0,u.k))sfx('no')});
-  toucheVif(e.querySelector('.dux'),()=>{if(B.over||a.pause)return;sfx('ui');a.pause=true;modal('<h2>Abandonner ?</h2><p>Le duel sera perdu.</p>',[['Abandonner','r',()=>{a.pause=false;if(!B.over)B.over={win:false,nul:false,t:B.t,h:[0,B.c[1].h],temps:false}}],['Continuer','g',()=>{a.pause=false}]],1)});
+  toucheVif(a.q.i,()=>{if(a.t0>0)return;if(!arGeste(a,'i')){sfx('no');if(!B.c[0].u.includes(null))toast('Plus de place : fusionne deux pandas')}});
+  toucheVif(a.q.p,()=>{if(arGeste(a,'p'))a.q.p.animate([{transform:'scale(.86)'},{transform:'none'}],180);else sfx('no')});
+  for(const u of a.q.up)toucheVif(u.x,()=>{if(a.t0>0)return;if(!arGeste(a,'u',u.k))sfx('no')});
+  toucheVif(e.querySelector('.dux'),()=>{if(B.over||a.pause)return;sfx('ui');a.pause=true;modal('<h2>Abandonner ?</h2><p>Le duel sera perdu.</p>',[['Abandonner','r',()=>{a.pause=false;if(a.live){arGeste(a,'q');return}if(!B.over)B.over={win:false,nul:false,t:B.t,h:[0,B.c[1].h],temps:false}}],['Continuer','g',()=>{a.pause=false}]],1)});
 }
 // Un bouton de duel répond dès que le doigt se pose
 function toucheVif(el,f){let d=false;el.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();d=true;audioOn();f();hudT=0});el.addEventListener('click',()=>{if(d)d=false;else{audioOn();f()}})}
@@ -6862,8 +6886,8 @@ function pvpVif(){
   set(q.n,String(b));set(q.ip,String(pi));cls(q.i,'g',b>=pi&&pl);cls(q.i,'no',b<pi||!pl);
   for(const u of q.up){const p=pvpPrixUp(B,0,u.k),n=c.up[u.k]||0;set(u.p,p===null?'max':String(p));cls(u.x,'ok',p!==null&&b>=p);cls(u.x,'plein',p===null);u.n.forEach((x,i)=>cls(x,'on',i<n))}
   q.j.setAttribute('stroke-dasharray',`${((c.ch?1:c.j)*100).toFixed(1)} 100`);cls(q.p,'pret',c.j>=1&&!B.over);
-  const r=Math.max(0,Math.ceil(B.g.temps-B.t));set(q.t,a.t0>0&&!c.choix?a.t0>.2?String(Math.max(1,Math.ceil(a.t0))):'':clock(r));cls(q.t,'gros',a.t0>0&&!c.choix);cls(q.t,'vite',B.t>=B.g.orage);
-  pvpAide(a);
+  const r=Math.max(0,Math.ceil(B.g.temps-B.t));set(q.t,a.t0>0&&!c.choix&&!(a.live&&B.c[1].choix)?a.t0>.2?String(Math.max(1,Math.ceil(a.t0))):'':clock(r));cls(q.t,'gros',a.t0>0&&!c.choix&&!(a.live&&B.c[1].choix));cls(q.t,'vite',B.t>=B.g.orage);
+  if(a.live)dirMot(a);else pvpAide(a);
   const k=c.choix?c.choix.join():'';if(a.cx!==k){a.cx=k;arAtouts(a,c.choix)}
 }
 // Comment jouer : cinq images, une idée chacune. Montré à la première visite, puis derrière son bouton
@@ -6898,7 +6922,7 @@ function arAtouts(a,L){
   const e=a.q.at;cls(e,'on',!!L);if(!L){e.innerHTML='';return}
   const t=a.B.t<1?'Choisis ton premier atout':'Choisis un atout';
   e.innerHTML=trHTML(`<h2 class="o">${t}</h2><div>${L.map((k,i)=>`<button class="ata ${PATOUT[k].a?'att':''}" data-at="${i}"><span>${icon(PATOUT[k].i,110)}</span><b>${PATOUT[k].n}</b><small>${PATOUT[k].x}</small></button>`).join('')}</div>`);const t0=performance.now();
-  e.querySelectorAll('[data-at]').forEach(x=>toucheVif(x,()=>{if(performance.now()-t0<260)return;if(pvpPrend(a.B,0,+x.dataset.at)){sfx('win');a.main=null;if(a.B.t<1)a.t0=3;else a.t0=Math.max(a.t0,.7)}}));sfx('chest');
+  e.querySelectorAll('[data-at]').forEach(x=>toucheVif(x,()=>{if(performance.now()-t0<260)return;if(arGeste(a,'c',+x.dataset.at)){sfx('win');a.main=null;if(a.live)return;if(a.B.t<1)a.t0=3;else a.t0=Math.max(a.t0,.7)}}));sfx('chest');
 }
 // Le jeu a été quitté ou rechargé en plein duel : on le retrouve là où il en était
 function arReprise(){
@@ -6911,13 +6935,13 @@ function arReprise(){
 async function pvpOver(o){
   const a=o.a,B=a.B,c=B.c[0],e=B.c[1],tot=a.moi.deck.reduce((s,k)=>s+(c.n.du[k]||0),0),max=Math.max(1,...a.moi.deck.map(k=>c.n.du[k]||0));
   const det=`<div class="pvres">${a.moi.deck.map((k,i)=>`<div><span class="arq">${pandaPic(SKIN[a.moi.skins[i]]?a.moi.skins[i]:'classique',84)}</span>${armePic(k,80)}<span class="pb"><i style="width:${(c.n.du[k]||0)/max*100}%"></i></span><small>${tot?Math.round((c.n.du[k]||0)/tot*100):0}\u00a0%</small></div>`).join('')}</div><div class="arsc"><span><b>${c.n.en}</b><small>Envoyés</small></span><span><b>${c.n.f}</b><small>Fusions</small></span><span><b>${clock(o.t)}</b><small>Durée</small></span></div>`;
-  const t=o.nul?'Égalité !':o.win?o.h[0]>=B.g.coeurs?'Victoire parfaite !':'Victoire !':'Défaite',conseil=o.win?'':`<p class="arco">${pvpConseil(a)}</p>`;
+  const t=B.over.coupure?'Duel interrompu':o.nul?'Égalité !':o.win?o.h[0]>=B.g.coeurs&&B.over.parti===undefined?'Victoire parfaite !':'Victoire !':'Défaite',conseil=B.over.parti===1?'<p class="arco">Ton ami a quitté le duel.</p>':B.over.coupure?'<p class="arco">La connexion a été coupée. Ce duel ne compte pas.</p>':o.win?'':`<p class="arco">${pvpConseil(a)}</p>`;
   if(!o.abandon&&B.t>25)arMoi().st=pvpStyle(B);
   if(a.ecole===0)arMoi().ap=1;
   const meme=['S\'entraîner contre lui','',()=>arCombat({foe:{...a.foe},ia:a.ia,re:1,regle:a.regle})];
   if(!a.rang){
     let pr=0;if(a.ecole!==undefined&&o.win&&arMoi().ec===a.ecole){arMoi().ec=a.ecole+1;pr=20;S.jade+=20;noteJade('arene')}save();
-    const n=a.ecole!==undefined&&o.win&&PECOLE[a.ecole+1]?[['Maître suivant','g',()=>arEcole(a.ecole+1)]]:[['Rejouer','r',a.ecole!==undefined?()=>arEcole(a.ecole):a.ami?()=>arAmi(a.ami):meme[2]]];
+    const n=a.ecole!==undefined&&o.win&&PECOLE[a.ecole+1]?[['Maître suivant','g',()=>arEcole(a.ecole+1)]]:[[a.live?'Revanche':'Rejouer','r',a.live?()=>{arRetour(4);arInvite(a.ami)}:a.ecole!==undefined?()=>arEcole(a.ecole):a.ami?()=>arAmi(a.ami):meme[2]]];
     modal(`<h2>${t}</h2>${pr?`<div class="big">${icon('jade')}+${pr}</div>`:''}${det}${conseil}`,[...n,['Retour','',()=>arRetour(0)]]);return;
   }
   const p={p_id:a.rang.id,p_win:!!o.win,p_left:Math.max(0,o.h[0]),p_t:Math.round(o.t*10)/10,p_st:arMoi().st};box.set('arfin',p);let r=null;try{r=await rpc('arena_end',p);box.set('arfin',null)}catch(x){}
@@ -6940,7 +6964,7 @@ function pvpConseil(a){
   return 'Garde ton pouvoir pour le moment où le chemin est plein, juste avant le château.';
 }
 // Relu de temps en temps, pour annoncer les duels reçus
-function arVeille(){arReprise();if(UI.sheet==='duel'&&AR.d&&AR.d.tn&&Date.now()>new Date(AR.d.tn)&&Date.now()-AR.at>5000)arLoad();if(!SAI.on&&isOpen('duel')&&arPret()&&G.mode==='stage'&&!document.hidden&&Date.now()-AR.at>(AR.d?600000:45000))arLoad();marque('duel',false,AR.d?AR.neufs||0:0);if(AR.neufs){cls($('#b-duel'),'dot',true)}}
+function arVeille(){arReprise();dirVeille();if(UI.sheet==='duel'&&AR.d&&AR.d.tn&&Date.now()>new Date(AR.d.tn)&&Date.now()-AR.at>5000)arLoad();if(!SAI.on&&isOpen('duel')&&arPret()&&G.mode==='stage'&&!document.hidden&&Date.now()-AR.at>(AR.d?600000:45000))arLoad();marque('duel',false,AR.d?AR.neufs||0:0);if(AR.neufs){cls($('#b-duel'),'dot',true)}}
 Object.assign(EN,{'Défier un ami':'Challenge a friend','Comment jouer':'How to play','Défier':'Challenge','Mes amis':'My friends','Ma guilde':'My guild','Duel amical contre la bande d\'un ami ou d\'un membre de ta guilde, conduite par le jeu. Sans points ni ticket, autant que tu veux.':'Friendly duel against the squad of a friend or guild member, played by the game. No points, no ticket, as much as you want.','Pas encore d\'ami. Ajoute-les dans Menu, puis Amis.':'No friends yet. Add them in Menu, then Friends.','Aucun autre membre à défier.':'No other member to challenge.','Compris':'Got it','Passer':'Skip','Suivant':'Next','Duel guidé':'Guided duel','Une couleur, une arme. Le chiffre est le niveau du panda':'One colour, one weapon. The number is the panda\'s level',
  'Protège ton château':'Protect your castle','Les ennemis suivent le chemin jusqu\'à ton château. Chacun qui entre te coûte un cœur. Le premier qui n\'a plus de cœur perd.':'Enemies follow the path to your castle. Each one that gets in costs you a heart. The first with no hearts left loses.','Une couleur, une arme':'One colour, one weapon','Chaque arme a sa couleur et son panda, toujours les mêmes. Le chiffre est son niveau.':'Each weapon has its own colour and panda, always the same. The number is its level.','Fusionne pour devenir fort':'Merge to get strong','Glisse un panda sur un autre du même chiffre. Même couleur : tu gardes l\'arme. Deux couleurs : l\'arme est tirée au hasard.':'Drag a panda onto another with the same number. Same colour: you keep the weapon. Two colours: the weapon is random.','Attaque en te défendant':'Attack by defending','Chaque ennemi que tu bats part chez l\'adversaire, et les siens arrivent chez toi. Bats ton boss en premier : il ira chez lui.':'Every enemy you beat goes to your opponent, and theirs come to you. Beat your boss first: it will go to them.','Tes trois boutons':'Your three buttons','Invoquer un panda':'Summon a panda','Améliorer toute une couleur':'Upgrade a whole colour','Lancer ton pouvoir':'Use your power','Les bambous se gagnent en battant des ennemis. Un bambou doré passe parfois sur la rivière : touche-le le premier !':'You earn bamboos by beating enemies. A golden bamboo sometimes drifts on the river: tap it first!','Premier duel':'First duel','Apprends en jouant, contre Petit Mochi. Sans ticket.':'Learn by playing, against Little Mochi. No ticket needed.','Touche Invoquer pour poser tes pandas':'Tap Summon to place your pandas','Glisse un panda sur un autre du même numéro : ils fusionnent':'Drag a panda onto another with the same number: they merge','Tes pandas tirent seuls. Chaque ennemi battu part chez l\'autre !':'Your pandas shoot on their own. Every enemy you beat goes to your opponent!','Vite, touche le bambou doré sur la rivière !':'Quick, tap the golden bamboo on the river!','Ton pouvoir est prêt : touche le rond en bas à droite':'Your power is ready: tap the circle at the bottom right','Touche une arme : tous ses pandas frappent plus fort':'Tap a weapon: all its pandas hit harder',...Object.fromEntries([['Sarbacane','Blowpipe'],['Lance-riz','Rice launcher'],['Arbalète','Crossbow'],['Lance-patate','Potato launcher'],['Rayon','Beam'],['Fusées','Rockets'],['Dragon','Dragon']].map(([f,e])=>['Améliorer '+f,'Upgrade '+e])),'# bambous':'# bamboos','Duel de châteaux':'Castle Duel','Duel':'Duel','Affronte les autres joueurs':'Face other players','Ma bande':'My squad','Classement':'Ranking','Ligues':'Leagues','Ligue':'League',
  ...Object.fromEntries([['Bambou','Bamboo'],['Grue','Crane'],['Tigre','Tiger'],['Lion','Lion'],['Phénix','Phoenix'],['Dragon','Dragon']].flatMap(([f,e])=>[[f,e],[`Ligue ${f} !`,`${e} league!`],...['',' I',' II',' III'].map(n=>[`Ligue ${f}${n}`,`${e} league${n}`])])),
@@ -6964,6 +6988,116 @@ Object.assign(EN,{'Défier un ami':'Challenge a friend','Comment jouer':'How to 
  'Cette bande n\'est pas permise':'This squad isn\'t allowed','Cette revanche est déjà faite':'You already took this rematch','Attends un instant avant le prochain duel':'Wait a moment before the next duel','Cet adversaire n\'est plus disponible':'This opponent is no longer available','Ce joueur n\'a pas encore ouvert le Duel':'This player hasn\'t opened the Duel yet','Défier en duel':'Challenge to a duel','t\'a défié : ton château a tenu !':'challenged you: your castle held!','t\'a défié et a gagné':'challenged you and won','# duels reçus : ton château en a gagné #':'# duels received: your castle won #',
  'Tu n\'as pas lancé ton pouvoir. Touche le rond en bas à droite dès qu\'il brille.':'You never used your power. Tap the circle at the bottom right as soon as it glows.','Il te restait # bambous : dépense-les dès que le bouton est vert.':'You had # bamboos left: spend them as soon as the button is green.','Fusionne plus : glisse un panda sur un autre du même palier.':'Merge more: drag a panda onto another of the same tier.','Attrape le bambou doré sur la rivière : il vaut trois invocations.':'Grab the golden bamboo on the river: it is worth three summons.','Touche une arme en bas pour l\'améliorer : tous ses pandas frappent plus fort d\'un coup.':'Tap a weapon at the bottom to upgrade it: all its pandas hit harder at once.','Il bat les boss avant toi. Touche le boss pour que toute ta bande le vise.':'They beat bosses before you. Tap the boss so your whole squad targets it.','Fusionne deux pandas pareils pour garder l\'arme que tu as améliorée.':'Merge two identical pandas to keep the weapon you upgraded.','Garde ton pouvoir pour le moment où le chemin est plein, juste avant le château.':'Keep your power for when the path is full, right before the castle.',
  'Clairière suivante':'Next clearing','Pouvoir':'Power','Changer de partie':'Switch game'});
+
+// ── 80c-direct.js
+// Le duel amical en direct : deux joueurs, deux téléphones, le même duel (demande d'Alan, 2 janvier 2027). Règles dans 47b, scène dans 47c.
+// Chaque téléphone calcule tout le duel. On n'échange que les gestes, datés. Un geste de l'autre arrive un peu en retard : on repart alors du dernier
+// moment sûr (S) et on rejoue jusqu'à maintenant, ce qui prend moins d'une milliseconde. Nos propres gestes répondent donc tout de suite.
+const DIR={att:null,at:0,vu:{},busy:false},DABS=20;
+const copieB=B=>{const {ev,...r}=B;return {...JSON.parse(JSON.stringify(r)),ev:[]}};
+// L'heure du serveur, lue sur la réponse la plus rapide : les deux téléphones partent ensemble même si leurs horloges diffèrent
+function dirHeure(l,now,t0){const t1=Date.now(),r=t1-t0;if(l.rtt===undefined||r<=l.rtt*1.1){l.rtt=Math.min(r,l.rtt===undefined?r:l.rtt);l.off=now-(t0+t1)/2}}
+function dirLance(r,t0,p){
+  const foe={...r.foe,lg:ligDe(r.foe.pts),pts:undefined,skin:r.foe.skins[0]},lg=ligDe(r.moi.pts),l={id:r.id,hote:r.hote,go:r.go,L:[[],[]],J:[0,0],JS:[0,0],env:0,nl:0,ok:Date.now(),abs:0};dirHeure(l,r.now,t0);
+  const moi={...r.moi,lg,skins:arDivers(r.moi.skins)};DIR.att=null;dirPlusRien();$('#modal').classList.remove('on','garde');if(SAI.on)return;
+  const regle=pvpRegle(pvpSem(r.go));
+  arCombat({foe,moi,regle,ami:p,live:l,B:pvpNeuf(moi,foe,{regle,graine:r.graine,ordre:r.hote?[0,1]:[1,0],ia:[null,null],direct:1})});
+  // Les gestes partent et reviennent même pendant le chargement des images : l'autre sait que je suis là
+  dirBoucle(l);
+}
+// Mon geste : joué tout de suite chez moi, noté avec son moment pour l'autre
+function arGeste(a,k,x,y){const A=[a.B.di?a.B.di.k:0,k];if(x!==undefined)A.push(x);if(y!==undefined)A.push(y);if(!pvpActe(a.B,0,A))return false;if(a.live){a.live.L[0].push(A);a.live.J[0]++}return true}
+function dirPas(a){
+  const l=a.live,B=a.B;if(!l.S)l.S=copieB(B);a.t0=0;
+  if(!l.sur){const K=Math.floor((Date.now()+l.off-l.go)/1000/B.g.pas);if(!B.over)pvpVers(B,Math.min(K,B.di.k+4000),l.L,l.J)}
+  // Le décompte affiché vient du duel lui-même
+  const n=B.c.some(c=>c.choix)?0:Math.ceil(B.di.pz);if(B.di.pz>0&&B.t<1){a.t0=B.di.pz;if(n!==l.cpt)emit('pvpCompte',{n})}else if(l.cpt===1&&B.t<1)emit('pvpCompte',{n:0});l.cpt=n;
+  if(a.main&&!B.c[0].u[a.main.i])a.main=null;if(a.sel>=0&&!B.c[0].u[a.sel])a.sel=-1;
+  const seul=Date.now()-l.ok;if(!l.sur&&seul>DABS*1000){B.over={win:false,nul:true,t:B.t,h:[B.c[0].h,B.c[1].h],temps:false,coupure:1};l.sur=true}
+}
+// Ce que l'autre a fait : le moment sûr avance, et si un geste nouveau tombe dans le passé, on rejoue depuis là
+function dirRecu(a,r){
+  const l=a.live,B=a.B,neufs=[];if(l.sur)return;if(!l.S)l.S=copieB(B);
+  if(r.v===l.L[1].length&&Array.isArray(r.acts))for(const A of r.acts)if(Array.isArray(A)&&Number.isInteger(A[0])){neufs.push(A);l.L[1].push(A)}
+  l.nl=Math.max(l.nl,+r.n||0);l.abs=+r.abs||0;
+  const avant=l.JS[1];pvpVers(l.S,Math.min(l.nl,B.di.k+(B.over?1:0)),l.L,l.JS);l.S.ev=[];
+  if(neufs.length||l.S.over){
+    const K=Math.max(B.di.k,l.S.di.k),N=copieB(l.S),J=[...l.JS],F=[],d=l.L[1].length-neufs.length;
+    // Les fusions, invocations et pouvoirs de l'autre se voient, même rejoués ; le reste a déjà été montré
+    pvpVers(N,K,l.L,J,(m,E,j)=>{if(m===1&&j>d)F.push(...E)});N.ev=[...B.ev,...F];
+    if(!l.S.over&&B.over&&!N.over)a.fin=0;Object.assign(B,N);l.J=J;
+  }
+  if(l.S.over){l.sur=true;return}
+  if(r.st==='fin'){B.over={win:false,nul:false,t:B.t,h:[0,Math.max(1,B.c[1].h)],temps:false,coupure:2};l.sur=true}
+  else if(l.abs>DABS){B.over={win:true,nul:false,t:B.t,h:[Math.max(1,B.c[0].h),0],temps:false,parti:1};l.sur=true}
+}
+async function dirBoucle(l){
+  const ici=()=>G.ar&&G.ar.live===l,t00=Date.now();let fin=false;
+  while(!fin){
+    const a=ici()?G.ar:null;if(!a&&(l.vu||Date.now()-t00>9000))l.quitte=true;if(a)l.vu=true;
+    let rec=null;const t0=Date.now(),B=a&&a.B,i=l.env,A=l.L[0].slice(i,i+150);fin=!!l.sur||!!l.quitte;
+    if(l.quitte&&!l.sur&&!A.some(x=>x[1]==='q'))A.push([l.nm||0,'q']);
+    if(B)l.nm=B.di.k+(B.over?1:0);const tout=i+A.length>=l.L[0].length;
+    try{
+      const r=await rpc('live_sync',{p_id:l.id,p_n:tout?(l.nm||0)+(l.quitte&&!l.sur?1:0):0,p_i:i,p_acts:A,p_v:l.L[1].length,p_fin:fin});l.ok=Date.now();
+      if(!fin){dirHeure(l,r.now,t0);l.env=Math.max(l.env,Math.min(+r.k||0,l.L[0].length));if(r.st==='non')l.ok=0;rec=r}
+    }catch(e){if(fin)break}
+    if(rec&&ici())dirRecu(G.ar,rec);
+    await new Promise(q=>setTimeout(q,fin?0:l.env<l.L[0].length?90:240));
+  }
+}
+// Ce qui se passe de l'autre côté, en une ligne : il choisit, ou sa connexion traîne
+function dirMot(a){
+  const l=a.live,B=a.B,s=l.sur?'':Date.now()-l.ok>3500?'Ta connexion est lente…':l.abs>3.5?'On attend ton ami…':B.over?'Fin du duel…':Date.now()+l.off<l.go&&!B.c[0].choix?'Le duel commence…':!B.c[0].choix&&B.c[1].choix?'Ton ami choisit un atout…':'';
+  if(l.mot===s)return;l.mot=s;const e=a.q.c;cls(e,'on',!!s);if(s)e.innerHTML=trHTML(icon('sablier')+`<span>${s}</span>`);
+}
+
+// ── Inviter ──
+const DNON={non:'Ton ami ne peut pas jouer maintenant',ferme:'Ton ami n\'a pas encore ouvert le Duel (étape 6-3)',version:'Vous n\'avez pas la même version du jeu. Fermez-le tous les deux, puis rouvrez-le.',saison:'Ton ami joue sa partie de saison',trop:'Tu l\'as déjà beaucoup invité. Réessaie dans dix minutes.',equipe:'Cette bande n\'est pas permise',autre:'Cette invitation n\'est plus valable'};
+async function arInvite(p){
+  if(DIR.busy)return;DIR.busy=true;let r;const t0=Date.now();
+  try{if(!await push())await syncSave();const b=arBande(),t=Date.now();r=await rpc('live_ask',{p_id:p.pid,p_deck:b.deck,p_pow:b.pow,p_skins:b.skins,p_ver:VERSION});DIR.busy=false;if(r&&r.st==='on')return dirLance(r,t,p)}catch(e){DIR.busy=false;return arPasPret()}
+  if(!r||r.no)return r&&r.no!=='lien'?dirNon(p,r.no):arAmi(p);
+  const w=DIR.att={id:r.id,p,t:Date.now()};
+  modal(`<h2>Invitation envoyée</h2><div class="dirv">${pandaPic(p.lead&&SKIN[p.lead.skin]?p.lead.skin:'classique',92)}<b data-t="${encodeURIComponent(p.name)}"></b></div><p>On attend sa réponse. Ton ami doit avoir le jeu ouvert.</p>`,[['Affronter sa bande','',()=>{dirStop(w);arAmi(p)}],['Annuler','',()=>dirStop(w)]]);
+  while(DIR.att===w){
+    await new Promise(q=>setTimeout(q,1300));if(DIR.att!==w)return;const t=Date.now();
+    try{const x=await rpc('live_wait',{p_id:w.id});if(DIR.att!==w){return}if(x&&x.st==='on')return dirLance(x,t,p);if(!x||x.st==='non'){DIR.att=null;dirFerme();return dirNon(p,x?x.mot:'non')}}catch(e){}
+    if(Date.now()-w.t>75000){dirStop(w);dirFerme();return dirNon(p,'')}
+  }
+}
+const dirPlusRien=()=>{for(let i=modalQ.length-1;i>=0;i--)if(modalQ[i][0].includes('dirv'))modalQ.splice(i,1)};
+const dirFerme=()=>{dirPlusRien();const m=$('#modal');if(m.querySelector('.dirv')){m.classList.remove('on','garde');if(modalQ.length)modal(...modalQ.shift())}};
+function dirStop(w){if(DIR.att===w)DIR.att=null;rpc('live_wait',{p_id:w.id,p_stop:true}).catch(()=>{})}
+function dirNon(p,m){sfx('no');modal(`<h2>Pas de duel en direct</h2><p>${DNON[m]||'Ton ami n\'a pas répondu. Il n\'a peut-être pas le jeu ouvert.'}</p><p>Tu peux quand même affronter sa bande, jouée par le jeu.</p>`,[['Affronter sa bande','g',()=>arAmi(p)],['Retour','']])}
+// ── Être invité ── Regardé toutes les 6 secondes quand le joueur est actif, sinon toutes les 30
+function dirVeille(){
+  if(NET.state!=='ok'||document.hidden||G.ar||DIR.att||DIR.look||!myRow()||!(mates().some(r=>!r.bot)||GU&&GU.guild&&GU.guild.members.some(m=>!m.me&&!m.bot)))return;
+  if(Date.now()-DIR.at<(performance.now()-VEI.last<120000&&!VEI.on?6000:30000))return;DIR.at=Date.now();DIR.look=true;
+  rpc('live_look').then(r=>{DIR.look=false;if(r&&!DIR.vu[r.id])dirAsk(r)}).catch(()=>{DIR.look=false;DIR.at=Date.now()+60000});
+}
+const dirRep=(r,mot)=>{DIR.vu[r.id]=1;rpc('live_rep',{p_id:r.id,p_mot:mot}).catch(()=>{})};
+function dirAsk(r){
+  if(!avecMain(()=>isOpen('duel')))return dirRep(r,'ferme');
+  if(r.ver!==VERSION){dirRep(r,'version');toast('Un ami t\'invite en duel : ferme le jeu, puis rouvre-le pour la mise à jour');return}
+  if(SAI.on){dirRep(r,'saison');toast(`${icon('duel',26)} ${nomJ(r.name,'span')} <span>t'invite en duel : reviens dans ta partie normale</span>`);return}
+  // En plein combat ou devant une autre fenêtre : l'invitation attend, et s'affiche dès que possible
+  if(G.mode!=='stage'||$('#modal').classList.contains('on')||$('#boot')||UI.sheet==='chat')return;
+  DIR.vu[r.id]=1;sfx('gong');wake();
+  modal(`<h2>Duel en direct !</h2><div class="dirv">${pandaPic(SKIN[r.skin]?r.skin:'classique',92)}<b data-t="${encodeURIComponent(r.name)}"></b></div><p>Ton ami t'attend pour un duel, l'un contre l'autre. Sans points ni ticket.</p>`,[['Accepter','g',()=>dirOui(r)],['Plus tard','',()=>dirRep(r,'non')]],500);
+}
+async function dirOui(r){
+  const p={name:r.name,pid:r.pid,lead:{skin:r.skin}};
+  try{if(!await push())await syncSave();const b=arBande(),t=Date.now(),x=await rpc('live_rep',{p_id:r.id,p_mot:null,p_deck:b.deck,p_pow:b.pow,p_skins:b.skins,p_ver:VERSION});if(x&&x.st==='on')return dirLance(x,t,p);dirNon(p,x&&x.no==='parti'?'autre':x&&x.no)}catch(e){arPasPret()}
+}
+Object.assign(EN,{'Duel en direct':'Live duel','Duel en direct !':'Live duel!','Inviter':'Invite','Sa bande':'Their squad','En ligne':'Online','Invitation envoyée':'Invitation sent','On attend sa réponse. Ton ami doit avoir le jeu ouvert.':'Waiting for an answer. Your friend needs to have the game open.','Affronter sa bande':'Fight their squad','Annuler':'Cancel',
+ 'Pas de duel en direct':'No live duel','Ton ami n\'a pas répondu. Il n\'a peut-être pas le jeu ouvert.':'Your friend did not answer. Maybe the game is not open.','Tu peux quand même affronter sa bande, jouée par le jeu.':'You can still fight their squad, played by the game.',
+ 'Ton ami ne peut pas jouer maintenant':'Your friend cannot play right now','Ton ami n\'a pas encore ouvert le Duel (étape #)':'Your friend has not unlocked Duels yet (stage #)','Vous n\'avez pas la même version du jeu. Fermez-le tous les deux, puis rouvrez-le.':'You are not on the same game version. Both of you, close the game and open it again.','Ton ami joue sa partie de saison':'Your friend is playing their season game','Tu l\'as déjà beaucoup invité. Réessaie dans dix minutes.':'You have invited them many times already. Try again in ten minutes.','Cette invitation n\'est plus valable':'This invitation is no longer valid',
+ 'Un ami t\'invite en duel':'A friend invites you to a duel','ferme le jeu, puis rouvre-le pour la mise à jour':'close the game and open it again to update','t\'invite en duel':'invites you to a duel','reviens dans ta partie normale':'go back to your normal game',
+ 'Ton ami t\'attend pour un duel, l\'un contre l\'autre. Sans points ni ticket.':'Your friend is waiting for a duel, one against the other. No points, no ticket.','Accepter':'Accept','Plus tard':'Later',
+ 'Ta connexion est lente…':'Your connection is slow…','On attend ton ami…':'Waiting for your friend…','Fin du duel…':'End of the duel…','Le duel commence…':'The duel is starting…','Ton ami choisit un atout…':'Your friend is choosing a boon…',
+ 'Ton ami a quitté le duel.':'Your friend left the duel.','La connexion a été coupée. Ce duel ne compte pas.':'The connection was lost. This duel does not count.','Duel interrompu':'Duel interrupted','Revanche':'Rematch',
+ 'Invite un ami ou un membre de ta guilde : vous jouez l\'un contre l\'autre, chacun sur son téléphone. Sans points ni ticket.':'Invite a friend or a guild member: you play against each other, each on your own phone. No points, no ticket.'});
 
 // ── 81-roue.js
 // Le gardien de la saison, la Grande Roue et l'arrivée du Panda Doré. Règles, lots et chances dans 29-saison.js ; le tirage est fait par le serveur.
@@ -8083,6 +8217,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.77','02/01','duel','Le duel entre amis, en direct','Dans Combats, puis Duel, touche « Défier un ami » et invite un ami ou un membre de ta guilde. Il accepte, et vous jouez l\'un contre l\'autre, chacun sur son téléphone. Sans points ni ticket, avec une revanche en un toucher. Ouvrez tous les deux la dernière version du jeu.'],
  ['0.76','01/01','menu','Un écran plus simple','Skins, Cuisine et Copains sont réunis dans le bouton Équipe. Le classement est dans Amis. Dans Combats, tu vois tout de suite ce qu\'il te reste à faire aujourd\'hui. Les explications longues attendent derrière le bouton Comment ça marche.'],
  ['0.75','01/01','skins','Des pandas qui marchent et qui dansent','Tes pandas marchent vraiment, se retournent et tiennent leur arme. Huit danses originales après une victoire, des auras, des traînées, des explosions et des cadres entièrement resculptés, et une cabine d\'essai pour tout voir sur ton panda. Le panda roux et le Phénix du Renfort volent pour de vrai. Tu gardes toutes tes décorations.'],
  ['0.74','01/01','duel','Des vagues à ta portée en duel','On peut enfin vider les vagues. Les ennemis grossissent moins vite, et ceux qu\'on t\'envoie n\'arrivent plus tous à la fois. Bats-les loin de ton château, ils seront plus forts chez l\'autre. La fin du duel reste intense. Le Bouclier et le Thé chaud durent plus longtemps.'],
@@ -8163,6 +8298,7 @@ Object.assign(EN,{'Des paliers à la renaissance':'Rebirth milestones','Tous les
 Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En saison, un bébé phénix remplace le panda roux : # secondes de renfort toutes les # minutes, aussi fort que ta bande. Son bouton Renfort est à droite.':'During the season, a baby phoenix replaces the red panda: # seconds of backup every # minutes, as strong as your crew. Its Backup button is on the right.',
  'La boutique de saison':'The season shop','Six skins de saison t\'attendent derrière le bouton Skins, pendant la saison. Ils se paient avec le jade gagné dans la saison. À la fin, tu en gardes # pour toujours dans ta partie normale.':'Six season skins await you behind the Skins button, during the season. You pay for them with jade earned in the season. At the end, you keep # forever in your normal game.',
  'Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
+ 'Le duel entre amis, en direct':'Live duels between friends','Dans Combats, puis Duel, touche « Défier un ami » et invite un ami ou un membre de ta guilde. Il accepte, et vous jouez l\'un contre l\'autre, chacun sur son téléphone. Sans points ni ticket, avec une revanche en un toucher. Ouvrez tous les deux la dernière version du jeu.':'In Battles, then Duel, tap “Challenge a friend” and invite a friend or a guild member. They accept, and you play against each other, each on your own phone. No points, no ticket, and a rematch in one tap. Both of you need the latest version of the game.',
  'Des vagues à ta portée en duel':'Duel waves you can beat','On peut enfin vider les vagues. Les ennemis grossissent moins vite, et ceux qu\'on t\'envoie n\'arrivent plus tous à la fois. Bats-les loin de ton château, ils seront plus forts chez l\'autre. La fin du duel reste intense. Le Bouclier et le Thé chaud durent plus longtemps.':'You can finally clear the waves. Enemies grow more slowly, and the ones sent to you no longer all arrive at once. Beat them far from your castle and they hit your opponent harder. The end of a duel stays intense. Shield and Hot tea last longer.',
  'Duel guidé débloqué':'Guided duel fixed','Le bambou doré du duel guidé restait invisible et figeait la partie. C\'est corrigé, et un bouton Passer permet de jouer tout de suite.':'The golden bamboo in the guided duel stayed invisible and froze the game. It is fixed, and a Skip button lets you play right away.',
  'Des pandas qui marchent et qui dansent':'Pandas that walk and dance','Tes pandas marchent vraiment, se retournent et tiennent leur arme. Huit danses originales après une victoire, des auras, des traînées, des explosions et des cadres entièrement resculptés, et une cabine d\'essai pour tout voir sur ton panda. Le panda roux et le Phénix du Renfort volent pour de vrai. Tu gardes toutes tes décorations.':'Your pandas really walk, turn around and hold their weapon. Eight original dances after a win, fully resculpted auras, trails, bursts and frames, and a fitting room to see everything on your panda. The backup red panda and Phoenix really fly. You keep all your decorations.',
@@ -8498,10 +8634,10 @@ function frame(t){
   if(!running||VEI.on||NET.ban)return;requestAnimationFrame(frame);
   // Chaleur et batterie : 60 images par seconde quand on joue (90 sur un écran 90 Hz, une image sur deux à 120 Hz), 30 quand un panneau
   // cache le jeu ou en mode économie, 10 derrière une fenêtre, où tout est arrêté
-  const fige=$('#modal').classList.contains('on');
+  const fige=$('#modal').classList.contains('on')&&!(G.ar&&G.ar.live);// un duel en direct ne s'arrête jamais : l'autre joueur, lui, continue
   if(t-last<(fige?95:S.opt.eco||UI.sheet?30:9.2))return;
   const deb=performance.now();if(!fige){mesure(t-last);pace(t-last)}const dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(!$('#modal').classList.contains('on')&&!R.intro)try{step(dt)}catch(e){faute(e)}
+  if(!fige&&!R.intro)try{step(dt)}catch(e){faute(e)}
   for(const e of G.events.splice(0))try{onEvent(e);uiEvent(e)}catch(x){faute(x)}
   if(S.autoUp&&autoUpOpen()&&(autT+=dt)>.4){autT=0;if(autoUpgrade())hud(true)}
   if(S.autoMerge&&autoMergeOpen()&&!UI.drag&&(merT+=dt)>RULES.mergeEvery){merT=0;const n=autoMergeStep();if(n){syncSquad();save();if(UI.sheet==='armes'){sfx('merge');UI.pop=n;drawSheet();UI.pop=null}}}
@@ -8529,7 +8665,7 @@ function visibility(){
   // Une autre fenêtre a joué depuis : on relit la dernière partie au lieu de continuer sur l'ancienne
   if(!document.hidden&&(parti||!mine())){location.reload();return}
   if(document.hidden&&UI.drag)UI.drag();
-  if(G.ar){if(document.hidden)pvpGarde();else G.ar.t0=Math.max(G.ar.t0,2)}
+  if(G.ar){if(document.hidden)pvpGarde();else if(!G.ar.live)G.ar.t0=Math.max(G.ar.t0,2)}
   if(document.hidden){if(running){running=false;save();autoPush();saisonPush();if(A.ctx)A.ctx.suspend().catch(()=>{})}}
   else if(!running){running=true;touche=VEI.last=performance.now();newDay();welcome();S.last=Date.now();last=performance.now();if(A.ctx)A.ctx.resume().catch(()=>{});requestAnimationFrame(frame);plein();wake();if(VEI.on){if(A.ctx)A.ctx.suspend().catch(()=>{})}else neuf()}
 }
@@ -8562,7 +8698,7 @@ async function boot(){const ouv=modeOuverture();gradBox=$('#defs defs');gradBox.
   last=performance.now();requestAnimationFrame(frame);if(!ouv)startNet();saisonBoot();
 }
 function place(){const a=$('#app').getBoundingClientRect();for(const [k,s] of [['goldPos','#pg svg'],['jadePos','#pj svg']]){const e=$(s);if(e){const r=e.getBoundingClientRect();R[k]=[(r.left+r.width/2-a.left)/R.k,(r.top+r.height/2-a.top)/R.k]}}}
-if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={pvpDoigt,auraDraw,traceDraw,traceSeme,boumLance,drawBit,decorVie,surToile,ecl,danseDuree,startDance,TK,ecranDe:q=>[toX(q.u),toY(q.u,q.v)],moteur,marPlanche,marPret,marDessine,marMarche,marRepos,dansePose,DANSES,MAR,essaiMar:(c,k,mode)=>{const g=cx;cx=c.getContext('2d');cx.scale(1,1);for(let i=0;i<32;i++){const X=100+(i%8)*185,Y=225+Math.floor(i/8)*245;let o;if(DANSES[mode])o=dansePose(mode,i/4);else if(mode==='tour'){o=marRepos();o.yaw=i/32*6.2832}else{o=marRepos();o.yaw=MYAW*(i<16?1:-1);marMarche(o,i/8%1,1,i<16?1:-1,0,i%16>7?1:0)}marDessine(k,o,X,Y,1.05)}cx=g},auDoigt:(x,y)=>{const r=cv.getBoundingClientRect(),[X,Y]=chE(x,y);return [r.left+X*Z*R.k,r.top+Y*Z*R.k]},chCase,chSur,chOr,AR,pvpNeuf,pvpPas,pvpFaute,pvpInv,pvpFus,pvpPeut,pvpUp,pvpPrend,pvpGarde,pvpStyle,PVP,PARM,PPOW,PATOUT,PREGLE,PLIG,PECOLE,arMoi,arBande,arEcole,arCombat,arRetour,arCadeaux,arLoad,arTicket,arReprise,arDefi,pvpVise,pvpLance,pvpOrbe,pvpIA,pvpRegle,rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,rbMult,rbPalier,renPlus,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
+if(typeof window!=='undefined'&&/[?&]test=1/.test(location.search))window.T={DIR,arGeste,arInvite,dirVeille,copieB,pvpVers,pvpActe,pvpDoigt,auraDraw,traceDraw,traceSeme,boumLance,drawBit,decorVie,surToile,ecl,danseDuree,startDance,TK,ecranDe:q=>[toX(q.u),toY(q.u,q.v)],moteur,marPlanche,marPret,marDessine,marMarche,marRepos,dansePose,DANSES,MAR,essaiMar:(c,k,mode)=>{const g=cx;cx=c.getContext('2d');cx.scale(1,1);for(let i=0;i<32;i++){const X=100+(i%8)*185,Y=225+Math.floor(i/8)*245;let o;if(DANSES[mode])o=dansePose(mode,i/4);else if(mode==='tour'){o=marRepos();o.yaw=i/32*6.2832}else{o=marRepos();o.yaw=MYAW*(i<16?1:-1);marMarche(o,i/8%1,1,i<16?1:-1,0,i%16>7?1:0)}marDessine(k,o,X,Y,1.05)}cx=g},auDoigt:(x,y)=>{const r=cv.getBoundingClientRect(),[X,Y]=chE(x,y);return [r.left+X*Z*R.k,r.top+Y*Z*R.k]},chCase,chSur,chOr,AR,pvpNeuf,pvpPas,pvpFaute,pvpInv,pvpFus,pvpPeut,pvpUp,pvpPrend,pvpGarde,pvpStyle,PVP,PARM,PPOW,PATOUT,PREGLE,PLIG,PECOLE,arMoi,arBande,arEcole,arCombat,arRetour,arCadeaux,arLoad,arTicket,arReprise,arDefi,pvpVise,pvpLance,pvpOrbe,pvpIA,pvpRegle,rangsPrend,saisonPush,SKSAI,prendSks,garderSks,gardeModal,sksChoix,saiDroit,stagne,saiVue,syncSave,saiPure,saiRepare,saiRec,useSave,CARTES,arbre,niveaux,cartesDues,cartePrend,carteOffre,reprises,reprendable,routeEtat,routePrend,ROUTE,rivalPose,rivalVoit,rivFaits,routeTick,SEMR,semDe,semN,cN,ROU,ROUE,TOURS,toursM,toursPrend,relBonus,relique,roueOuvre,roueFerme,partA,chanceLot,doreArrive,flamme,SAI,RANGS,SAIS,TENUES,DECOS,saisonEntre,saisonQuitte,startNid,nidVie,rangDe,niveau,nivDe,gagneXp,mainS,avecMain,saisonEtat,annonce,joinModal,SUITE,conseils,MO,OUV,CIT,citeTier,CPLACE,flagPic,guildBonus,titanBlesse,titanPV,mergePet,fixPets,joinModal,pseudoHasard,okName,daily,autoPush,guestLeft,spPret,skinModal,TITAN,orbeUV,startTitan,titanEnd,titanDps,titanTeam,TPIECES,titanTap,BOU,openCrate,sansHasard,autoUpOpen,pubDue,x4On,overModal,essaiBoutique,PRIX,EVEILSKIN,skinDort,skinBonus,passDeco,autoMergeOpen,orbePX,toX,toY,Z,PO,DECOUV,connect,showGroup,startMine,startRaid,startArena,seedsNow,seedsTot,seedsBuy,rbMult,rbPalier,renPlus,claimDay,ACT,ADM,inbox,appliquer,box,inboxTick,pate,brut:c=>c,pace,GOD,dieu,essai,gScene,moteur,cx:()=>cx,resize,part,banner,onEvent,render:dt=>render(dt),FOES,addTree,hit,VEI,startVeille,stopVeille,veilleStep,veilleMin,EV,FL,pret,perma,startEveil,hitBoss:()=>hit(G.trees.find(t=>t.boss&&t.hp>0),1e99),sig,box,save,toggleAlly,tickAlly,hud,NEWS,isOpen,raidEnd,openProfile,loadLadder,LAD,ASK,A,SND,MUS,sfx,track,audioOn,volumes,dropGuest,TALK,CHAT,loadTalks,TALK,loadChat,openChat,unreadAny,FPRIZE,feteNow,feteLeft,feteKey,claimFete,feteXp,newFete,DECO,DEC,openBox,buyDeco,wearDeco,giveBox,startDance,attackModal,loadGuild,GU:()=>GU,duel,guard,duelHp,myTeam,teamForce,startDuel,callGuest,guestMult,GUEST,startPagode,PAG,syncYY,pagFloor,NET,SKIN,icon,pandaIcon,A,audioOn,sfx,Q,callAlly,STEPS,autoMergeStep,startMine,mineStart,claimPass,passLv,PASS,PASSF,PASSP,newDay,G,R,muzzle,get S(){return S},UI,step,tap,openSheet,closeSheet,startStage,startRaid,startArena,startHunt,merge,tidy,MISS,tr,setLang,EN,drawDish,drawPet,autoUpgrade,syncSquad,giveWeapon,drawSheet,fire,RULES,claimGift};
 boot();
 
 })();</script><script>if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
