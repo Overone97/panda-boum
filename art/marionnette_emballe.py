@@ -2,7 +2,7 @@
 # python art/marionnette_emballe.py skin [skin…]   écrit src/pate/*.webp et src/js/01-marionnettes.js
 import sys,os,json,re,hashlib;import numpy as np
 from PIL import Image
-ICI=os.path.dirname(os.path.abspath(__file__));SRC=ICI+'/../src/';MAR='/home/user/mar/';CARTE=SRC+'js/01-marionnettes.js'
+ICI=os.path.dirname(os.path.abspath(__file__));SRC=ICI+'/../src/';MAR=os.environ.get('MAR','/home/user/mar/');CARTE=SRC+'js/01-marionnettes.js'
 def rogne(f):
     A=np.asarray(Image.open(f).convert('RGBA')).copy();A[A[...,3]<6]=0;ys,xs=np.where(A[...,3]>0);H,W=A.shape[:2];x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;return Image.fromarray(A[y0:y1,x0:x1]),x0-W/2,y0-H/2
 def range_(L,o):
@@ -23,7 +23,9 @@ def emballe(k):
         i,ox,oy=rogne(d+q['n']+('_' if q['n']=='o' else '')+'.png');m=re.match(r'[tcp](-?\d+)$',q['n'])
         if q['n']=='o':i=i.resize((max(1,i.width//2),max(1,i.height//2)),Image.LANCZOS);q['res']/=2;ox/=2;oy/=2
         (B if m and abs(int(m[1]))>50 else A).append((q['n'],i,ox,oy,q['res']))
-    a,ca=range_(A,SRC+f'pate/mr_{k}.webp');b,cb=range_(B,SRC+f'pate/mr_{k}_d.webp');print(k,a[:2],os.path.getsize(SRC+f'pate/mr_{k}.webp')//1024,'Ko',b[:2],os.path.getsize(SRC+f'pate/mr_{k}_d.webp')//1024,'Ko')
+    a,ca=range_(A,SRC+f'pate/mr_{k}.webp')
+    if not B:print(k,a[:2],os.path.getsize(SRC+f'pate/mr_{k}.webp')//1024,'Ko');return dict(h=round(J['hz'],2),r=J['rr'],a=a,A=ca,B={})
+    b,cb=range_(B,SRC+f'pate/mr_{k}_d.webp');print(k,a[:2],os.path.getsize(SRC+f'pate/mr_{k}.webp')//1024,'Ko',b[:2],os.path.getsize(SRC+f'pate/mr_{k}_d.webp')//1024,'Ko')
     return dict(h=round(J['hz'],2),r=J['rr'],a=a,b=b,A=ca,B=cb)
 if __name__=='__main__':
     M=json.loads(re.search(r'MAR=(.*);',open(CARTE).read())[1]) if os.path.exists(CARTE) else {}

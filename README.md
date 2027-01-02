@@ -76,6 +76,8 @@ Mise à jour automatique : `docs/version.json` est relu au retour dans le jeu (`
 `src/js/89-ouverture.js` : forêt et panneau du studio, pandas, panda roux qui emporte la caméra, looping de la fusée, titre, langue, compte, descente sur la partie. Le minutage est dans les constantes `POSE`, `ROUX`, `PRISE`, `ENVOL`, `FIN` et le tableau `BANDE`.
 - Le film : `tools/film.sh video.mp4` le prépare (il coupe la première image, où Kling peut laisser la planche de références) et `node tools/film-ouverture.mjs` vérifie le raccord avec l'écran titre. La scène de la forêt dessinée par le jeu sert de secours quand la lecture est refusée.
 - `OUV.actif=false` : visible seulement par `?ouverture=1` (première visite) et `?ouverture=2` (joueur connu, version courte).
+- Vol en fusée : `art/vol.py vol` (79 images en volume, 20 par seconde) et `croisiere` (boucle de 16), puis `art/vol.py range` (planches et `01-vol.js`). La trajectoire est écrite deux fois, `chemin()` et `volChemin()` : changer les deux, puis recalculer, sinon le panda n'est plus filmé sous le bon angle. Jeu de l'acteur : `jeu()`, poses clés par seconde.
+- Bande sur le nuage : `art/marionnette.py ninja ouv` (visages souriants, vues de face, paupières à part), puis `art/marionnette_emballe.py ov_ninja`. Gestes et regards : `geste()` et `bande()`. Nuages et fumée : `art/nuages.py`, puis `emballe_un.py`.
 - Images : `python art/foret.py [essai] [noms]` et `python art/ouverture.py`, puis `python art/emballe_un.py ov_foret ov_roux_p …`.
 - Film à pas fixe : `node tools/ouverture.mjs 1 dossier largeur hauteur échelle` (`PAS=6` : une photo sur six, pour un essai rapide), puis `ffmpeg -framerate 30`.
 
