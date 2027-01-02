@@ -1,7 +1,7 @@
 # Applis iPhone et Android (essai)
 Le jeu de `docs/` est copié DANS l'appli (version des magasins, `SORTIE=1`). Aucun Mac n'est nécessaire : le Mac gratuit de GitHub Actions construit l'appli à chaque changement ici (`.github/workflows/appli.yml`), la lance sur un iPhone simulé et en garde des captures, puis fabrique `BambooBrigade.ipa` **sans signature**.
 - Appli non signée : elle ne s'installe que re-signée (compte Apple gratuit : 7 jours) ou, plus tard, par TestFlight avec le compte payant.
-- Reste à faire : achats et pubs par les outils d'Apple, identifiant définitif de l'appli.
+- Reste à faire : achats et pubs par les outils d'Apple.
 
 ## Android
 `appli/android/` et `.github/workflows/android.yml` font de même : `BambooBrigade-essai.apk` s'installe directement sur un téléphone Android. C'est une appli d'essai, à part de la future vraie appli (identifiant en `.essai`, clé `essai.p12` publique). La clé de la sortie ne doit jamais entrer dans ce dépôt.
@@ -16,7 +16,7 @@ Captures et bannière : `node tools/build.mjs`, puis `node tools/magasins.mjs <d
 ## Connexion dans l'appli
 `signVia` (`src/js/75-compte.js`) appelle la petite extension `Connexion` (`ios/Connexion.swift`, `android/Connexion.java`). Apple : feuille du système sur iPhone, jeton vérifié par Supabase. Google et Discord : navigateur du téléphone, retour par `bamboobrigade://connexion` (PKCE). Sur iPhone, aucun autre compte n'est proposé sans Apple (règle 4.8). Test : `node tools/appli-compte.mjs` (serveurs simulés).
 À régler avant que les boutons apparaissent, dans cet ordre :
-1. Apple Developer, Identifiers : l'identifiant de l'appli avec « Sign in with Apple » coché.
+1. Apple Developer, Identifiers : l'identifiant de l'appli, `com.bamboobrigade.idlepanda`, avec « Sign in with Apple » coché.
 2. Supabase, Authentication, Providers, Apple : activer, et mettre l'identifiant de l'appli dans « Client IDs ». Aucun secret n'est nécessaire pour l'appli iPhone.
 3. Supabase, Authentication, URL Configuration, Redirect URLs : ajouter `bamboobrigade://connexion`.
 4. `docs/online-config.json` : ajouter `"appli": true`, puis reconstruire les applis.
