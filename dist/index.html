@@ -697,7 +697,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.79';                                 // affichée en bas des réglages
+const VERSION='0.80';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -5385,7 +5385,7 @@ function drawSheet(){
   if(same&&$('#sheet .body'))$('#sheet .body').scrollTop=y;
   // Une mission prise glisse vers le bas, les suivantes remontent
   for(const e of el.querySelectorAll('[data-m]')){const d=was[e.dataset.m]-e.offsetTop;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'})}
-  fillNames();fillCite();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='avis')fillAvis();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
+  fillNames();fillCite();if(UI.sheet==='chat')fillChat();if(UI.sheet==='admin')fillAdmin();if(UI.sheet==='ajout')fillAjout();if(UI.sheet==='avis')fillAvis();if(UI.sheet==='armes')dragWeapons();if(UI.sheet==='amis')dragPets();if(UI.sheet==='cuisine'&&UI.view!=='col')dragDishes();
 }
 const rc=r=>`--r1:${RAR[r][1]};--r2:${RAR[r][2]}`;
 // Une arme se lit d'un coup d'œil : couleur et numéro du palier, dessin, famille
@@ -6023,9 +6023,10 @@ async function refreshBoard(){if(NET.state!=='ok')return;try{await autoPush();NE
 async function addPending(){const c=box.get('ami');if(!c||!myRow())return;box.set('ami',null);await addFriend(c)}
 async function joinPending(){const c=box.get('guilde');if(!c||!myRow())return;box.set('guilde',null);await guildDo('guild_join',{p_code:c},'Bienvenue dans la guilde !')}
 async function addFriend(c){
-  try{const r=await rpc('add',{p_code:c});sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un pseudo'}[r]);NET.board=await rpc('board')}
+  try{ajCode(await rpc('add',{p_code:c}));NET.board=await rpc('board')}
   catch(e){toast('Connexion impossible, réessaie plus tard')}redrawNet();
 }
+function ajCode(r){sfx(r==='ok'?'win':'no');toast({ok:'Ami ajouté !',inconnu:'Ce code n\'existe pas',soi:'C\'est ton propre code',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fiche:'Choisis d\'abord un pseudo'}[r])}
 const field=(id,v,ph,n)=>`<input class="field" id="${id}" maxlength="${n}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" value="${v}">`;
 const accepte=async()=>{await addPending();await joinPending();await sponPending()};
 const okName=n=>n.length>1&&n.length<15&&!/[<>&"@/\\]/.test(n);
@@ -6065,14 +6066,14 @@ function boardHtml(){
    ${l.length<2?'<p>Invite tes amis : ils apparaîtront ici.</p>':''}
    <div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button></div>
    <div class="stat">Amis : ${l.length-1} sur ${GUEST.friends}</div>
-   <div style="text-align:center"><button class="btn" data-a="addcode">Entrer un code</button><button class="btn" data-a="join">Changer de pseudo</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
+   <div style="text-align:center"><button class="btn" data-a="addcode">Ajouter un ami</button><button class="btn" data-a="join">Changer de pseudo</button><button class="btn" data-a="blocked">Joueurs bloqués</button></div>`;
 }
 function leaderHtml(){
   const n=leadSlot(),me=myRow(),l=mates();
   const list=NET.state==='absent'?'<p>Les amis marchent sur la page web du jeu, pas dans cet aperçu.</p>'
    :!me?pseudoHtml()
-   :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Entrer un code</button></div>
-    ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Envoie ton code à tes amis, ou entre le leur.</p>'}
+   :`<div class="row"><div><b>Ton code</b><span class="code" id="code"></span></div><button class="btn g" data-a="invite">Inviter</button><button class="btn" data-a="addcode">Ajouter un ami</button></div>
+    ${asksHtml()}${l.length?`<h3>Tes amis : ${l.length} sur ${GUEST.friends}</h3>`:'<p>Tu n\'as pas encore d\'ami ici. Touche « Ajouter un ami » et écris son pseudo.</p>'}
     ${l.map(f=>{const on=G.guest&&G.guest.code===f.code,left=guestLeft(f.code),ok=okLead(f.lead);return `<div class="row ld ${on?'done':''}">${ok?leadPic(f.lead):''}<div data-a="prof" data-v="${f.pid}"><b data-n="${f.code}"></b>${f.bot?BOT:''}${f.on?'<em class="live">En ligne</em>':`Étape ${stageName(f.stage)}`}${SAI.on?'':`<br>Reste ${clock(left)}`}</div><div class="two">${ok&&!SAI.on?`<button class="btn ${on?'r':left?'g':'no'}" data-a="${on?'sendback':'borrow'}" data-v="${f.code}">${on?'Renvoyer':'Appeler'}</button>`:''}${f.bot?`<button class="btn" data-a="prof" data-v="${f.pid}">Profil</button>`:`<button class="btn ${unread(f.code)?'dot':''}" data-a="chat" data-v="${f.code}">Message</button>`}</div></div>`}).join('')}`;
   return `<button class="row mbtn ${spPret()?'dot':''}" data-a="parrain">${pandaPic('maitre',20)}<div><b>Maître et Disciple</b>Invite un ami : ses progrès te rapportent du jade</div></button><div class="stat">${SAI.on?'Tes amis sont les mêmes dans tes deux parties. Leur renfort t\'attend dans ta partie normale.':'Chaque ami te prête son panda 15 minutes par jour. Plus tu as d\'amis, plus tu as de renfort.'}</div>${list}
    ${SAI.on?'':'<p>Sa force reste proche de celle de ton meilleur panda, même si ton ami est très en avance.</p>'}
@@ -6104,7 +6105,6 @@ Object.assign(ACT,{
  switch(){sfx('ui');const go=k=>async()=>{await autoPush();signVia(k,false)};modal('<h2>Changer de compte ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.</p>',[...Object.keys(VIA).filter(viaOn).map(k=>['Compte '+VIA[k],k==='google'?'g':'v',go(k)]),['Annuler','']])},
  copie(){const c=box.get('copie');if(!c)return;sfx('ui');modal('<h2>Reprendre cette partie ?</h2><p>Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.</p>',[['Reprendre','g',async()=>{keepCopy(S,'ici');useSave(c.d);sfx('win');await autoPush();drawSheet()}],['Annuler','']])},
  async retry(){sfx('ui');await connect(false)},
- addcode(){sfx('ui');modal(`<h2>Code de ton ami</h2>${field('cod','','6 caractères',6)}`,[['Ajouter','g',()=>addFriend($('#cod').value.trim())],['Fermer','']])},
  async invite(){
   const c=myRow().code,url=pageUrl()+'?ami='+c,text=tr('Viens me battre sur Bamboo Brigade !');
   try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')toast('Donne ton code à ton ami')}},
@@ -6121,7 +6121,7 @@ Object.assign(EN,{
  'Pas encore joué':'Not played yet','Invite tes amis : ils apparaîtront ici.':'Invite your friends: they will show up here.','Ton code':'Your code','Inviter':'Invite','Entrer un code':'Enter a code','Changer de nom':'Change name',
  'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Ajouter Google':'Add Google','Ajouter Discord':'Add Discord','Compte Google':'Google account','Compte Discord':'Discord account','Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google or Discord account, you get it back on all your devices.','Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':'Your game is saved. Google and Discord both open this account.','Ta partie est sauvée sur ton compte Discord.':'Your game is saved to your Discord account.','Ce compte Google a déjà sa partie':'This Google account already has a game','Ce compte Discord a déjà sa partie':'This Discord account already has a game','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Google.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Google.','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Discord.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Discord.','La connexion Discord n\'a pas abouti':'Discord sign-in didn\'t finish','Connexion Discord impossible pour le moment':'Discord sign-in isn\'t available right now','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
  'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.':'Your game is saved online with a guest account. Link an account so you never lose it.','Se déconnecter':'Sign out','Changer de compte':'Switch account','Changer de compte ?':'Switch account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.':'Your game, name and friends move to the new account and leave the old one.','Supprimer mes données en ligne':'Delete my online data',
- 'Code de ton ami':'Your friend\'s code','Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
+ 'Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
  'Choisis ton pseudo':'Pick your nickname','Changer de pseudo':'Change nickname','Choisir mon pseudo':'Pick my nickname','Pseudo au hasard':'Random nickname','Pseudo enregistré !':'Nickname saved!','Ce pseudo n\'est pas possible':'This nickname isn\'t allowed','Encore une étape pour accepter l\'invitation.':'One more step to accept the invitation.',
  'C\'est le nom que les autres joueurs verront. Tu pourras le changer. N\'écris pas ton vrai nom complet.':'This is the name other players will see. You can change it later. Don\'t use your full real name.','Pour jouer avec les autres, il te faut un pseudo : ton nom dans le classement, avec tes amis et dans ta guilde.':'To play with others you need a nickname: your name on the leaderboard, with friends and in your guild.',
@@ -6650,11 +6650,11 @@ function reportMenu(p){
   modal('<h2 id="mwho"></h2>',[['Signaler ce nom','',async()=>{try{await rpc('flag_name',{p_id:p.pid});toast('Merci, c\'est noté')}catch(e){oops()}}],['Bloquer ce joueur','r',()=>blockAsk(p.pid)],['Fermer','']]);$('#mwho').textContent=p.name;
 }
 async function askFriend(pid){
-  try{
-    const r=await rpc('ask',{p_id:pid});sfx(r==='ok'||r==='envoye'?'win':'no');
+  let r;try{
+    r=await rpc('ask',{p_id:pid});sfx(r==='ok'||r==='envoye'?'win':'no');
     toast({ok:'Ami ajouté !',envoye:'Demande envoyée !',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fictifs:'10 amis fictifs au maximum : garde de la place pour les vrais !',trop:'Trop de demandes en attente',fiche:'Choisis d\'abord un nom'}[r]||'Ce joueur n\'est plus là');
     ASK.l=ASK.l.filter(a=>a.pid!==pid);NET.board=await rpc('board');
-  }catch(e){oops()}redrawNet();
+  }catch(e){oops()}redrawNet();return r;
 }
 const asksHtml=()=>ASK.l.length?`<h3>Demandes d'ami</h3>${ASK.l.map((a,i)=>`<div class="row ld"><div data-a="prof" data-v="${a.pid}"><b data-ask="${i}"></b>Force ${a.force}</div><div class="two"><button class="btn g" data-a="askyes" data-v="${a.pid}">Accepter</button><button class="btn" data-a="askno" data-v="${a.pid}">Refuser</button></div></div>`).join('')}`:'';
 function sparOver(o){
@@ -7645,6 +7645,7 @@ function admFiche(){
    <div class="nums"><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.rebirths}</b>Renaiss.</div><div><b>${p.best}</b>Vague</div><div><b>${p.skins}</b>Skins</div></div>`;
   if(p.bot)return `<div class="adm">${tete}<p>Joueur fictif, animé par le jeu : aucune action possible.</p></div>`;
   return `<div class="adm">${tete}
+   ${p.name?(NET.user&&p.id===NET.user.id?'':'<button class="btn g" data-a="admami">Ajouter en ami</button>'):'<p>Pas encore de pseudo : impossible de l\'ajouter en ami pour l\'instant.</p>'}
    <div class="stat both">${cur('jade',p.jade)}${cur('seal',p.seal)}${cur('amber',p.amber)}</div>
    ${p.todo?`<p>${p.todo} envoi${p.todo>1?'s':''} en attente : le joueur le${p.todo>1?'s':''} recevra en ouvrant le jeu, ou dans la minute s'il est en ligne.</p>`:''}
    <h3>Étape</h3><div class="puces">${[-10,-1,1,10].map(n=>`<button class="btn ${n>0?'g':'r'}" data-a="adms" data-v="${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>
@@ -7670,6 +7671,7 @@ Object.assign(ACT,{
  admp(v){const n=ADM.off+v*30;if(n<0||!ADM.d||n>=ADM.d.n)return;ADM.off=n;sfx('ui');admList()},
  admo(id){sfx('ui');Object.assign(ADM,{n:'',msg:'',why:''});admOpen(id)},
  admb(){sfx('ui');ADM.p=null;UI.view='inv';drawSheet();admList()},
+ admami(){sfx('ui');openAjout(ADM.p.name)},
  adms(v){admDo('stage',+v,'','Étape envoyée : '+(v>0?'+':'')+v)},
  admv(){admDo('premium',ADM.p.premium?0:1,'',ADM.p.premium?'Premium retiré':'Premium donné')},
  admr(k){ADM.res=k;sfx('ui');drawSheet()},
@@ -8073,6 +8075,50 @@ Object.assign(EN,{
  'Bonus endormi : il s\'allume à l\'étape #.':'Bonus asleep: it switches on at stage #.','Réveiller':'Wake up','Voir dans la boutique':'See in the shop','Des décorations, des armes, des plats et des compagnons : rien d\'exclusif.':'Decorations, weapons, dishes and companions: nothing exclusive.','Déjà à toi':'Already yours'
 });
 
+// ── 87-ajout.js
+// Ajouter un ami : un seul champ, son pseudo ou son code. Demande d'Alan, 2 janvier 2027.
+// Un code ajoute tout de suite (son propriétaire l'a donné) ; un pseudo envoie une demande, à accepter (panda_find, migration 039).
+SAIECR.push('ajout');
+const AJ={q:'',l:null,busy:false,err:false,ret:null};
+async function ajCherche(){
+  const q=AJ.q.trim();if(AJ.busy)return;if(q.length<2){sfx('no');toast('Écris au moins 2 lettres');return}
+  AJ.busy=true;AJ.err=false;AJ.l=null;sfx('ui');ajDessine();let ok=false;
+  try{
+    if(/^[a-z2-9]{6}$/i.test(q)){const r=await rpc('add',{p_code:q});if(r!=='inconnu'){ok=true;ajCode(r);NET.board=await rpc('board')}}
+    if(!ok)AJ.l=await rpc('find',{p_q:q});
+  }catch(e){AJ.err=!ok}
+  AJ.busy=false;if(ok&&UI.sheet==='ajout'){AJ.q='';return ACT.ajfin()}
+  ajDessine();
+}
+const ajDessine=()=>{if(UI.sheet==='ajout')drawSheet()};
+function ajListe(){
+  if(AJ.busy)return '<p>Recherche…</p>';
+  if(AJ.err)return '<p>Connexion impossible, réessaie plus tard</p>';
+  if(!AJ.l)return '<p>Avec un pseudo, ton ami reçoit une demande à accepter. Avec son code, vous êtes amis tout de suite.</p>';
+  if(!AJ.l.length)return '<p>Aucun joueur trouvé. Écris son pseudo en entier, ou demande-lui son code.</p>';
+  return AJ.l.map(p=>`<div class="row ld">${okLead(p.lead)?leadPic(p.lead).split('<span class="lead arm')[0]:''}<div data-a="prof" data-v="${p.pid}"><b data-t="${encodeURIComponent(p.name)}"></b>Étape ${stageName(p.stage)}</div>${p.me?'<span class="pami">C\'est toi</span>':p.friend?'<span class="pami">Vous êtes amis</span>':p.asked?'<button class="btn no" data-a="jono">Demande envoyée</button>':`<button class="btn g" data-a="ajdem" data-v="${p.pid}">${p.asks?'Accepter':'Ajouter'}</button>`}</div>`).join('');
+}
+SHEETS.ajout=()=>['Ajouter un ami',`<div class="body"><div class="cherche"><input class="field libre" id="ajq" maxlength="14" placeholder="${tr('Son pseudo ou son code')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn g" data-a="ajgo">Chercher</button></div>${ajListe()}</div><div class="foot foot2"><button class="btn" data-a="ajfin">Retour</button></div>`];
+// Le texte tapé reste en place quand l'écran est redessiné
+function fillAjout(){
+  const e=$('#ajq');if(!e)return;e.value=AJ.q;e.addEventListener('input',()=>{AJ.q=e.value});
+  e.addEventListener('keydown',x=>{if(x.key==='Enter'){x.preventDefault();e.blur();ajCherche()}});
+}
+function openAjout(q){if(pseudoManque())return joinModal();AJ.ret=UI.sheet;Object.assign(AJ,{q:q||'',l:null,err:false});UI.sheet='ajout';drawSheet();if(q)ajCherche();else{const e=$('#ajq');if(e)e.focus()}}
+Object.assign(ACT,{
+ addcode(){sfx('ui');openAjout()},
+ ajgo(){ajCherche()},
+ ajfin(){sfx('ui');UI.sheet=AJ.ret||'rang';drawSheet()},
+ async ajdem(pid){
+  if(AJ.busy)return;AJ.busy=true;const r=await askFriend(pid),p=(AJ.l||[]).find(p=>p.pid===pid);AJ.busy=false;
+  if(p){if(r==='envoye')p.asked=true;if(r==='ok'||r==='deja')p.friend=true}ajDessine();
+ }
+});
+Object.assign(EN,{'Ajouter un ami':'Add a friend','Son pseudo ou son code':'Their nickname or code','Chercher':'Search','Recherche…':'Searching…','Écris au moins # lettres':'Type at least # letters','C\'est toi':'That\'s you',
+ 'Avec un pseudo, ton ami reçoit une demande à accepter. Avec son code, vous êtes amis tout de suite.':'With a nickname, your friend gets a request to accept. With their code, you become friends right away.',
+ 'Aucun joueur trouvé. Écris son pseudo en entier, ou demande-lui son code.':'No player found. Type the full nickname, or ask for their code.',
+ 'Tu n\'as pas encore d\'ami ici. Touche « Ajouter un ami » et écris son pseudo.':'You have no friends here yet. Tap “Add a friend” and type their nickname.'});
+
 // ── 87-parrain.js
 // Maître et Disciple : inviter un joueur, gagner avec ses progrès. Tout est vérifié par le serveur (orbiluce, migration 024).
 // Rien n'est donné pour une installation ou une note : seulement pour des étapes de jeu, exigence d'Apple et de Google.
@@ -8219,6 +8265,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.80','02/01','amis','Ajoute un ami avec son pseudo','Dans Amis, touche « Ajouter un ami » et écris son pseudo. Il reçoit une demande, et dès qu\'il l\'accepte vous êtes amis. Le code marche toujours, et lui ajoute ton ami tout de suite.'],
  ['0.79','02/01','coupe','La fusée et la coupe sont de retour','La fusée du Boost reste à gauche de l\'écran, même éteinte, pour que tu penses à la lancer. Juste au-dessus, la coupe montre ta place au classement.'],
  ['0.78','02/01','etoile','Des sceaux à gagner en saison','En saison, chaque gardien battu donne 10 sceaux, jusqu\'à 3 fois par jour. Ils paient les étoiles de tes armes. Les gardiens que tu as déjà battus comptent aussi.'],
  ['0.77','02/01','duel','Le duel entre amis, en direct','Dans Combats, puis Duel, touche « Défier un ami » et invite un ami ou un membre de ta guilde. Il accepte, et vous jouez l\'un contre l\'autre, chacun sur son téléphone. Sans points ni ticket, avec une revanche en un toucher. Ouvrez tous les deux la dernière version du jeu.'],
@@ -8309,6 +8356,7 @@ Object.assign(EN,{'Le Phénix vient t\'aider':'The Phoenix comes to help','En sa
  'Le Duel, plus facile à lire':'Duels, easier to read','Chaque arme a maintenant sa couleur et son panda, et le niveau s\'affiche en grand. Nouveau':'Each weapon now has its own colour and panda, and the level is shown big. New','Comment jouer » explique tout en cinq images, et':'How to play” explains everything in five pictures, and','Défier un ami » lance un duel amical contre tes amis et ta guilde.':'Challenge a friend” starts a friendly duel against your friends and guild.',
  'Le Duel de châteaux : joueur contre joueur':'Castle Duel: player versus player','Dans Combats, dès l\'étape #. Invoque et fusionne tes pandas pour défendre ton château. Chaque ennemi battu part chez l\'autre joueur. Un duel dure une minute et demie. Tout le monde a la même force. Six ligues, de Bambou à Dragon, avec un château chacune, et un ticket toutes les deux heures.':'In Fights, from stage #. Summon and merge your pandas to defend your castle. Every enemy you beat goes to the other player. A duel lasts a minute and a half. Everyone has the same strength. Six leagues, from Bamboo to Dragon, each with its own castle, and one ticket every two hours.',
  'Tes messages en un toucher':'Your messages in one tap','Quand un ami ou ta guilde t\'écrit, une bulle apparaît à droite de l\'écran de jeu, aussi en saison. Touche-la : la conversation s\'ouvre. Quand tu as tout lu, elle disparaît.':'When a friend or your guild writes to you, a bubble appears on the right of the game screen, in the season too. Tap it to open the chat. Once you have read everything, it disappears.','Tes amis te suivent en saison':'Your friends follow you into the season','Le Menu est là aussi pendant la saison : ton profil, tes amis, tes messages et ta guilde. Et la fringale marche de nouveau quand tu changes de partie.':'The Menu is now there during the season too: your profile, friends, messages and guild. And the frenzy works again when you switch games.',
+ 'Ajoute un ami avec son pseudo':'Add a friend by nickname','Dans Amis, touche « Ajouter un ami » et écris son pseudo. Il reçoit une demande, et dès qu\'il l\'accepte vous êtes amis. Le code marche toujours, et lui ajoute ton ami tout de suite.':'In Friends, tap “Add a friend” and type their nickname. They get a request, and you become friends as soon as they accept. Codes still work, and they add your friend right away.',
  'Ton profil, clair et complet':'Your profile, clear and complete','Ouvre « Mon profil » en haut du Menu. Ton niveau, ton étape normale, ton étape de saison et ton équipe y sont réunis. Touche un joueur du classement pour voir son profil et l\'ajouter en ami.':'Open “My profile” at the top of the Menu. Your level, normal stage, season stage and team are all there. Tap a player on the leaderboard to see their profile and add them as a friend.',
  
  'Infos':'Info','Arène':'Arena','Nouveautés':'News','Astuces':'Tips','Vidéos':'Videos',

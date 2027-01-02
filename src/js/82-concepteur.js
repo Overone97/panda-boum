@@ -85,6 +85,7 @@ function admFiche(){
    <div class="nums"><div><b>${stageName(p.stage)}</b>Étape</div><div><b>${p.rebirths}</b>Renaiss.</div><div><b>${p.best}</b>Vague</div><div><b>${p.skins}</b>Skins</div></div>`;
   if(p.bot)return `<div class="adm">${tete}<p>Joueur fictif, animé par le jeu : aucune action possible.</p></div>`;
   return `<div class="adm">${tete}
+   ${p.name?(NET.user&&p.id===NET.user.id?'':'<button class="btn g" data-a="admami">Ajouter en ami</button>'):'<p>Pas encore de pseudo : impossible de l\'ajouter en ami pour l\'instant.</p>'}
    <div class="stat both">${cur('jade',p.jade)}${cur('seal',p.seal)}${cur('amber',p.amber)}</div>
    ${p.todo?`<p>${p.todo} envoi${p.todo>1?'s':''} en attente : le joueur le${p.todo>1?'s':''} recevra en ouvrant le jeu, ou dans la minute s'il est en ligne.</p>`:''}
    <h3>Étape</h3><div class="puces">${[-10,-1,1,10].map(n=>`<button class="btn ${n>0?'g':'r'}" data-a="adms" data-v="${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>
@@ -110,6 +111,7 @@ Object.assign(ACT,{
  admp(v){const n=ADM.off+v*30;if(n<0||!ADM.d||n>=ADM.d.n)return;ADM.off=n;sfx('ui');admList()},
  admo(id){sfx('ui');Object.assign(ADM,{n:'',msg:'',why:''});admOpen(id)},
  admb(){sfx('ui');ADM.p=null;UI.view='inv';drawSheet();admList()},
+ admami(){sfx('ui');openAjout(ADM.p.name)},
  adms(v){admDo('stage',+v,'','Étape envoyée : '+(v>0?'+':'')+v)},
  admv(){admDo('premium',ADM.p.premium?0:1,'',ADM.p.premium?'Premium retiré':'Premium donné')},
  admr(k){ADM.res=k;sfx('ui');drawSheet()},
