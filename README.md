@@ -100,6 +100,10 @@ Chaque panda est rendu en pièces (tête, corps, pieds, bras) sous une trentaine
 - `77-deco.js` : écran des décorations et cabine d'essai. `surToile(g, f)` dessine avec les fonctions du jeu sur un canvas ordinaire de la page.
 - Ne jamais retirer ni renommer un identifiant de `DECO` : les joueurs les possèdent.
 
+## Sceaux de saison (0.78)
+
+Les raids n'existent pas en saison : chaque gardien battu donne 10 sceaux (`SAIS.sceaux`), 3 par jour au plus, pour les étoiles des armes. Ceux battus avant la 0.78 sont payés une fois (`sceauxDus`, `S.sg`). La vie du gardien suit les étoiles. Mesuré avec `SCEAUX=10 node tools/saison.mjs` : 1 à 3 mondes de plus en 30 jours. Essai : `node tools/sceaux.mjs`.
+
 ## Écrans épurés (0.76)
 Accord d'Alan du 1er janvier 2027 : moins de boutons et moins de texte, aucun mode retiré.
 - `FOYER` : « Équipe » réunit Skins, Cuisine et Copains (bouton `#b-skins`). En saison, il reste « Skins ».
