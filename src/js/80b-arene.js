@@ -78,9 +78,9 @@ SHEETS.duel=()=>{
     h+=`<div class="ardx"><button class="btn g" data-a="aramis">${icon('duel')}<span>Défier un ami</span></button><button class="btn" data-a="artuto">${icon('etoile')}<span>Comment jouer</span></button></div>`;
     h+=`<h3>Entraînement</h3><p>Sans points ni ticket, autant que tu veux.</p><div class="grid are">${PECOLE.map((e,n)=>`<button class="card ${n<=a.ec?'':'off'}" data-a="arecole" data-v="${n}">${pandaPic(SKIN[e.s[0]]?e.s[0]:'classique',72)}<span>${e.n}</span><small>${n<a.ec?'Battu ✓':n===a.ec?'À battre':'Bats le précédent'}</small></button>`).join('')}</div>`;
   }else if(v===4){
-    const A=mates(),vu=new Set(A.map(r=>r.code)),g=(GU&&GU.guild?GU.guild.members:[]).filter(m=>!m.me&&!vu.has(m.code)),ligne=(r,k,i)=>`<div class="row"><span class="lead">${pandaPic(r.lead&&SKIN[r.lead.skin]?r.lead.skin:'classique',92)}</span><div><b class="arn"><span data-t="${encodeURIComponent(r.name)}"></span>${r.bot?BOT:''}</b></div><button class="btn r" data-a="ardef" data-v="${k}${i}">Défier</button></div>`;
+    const A=mates(),vu=new Set(A.map(r=>r.code)),g=(GU&&GU.guild?GU.guild.members:[]).filter(m=>!m.me&&!vu.has(m.code)),ligne=(r,k,i)=>`<div class="row"><span class="lead">${pandaPic(r.lead&&SKIN[r.lead.skin]?r.lead.skin:'classique',92)}</span><div><b class="arn"><span data-t="${encodeURIComponent(r.name)}"></span>${r.bot?BOT:r.on?'<em class="live">En ligne</em>':''}</b></div>${r.bot?`<button class="btn" data-a="ardef" data-v="${k}${i}">Sa bande</button>`:`<button class="btn ${r.on?'g':''}" data-a="arinv" data-v="${k}${i}">Inviter</button>`}</div>`;
     UI.ard={a:A,g};
-    h=`<p>Duel amical contre la bande d'un ami ou d'un membre de ta guilde, conduite par le jeu. Sans points ni ticket, autant que tu veux.</p>${!arPret()?'<p>Choisis un pseudo pour entrer au classement.</p>':`<h3>Mes amis</h3>${A.length?A.map((r,i)=>ligne(r,'a',i)).join(''):'<p>Pas encore d\'ami. Ajoute-les dans Menu, puis Amis.</p>'}<h3>Ma guilde</h3>${g.length?g.map((r,i)=>ligne(r,'g',i)).join(''):'<p>Aucun autre membre à défier.</p>'}`}<button class="btn" data-a="arv" data-v="0">Retour</button>`;
+    h=`<p>Invite un ami ou un membre de ta guilde : vous jouez l'un contre l'autre, chacun sur son téléphone. Sans points ni ticket.</p>${!arPret()?'<p>Choisis un pseudo pour entrer au classement.</p>':`<h3>Mes amis</h3>${A.length?A.map((r,i)=>ligne(r,'a',i)).join(''):'<p>Pas encore d\'ami. Ajoute-les dans Menu, puis Amis.</p>'}<h3>Ma guilde</h3>${g.length?g.map((r,i)=>ligne(r,'g',i)).join(''):'<p>Aucun autre membre à défier.</p>'}`}<button class="btn" data-a="arv" data-v="0">Retour</button>`;
   }else if(v===1){
     const vu=UI.arw||a.d[0],P=PARM[vu]||PPOW[vu];
     h=`<p>Tes quatre armes et ton pouvoir. Cette bande défend aussi ton château quand on te défie.</p><div class="arbd">${a.d.map(k=>`<button class="${vu===k?'sel':''} cou" style="--ac:${PARM[k].co}" data-a="arw" data-v="${k}">${armePic(k,94)}<span>${PARM[k].n}</span></button>`).join('')}</div>
@@ -133,9 +133,10 @@ Object.assign(ACT,{
  arrem(k){const a=arMoi(),i=a.d.indexOf(k);if(i<0||!PARM[UI.arw]||!pvpOuvre(UI.arw)||a.d.includes(UI.arw))return;a.d[i]=UI.arw;save();sfx('merge');arPoste();drawSheet()},
  arp(k){UI.arw=k;if(pvpOuvre(k)){arMoi().p=k;save();sfx('ui');arPoste()}else sfx('no');drawSheet()},
  arecole(n){n=+n;if(n>arMoi().ec){sfx('no');toast('Bats d\'abord le maître précédent');return}arEcole(n)},
- jodefi(){arAmi(UI.jo)},
+ jodefi(){const p=UI.jo;if(p.bot)arAmi(p);else arInvite(p)},
  aramis(){sfx('ui');UI.arv=4;drawSheet();$('#sheet .body').scrollTop=0;if(arPret()){rpc('board').then(r=>{NET.board=r;if(UI.sheet==='duel'&&UI.arv===4)drawSheet()}).catch(()=>{});loadGuild().then(()=>{if(UI.sheet==='duel'&&UI.arv===4)drawSheet()}).catch(()=>{})}},
  ardef(v){const r=UI.ard[v[0]][+v.slice(1)];arAmi({name:r.name,pid:r.pid||r.code,bot:r.bot,lead:r.lead})},
+ arinv(v){const r=UI.ard[v[0]][+v.slice(1)];arInvite({name:r.name,pid:r.pid||r.code,lead:r.lead})},
  artuto(){sfx('ui');arTuto()}
 });
 // La bande enregistrée en ligne, une fois le choix posé
@@ -145,17 +146,17 @@ let arPT=0;function arPoste(){clearTimeout(arPT);arPT=setTimeout(()=>{if(!arPret
 function pvpHud(){
   const h=$('#hud'),a=G.ar,on=G.mode==='pvp'&&!!a;cls(h,'pvp',on);if(!on)return;const e=$('#pvp'),b=$('#pvpb');if(!a.neuf)return;a.neuf=false;
   const f=a.foe,M=a.moi,f2=q=>decodeURIComponent(q.dataset.t);
-  e.innerHTML=trHTML(`<div class="duh"><button class="btn dux" aria-label="Abandonner">✕</button><div><b data-t="${encodeURIComponent(f.name)}"></b><small>${a.rang?`Ligue ${ligNom(f.pts)}`:a.ecole!==undefined?'Entraînement':'Duel amical'}</small></div>${f.bot?BOT:''}</div><div class="dut o"></div><div id="pvc"></div><div id="pva"></div>`);
+  e.innerHTML=trHTML(`<div class="duh"><button class="btn dux" aria-label="Abandonner">✕</button><div><b data-t="${encodeURIComponent(f.name)}"></b><small>${a.rang?`Ligue ${ligNom(f.pts)}`:a.ecole!==undefined?'Entraînement':a.live?'Duel en direct':'Duel amical'}</small></div>${f.bot?BOT:''}</div><div class="dut o"></div><div id="pvc"></div><div id="pva"></div>`);
   b.innerHTML=trHTML(`<div class="duc">${M.deck.map((k,i)=>`<button data-up="${k}" style="--ac:${PARM[k].co}" aria-label="Améliorer ${PARM[k].n}"><span class="dua">${pandaPic(M.skins[i],100)}</span>${armePic(k,88)}<span class="duv">${'<i></i>'.repeat(PVP.upmax)}</span><em>${icon('bambou',26)}<b></b></em></button>`).join('')}</div>
    <div class="dub"><span class="dun">${icon('bambou',54)}<b class="o">0</b></span><button class="btn dui"><b>Invoquer</b><em>${icon('bambou',34)}<i></i></em></button><button class="dup" aria-label="${PPOW[M.pow].n}"><svg viewBox="-60 -60 120 120" class="rond" aria-hidden="true"><circle r="52"/><circle r="52" class="j" pathLength="100" stroke-dasharray="0 100"/></svg>${icon('pv'+M.pow)}</button></div>`);
   e.querySelectorAll('[data-t]').forEach(q=>{q.textContent=f2(q)});
   a.q={c:e.querySelector('#pvc'),t:e.querySelector('.dut'),at:e.querySelector('#pva'),n:b.querySelector('.dun b'),i:b.querySelector('.dui'),ip:b.querySelector('.dui i'),p:b.querySelector('.dup'),j:b.querySelector('.j'),
    up:[...b.querySelectorAll('[data-up]')].map(x=>({x,k:x.dataset.up,p:x.querySelector('em b'),n:x.querySelectorAll('.duv i')}))};
   const B=a.B;
-  toucheVif(a.q.i,()=>{if(a.t0>0)return;if(pvpInv(B,0)<0){sfx('no');if(!B.c[0].u.includes(null))toast('Plus de place : fusionne deux pandas')}});
-  toucheVif(a.q.p,()=>{if(pvpLance(B,0))a.q.p.animate([{transform:'scale(.86)'},{transform:'none'}],180);else sfx('no')});
-  for(const u of a.q.up)toucheVif(u.x,()=>{if(a.t0>0)return;if(!pvpUp(B,0,u.k))sfx('no')});
-  toucheVif(e.querySelector('.dux'),()=>{if(B.over||a.pause)return;sfx('ui');a.pause=true;modal('<h2>Abandonner ?</h2><p>Le duel sera perdu.</p>',[['Abandonner','r',()=>{a.pause=false;if(!B.over)B.over={win:false,nul:false,t:B.t,h:[0,B.c[1].h],temps:false}}],['Continuer','g',()=>{a.pause=false}]],1)});
+  toucheVif(a.q.i,()=>{if(a.t0>0)return;if(!arGeste(a,'i')){sfx('no');if(!B.c[0].u.includes(null))toast('Plus de place : fusionne deux pandas')}});
+  toucheVif(a.q.p,()=>{if(arGeste(a,'p'))a.q.p.animate([{transform:'scale(.86)'},{transform:'none'}],180);else sfx('no')});
+  for(const u of a.q.up)toucheVif(u.x,()=>{if(a.t0>0)return;if(!arGeste(a,'u',u.k))sfx('no')});
+  toucheVif(e.querySelector('.dux'),()=>{if(B.over||a.pause)return;sfx('ui');a.pause=true;modal('<h2>Abandonner ?</h2><p>Le duel sera perdu.</p>',[['Abandonner','r',()=>{a.pause=false;if(a.live){arGeste(a,'q');return}if(!B.over)B.over={win:false,nul:false,t:B.t,h:[0,B.c[1].h],temps:false}}],['Continuer','g',()=>{a.pause=false}]],1)});
 }
 // Un bouton de duel répond dès que le doigt se pose
 function toucheVif(el,f){let d=false;el.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();d=true;audioOn();f();hudT=0});el.addEventListener('click',()=>{if(d)d=false;else{audioOn();f()}})}
@@ -164,8 +165,8 @@ function pvpVif(){
   set(q.n,String(b));set(q.ip,String(pi));cls(q.i,'g',b>=pi&&pl);cls(q.i,'no',b<pi||!pl);
   for(const u of q.up){const p=pvpPrixUp(B,0,u.k),n=c.up[u.k]||0;set(u.p,p===null?'max':String(p));cls(u.x,'ok',p!==null&&b>=p);cls(u.x,'plein',p===null);u.n.forEach((x,i)=>cls(x,'on',i<n))}
   q.j.setAttribute('stroke-dasharray',`${((c.ch?1:c.j)*100).toFixed(1)} 100`);cls(q.p,'pret',c.j>=1&&!B.over);
-  const r=Math.max(0,Math.ceil(B.g.temps-B.t));set(q.t,a.t0>0&&!c.choix?a.t0>.2?String(Math.max(1,Math.ceil(a.t0))):'':clock(r));cls(q.t,'gros',a.t0>0&&!c.choix);cls(q.t,'vite',B.t>=B.g.orage);
-  pvpAide(a);
+  const r=Math.max(0,Math.ceil(B.g.temps-B.t));set(q.t,a.t0>0&&!c.choix&&!(a.live&&B.c[1].choix)?a.t0>.2?String(Math.max(1,Math.ceil(a.t0))):'':clock(r));cls(q.t,'gros',a.t0>0&&!c.choix&&!(a.live&&B.c[1].choix));cls(q.t,'vite',B.t>=B.g.orage);
+  if(a.live)dirMot(a);else pvpAide(a);
   const k=c.choix?c.choix.join():'';if(a.cx!==k){a.cx=k;arAtouts(a,c.choix)}
 }
 // Comment jouer : cinq images, une idée chacune. Montré à la première visite, puis derrière son bouton
@@ -200,7 +201,7 @@ function arAtouts(a,L){
   const e=a.q.at;cls(e,'on',!!L);if(!L){e.innerHTML='';return}
   const t=a.B.t<1?'Choisis ton premier atout':'Choisis un atout';
   e.innerHTML=trHTML(`<h2 class="o">${t}</h2><div>${L.map((k,i)=>`<button class="ata ${PATOUT[k].a?'att':''}" data-at="${i}"><span>${icon(PATOUT[k].i,110)}</span><b>${PATOUT[k].n}</b><small>${PATOUT[k].x}</small></button>`).join('')}</div>`);const t0=performance.now();
-  e.querySelectorAll('[data-at]').forEach(x=>toucheVif(x,()=>{if(performance.now()-t0<260)return;if(pvpPrend(a.B,0,+x.dataset.at)){sfx('win');a.main=null;if(a.B.t<1)a.t0=3;else a.t0=Math.max(a.t0,.7)}}));sfx('chest');
+  e.querySelectorAll('[data-at]').forEach(x=>toucheVif(x,()=>{if(performance.now()-t0<260)return;if(arGeste(a,'c',+x.dataset.at)){sfx('win');a.main=null;if(a.live)return;if(a.B.t<1)a.t0=3;else a.t0=Math.max(a.t0,.7)}}));sfx('chest');
 }
 // Le jeu a été quitté ou rechargé en plein duel : on le retrouve là où il en était
 function arReprise(){
@@ -213,13 +214,13 @@ function arReprise(){
 async function pvpOver(o){
   const a=o.a,B=a.B,c=B.c[0],e=B.c[1],tot=a.moi.deck.reduce((s,k)=>s+(c.n.du[k]||0),0),max=Math.max(1,...a.moi.deck.map(k=>c.n.du[k]||0));
   const det=`<div class="pvres">${a.moi.deck.map((k,i)=>`<div><span class="arq">${pandaPic(SKIN[a.moi.skins[i]]?a.moi.skins[i]:'classique',84)}</span>${armePic(k,80)}<span class="pb"><i style="width:${(c.n.du[k]||0)/max*100}%"></i></span><small>${tot?Math.round((c.n.du[k]||0)/tot*100):0}\u00a0%</small></div>`).join('')}</div><div class="arsc"><span><b>${c.n.en}</b><small>Envoyés</small></span><span><b>${c.n.f}</b><small>Fusions</small></span><span><b>${clock(o.t)}</b><small>Durée</small></span></div>`;
-  const t=o.nul?'Égalité !':o.win?o.h[0]>=B.g.coeurs?'Victoire parfaite !':'Victoire !':'Défaite',conseil=o.win?'':`<p class="arco">${pvpConseil(a)}</p>`;
+  const t=B.over.coupure?'Duel interrompu':o.nul?'Égalité !':o.win?o.h[0]>=B.g.coeurs&&B.over.parti===undefined?'Victoire parfaite !':'Victoire !':'Défaite',conseil=B.over.parti===1?'<p class="arco">Ton ami a quitté le duel.</p>':B.over.coupure?'<p class="arco">La connexion a été coupée. Ce duel ne compte pas.</p>':o.win?'':`<p class="arco">${pvpConseil(a)}</p>`;
   if(!o.abandon&&B.t>25)arMoi().st=pvpStyle(B);
   if(a.ecole===0)arMoi().ap=1;
   const meme=['S\'entraîner contre lui','',()=>arCombat({foe:{...a.foe},ia:a.ia,re:1,regle:a.regle})];
   if(!a.rang){
     let pr=0;if(a.ecole!==undefined&&o.win&&arMoi().ec===a.ecole){arMoi().ec=a.ecole+1;pr=20;S.jade+=20;noteJade('arene')}save();
-    const n=a.ecole!==undefined&&o.win&&PECOLE[a.ecole+1]?[['Maître suivant','g',()=>arEcole(a.ecole+1)]]:[['Rejouer','r',a.ecole!==undefined?()=>arEcole(a.ecole):a.ami?()=>arAmi(a.ami):meme[2]]];
+    const n=a.ecole!==undefined&&o.win&&PECOLE[a.ecole+1]?[['Maître suivant','g',()=>arEcole(a.ecole+1)]]:[[a.live?'Revanche':'Rejouer','r',a.live?()=>{arRetour(4);arInvite(a.ami)}:a.ecole!==undefined?()=>arEcole(a.ecole):a.ami?()=>arAmi(a.ami):meme[2]]];
     modal(`<h2>${t}</h2>${pr?`<div class="big">${icon('jade')}+${pr}</div>`:''}${det}${conseil}`,[...n,['Retour','',()=>arRetour(0)]]);return;
   }
   const p={p_id:a.rang.id,p_win:!!o.win,p_left:Math.max(0,o.h[0]),p_t:Math.round(o.t*10)/10,p_st:arMoi().st};box.set('arfin',p);let r=null;try{r=await rpc('arena_end',p);box.set('arfin',null)}catch(x){}
@@ -242,7 +243,7 @@ function pvpConseil(a){
   return 'Garde ton pouvoir pour le moment où le chemin est plein, juste avant le château.';
 }
 // Relu de temps en temps, pour annoncer les duels reçus
-function arVeille(){arReprise();if(UI.sheet==='duel'&&AR.d&&AR.d.tn&&Date.now()>new Date(AR.d.tn)&&Date.now()-AR.at>5000)arLoad();if(!SAI.on&&isOpen('duel')&&arPret()&&G.mode==='stage'&&!document.hidden&&Date.now()-AR.at>(AR.d?600000:45000))arLoad();marque('duel',false,AR.d?AR.neufs||0:0);if(AR.neufs){cls($('#b-duel'),'dot',true)}}
+function arVeille(){arReprise();dirVeille();if(UI.sheet==='duel'&&AR.d&&AR.d.tn&&Date.now()>new Date(AR.d.tn)&&Date.now()-AR.at>5000)arLoad();if(!SAI.on&&isOpen('duel')&&arPret()&&G.mode==='stage'&&!document.hidden&&Date.now()-AR.at>(AR.d?600000:45000))arLoad();marque('duel',false,AR.d?AR.neufs||0:0);if(AR.neufs){cls($('#b-duel'),'dot',true)}}
 Object.assign(EN,{'Défier un ami':'Challenge a friend','Comment jouer':'How to play','Défier':'Challenge','Mes amis':'My friends','Ma guilde':'My guild','Duel amical contre la bande d\'un ami ou d\'un membre de ta guilde, conduite par le jeu. Sans points ni ticket, autant que tu veux.':'Friendly duel against the squad of a friend or guild member, played by the game. No points, no ticket, as much as you want.','Pas encore d\'ami. Ajoute-les dans Menu, puis Amis.':'No friends yet. Add them in Menu, then Friends.','Aucun autre membre à défier.':'No other member to challenge.','Compris':'Got it','Passer':'Skip','Suivant':'Next','Duel guidé':'Guided duel','Une couleur, une arme. Le chiffre est le niveau du panda':'One colour, one weapon. The number is the panda\'s level',
  'Protège ton château':'Protect your castle','Les ennemis suivent le chemin jusqu\'à ton château. Chacun qui entre te coûte un cœur. Le premier qui n\'a plus de cœur perd.':'Enemies follow the path to your castle. Each one that gets in costs you a heart. The first with no hearts left loses.','Une couleur, une arme':'One colour, one weapon','Chaque arme a sa couleur et son panda, toujours les mêmes. Le chiffre est son niveau.':'Each weapon has its own colour and panda, always the same. The number is its level.','Fusionne pour devenir fort':'Merge to get strong','Glisse un panda sur un autre du même chiffre. Même couleur : tu gardes l\'arme. Deux couleurs : l\'arme est tirée au hasard.':'Drag a panda onto another with the same number. Same colour: you keep the weapon. Two colours: the weapon is random.','Attaque en te défendant':'Attack by defending','Chaque ennemi que tu bats part chez l\'adversaire, et les siens arrivent chez toi. Bats ton boss en premier : il ira chez lui.':'Every enemy you beat goes to your opponent, and theirs come to you. Beat your boss first: it will go to them.','Tes trois boutons':'Your three buttons','Invoquer un panda':'Summon a panda','Améliorer toute une couleur':'Upgrade a whole colour','Lancer ton pouvoir':'Use your power','Les bambous se gagnent en battant des ennemis. Un bambou doré passe parfois sur la rivière : touche-le le premier !':'You earn bamboos by beating enemies. A golden bamboo sometimes drifts on the river: tap it first!','Premier duel':'First duel','Apprends en jouant, contre Petit Mochi. Sans ticket.':'Learn by playing, against Little Mochi. No ticket needed.','Touche Invoquer pour poser tes pandas':'Tap Summon to place your pandas','Glisse un panda sur un autre du même numéro : ils fusionnent':'Drag a panda onto another with the same number: they merge','Tes pandas tirent seuls. Chaque ennemi battu part chez l\'autre !':'Your pandas shoot on their own. Every enemy you beat goes to your opponent!','Vite, touche le bambou doré sur la rivière !':'Quick, tap the golden bamboo on the river!','Ton pouvoir est prêt : touche le rond en bas à droite':'Your power is ready: tap the circle at the bottom right','Touche une arme : tous ses pandas frappent plus fort':'Tap a weapon: all its pandas hit harder',...Object.fromEntries([['Sarbacane','Blowpipe'],['Lance-riz','Rice launcher'],['Arbalète','Crossbow'],['Lance-patate','Potato launcher'],['Rayon','Beam'],['Fusées','Rockets'],['Dragon','Dragon']].map(([f,e])=>['Améliorer '+f,'Upgrade '+e])),'# bambous':'# bamboos','Duel de châteaux':'Castle Duel','Duel':'Duel','Affronte les autres joueurs':'Face other players','Ma bande':'My squad','Classement':'Ranking','Ligues':'Leagues','Ligue':'League',
  ...Object.fromEntries([['Bambou','Bamboo'],['Grue','Crane'],['Tigre','Tiger'],['Lion','Lion'],['Phénix','Phoenix'],['Dragon','Dragon']].flatMap(([f,e])=>[[f,e],[`Ligue ${f} !`,`${e} league!`],...['',' I',' II',' III'].map(n=>[`Ligue ${f}${n}`,`${e} league${n}`])])),

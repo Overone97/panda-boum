@@ -343,3 +343,4 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 #g-combats .sq.dot::after{display:none!important}
 #hud .rst{position:absolute;right:calc(64*var(--k));top:50%;transform:translateY(-50%);padding:calc(5*var(--k)) calc(13*var(--k)) calc(6*var(--k));border-radius:calc(14*var(--k));background:#3f9b3a;color:#fff;font-style:normal;font-size:calc(21*var(--k));line-height:1.1}#hud .rst.fini{background:#a08a6c}
 .aide{text-align:center;margin:calc(16*var(--k)) 0 calc(6*var(--k))}.duob{display:flex;gap:calc(12*var(--k));margin-top:calc(14*var(--k))}.duob .btn{flex:1}.expl p{text-align:left}
+.dirv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0}.dirv>:first-child{width:calc(150*var(--k))!important;height:auto!important}.dirv b{font-size:calc(30*var(--k));color:#5a3a1c}

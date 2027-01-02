@@ -18,12 +18,12 @@ function pvpCombat(o){
   view(true);Object.assign(G,{mode:'pvp',trees:[],shots:[],throws:[],thief:null,timer:0,clearT:0,over:null,guest:null,atk:null,done:0,total:1,frenzy:0,gauge:0,ally:0,steer:null,aim:null,aimT:0,pandas:[]});
   const B=o.B||pvpNeuf(o.moi,o.foe,{regle:o.regle,graine:o.graine,ia:[o.auto===undefined?null:o.auto,o.ia]});delete o.B;
   // Un duel commencé avant une mise à jour garde ses règles, et reçoit celles qui n'existaient pas encore
-  B.g={...PVP,...B.g};
+  pvpRemet(B);
   G.ar={...o,ph:'combat',B,acc:0,fin:0,neuf:true,t0:3.2,shots:[],vols:[],tir:null,main:null,sel:-1,garde:0,v:{u:{},e:{}}};
   if(B.t>0)G.ar.t0=1.6;B.ev=[];R.marks=[];emit('pvpGo',{});
 }
 // Ce qu'il faut pour reprendre plus tard : tout le duel, sans ce qui n'est que du dessin
-function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}})}
+function pvpGarde(){const a=G.ar;if(!a||!a.B||a.B.over||a.live)return;const {B,moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}=a;box.set('duelgarde',{at:Date.now(),o:{B:{...B,ev:[]},moi,foe,ia,rang,ecole,ami,re,regle,guide,lus,passe}})}
 function pvpJoue(E){
   const a=G.ar,v=a.v;
   for(const e of E){
@@ -38,29 +38,29 @@ const chArme=(a,n)=>a+'_'+(a==='sarbacane'?Math.min(3,(n-1)>>1):a==='riz'?Math.m
 const chR=n=>Math.min(11,Math.round((n-1)*1.84));
 function pvpStep(dt){
   const a=G.ar,B=a.B,v=a.v;
-  if(a.t0>0&&!B.c[0].choix){const n=Math.ceil(a.t0);a.t0-=dt;if(Math.ceil(a.t0)!==n)emit('pvpCompte',{n:Math.ceil(a.t0)});if(a.t0>1.0)return}
-  if((!B.c[0].choix||B.c[0].ia!==null)&&a.t0<=0&&!a.pause&&!a.fige){a.acc=Math.min(a.acc+dt,.2);while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}}
+  if(a.live)dirPas(a);else if(a.t0>0&&!B.c[0].choix){const n=Math.ceil(a.t0);a.t0-=dt;if(Math.ceil(a.t0)!==n)emit('pvpCompte',{n:Math.ceil(a.t0)});if(a.t0>1.0)return}
+  if(!a.live&&(!B.c[0].choix||B.c[0].ia!==null)&&a.t0<=0&&!a.pause&&!a.fige){a.acc=Math.min(a.acc+dt,.2);while(a.acc>=PVP.pas){a.acc-=PVP.pas;pvpPas(B);if(B.ev.length)pvpJoue(B.ev.splice(0))}}
   else if(B.ev.length)pvpJoue(B.ev.splice(0));
   for(const s of a.shots)s.q+=dt*(s.w==='patate'||s.w==='fusee'?2.5:4.2);a.shots=a.shots.filter(s=>s.q<1||(emit('pvpTouche',s),false));
   for(const o of a.vols)o.q+=dt/B.g.vol;a.vols=a.vols.filter(o=>o.q<1);
   if((a.garde+=dt)>3){a.garde=0;pvpGarde()}
-  if(B.over&&!G.over){if(!a.fin){box.set('duelgarde',null);emit('pvpChute',{})}if((a.fin+=dt)>1.5){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,h:B.over.h,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}}
+  if(B.over&&!G.over&&(!a.live||a.live.sur)){if(!a.fin){box.set('duelgarde',null);emit('pvpChute',{})}if((a.fin+=dt)>1.5){G.over={kind:'pvp',win:B.over.win,nul:B.over.nul,temps:B.over.temps,h:B.over.h,t:B.over.t,a};emit(B.over.win?'pvpGagne':'fail2',{})}}
 }
 // ── Le doigt ── k : 'd' posé, 'm' glissé, 'u' levé ; x, y dans le repère du terrain
 const chPres=(x,y)=>{let b=null;for(let i=0;i<PVP.cases;i++){const [X,Y]=chCase(0,i),d=Math.hypot(X-x,Y-58-y);if(!b||d<b.d)b={i,d}}return b};
 function pvpDoigt(k,x,y){
   const a=G.ar,B=a&&a.B;if(!B||B.over||B.c[0].choix||a.t0>0){if(a)a.main=null;return}const U=B.c[0].u;
   if(k==='d'){
-    if(B.orb&&Math.hypot(chOr(B.orb)[0]-x,chOr(B.orb)[1]-y)<100){pvpOrbe(B,0);return}
+    if(B.orb&&Math.hypot(chOr(B.orb)[0]-x,chOr(B.orb)[1]-y)<100){arGeste(a,'o');return}
     const b=chPres(x,y);
     if(b.d<78&&U[b.i]){if(a.sel>=0&&a.sel!==b.i){if(chFus(a.sel,b.i))return}a.main={i:b.i,x,y,x0:x,y0:y,g:false};return}
     a.sel=-1;let t=null;for(const e of B.c[0].e){const p=chSur(0,e.s),d=Math.hypot(p.x-x,p.y-40-y);if(d<(e.boss?120:80)&&(!t||d<t.d))t={d,e}}
-    if(t){pvpVise(B,0,t.e.i);emit('pvpVise',{x:t.e})}
+    if(t){arGeste(a,'v',t.e.i);emit('pvpVise',{x:t.e})}
   }else if(k==='m'&&a.main){a.main.x=x;a.main.y=y;if(Math.hypot(x-a.main.x0,y-a.main.y0)>22)a.main.g=true}
   else if(k==='u'&&a.main){
     const q=a.main;a.main=null;if(!q.g){a.sel=a.sel===q.i?-1:q.i;if(a.sel>=0)sfx('ui');return}a.sel=-1;const b=chPres(q.x,q.y);if(b.i===q.i||b.d>110||!U[b.i])return;chFus(q.i,b.i);
   }
 }
-function chFus(i,j){const a=G.ar,U=a.B.c[0].u;if(pvpFus(a.B,0,i,j)){a.sel=-1;return true}if(U[i]&&U[j]){a.sel=-1;emit('pvpNon',{i:j,max:U[i].n===U[j].n})}return false}
+function chFus(i,j){const a=G.ar,U=a.B.c[0].u;if(arGeste(a,'f',i,j)){a.sel=-1;return true}if(U[i]&&U[j]){a.sel=-1;emit('pvpNon',{i:j,max:U[i].n===U[j].n})}return false}
 const chOr=o=>[516+o.x*330,CHF+6];
 function pvpQuitte(){box.set('duelgarde',null);G.ar=null;G.pandas=[];G.shots=[];G.cv=0;syncSquad();emit('pvpBye',{})}
