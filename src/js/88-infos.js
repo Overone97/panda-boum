@@ -5,6 +5,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.79','02/01','coupe','La fusée et la coupe sont de retour','La fusée du Boost reste à gauche de l\'écran, même éteinte, pour que tu penses à la lancer. Juste au-dessus, la coupe montre ta place au classement.'],
  ['0.78','02/01','etoile','Des sceaux à gagner en saison','En saison, chaque gardien battu donne 10 sceaux, jusqu\'à 3 fois par jour. Ils paient les étoiles de tes armes. Les gardiens que tu as déjà battus comptent aussi.'],
  ['0.77','02/01','duel','Le duel entre amis, en direct','Dans Combats, puis Duel, touche « Défier un ami » et invite un ami ou un membre de ta guilde. Il accepte, et vous jouez l\'un contre l\'autre, chacun sur son téléphone. Sans points ni ticket, avec une revanche en un toucher. Ouvrez tous les deux la dernière version du jeu.'],
  ['0.76','01/01','menu','Un écran plus simple','Skins, Cuisine et Copains sont réunis dans le bouton Équipe. Le classement est dans Amis. Dans Combats, tu vois tout de suite ce qu\'il te reste à faire aujourd\'hui. Les explications longues attendent derrière le bouton Comment ça marche.'],

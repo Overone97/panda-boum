@@ -127,7 +127,7 @@ function relique(p){
 }
 // Où est passé quoi : sur demande, dans Infos, puis Astuces (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
 const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('rang',46),'Menu, puis Amis','Classement, guilde et Titan'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
- [icon('skins',46),'Équipe, à gauche','Skins, cuisine et copains'],[icon('combats',46),'Combats','La mine et le raid du jour en haut, le reste en dessous'],[icon('boost',46),'Boost','Dans le Menu, et à gauche quand un boss te résiste'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
+ [icon('skins',46),'Équipe, à gauche','Skins, cuisine et copains'],[icon('combats',46),'Combats','La mine et le raid du jour en haut, le reste en dessous'],[icon('boost',46),'Boost','La fusée, à gauche de l\'écran'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
 const ouModal=()=>modal(`<h2>Où est passé quoi ?</h2><div class="ouq">${OUQ().map(([i,t,d])=>`<div>${i==='<i class="sai"></i>'?`<i class="sai">${pandaPic('phenix',100)}</i>`:i}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`,[['C\'est clair !','g']]);
 // Première fois que la saison est ouverte pour ce joueur
 function saisonNeuf(){
