@@ -1,11 +1,11 @@
 set -e
-P=io.github.overone97.bamboobrigade.essai
+P=com.bamboobrigade.idlepanda.essai
 photo(){ adb exec-out screencap -p > "sortie/$1.png"; }
 devant(){ adb shell dumpsys activity activities | grep -m1 -i "topResumedActivity\|mResumedActivity"; }
 adb install sortie/BambooBrigade-essai.apk
 adb logcat -c
 adb shell dumpsys webviewupdate | grep -m1 "Current WebView"
-adb shell am start -W -n $P/io.github.overone97.bamboobrigade.MainActivity
+adb shell am start -W -n $P/com.bamboobrigade.idlepanda.MainActivity
 sleep 25; photo jeu
 # Roue dentée, puis le bouton retour doit fermer les réglages sans quitter le jeu, et le suivant mettre l'appli de côté
 read W H < <(adb shell wm size | tail -1 | sed 's/.*: //;s/x/ /'); echo "écran $W x $H"

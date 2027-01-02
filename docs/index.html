@@ -327,6 +327,8 @@ html,body{background:#6e4429}#app{background:#8a5a3a}
 .btn,.x,.tabs button{--a:#eab23f;border:0;color:#4b2a14;background:var(--grain) 0 0/calc(300*var(--k)),var(--a);box-shadow:var(--rel),var(--omb);border-radius:var(--rd)}
 .btn.g{--a:#5f9f3a}.btn.v{--a:#7a5cc0}.btn.r{--a:#cf4338}.btn.no{--a:#bfae93;color:#6b553f}
 .btn.g,.btn.v,.btn.r,.up,.x{color:#fff8e8;text-shadow:0 calc(2.5*var(--k)) 0 rgba(52,22,10,.55)}
+/* Bouton Apple : noir uni, pomme et police du système (règles de présentation d'Apple) ; la pomme U+F8FF n'existe que sur les appareils Apple, seuls à montrer ce bouton */
+.btn.pomme{background:#000;color:#fff;text-shadow:none;-webkit-text-stroke:0;font-family:-apple-system,system-ui,sans-serif;font-weight:600}.btn.pomme::before{content:'\f8ff';margin-right:.35em}
 .tabs button{--a:#d9c295;color:#6b4a2c}.tabs .on{--a:#eab23f;color:#4b2a14}
 .x{--a:#cf4338;border-radius:52% 48% 50% 50%/48% 52% 48% 52%}.x::before,.x::after{box-shadow:none;background:#fff6e4}
 /* Autour du jeu : plaquettes cousues */
@@ -662,7 +664,7 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 
 #roue .rsc{display:flex;align-items:center;gap:calc(8*var(--k));font-size:calc(30*var(--k));color:#ffe9b0}
 .dirv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0}.dirv>:first-child{width:calc(150*var(--k))!important;height:auto!important}.dirv b{font-size:calc(30*var(--k));color:#5a3a1c}
-</style><script>window.BUILD='af18ee33e5'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='6e2bd7c278'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -5908,13 +5910,19 @@ for(const [f,e] of Object.values(LEB))EN[`Lance tes boosts contre ${f}`]=`Start 
 // La bibliothèque Supabase n'est chargée qu'à ce moment-là. Hors de la page web du jeu, tout ceci reste éteint.
 const NET={state:'off',cfg:null,sb:null,user:null,board:null,sig0:null,busy:false,pushAt:0};// off | absent | attente | ok | erreur
 const box={get(k){try{return JSON.parse(localStorage.getItem('panda-boum.'+k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('panda-boum.'+k):localStorage.setItem('panda-boum.'+k,JSON.stringify(v))}catch(e){}}};
-const VIA={google:'Google',discord:'Discord'};
+const VIA={apple:'Apple',google:'Google',discord:'Discord'};
+const viaCl=k=>({apple:'pomme',google:'g'})[k]||'v';
 const vias=()=>Object.keys(VIA).filter(k=>NET.user&&(NET.user.identities||[]).some(i=>i.provider===k)),isLinked=()=>vias().length>0;
-// Discord n'apparaît que si le serveur l'accepte : on lui demande à l'ouverture des réglages, et la réponse est retenue
-const viaOn=k=>!APPLI&&!!NET.cfg&&(NET.cfg[k]===true||k==='discord'&&box.get('discord')===1);
+// Discord et Apple n'apparaissent que si le serveur les accepte : on lui demande à l'ouverture des réglages, et la réponse est retenue
+// Dans l'appli, Google et Discord passent par le navigateur du téléphone : ils n'apparaissent que si online-config.json dit « appli »
+// (adresse de retour RETOUR acceptée par le serveur). Apple n'existe que dans l'appli iPhone, et y accompagne toujours les autres (règle 4.8).
+const IOSAPP=APPLI&&window.Capacitor.getPlatform()==='ios',RETOUR='bamboobrigade://connexion';
+const viaCfg=k=>!!NET.cfg&&(NET.cfg[k]===true||k!=='google'&&box.get(k)===1);
+const viaOn=k=>k==='apple'?IOSAPP&&viaCfg(k):!APPLI?viaCfg(k):!!NET.cfg&&NET.cfg.appli===true&&(!IOSAPP||viaCfg('apple'))&&viaCfg(k);
+const natif=(f,o)=>window.Capacitor.nativePromise('Connexion',f,o||{});
 async function askDiscord(){
-  if(!NET.cfg||NET.cfg.discord===true||NET.askD)return;NET.askD=true;
-  try{const r=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key}});if(!r.ok)return;const o=(await r.json()).external,on=!!(o&&o.discord)?1:null,old=box.get('discord');box.set('discord',on);if(old!==on)redrawNet()}catch(e){}
+  if(!NET.cfg||NET.askD)return;NET.askD=true;
+  try{const r=await fetch(NET.cfg.url+'/auth/v1/settings',{headers:{apikey:NET.cfg.key}});if(!r.ok)return;const o=(await r.json()).external||{};let neuf=false;for(const k of ['discord','apple']){const on=o[k]?1:null;if(box.get(k)!==on){box.set(k,on);neuf=true}}if(neuf)redrawNet()}catch(e){}
 }
 const myRow=()=>NET.board&&NET.board.find(r=>r.me);
 const pageUrl=()=>APPLI?SITE:location.origin+location.pathname;
@@ -5930,12 +5938,13 @@ const loadLib=()=>window.supabase?Promise.resolve():new Promise((ok,ko)=>{const 
 async function rpc(f,a){const {data,error}=await NET.sb.rpc('panda_'+f,a);if(error)throw error;return data}
 
 async function startNet(){
+  if(APPLI&&!IOSAPP){const r=await natif('reponse').catch(()=>null);if(r&&r.url)return revenir(r.url)}
   if(box.get('ban'))suspendu();
   // Lien d'invitation : le code attend que le joueur ait choisi un nom
   const q=new URLSearchParams(location.search),ami=(q.get('ami')||'').toUpperCase();
   if(/^[A-Z2-9]{6}$/.test(ami)){box.set('ami',ami);q.delete('ami');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   const ma=(q.get('maitre')||'').toUpperCase();if(/^[A-Z2-9]{6}$/.test(ma)&&box.get('mafait')!==ma){box.set('maitre',ma);if(!DANSAPP)q.delete('maitre');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
-  const back=/[#&?](access_token|error_code|error)=/.test(location.href),err=/error_code=(\w+)/.exec(location.href);
+  const back=(APPLI?/[#&?](access_token|code|error_code|error)=/:/[#&?](access_token|error_code|error)=/).test(location.href),err=/error_code=(\w+)/.exec(location.href);
   const gu=(q.get('guilde')||'').toUpperCase();if(/^G[A-Z2-9]{5}$/.test(gu)){box.set('guilde',gu);q.delete('guilde');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
   NET.cfg=await netConfig();
   if(!NET.cfg){NET.state='absent';return}
@@ -5956,7 +5965,7 @@ async function startNet(){
 async function openClient(){
   await loadLib();
   if(!NET.sb){
-    NET.sb=window.supabase.createClient(NET.cfg.url,NET.cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'panda-boum.auth'}});
+    NET.sb=window.supabase.createClient(NET.cfg.url,NET.cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:APPLI?'pkce':'implicit',storageKey:'panda-boum.auth'}});
   }
 }
 // guest : crée un compte invité s'il n'y en a pas encore
@@ -5978,12 +5987,30 @@ async function connect(guest){
 }
 // link : ajoute ce compte à celui déjà ouvert (invité ou relié) ; sinon on change de compte en emportant sa fiche
 async function signVia(via,link){
+  const avant=box.get('compte');
   try{
-    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:pageUrl(),...(via==='google'?{queryParams:{prompt:'select_account'}}:{})};save();box.set('via',via);// Google redemande toujours quel compte utiliser
-    if(session&&link){const r=await NET.sb.auth.linkIdentity({provider:via,options});if(!r.error)return;if(isLinked())throw r.error}
+    await openClient();const {data:{session}}=await NET.sb.auth.getSession(),options={redirectTo:APPLI?RETOUR:pageUrl(),skipBrowserRedirect:APPLI,...(via==='google'?{queryParams:{prompt:'select_account'}}:{})};save();box.set('via',via);// Google redemande toujours quel compte utiliser
+    if(via==='apple')return await signApple(session,link);
+    if(session&&link){const r=await NET.sb.auth.linkIdentity({provider:via,options});if(!r.error)return APPLI?await parNavigateur(r.data.url):undefined;if(isLinked())throw r.error}
     if(session)box.set('move',await rpc('move_out').catch(()=>null));
-    box.set('compte',1);const r=await NET.sb.auth.signInWithOAuth({provider:via,options});if(r.error)throw r.error;
-  }catch(e){sfx('no');toast(`Connexion ${VIA[via]} impossible pour le moment`)}
+    box.set('compte',1);const r=await NET.sb.auth.signInWithOAuth({provider:via,options});if(r.error)throw r.error;if(APPLI)await parNavigateur(r.data.url);
+  }catch(e){
+    if(APPLI){box.set('move',null);box.set('compte',avant)}// le joueur n'a pas quitté l'appli : rien ne doit rester à moitié fait
+    if(e&&e.code==='annule')return;sfx('no');toast(`Connexion ${VIA[via]} impossible pour le moment`)}
+}
+// Appli : la page de connexion s'ouvre dans le navigateur du téléphone, puis sa réponse est relue au démarrage comme sur le web (startNet)
+async function parNavigateur(url){const r=await natif('navigateur',{url});revenir(r.url)}
+const revenir=url=>{const u=new URL(url);try{sessionStorage.setItem('panda-boum.ouv','1')}catch(e){}history.replaceState(null,'',location.pathname+u.search+u.hash);location.reload()};
+// Apple sur iPhone : la feuille du système donne un jeton, sans page web
+async function signApple(session,link){
+  const nonce=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join(''),{token}=await natif('apple',{nonce}),o={provider:'apple',token,nonce};
+  if(session&&link){
+    const r=await NET.sb.auth.linkIdentity(o);if(!r.error)return revenir(location.href);
+    if(r.error.code!=='identity_already_exists')throw r.error;
+    if(isLinked())return revenir(location.origin+'/?error_code=identity_already_exists');
+  }
+  if(session)box.set('move',await rpc('move_out').catch(()=>null));
+  const r=await NET.sb.auth.signInWithIdToken(o);if(r.error)throw r.error;box.set('compte',1);revenir(location.href);
 }
 
 // ── Sauvegarde ──
@@ -6097,9 +6124,10 @@ Object.assign(SHEETS,{rang(){const t=UI.ftab||0;return ['Communauté',`<div clas
 function accountHtml(){
   if(NET.state==='absent')return '<p>Ta partie est gardée sur cet appareil.</p>';
   if(NET.state==='erreur')return '<p>Connexion impossible. Ta partie reste gardée sur cet appareil.</p><button class="btn" data-a="retry">Réessayer</button>';
-  askDiscord();const v=vias(),b=k=>viaOn(k)?`<button class="btn ${k==='google'?'g':'v'}" data-a="${k}">${v.length?'Ajouter':'Continuer avec'} ${VIA[k]}</button>`:'',g=Object.keys(VIA).filter(k=>!v.includes(k)).map(b).join('');
-  if(NET.state!=='ok')return `<p>${viaOn('discord')?'Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.'}</p>${wait()}${g}`;
-  return `<p>${v.length>1?'Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':v.length?`Ta partie est sauvée sur ton compte ${VIA[v[0]]}.`:'Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.'}</p>${v.length?`<b class="mail" id="mail"></b>${g}<button class="btn g" data-a="switch">Changer de compte</button><button class="btn" data-a="logout">Se déconnecter</button>`:g}<button class="btn" data-a="forget">Supprimer mon compte</button>`;
+  askDiscord();const v=vias(),b=k=>viaOn(k)?`<button class="btn ${viaCl(k)}" data-a="${k}">${v.length?'Ajouter':'Continuer avec'} ${VIA[k]}</button>`:'',g=Object.keys(VIA).filter(k=>!v.includes(k)).map(b).join('');
+  // L'appli propose Apple et Google ; la page web Google, et Discord si le serveur l'accepte
+  if(NET.state!=='ok')return `<p>${viaOn('apple')?'Ta partie est gardée sur cet appareil. Relie un compte pour ne jamais la perdre.':!viaOn('google')?'Ta partie est gardée sur cet appareil.':viaOn('discord')?'Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.'}</p>${wait()}${g}`;
+  return `<p>${v.length>1?'Ta partie est sauvée. Tous tes comptes reliés ouvrent cette partie.':v[0]==='apple'?'Ta partie est sauvée sur ton compte Apple. Ajoute Google pour la retrouver aussi sur Android et sur ordinateur.':v.length?`Ta partie est sauvée sur ton compte ${VIA[v[0]]}.`:'Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.'}</p>${v.length?`<b class="mail" id="mail"></b>${g}<button class="btn g" data-a="switch">Changer de compte</button><button class="btn" data-a="logout">Se déconnecter</button>`:g}<button class="btn" data-a="forget">Supprimer mon compte</button>`;
 }
 Object.assign(ACT,{
  ftab(v){UI.ftab=+v;sfx('ui');drawSheet();if(+v===1)loadLadder()},
@@ -6107,9 +6135,10 @@ Object.assign(ACT,{
  sendback(){dropGuest();sfx('ui');save();drawSheet()},
  setlead(v){mainS().lead=+v;sfx('buy');save();autoPush();drawSheet()},
  join(){sfx('ui');joinModal()},
+ apple(){sfx('ui');signVia('apple',true)},
  google(){sfx('ui');signVia('google',true)},
  discord(){sfx('ui');signVia('discord',true)},
- switch(){sfx('ui');const go=k=>async()=>{await autoPush();signVia(k,false)};modal('<h2>Changer de compte ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.</p>',[...Object.keys(VIA).filter(viaOn).map(k=>['Compte '+VIA[k],k==='google'?'g':'v',go(k)]),['Annuler','']])},
+ switch(){sfx('ui');const go=k=>async()=>{await autoPush();signVia(k,false)};modal('<h2>Changer de compte ?</h2><p>Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.</p>',[...Object.keys(VIA).filter(viaOn).map(k=>['Compte '+VIA[k],viaCl(k),go(k)]),['Annuler','']])},
  copie(){const c=box.get('copie');if(!c)return;sfx('ui');modal('<h2>Reprendre cette partie ?</h2><p>Ta partie actuelle prendra sa place dans la copie. Tu pourras revenir en arrière.</p>',[['Reprendre','g',async()=>{keepCopy(S,'ici');useSave(c.d);sfx('win');await autoPush();drawSheet()}],['Annuler','']])},
  async retry(){sfx('ui');await connect(false)},
  async invite(){
@@ -6126,7 +6155,7 @@ Object.assign(EN,{
  'À demain !':'See you tomorrow!','Le panda de ton ami rentre chez lui':'Your friend\'s panda is going home','Classement entre amis':'Friends leaderboard','La meilleure vague au château, du lundi au dimanche.':'Best castle wave, Monday to Sunday.','Tout le monde repart de zéro chaque semaine.':'Everyone starts over each week.',
  'Le classement marche sur la page web du jeu, pas dans cet aperçu.':'The leaderboard works on the game\'s web page, not in this preview.','Choisis un nom, partage ton code, et compare-toi à tes amis.':'Pick a name, share your code and see who goes furthest.','Rejoindre':'Join','Connexion…':'Connecting…',
  'Pas encore joué':'Not played yet','Invite tes amis : ils apparaîtront ici.':'Invite your friends: they will show up here.','Ton code':'Your code','Inviter':'Invite','Entrer un code':'Enter a code','Changer de nom':'Change name',
- 'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Ajouter Google':'Add Google','Ajouter Discord':'Add Discord','Compte Google':'Google account','Compte Discord':'Discord account','Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google or Discord account, you get it back on all your devices.','Ta partie est sauvée. Google et Discord ouvrent tous les deux ce compte.':'Your game is saved. Google and Discord both open this account.','Ta partie est sauvée sur ton compte Discord.':'Your game is saved to your Discord account.','Ce compte Google a déjà sa partie':'This Google account already has a game','Ce compte Discord a déjà sa partie':'This Discord account already has a game','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Google.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Google.','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Discord.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Discord.','La connexion Discord n\'a pas abouti':'Discord sign-in didn\'t finish','Connexion Discord impossible pour le moment':'Discord sign-in isn\'t available right now','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
+ 'Connexion impossible. Ta partie reste gardée sur cet appareil.':'Can\'t connect. Your game is still saved on this device.','Continuer avec Google':'Continue with Google','Continuer avec Discord':'Continue with Discord','Ajouter Google':'Add Google','Ajouter Discord':'Add Discord','Compte Google':'Google account','Compte Discord':'Discord account','Ta partie est gardée sur cet appareil. Avec un compte Google ou Discord, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google or Discord account, you get it back on all your devices.','Ta partie est sauvée. Tous tes comptes reliés ouvrent cette partie.':'Your game is saved. All your linked accounts open this game.','Continuer avec Apple':'Continue with Apple','Ajouter Apple':'Add Apple','Compte Apple':'Apple account','La connexion Apple n\'a pas abouti':'Apple sign-in didn\'t finish','Connexion Apple impossible pour le moment':'Apple sign-in isn\'t available right now','Ce compte Apple a déjà sa partie':'This Apple account already has a game','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Apple.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Apple.','Ta partie est gardée sur cet appareil. Relie un compte pour ne jamais la perdre.':'Your game is saved on this device. Link an account so you never lose it.','Ta partie est sauvée sur ton compte Apple. Ajoute Google pour la retrouver aussi sur Android et sur ordinateur.':'Your game is saved to your Apple account. Add Google to get it back on Android and computers too.','Ta partie est sauvée sur ton compte Discord.':'Your game is saved to your Discord account.','Ce compte Google a déjà sa partie':'This Google account already has a game','Ce compte Discord a déjà sa partie':'This Discord account already has a game','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Google.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Google.','Rien n\'a changé : tu restes sur ta partie actuelle. Pour ouvrir l\'autre, déconnecte-toi, puis connecte-toi avec Discord.':'Nothing changed: you stay on your current game. To open the other one, sign out, then sign in with Discord.','La connexion Discord n\'a pas abouti':'Discord sign-in didn\'t finish','Connexion Discord impossible pour le moment':'Discord sign-in isn\'t available right now','Ta partie est gardée sur cet appareil. Avec un compte Google, tu la retrouves sur tous tes appareils.':'Your game is saved on this device. With a Google account, you get it back on all your devices.',
  'Ta partie est sauvée sur ton compte Google.':'Your game is saved to your Google account.','Ta partie est sauvée en ligne avec un compte invité. Relie un compte pour ne jamais la perdre.':'Your game is saved online with a guest account. Link an account so you never lose it.','Se déconnecter':'Sign out','Changer de compte':'Switch account','Changer de compte ?':'Switch account?','Ta partie, ton nom et tes amis te suivent sur le nouveau compte, et quittent l\'ancien.':'Your game, name and friends move to the new account and leave the old one.','Supprimer mes données en ligne':'Delete my online data',
  'Ajouter':'Add','Viens me battre sur Bamboo Brigade !':'Come and beat me at Bamboo Brigade!','Lien copié !':'Link copied!','Donne ton code à ton ami':'Give your code to your friend','Retirer cet ami ?':'Remove this friend?','Vous ne verrez plus vos scores.':'You will no longer see each other\'s scores.','Garder':'Keep','Retirer':'Remove',
  'Supprimer mes données en ligne ?':'Delete my online data?','Ta sauvegarde en ligne, ton nom et tes amis seront effacés. Ta partie reste sur cet appareil.':'Your online save, name and friends will be deleted. Your game stays on this device.','Supprimer':'Delete','Données en ligne supprimées':'Online data deleted','Connexion impossible, réessaie plus tard':'Can\'t connect, try again later',
@@ -7416,7 +7445,7 @@ Object.assign(SHEETS,{
   if(UI.view==='rec')return ['Mes récompenses',`<div class="body">${rel}${d||SAI.run?fl:''}</div><div class="foot"><button class="btn" data-a="view" data-v="inv">Retour à la saison</button></div>`];
   return [SAI.def.name,`<div class="body"><div class="hero sh"><b>${d||SAI.run?i<0?'Pas encore de rang':`Rang ${RANGS[i][0]}`:'Tout le monde repart de zéro'}</b><p>${d||SAI.run?`Étape ${stageName(m)}${nx?` · prochain rang au monde ${nx[1]}`:''}`:'Ta partie normale ne change pas'}</p><p>Fin dans ${jours(SAI.def.end-saiTemps())}</p><svg class="pan" viewBox="-127 -198 254 234">${pateImg(mainS().tenue?'p_'+mainS().tenue:'p_phenix')}</svg></div>
   <div class="rg">${RANGS.map(([n,w,c],j)=>`<button data-a="rangs" class="${j>i?'no':''} ${j===i?'ici':''}"><i style="--c:${c}">${w}</i>${n}</button>`).join('')}</div>
-  ${pseudo?'<div class="row"><div><b>Il te faut un pseudo</b>C\'est ton nom dans le classement</div><button class="btn g" data-a="join">Choisir</button></div>':!SAI.local&&SAI.lien===false?`<div class="row"><div><b>Relie ton compte pour être classé</b>Google ou Discord, dans les réglages de ta partie normale</div>${SAI.on?'':'<button class="btn g" data-a="versreg">Relier</button>'}</div>`:''}
+  ${pseudo?'<div class="row"><div><b>Il te faut un pseudo</b>C\'est ton nom dans le classement</div><button class="btn g" data-a="join">Choisir</button></div>':!SAI.local&&SAI.lien===false?`<div class="row"><div><b>Relie ton compte pour être classé</b>Dans les réglages de ta partie normale</div>${SAI.on?'':'<button class="btn g" data-a="versreg">Relier</button>'}</div>`:''}
   <h3>À faire maintenant</h3>
   ${lignesSaison()}
   <h3>Chaque jour : 3 tours de roue</h3>
@@ -7476,7 +7505,7 @@ Object.assign(EN,{'Le Phénix arrive, aussi fort que ta bande':'The Phoenix arri
  'Tes amis sont les mêmes dans tes deux parties. Leur renfort t\'attend dans ta partie normale.':'Your friends are the same in both games. Their backup awaits you in your normal game.','Il t\'attend dans ta partie normale':'It awaits you in your normal game','Reçu ! Ton jade t\'attend dans ta partie normale':'Received! Your jade awaits you in your normal game'});
 Object.assign(EN,{'La saison t\'est ouverte':'The season is open to you','Une deuxième partie, où tout le monde repart de zéro. Rien ne t\'oblige à y aller':'A second game where everyone starts from zero. You do not have to go','si tu avances bien ici, continue':'if you are doing well here, keep going','Mais le jour où tu bloques, elle peut te débloquer':'But the day you get stuck, it can get you moving again','tu y gagnes du jade, des coffres et une relique pour ta partie normale.':'you win jade, chests and a relic for your normal game.','Saison · #':'Season · #','Ici, tes pandas repartent sans skin.':'Here, your pandas start without skins.','Tes tours du jour sont déjà joués. Celui-ci t\'attend demain.':'You have used today\'s spins. This one waits for you tomorrow.','La saison est en pause. Ton tour est gardé, reviens bientôt.':'The season is paused. Your spin is kept, come back soon.','Connexion impossible. Ton tour est gardé, réessaie.':'No connection. Your spin is kept, try again.','Ta sauvegarde arrive…':'Your save is arriving…','Ta sauvegarde n\'est pas encore arrivée':'Your save has not arrived yet','réessaie dans un instant':'try again in a moment','La saison est en pause, elle rouvre très vite':'The season is paused, it reopens very soon','Une partie plus avancée':'A more advanced game','La saison avait gardé une version plus avancée de ta partie normale. Elle est en copie dans tes réglages':'The season had kept a more advanced version of your normal game. It is a copy in your settings','tu peux la reprendre.':'you can take it back.','Ta saison a été réparée':'Your season has been repaired','À faire maintenant':'To do now','Chaque jour':'Every day','# tours de roue':'# wheel spins','Tes récompenses':'Your rewards','Où est passé quoi ?':'Where did everything go?','C\'est clair':'Got it','Bouton Saison':'Season button','En haut à droite. Le même bouton te ramène dans ta partie normale':'At the top right. The same button takes you back to your normal game','La coupe':'The cup','En haut à gauche':'At the top left','seulement le classement':'only the ranking','Menu, puis Cadeaux':'Menu, then Gifts','Missions, passe de combat et fête':'Missions, battle pass and festival','Menu, puis Équipe':'Menu, then Team','Cuisine et copains':'Kitchen and buddies','Combats, puis Jade':'Battles, then Jade','Les parties « Jouer » et la mine':'The Play rounds and the mine','Le mode veille':'The sleep mode','Menu, puis Infos':'Menu, then Info','Nouveautés, astuces et ce rappel':'News, tips and this reminder','Partie normale':'Normal game','Ta partie normale':'Your normal game','Défis':'Challenges','Voir mes défis':'See my challenges','Classement de la saison':'Season ranking','Tes amis, tout le monde et leurs arbres de cartes':'Your friends, everyone and their card trees','Touche un joueur pour voir son arbre de cartes.':'Tap a player to see their card tree.','Touche le bouton Saison, en haut à droite, pour y aller. Le même bouton te ramène dans ta partie normale.':'Tap the Season button at the top right to go there. The same button takes you back to your normal game.','Saison du Phénix':'Phoenix Season','Saison':'Season','Rang de saison':'Season rank','Nid du Phénix':'Phoenix Nest','Nid':'Nest','La prochaine saison arrive bientôt.':'The next season is coming soon.','Tout le monde repart de zéro':'Everyone starts from zero','Ta partie normale ne change pas':'Your normal game stays as it is','Fin dans # jours':'Ends in # days','Fin dans #':'Ends in #',
  'Pas encore de rang':'No rank yet','Étape # · prochain rang au monde #':'Stage # · next rank at world #','prochain rang au monde #':'next rank at world #','prochain rang au monde':'next rank at world','Bronze':'Bronze','Argent':'Silver','Jade':'Jade','Rubis':'Ruby','Dragon':'Dragon','Légende':'Legend',
- 'Il te faut un pseudo':'You need a nickname','C\'est ton nom dans le classement':'It is your name in the ranking','Relie ton compte pour être classé':'Link your account to be ranked','Google ou Discord, dans les réglages de ta partie normale':'Google or Discord, in your normal game\'s settings','Relier':'Link',
+ 'Il te faut un pseudo':'You need a nickname','C\'est ton nom dans le classement':'It is your name in the ranking','Relie ton compte pour être classé':'Link your account to be ranked','Dans les réglages de ta partie normale':'In your normal game\'s settings','Relier':'Link',
  'Le Panda Doré':'The Golden Panda','Panda Doré':'Golden Panda','Ton Panda Doré':'Your Golden Panda','Ta chance':'Your chance','# par essai':'# per try','Essais prêts':'Tries ready','# mission = # essai':'# mission = # try','Très, très rare. Jamais vendu':'Very, very rare. Never sold','Tenter':'Try','Combattre':'Fight',
  'Trouvé à ton essai numéro #. Il te suit partout':'Found on your try number #. It follows you everywhere','Trouvé à ton essai numéro #. Tes dégâts sont doublés cette saison':'Found on your try number #. Your damage is doubled this season','Trouvé le #, essai numéro':'Found on #, try number',
  'Coupe # bambous':'Cut # bamboos','Bats # boss':'Beat # bosses','Fusionne # armes':'Merge # weapons','Essai ouvert':'Try unlocked','# essai':'# try','Mon chef':'My leader','Niveau de compte et tenues gagnées':'Account level and outfits earned','Mes amis':'My friends','Tout le monde':'Everyone','Personne n\'est encore classé. À toi l\'honneur !':'Nobody is ranked yet. Go first!','Classement général':'Overall ranking',
@@ -7899,8 +7928,8 @@ Object.assign(EN,{
  'Supprimer mon compte':'Delete my account','Supprimer mon compte ?':'Delete my account?','Ta sauvegarde en ligne, ton nom, tes amis, tes messages et ton compte de connexion seront effacés pour de bon. Ta partie reste sur cet appareil.':'Your online save, name, friends, messages and sign-in account will be erased for good. Your game stays on this device.',
  'Compte et données supprimés':'Account and data deleted','Données supprimées. Ton compte de connexion sert encore à un autre jeu du studio':'Data deleted. Your sign-in account is still used by another of the studio\'s games','Données supprimées. La suspension reste enregistrée':'Data deleted. The suspension stays on record'
 });
-// Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. Google refuse aussi
-// la connexion dans une page embarquée : ses boutons y restent cachés (viaOn) tant que la connexion native n'existe pas.
+// Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. La connexion
+// Google passe elle aussi par le navigateur (signVia, 75-compte.js), car Google la refuse dans une page embarquée.
 if(APPLI)addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lien');if(a){e.preventDefault();window.open(SITE+a.getAttribute('href').replace(/^.*\//,''),'_blank')}},true);
 // Bouton « retour » d'Android (appli/android) : ferme le panneau ouvert ; sur l'écran de jeu, le téléphone met l'appli de côté.
 if(APPLI)window.retour=()=>{if($('#modal').classList.contains('on'))return true;if(UI.sheet){sfx('ui');closeSheet();return true}return false};
@@ -8158,12 +8187,12 @@ Object.assign(SHEETS,{parrain(){
   if(NET.state==='absent')return ['Maître et Disciple',`<div class="body">${t}<p>Le parrainage marche sur la page web du jeu, pas dans cet aperçu.</p></div>`];
   if(!me)return ['Maître et Disciple',`<div class="body">${t}<p>Choisis d'abord un pseudo : ton ami saura qui l'invite.</p><div style="text-align:center"><button class="btn g play" data-a="join">Choisir mon pseudo</button></div>${maBtn()}</div>`];
   if(!s)return ['Maître et Disciple',`<div class="body">${t}<p>Connexion…</p></div>`];
-  const lien=s.lien?'':'<div class="stat">Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.<br><button class="btn" data-a="spreg">Ouvrir les réglages</button></div>';
+  const lien=s.lien?'':'<div class="stat">Pour recevoir les cadeaux, relie un compte dans les réglages.<br><button class="btn" data-a="spreg">Ouvrir les réglages</button></div>';
   const own=S.skins.includes('maitre'),q=S.qjT||0;
   return ['Maître et Disciple',`<div class="body">${t}<div style="text-align:center;margin-bottom:calc(14*var(--k))"><button class="btn g play" data-a="spinvite">Inviter un disciple</button></div>${s.m?'':maBtn()}${lien}
    ${s.m?`<h3>Ton maître</h3><div class="row mdis"><b data-t="${encodeURIComponent(s.m.name)}"></b>${spDuoHtml(s.m)}</div>`:''}
    <h3>Tes disciples : ${s.n} sur ${MAI.max} récompensés</h3>
-   ${s.l.length?s.l.map(d=>{const pl=s.n>=MAI.max&&!d.paid;return `<div class="row mdis ${pl?'off':''}"><b data-t="${encodeURIComponent(d.name)}"></b><small>Étape ${stageName(d.stage)} · jours joués : ${Math.min(7,d.days)} sur 7</small>${d.lien?'':'<small class="att">Compte Google ou Discord pas encore relié</small>'}
+   ${s.l.length?s.l.map(d=>{const pl=s.n>=MAI.max&&!d.paid;return `<div class="row mdis ${pl?'off':''}"><b data-t="${encodeURIComponent(d.name)}"></b><small>Étape ${stageName(d.stage)} · jours joués : ${Math.min(7,d.days)} sur 7</small>${d.lien?'':'<small class="att">Compte pas encore relié</small>'}
      <div class="pas">${MAI.pas.map(([n,j],i)=>d.paid&1<<i?`<span class="fait"><i>✓</i>${n}</span>`:`<button class="${d.ready&1<<i&&s.lien&&!pl?'pret':''}" data-a="sptake" data-v="${d.code},${i}">${cur('jade',j)}${n}</button>`).join('')}</div>${d.paid?spDuoHtml(d):''}</div>`}).join(''):`<div class="pas ex">${MAI.pas.map(([n,j])=>`<span>${cur('jade',j)}${n}</span>`).join('')}</div><p>Voilà ce que chaque disciple te rapporte. Et ton ami reçoit ${MAI.bienvenue} jades en arrivant.</p>`}
    <h3>Le skin Maître</h3><div class="row mskin">${pandaPic('maitre',22)}<div><b>${own?'Il est à toi !':`Disciples au monde 6 : ${Math.min(MAI.skin,s.act)} sur ${MAI.skin}`}</b>${own?'Tu peux le porter dans les skins.':`Ou sans inviter personne : tes quêtes du jour finies ${MAI.jours} jours. Tu en es à ${Math.min(MAI.jours,q)}.`}</div>${own?'':`<button class="btn ${maitrePret()?'g':'no'}" data-a="spskin">Prendre</button>`}</div>
    <p>Un disciple est un nouveau joueur : monde 3 au plus quand il accepte ton invitation.</p></div>`];
@@ -8179,8 +8208,8 @@ Object.assign(ACT,{
   try{if(navigator.share)await navigator.share({title:'Bamboo Brigade',text,url});else{await navigator.clipboard.writeText(url);toast('Lien copié !')}}catch(e){if(e.name!=='AbortError')modal(`<h2>Ton lien</h2><p style="user-select:text;-webkit-user-select:text;word-break:break-all">${url}</p>`,[['Fermer','']])}},
  async sptake(v){
   if(NET.spB)return;const [c,i]=v.split(','),s=NET.sp,d=s&&(s.l.find(x=>x.code===c)||s.m&&s.m.code===c&&s.m);if(!d)return;
-  if(!s.lien){sfx('no');toast('Relie d\'abord ton compte Google ou Discord');return}
-  if(+i===4?!spDuo(d):!(d.ready&1<<i)){sfx('no');toast(+i===4?'La quête à deux n\'est pas finie':s.l.includes(d)&&!d.lien?'Compte Google ou Discord pas encore relié':'Ton disciple n\'y est pas encore');return}
+  if(!s.lien){sfx('no');toast('Relie d\'abord un compte');return}
+  if(+i===4?!spDuo(d):!(d.ready&1<<i)){sfx('no');toast(+i===4?'La quête à deux n\'est pas finie':s.l.includes(d)&&!d.lien?'Compte pas encore relié':'Ton disciple n\'y est pas encore');return}
   NET.spB=true;try{const j=await rpc('sponsor_take',{p_code:c,p_step:+i});if(j>0){if(SAI.on){sfx('win');toast('Reçu ! Ton jade t\'attend dans ta partie normale')}else await appliquer(await inbox())}else{sfx('no');toast(j<0?'10 disciples récompensés au plus':'Pas encore disponible')}}catch(e){toast('Connexion impossible, réessaie plus tard')}
   NET.spB=false;await loadSp();box.set('spvu',spPret())},
  spskin(){if(SAI.on){sfx('no');toast('Il t\'attend dans ta partie normale');return}if(!maitrePret()){sfx('no');toast(`Il faut ${MAI.skin} disciples au monde 6, ou ${MAI.jours} jours de quêtes`);return}
@@ -8191,13 +8220,13 @@ Object.assign(EN,{'Mon code de maître :':'My master code:','J\'ai un maître':'
  'Tu veux l\'icône du jeu ? Installe-la avant d\'accepter : Partager, puis « Sur l\'écran d\'accueil ». Ouvre le jeu par l\'icône, touche la roue des réglages, puis « J\'ai un maître », et tape':'Want the game icon? Install it before accepting: Share, then "Add to Home Screen". Open the game from the icon, tap the settings wheel, then "I have a master", and enter',
  'Maître et Disciple':'Master and Disciple','Maître':'Master','Invite un ami, deviens son maître':'Invite a friend, become their master','Plus il progresse, plus tu gagnes.':'The further they go, the more you earn.',
  'Le parrainage marche sur la page web du jeu, pas dans cet aperçu.':'Invitations work on the game\'s web page, not in this preview.','Choisis d\'abord un pseudo : ton ami saura qui l\'invite.':'Pick a nickname first, so your friend knows who is inviting.',
- 'Pour recevoir les cadeaux, relie ton compte Google ou Discord dans les réglages.':'To receive gifts, link your Google or Discord account in the settings.','Ouvrir les réglages':'Open settings','Inviter un disciple':'Invite a disciple','Ton maître':'Your master',
- 'Tes disciples : # sur # récompensés':'Your disciples: # of # rewarded','Étape # · jours joués : # sur #':'Stage # · days played: # of #','Compte Google ou Discord pas encore relié':'Google or Discord account not linked yet',
+ 'Pour recevoir les cadeaux, relie un compte dans les réglages.':'To receive gifts, link an account in the settings.','Ouvrir les réglages':'Open settings','Inviter un disciple':'Invite a disciple','Ton maître':'Your master',
+ 'Tes disciples : # sur # récompensés':'Your disciples: # of # rewarded','Étape # · jours joués : # sur #':'Stage # · days played: # of #','Compte pas encore relié':'Account not linked yet',
  'Monde #':'World #','Première renaissance':'First rebirth','# jours joués':'# days played','Quête à deux : # boss cette semaine':'Duo quest: # bosses this week','Toi : # · en face : # · # chacun au moins':'You: # · partner: # · at least # each',
  'Voilà ce que chaque disciple te rapporte. Et ton ami reçoit # jades en arrivant.':'This is what each disciple earns you. They get # jade on arrival.','Le skin Maître':'The Master skin','Il est à toi !':'It\'s yours!','Disciples au monde # : # sur #':'Disciples in world #: # of #',
  'Tu peux le porter dans les skins.':'You can wear it from the skins.','Ou sans inviter personne : tes quêtes du jour finies # jours. Tu en es à #.':'Or without inviting anyone: finish your daily quests on # days. You are at #.',
  'Un disciple est un nouveau joueur : monde # au plus quand il accepte ton invitation.':'A disciple is a new player: world # at most when they accept your invitation.','Deviens mon disciple sur Bamboo Brigade !':'Become my disciple on Bamboo Brigade!','Ton lien':'Your link',
- 'Relie d\'abord ton compte Google ou Discord':'Link your Google or Discord account first','La quête à deux n\'est pas finie':'The duo quest isn\'t finished','Ton disciple n\'y est pas encore':'Your disciple isn\'t there yet','# disciples récompensés au plus':'# rewarded disciples at most','Pas encore disponible':'Not available yet',
+ 'Relie d\'abord un compte':'Link an account first','La quête à deux n\'est pas finie':'The duo quest isn\'t finished','Ton disciple n\'y est pas encore':'Your disciple isn\'t there yet','# disciples récompensés au plus':'# rewarded disciples at most','Pas encore disponible':'Not available yet',
  'Il faut # disciples au monde #, ou # jours de quêtes':'You need # disciples in world #, or # days of quests','Te voilà disciple !':'You are now a disciple!','Ton maître est aussi ton ami. Son panda peut t\'aider # minutes par jour pendant # jours.':'Your master is also your friend. Their panda can help you # minutes a day for # days.','Jouer':'Play',
  'Vous êtes maintenant amis':'You are now friends','Un cadeau de parrainage !':'An invitation gift!','Tes progrès ou ceux d\'un disciple ont payé.':'Your progress or a disciple\'s has paid off.','Un maître t\'invite !':'A master invites you!',
  'Deviens son disciple : # jades en arrivant, et son panda pour t\'aider.':'Become their disciple: # jade on arrival, and their panda to help you.','Accepter':'Accept','Cadeau de parrainage !':'Invitation gift!','Parrainage':'Invitations',
@@ -8620,7 +8649,7 @@ function ouvre(mode){
     let vu='';const pose=()=>{if(mort||OUV.ph!=='titre')return;const L=Object.keys(VIA).filter(viaOn),k=L.join();if(k!==vu||!bas.dataset.c){vu=k;bas.dataset.c=1;
         // Relié à un compte, le joueur revient de la page de connexion directement dans sa partie
         const lien=v=>()=>{audioOn();sfx('ui');if(OUV.essai||isLinked())return va();box.set('ouv',1);try{sessionStorage.setItem('panda-boum.ouv','1')}catch(e){}signVia(v,true)};
-        B([[L.length?'Garde ta partie sur tous tes appareils':'Tout est prêt !'],...L.map(v=>[`Continuer avec ${VIA[v]}`,v==='google'?'g':'v',lien(v)]),[L.length?'Jouer en invité':'Jouer',L.length?'':'g play',()=>{if(OUV.pret<1)return jouer();va()}]])}
+        B([[L.length?'Garde ta partie sur tous tes appareils':'Tout est prêt !'],...L.map(v=>[`Continuer avec ${VIA[v]}`,viaCl(v),lien(v)]),[L.length?'Jouer en invité':'Jouer',L.length?'':'g play',()=>{if(OUV.pret<1)return jouer();va()}]])}
       askDiscord();setTimeout(pose,300)};pose();
   };
   const langue=()=>B([['Choisis ta langue · Choose your language'],['Français','g',()=>{setLang('fr');sfx('ui');suite()}],['English','v',()=>{setLang('en');sfx('ui');suite()}]]);
