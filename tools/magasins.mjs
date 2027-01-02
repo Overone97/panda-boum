@@ -5,8 +5,9 @@ const {chromium}=createRequire('/')('playwright');const root=join(dirname(fileUR
 const u=(f,t)=>`data:${t};base64,${readFileSync(join(root,f)).toString('base64')}`,police=`@font-face{font-family:L;src:url(${u('src/lilita.woff2','font/woff2')})}*{margin:0;box-sizing:border-box}body{font-family:L;overflow:hidden;position:relative}`;
 const b=await chromium.launch();
 if(!F){
-  const p=await b.newPage({viewport:{width:1024,height:500}}),a=u('src/web/apercu.jpg','image/jpeg');
-  await p.setContent(`<style>${police}</style><body style="width:1024px;height:500px;background:url(${a}) 50% 42%/1024px auto">`);await p.waitForTimeout(300);await p.screenshot({path:join(out,'banniere-1024x500.png')});
+  // Bannière au nom des magasins : « Bamboo Brigade » tout court
+  const p=await b.newPage({viewport:{width:1024,height:500}}),im=k=>u(`src/pate/${k}.webp`,'image/webp'),P=[['p_glouton',55,262],['p_chef',290,288],['p_samourai',530,288],['p_dragon',765,296]];
+  await p.setContent(`<style>${police}img{position:absolute}</style><body style="width:1024px;height:500px;background:#6a9a3f"><img src="${im('sol0')}" style="width:1536px;left:-256px;top:-2205px">${P.map(([k,x,h])=>`<img src="${im(k)}" style="height:${h}px;left:${x}px;bottom:22px">`).join('')}<div style="position:absolute;top:36px;width:100%;text-align:center;font-size:132px;line-height:1;color:#fff6e4;-webkit-text-stroke:18px #3a2418;paint-order:stroke fill">Bamboo Brigade</div>`);await p.waitForTimeout(500);await p.screenshot({path:join(out,'banniere-1024x500.png')});
   await p.setViewportSize({width:512,height:512});await p.setContent(`<style>*{margin:0}</style><img width=512 height=512 src="${u('appli/ios/icone.png','image/png')}">`);await p.waitForTimeout(300);await p.screenshot({path:join(out,'icone-512.png')});
   await b.close();process.exit();
 }
