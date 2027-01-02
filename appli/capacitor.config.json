@@ -1,1 +1,1 @@
-{"appId": "io.github.overone97.bamboobrigade", "appName": "Bamboo Brigade", "webDir": "www", "backgroundColor": "#2a2035", "ios": {"contentInset": "never", "scrollEnabled": false}, "plugins": {"SystemBars": {"style": "DARK", "initialViewportFitValueHint": "cover"}}}
+{"appId": "com.bamboobrigade.idlepanda", "appName": "Bamboo Brigade", "webDir": "www", "backgroundColor": "#2a2035", "ios": {"contentInset": "never", "scrollEnabled": false}, "plugins": {"SystemBars": {"style": "DARK", "initialViewportFitValueHint": "cover"}}}

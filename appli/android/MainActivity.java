@@ -1,4 +1,4 @@
-package io.github.overone97.bamboobrigade;
+package com.bamboobrigade.idlepanda;
 
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;

@@ -10,7 +10,7 @@ ed(A+'src/main/AndroidManifest.xml',s=>s.replace('android:name=".MainActivity"',
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="bamboobrigade" android:host="connexion" />
             </intent-filter>`));
-C(S+'MainActivity.java',A+'src/main/java/io/github/overone97/bamboobrigade/MainActivity.java');C(S+'Connexion.java',A+'src/main/java/io/github/overone97/bamboobrigade/Connexion.java');if(!process.env.MAGASIN)C(S+'essai.p12',A+'essai.p12');
+C(S+'MainActivity.java',A+'src/main/java/com/bamboobrigade/idlepanda/MainActivity.java');C(S+'Connexion.java',A+'src/main/java/com/bamboobrigade/idlepanda/Connexion.java');if(!process.env.MAGASIN)C(S+'essai.p12',A+'essai.p12');
 // MAGASIN=1 : version du Play Store. La clé d'envoi vient des secrets du dépôt (fichier et mots de passe en variables) ; sans elle, le paquet sort non signé.
 if(process.env.MAGASIN)ed(A+'build.gradle',s=>s.replace(/versionCode 1\s+versionName "1.0"/,`versionCode ${process.env.NUMERO||1}\n        versionName "${process.env.VERSION_APPLI||'1.0.0'}"`).replace('buildTypes {',process.env.CLE_FICHIER?`signingConfigs { magasin { storeFile file(System.getenv('CLE_FICHIER')); storePassword System.getenv('CLE_MOT'); keyAlias System.getenv('CLE_ALIAS'); keyPassword System.getenv('CLE_MOT') } }
     buildTypes {

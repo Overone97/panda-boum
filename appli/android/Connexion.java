@@ -1,4 +1,4 @@
-package io.github.overone97.bamboobrigade;
+package com.bamboobrigade.idlepanda;
 
 import android.content.Intent;
 import android.net.Uri;
