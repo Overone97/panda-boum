@@ -19,7 +19,7 @@ const marPret=k=>!!MAR[k]&&!!marPlanche(k);
 // Pose une pièce : son axe tombe en x, y
 function marPiece(k,n,x,y,rot=0,sx=1,sy=1){
   const M=MAR[k];let b=M.A[n],s;if(b)s=marPlanche(k);else{b=M.B[n];s=b&&marPlanche(k,1)}if(!s||!b)return false;const q=s.q;
-  cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(sx!==1||sy!==1)cx.scale(sx,sy);cx.drawImage(s.c,b[0]*q,b[1]*q,b[2]*q,b[3]*q,b[4],b[5],b[2]*b[6],b[3]*b[6]);cx.restore();return true;
+  cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(sx!==1||sy!==1)cx.scale(sx,sy);if(s.p)cx.drawImage(s.p[n],b[4],b[5],b[2]*b[6],b[3]*b[6]);else cx.drawImage(s.c,b[0]*q,b[1]*q,b[2]*q,b[3]*q,b[4],b[5],b[2]*b[6],b[3]*b[6]);cx.restore();return true;
 }
 // Les skins à longue cape : vus de dos, un pied levé reste dessous
 const MCAPE={midas:1,gardien:1,sorcier:1,dompteur:1};
