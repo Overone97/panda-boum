@@ -33,7 +33,7 @@ const marRepos=()=>({x:0,y:0,z:0,yaw:0,roll:0,sq:1,lean:0,hy:0,hr:0,hx:0,hz:0,hL
 function marDessine(k,o,x,y,z=1,arme){
   const M=MAR[k],cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),cr=Math.cos(o.roll),sr=Math.sin(o.roll),q=1/Math.sqrt(o.sq);
   // Ombre : elle reste au sol et rétrécit quand il saute
-  const e=Math.max(.45,1-o.z*.16)*q;cx.save();cx.translate(x,y-(o.y||0)*MSP);cx.scale(z,z);const al=cx.globalAlpha;cx.globalAlpha=al*Math.max(.35,1-o.z*.25);marPiece(k,'o',o.x*MU,0,0,e,e);cx.globalAlpha=al;
+  const e=Math.max(.45,1-o.z*.16)*q;cx.save();cx.translate(x,y-(o.y||0)*MSP);cx.scale(z,z);const al=cx.globalAlpha;if(!o.nuage){cx.globalAlpha=al*Math.max(.35,1-o.z*.25);marPiece(k,'o',o.x*MU,0,0,e,e);cx.globalAlpha=al}
   cx.translate(o.x*MU,-o.z*MCP);if(o.rot){cx.translate(0,-1.35*MU);cx.rotate(o.rot);cx.translate(0,1.35*MU)}
   // Point du corps vers l'écran : penché dans le plan de l'image (roll), tourné (yaw), écrasé (sq)
   const pr=(X,Y,H,pied)=>{const a=(X*cy-Y*sy)*(pied?1:q),b=X*sy+Y*cy;if(pied)return [a*MU,-H*MCP-b*MSP,b];const h=H*o.sq-.3;return [(a*cr+h*sr)*MU,-((h*cr-a*sr)+.3)*MCP-b*MSP,b]};
@@ -41,7 +41,7 @@ function marDessine(k,o,x,y,z=1,arme){
   for(const s of ['fL','fR']){const f=o[s],p=pr(f[0],f[1],f[2],1),[n]=marNom('p',o.yaw);L.push([MCAPE[k]&&cy<-.1?Math.max(p[2],.03):p[2],()=>marPiece(k,n,p[0],p[1],f[3]*(sy>=0?1:-1))])}
   const c=pr(0,0,.82);L.push([0,()=>marPiece(k,tc,c[0]+ec*10,c[1],o.roll,q,o.sq)]);
   // La tête pivote sur le cou
-  const n=pr(0,-.05,M.h-.75),a=o.roll+o.hr,H=.75+o.hz;L.push([-.06,()=>marPiece(k,tt,n[0]+(Math.sin(a)*H+o.hx)*MU+et*20,n[1]-Math.cos(a)*H*MCP,a)]);
+  const n=pr(0,-.05,M.h-.75),a=o.roll+o.hr,H=.75+o.hz;const pose=m=>marPiece(k,m,n[0]+(Math.sin(a)*H+o.hx)*MU+et*20,n[1]-Math.cos(a)*H*MCP,a);L.push([-.06,()=>{pose(tt);if(o.cligne)pose('l'+tt.slice(1))}]);
   const bras=s=>{
     const g=s==='L'?1:-1,A=[g*.6,-.24,1.28],B=o['h'+s];let d=B.map((v,i)=>v-A[i]),l=Math.hypot(...d)||1;const T=1.06,et=Math.max(1,l/T),a=.5*et,b=.56*et;l=Math.min(l,a+b-.001);
     // Coude : triangle entre l'épaule et la main, pointé vers l'extérieur et le bas
