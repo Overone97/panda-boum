@@ -20,7 +20,7 @@ await L.locator('[data-a=forget]').click();await L.waitForTimeout(300);await L.s
 R.mode=await L.locator('[data-a=dieu]').count();
 R.manque=await L.evaluate(()=>{T.setLang('en');T.box.set('regles',null);T.openSheet('reglages');T.ACT.join();document.querySelector('#modal').classList.remove('on');T.ACT.forget();document.querySelector('#modal').classList.remove('on');return [...T.MISS]});
 // Liens des pages
-for(const p of ['regles.html','suppression.html','confidentialite.html'])R[p]=(await L.request.get(HOME+p)).status();
+for(const p of ['regles.html','suppression.html','confidentialite.html','contact.html'])R[p]=(await L.request.get(HOME+p)).status();
 await L.setViewportSize({width:390,height:844});await L.goto(HOME+'suppression.html');await L.screenshot({path:out+'/page.jpg',type:'jpeg'});
 // Version des magasins : ni mode test, ni « bientôt »
 execFileSync('node',['tools/site.mjs'],{env:{...process.env,SORTIE:'1',OUT:'/tmp/sortie'}});
