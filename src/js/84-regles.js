@@ -20,8 +20,8 @@ Object.assign(EN,{
  'Supprimer mon compte':'Delete my account','Supprimer mon compte ?':'Delete my account?','Ta sauvegarde en ligne, ton nom, tes amis, tes messages et ton compte de connexion seront effacés pour de bon. Ta partie reste sur cet appareil.':'Your online save, name, friends, messages and sign-in account will be erased for good. Your game stays on this device.',
  'Compte et données supprimés':'Account and data deleted','Données supprimées. Ton compte de connexion sert encore à un autre jeu du studio':'Data deleted. Your sign-in account is still used by another of the studio\'s games','Données supprimées. La suspension reste enregistrée':'Data deleted. The suspension stays on record'
 });
-// Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. Google refuse aussi
-// la connexion dans une page embarquée : ses boutons y restent cachés (viaOn) tant que la connexion native n'existe pas.
+// Dans l'appli, les pages d'information s'ouvrent dans le navigateur, à leur adresse publique. La connexion
+// Google passe elle aussi par le navigateur (signVia, 75-compte.js), car Google la refuse dans une page embarquée.
 if(APPLI)addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lien');if(a){e.preventDefault();window.open(SITE+a.getAttribute('href').replace(/^.*\//,''),'_blank')}},true);
 // Bouton « retour » d'Android (appli/android) : ferme le panneau ouvert ; sur l'écran de jeu, le téléphone met l'appli de côté.
 if(APPLI)window.retour=()=>{if($('#modal').classList.contains('on'))return true;if(UI.sheet){sfx('ui');closeSheet();return true}return false};

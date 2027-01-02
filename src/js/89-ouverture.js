@@ -122,7 +122,7 @@ function ouvre(mode){
     let vu='';const pose=()=>{if(mort||OUV.ph!=='titre')return;const L=Object.keys(VIA).filter(viaOn),k=L.join();if(k!==vu||!bas.dataset.c){vu=k;bas.dataset.c=1;
         // Relié à un compte, le joueur revient de la page de connexion directement dans sa partie
         const lien=v=>()=>{audioOn();sfx('ui');if(OUV.essai||isLinked())return va();box.set('ouv',1);try{sessionStorage.setItem('panda-boum.ouv','1')}catch(e){}signVia(v,true)};
-        B([[L.length?'Garde ta partie sur tous tes appareils':'Tout est prêt !'],...L.map(v=>[`Continuer avec ${VIA[v]}`,v==='google'?'g':'v',lien(v)]),[L.length?'Jouer en invité':'Jouer',L.length?'':'g play',()=>{if(OUV.pret<1)return jouer();va()}]])}
+        B([[L.length?'Garde ta partie sur tous tes appareils':'Tout est prêt !'],...L.map(v=>[`Continuer avec ${VIA[v]}`,viaCl(v),lien(v)]),[L.length?'Jouer en invité':'Jouer',L.length?'':'g play',()=>{if(OUV.pret<1)return jouer();va()}]])}
       askDiscord();setTimeout(pose,300)};pose();
   };
   const langue=()=>B([['Choisis ta langue · Choose your language'],['Français','g',()=>{setLang('fr');sfx('ui');suite()}],['English','v',()=>{setLang('en');sfx('ui');suite()}]]);

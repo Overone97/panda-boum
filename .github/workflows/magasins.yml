@@ -75,7 +75,7 @@ jobs:
           xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Jeu.xcarchive" CODE_SIGNING_ALLOWED=NO archive | tail -8
           cd "$RUNNER_TEMP/Jeu.xcarchive/Products/Applications/App.app"
-          plutil -lint PrivacyInfo.xcprivacy
+          plutil -lint PrivacyInfo.xcprivacy "$GITHUB_WORKSPACE/appli/ios/App/App/App.entitlements"
           plutil -p Info.plist | grep -E "CFBundleShortVersionString|CFBundleVersion|DTSDKName|UIDeviceFamily|MinimumOSVersion|=> [12]$|\"(fr|en)\""
       # Signature faite par Apple à distance : il faut une clé App Store Connect au rôle Admin
       - name: Signer, et envoyer si demandé
@@ -95,6 +95,8 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>$D</string><key>teamID</key><string>$EQUIPE</string><key>signingStyle</key><string>automatic</string></dict></plist>
           P
+          # L'archive est construite sans signature, donc sans ses droits : on les y pose, et l'export les reprend avec la vraie signature
+          codesign --force --sign - --entitlements appli/ios/App/App/App.entitlements "$RUNNER_TEMP/Jeu.xcarchive/Products/Applications/App.app"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Jeu.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/options.plist" -exportPath sortie -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$CLE_ID" -authenticationKeyIssuerID "$EMETTEUR" | tail -20
           rm -f "$RUNNER_TEMP/cle.p8"
       - name: Garder l'appli signée si elle n'est pas envoyée

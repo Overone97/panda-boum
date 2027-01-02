@@ -7,6 +7,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle b) {
+        registerPlugin(Connexion.class);
         super.onCreate(b);
         // Ajouté après Capacitor, donc appelé en premier : le jeu ferme son panneau, sinon l'appli passe derrière sans s'arrêter
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
