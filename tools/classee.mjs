@@ -28,7 +28,7 @@ ok('tours',await p.evaluate(()=>T.toursM().n===3&&T.toursM().l.length===3));awai
 await p.locator('[data-a=nid]').click();await p.waitForTimeout(3500);await shot(p,'8-gardien');ok('gardien',await p.evaluate(()=>T.G.nid&&T.toursM().n===3));
 const vie=await p.evaluate(()=>T.nidVie());await p.evaluate(()=>document.querySelector('#exit').click());await p.waitForTimeout(700);await shot(p,'8b-defaite');ok('defaite',await p.evaluate(v=>T.toursM().n===3&&Math.abs(T.nidVie()/v-.7)<.01,vie));await ferme(p);await p.waitForTimeout(500);
 const t0=Date.now(),j0=await p.evaluate(()=>T.S.jade);await p.evaluate(()=>T.ACT.nid());await p.waitForFunction(()=>T.ROU.on,null,{timeout:60000});R.dureeGardien=Math.round((Date.now()-t0)/1000);await p.waitForTimeout(700);await shot(p,'9-roue');
-ok('tourDepense',await p.evaluate(j=>T.toursM().n===2&&!!T.toursM().sp&&T.S.jade===j+50,j0));
+ok('tourDepense',await p.evaluate(j=>T.toursM().n===2&&!!T.toursM().sp&&T.S.jade===j+50&&T.S.seal===10,j0));
 await p.locator('#rtour').click();await p.waitForTimeout(2200);await shot(p,'9b-tourne');await p.waitForSelector('.rgain',{timeout:12000});await p.waitForTimeout(500);await shot(p,'9c-lot');
 ok('lot',await p.evaluate(()=>{const d=(((-T.ROU.a)%360)+360)%360,w=43,c=T.partA(T.ROU.i);return T.ROU.i>=0&&T.ROU.i<8&&Math.abs(d-c)<w/2&&T.toursM().sp===null}),await p.evaluate(()=>[T.ROU.a,T.ROU.i]));
 await p.locator('.rgain [data-r="0"]').click();ok('roueFermee',await p.locator('#roue').count()===0);

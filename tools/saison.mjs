@@ -1,5 +1,5 @@
 // Simule une saison classée de 30 jours : partie neuve, sans skin, plat, compagnon, boost, guilde ni achat.
-// Usage : node tools/saison.mjs minutesParJour visitesParJour [jourDeDépart] ; PHX=0 = sans le Phénix en renfort, SKS=1 = achète d'abord les skins de saison, LOTS=1 = lots de la roue selon le rang, JADE = jade de l'Antre par essai, FORCE = multiplicateur de dégâts
+// Usage : node tools/saison.mjs minutesParJour visitesParJour [jourDeDépart] ; PHX=0 = sans le Phénix en renfort, SKS=1 = achète d'abord les skins de saison, SCEAUX = sceaux par gardien battu (3 par jour), LOTS=1 = lots de la roue selon le rang, JADE = jade de l'Antre par essai, FORCE = multiplicateur de dégâts
 import fs from 'fs';import vm from 'vm';import path from 'path';import {fileURLToPath} from 'url';
 const dir=path.join(path.dirname(fileURLToPath(import.meta.url)),'../src/js');
 const mpj=+process.argv[2]||60,vis=+process.argv[3]||3,debut=+process.argv[4]||1,JADE=+(process.env.JADE??100),FORCE=+(process.env.FORCE||1),CR=process.env.CREN==='0'?0:1;
@@ -12,16 +12,17 @@ function mergeAll(){for(let r=0;r<RAR.length-1;r++){for(const w in WTYPES)while(
 function manage(){while(CA&&cartesDues()){const o=carteOffre(),pr=['force','vite','double','critd','premier','boss','crit','recolte','foudre','graines','fringale','ricochet','perce','tresor'],l=[0,1,2].filter(i=>cN(o[i])<CMAX);if(CA===2)l.sort((a,b)=>pr.indexOf(o[a])-pr.indexOf(o[b]));else l.sort(()=>Math.random()-.5);if(!cartePrend(l[0]||0))break}for(let i=0;i<60;i++){const k=['p','v','r'].sort((a,b)=>upCost(a)-upCost(b))[0];if(!buyUp(k,1))break}
  if(crateReady())openCrate(true);mergeAll();if(${process.env.SKS==='1'})for(const [id] of saiSkins(S.sk))if(!aSks(id)&&!prendSks(id))return finAchat();
  finAchat()}
-function finAchat(){for(let i=0;i<30&&S.jade>=(${process.env.SKS==='1'}&&(S.sks||[]).length<6?1e9:100);i++){if(openCrate(false)==='plein')break;mergeAll()}
+function finAchat(){for(let i=0;i<40;i++){const l=[0,1,2,3].filter(i=>S.eq[i]&&S.star[i]<STARS.length).sort((a,b)=>S.star[a]-S.star[b]);if(!l.length||upStar(l[0])===null)break}for(let i=0;i<30&&S.jade>=(${process.env.SKS==='1'}&&(S.sks||[]).length<6?1e9:100);i++){if(openCrate(false)==='plein')break;mergeAll()}
  moment();if(S.farm&&t-fail0>45){fail0=t;challengeBoss()}
  if(${CR}&&G.mode==='stage'&&bonRenaitre()){rebirth(0);pk=-1;startStage()}
  for(let i=0;i<99;i++){const k=['p','v','r'].sort((a,b)=>rbCost(a)-rbCost(b))[0];if(!buyRb(k))break}}
 for(let j=${debut};j<=30;j++){for(let v=0;v<vis;v++){
   gap=((j-${debut})*86400+v*50400/vis)-t;newDay();const o=offlineGain();if(o)S.gold+=o.gold;
   if(v===0)S.jade+=3*(${process.env.LOTS==='1'?1:0}?.62*ROUER[roueRang()][1]:${JADE});
+  if(v===0)S.seal+=3*${+(process.env.SCEAUX??0)};
   const end=t+len;while(t<end){t+=dt;tap0+=dt*2;while(tap0>1){tap0--;tap(G.cam+300,0)}step(dt);if(G.over){G.over=null;startStage()}G.events=[];if(t>=nx){nx=t+5;manage()}}
   S.last=Date.now()}
  if([1,2,3,5,7,10,14,18,22,26,30].includes(j))marks.push('j'+j+' '+stageName(S.max)+'('+S.max+')');if(process_det)console.log('  j'+j,'max',S.max,'cut',S.cut,'ren',S.rebirths,'palier',Math.max(...Object.keys(S.inv).filter(k=>S.inv[k]>0).map(k=>wpn(k).r+1)),'niv',S.lv.p,'rb',S.rb.p,'dps',bandDps().toExponential(1))}
-console.log('${mpj} min/j début j${debut} jade ${JADE} force ${FORCE} cartes '+CA+' :',marks.join(' | '),'| renaissances',S.rebirths,'arme palier',Math.max(...Object.keys(S.inv).filter(k=>S.inv[k]>0).map(k=>wpn(k).r+1)))`;
+console.log('${mpj} min/j début j${debut} jade ${JADE} force ${FORCE} cartes '+CA+' :',marks.join(' | '),'| étoiles',S.star.join(''),'| renaissances',S.rebirths,'arme palier',Math.max(...Object.keys(S.inv).filter(k=>S.inv[k]>0).map(k=>wpn(k).r+1)))`;
 const ctx=vm.createContext({console,Math,Date:Object.assign(function(...a){return a.length?new Date(...a):new Date(ctx.Date.now())},{now:Date.now,UTC:Date.UTC}),localStorage:{getItem:()=>null,setItem(){},removeItem(){}}});
 vm.runInContext(code+run,ctx);

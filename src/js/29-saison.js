@@ -16,7 +16,8 @@ function avecMain(f){
 const RANGS=[['Bronze',3,'#b9774a',{jade:100}],['Argent',6,'#a9b3c2',{deco:'saison'}],['Or',12,'#e8ab2e',{ten:'phenix'}],['Jade',20,'#3fae7a',{jade:300,box:2}],
  ['Rubis',28,'#cf3f55',{ten:'phenixb'}],['Dragon',40,'#e2682a',{deco:'feu27'}],['Légende',55,'#7a5cc0',{ten:'phenixo'}]];
 const rangDe=max=>RANGS.reduce((a,r,i)=>max>=(r[1]-1)*5?i:a,-1);
-const SAIS={de:45,jade:50,temps:45,vie:15,faible:.7,base:.0005,pas:.00005,xpEtape:15,xpSaison:10,xpMission:25,xpEssai:20,xpRang:100,or:6,orK:3};
+// sceaux : par gardien battu, la seule source de sceaux de la saison. Mesuré sur 30 jours (tools/saison.mjs, SCEAUX=) : 1 à 3 mondes de plus, 4 cases à 5 ou 6 étoiles
+const SAIS={de:45,jade:50,sceaux:10,temps:45,vie:15,faible:.7,base:.0005,pas:.00005,xpEtape:15,xpSaison:10,xpMission:25,xpEssai:20,xpRang:100,or:6,orK:3};
 // Relique : la force gagnée pour toujours dans la partie normale à la fin de chaque saison, selon le rang. Les saisons s'additionnent
 const RELIC=[.1,.2,.35,.5,.75,1,1.5];
 const relDe=i=>RELIC[i]||0;
@@ -88,7 +89,7 @@ function roueDonne(i,n,r=roueRang()){
 const dore=()=>mainS().dore;
 function saisonNeuve(k){
   const m=S,s=fresh();
-  Object.assign(s,{sk:k,tuto:99,tuto4:1,taps:99,don:1,wear:['classique','classique','classique','classique'],tenue:m.tenue,deco:[...m.deco],decoOn:{...m.decoOn},fam:m.fam,bossVus:[...(m.bossVus||[])],embV:[...(m.embV||[])],allyOn:true,phx:1,open:['armes'],superJ:today(),box:0,cx:0,cxg:0});
+  Object.assign(s,{sk:k,tuto:99,tuto4:1,taps:99,don:1,wear:['classique','classique','classique','classique'],tenue:m.tenue,deco:[...m.deco],decoOn:{...m.decoOn},fam:m.fam,bossVus:[...(m.bossVus||[])],embV:[...(m.embV||[])],allyOn:true,phx:1,sg:1,open:['armes'],superJ:today(),box:0,cx:0,cxg:0});
   s.g.on=0;for(const x of ['regle','sac'])s.tu[x]=1;return s;
 }
 // Les récompenses de rang vont tout de suite dans la partie normale, une seule fois par saison
@@ -104,7 +105,9 @@ const chefI=()=>S.eq.findIndex(Boolean);
 // ── Le gardien de la saison : un combat de 45 secondes à la mesure du joueur, une quinzaine de secondes de ses propres tirs. Chaque saison a le sien ──
 // Une défaite ne coûte rien : le tour reste, et le gardien revient affaibli
 const NIDB=()=>{const i=WORLDS.findIndex(w=>w.boss===(SAI.def&&SAI.def.boss||'phenix'));return i<0?WORLDS.findIndex(w=>w.boss==='phenix'):i};
-const nidVie=()=>S.eq.reduce((a,k,i)=>{if(!k)return a;const w=wpn(k),T=WTYPES[w.t];return a+hitDamage(true)*wMult(w.r)*T.k*RULES.baseRate*T.rate*wRate(w.r)*(w.t==='riz'?5:1)*(T.boss||1)},0)*SAIS.vie*Math.pow(SAIS.faible,toursM().gk||0);
+const nidVie=()=>S.eq.reduce((a,k,i)=>{if(!k)return a;const w=wpn(k),T=WTYPES[w.t];return a+hitDamage(true)*wMult(w.r)*T.k*RULES.baseRate*T.rate*wRate(w.r)*(1+starBonus(S.star[i]))*(w.t==='riz'?5:1)*(T.boss||1)},0)*SAIS.vie*Math.pow(SAIS.faible,toursM().gk||0);
+// Avant la 0.78, le gardien ne donnait pas de sceaux : ceux déjà battus sont payés une seule fois
+function sceauxDus(){if(!S.sk||S.sg)return 0;S.sg=1;const n=(S.nv||0)*SAIS.sceaux;S.seal+=n;return n}
 function startNid(){
   G.mode='eveil';G.nid=true;G.trees=[];G.shots=[];G.throws=[];G.thief=null;G.done=0;G.total=1;G.clearT=0;G.over=null;G.nextIn=0;
   G.evb=NIDB();G.lvl=1;G.won=0;G.gain={};G.timer=SAIS.temps;G.throwIn=3;
@@ -112,7 +115,7 @@ function startNid(){
 }
 function nidFin(win){
   if(G.over)return;const t=toursM();
-  if(win){t.gk=0;t.n=Math.max(0,t.n-1);t.sp={id:Math.random().toString(36).slice(2,12)+Date.now().toString(36)};S.jade+=SAIS.jade;noteJade('nid');S.nv=(S.nv||0)+1;gagneXp(SAIS.xpEssai)}else t.gk=Math.min(6,(t.gk||0)+1);
+  if(win){t.gk=0;t.n=Math.max(0,t.n-1);t.sp={id:Math.random().toString(36).slice(2,12)+Date.now().toString(36)};S.jade+=SAIS.jade;noteJade('nid');S.seal+=SAIS.sceaux;S.nv=(S.nv||0)+1;gagneXp(SAIS.xpEssai)}else t.gk=Math.min(6,(t.gk||0)+1);
   G.keep=true;G.over={kind:'nid',win};
 }
 

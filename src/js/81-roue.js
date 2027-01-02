@@ -29,7 +29,7 @@ const ROU={on:false,a:0,v:0,et:'',i:-1};
 function roueOuvre(){
   const t=toursM();if(!SAI.on||!t.sp||ROU.on)return;closeSheet();ROU.on=true;ROU.et='pret';ROU.rg=roueRang();const lots=ROU.l=roueLots(ROU.rg);ROU.i=-1;pate('sa_or');
   const e=document.createElement('div');e.id='roue';
-  e.innerHTML=trHTML(`<h2 class="o">La Grande Roue</h2><p>${LeBoss()} est vaincu : à toi de tourner !</p>
+  e.innerHTML=trHTML(`<h2 class="o">La Grande Roue</h2><p>${LeBoss()} est vaincu : à toi de tourner !</p><div class="rsc">${icon('sceau',34)}+${SAIS.sceaux} sceaux</div>
    <div class="rou"><i class="hal"></i><svg id="rdisc" viewBox="-126 -126 252 252">${pateImg('sa_roue')}${lots.map((l,i)=>{const a=partA(i);return `<g transform="rotate(${a.toFixed(2)}) translate(0 -84)"><svg x="-19" y="-25" width="38" height="38" viewBox="-32 -32 64 64">${pateImg('i_'+l[2])}</svg><text y="${l[4].sj?22:25}" text-anchor="middle">${l[4].jade||l[4].sj||(l[4].box?'×'+l[4].box:l[4].rec?l[4].rec+' h':'Ultra')}</text>${l[4].sj?'<text y="33" text-anchor="middle" style="font-size:9.5px">saison</text>':''}</g>`}).join('')}<g transform="translate(0 -92)"><path d="M0-13 4-4 13-4 6 2 8 11 0 6-8 11-6 2-13-4-4-4Z" fill="#fffbe0" stroke="#a8620a" stroke-width="2"/></g></svg><svg class="cad" ${roueP()}>${pateImg('sa_cadre')}</svg></div>
    <button class="btn g" id="rtour">Tourner !</button>${rouePlus(ROU.rg)}
    <div class="chan">${[8,...ROUE.map((_,i)=>i).sort((a,b)=>ROUE[a][1]-ROUE[b][1])].filter(i=>i!==8||!dore()).map(i=>`<span class="${i===8?'or':''}">${i===8?icon('etoile'):icon(ROUE[i][2])}<b>${lotNom(i,lots)}</b><em>${pctLot(chanceLot(i))}</em></span>`).join('')}</div>`);
