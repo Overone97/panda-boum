@@ -87,6 +87,7 @@ Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). On
 - Les étapes d'ouverture sont aussi dans la migration 037 du dépôt orbiluce (`panda_ar_deck`), et les points dans `panda_ar_gain` : changer les deux côtés ensemble.
 - Images : `art/chateaux.py`, puis `python3 art/emballe_un.py chateaux …`.
 - Essais : `tools/chateaux-doigts.mjs` (vrais touchers), `tools/chateaux-serveur.mjs` (vraie migration sur Postgres), `tools/chateaux-ecran.mjs` (captures), `tools/film-chateaux.mjs` (film).
+- Duel amical en direct (0.77) : `80c-direct.js`, migration 038 d'orbiluce (`panda_live`). Chaque téléphone calcule tout le duel ; seuls les gestes datés s'échangent, trois fois par seconde environ. Les règles de 47b doivent donc donner exactement le même résultat partout : pas de `Math.pow`, `Math.random` ou `Math.sin` dedans, tirages séparés par camp (`gi`, `gr`, `gb`), ordre des camps `B.o`. Les deux joueurs doivent avoir la même `VERSION`. Essais : `tools/direct-calcul.mjs` (42 duels avec retards, sans écran), `tools/chateaux-direct.mjs` (deux téléphones, vraie migration).
 - Le duel se joue dans le téléphone de l'attaquant. Le serveur choisit les adversaires, compte les tickets (5 en réserve, un toutes les 2 heures, jamais vendus), vérifie la bande et la durée, et compte les points ; il ne rejoue pas le duel. Un château défié pendant l'absence du joueur ne perd jamais de points.
 
 ## Pandas articulés, danses et décorations

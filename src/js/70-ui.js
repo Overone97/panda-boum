@@ -388,7 +388,8 @@ const openSheetSafe=k=>{if(isOpen(k))openSheet(k)};
 let modalQ=[];
 // garde : pendant ce temps (ms), les boutons sont pâles et ne répondent pas, pour qu'un double appui ne valide rien
 function modal(html,btns,garde=0){
-  if($('#modal').classList.contains('on')){modalQ.push([html,btns,garde]);return}
+  // Pendant un duel en direct, seule la question « Abandonner ? » passe : les annonces attendent la fin
+  if($('#modal').classList.contains('on')||G.ar&&G.ar.live&&!G.over&&running&&garde!==1){modalQ.push([html,btns,garde]);return}
   const box=$('#modal'),jeton=box.jeton={};cls(box,'garde',garde>0);if(garde)setTimeout(()=>{if(box.jeton===jeton)cls(box,'garde',false)},garde);
   $('#modal').innerHTML=trHTML(`<div class="box">${html}<div>${btns.map((b,i)=>`<button class="btn ${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`);$('#modal').querySelectorAll('[data-t]').forEach(e=>{e.textContent=decodeURIComponent(e.dataset.t)});$('#modal').classList.add('on');if(html.includes('data-essai'))essVit();
   // Un champ à remplir : la fenêtre se cale en haut et le bouton principal vient juste dessous, sinon le clavier du téléphone le cache
