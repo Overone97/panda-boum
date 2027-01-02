@@ -662,7 +662,7 @@ html:has(#roue),body:has(#roue){background:#1b0a24}
 
 #roue .rsc{display:flex;align-items:center;gap:calc(8*var(--k));font-size:calc(30*var(--k));color:#ffe9b0}
 .dirv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0}.dirv>:first-child{width:calc(150*var(--k))!important;height:auto!important}.dirv b{font-size:calc(30*var(--k));color:#5a3a1c}
-</style><script>window.BUILD='8ede09f41c'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</style><script>window.BUILD='0a9f8b1250'</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !">
 <meta property="og:title" content="Bamboo Brigade : Idle Panda"><meta property="og:description" content="Une bande de pandas, des bambous géants et des armes à fusionner. Défends le château et bats tes amis !"><meta property="og:type" content="website"><meta property="og:url" content="https://overone97.github.io/panda-boum/"><meta property="og:image" content="https://overone97.github.io/panda-boum/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 </head><body>
@@ -700,7 +700,7 @@ const store={
   save(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){return false}},
   clear(){try{localStorage.removeItem(KEY);localStorage.removeItem(OLDKEY)}catch(e){}}
 };
-const VERSION='0.78';                                 // affichée en bas des réglages
+const VERSION='0.79';                                 // affichée en bas des réglages
 const SORTIE=typeof window!=='undefined'&&window.SORTIE===true; // version des magasins (SORTIE=1 node tools/site.mjs) : ni mode test, ni « bientôt », refusés par Apple
 const APPLI=typeof window!=='undefined'&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // vraie appli iPhone ou Android (dossier appli/)
 const SITE='https://overone97.github.io/panda-boum/';
@@ -5239,7 +5239,7 @@ function buildHud(){SUI.k=SUI.l="";
   ${grp('pousse','')}
   <div class="side r"><button class="sq" id="b-renfort"><svg viewBox="${PATE.ally.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('ally')}</svg><span class="o">Renfort</span></button><button class="sq" id="b-combats" data-g="combats">${icon('combats')}<span class="o">Combats</span></button><button class="sq" id="b-menu" data-g="menu">${icon('menu')}<span class="o">Menu</span></button></div>
   ${grp('combats','<p class="jou">Aujourd\'hui</p>'+sq('mine','Mine')+sq('raid','Raid')+'<p class="jou">Quand tu veux</p>'+sq('arene','Clairière')+sq('duel','Duel')+sq('pagode','Pagode')+sq('chasse','Chasse'))}
-  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq" id="b-boostm" data-p="boost">${icon('boost')}<span class="o">Boost</span><small>${QUOI.boost[0]}</small></button>`+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
+  ${grp('menu',`<button class="sq" id="b-rappel" style="display:none"><svg viewBox="${PATE.guide_pic.slice(0,4).join(' ')}" aria-hidden="true">${pateImg('guide_pic')}</svg><span class="o">Rappeler Pousse</span><small>Ses conseils reviennent en bas à gauche</small></button><button class="sq" id="b-profil" data-p="profil">${icon('skins')}<span class="o">Mon profil</span><small>Ton niveau, tes étapes, ta collection</small></button>`+sq('missions','Cadeaux')+sq('boutique','Boutique')+sq('rang','Amis')+sq('renaissance','Renaître')+`<button class="sq lock" id="b-next"></button><button class="sq petit" id="b-infos" data-p="infos">${icon('infos')}<span class="o">Infos</span></button><button class="sq petit" id="b-admin" data-p="admin">${icon('etoile')}<span class="o">Concepteur</span></button>`)}
   <div id="titan"></div><div id="pvp"></div><div id="pvpb"></div><div id="chrono">${icon('sablier')}<div><i></i></div><b class="o"></b></div><button class="btn r" id="exit">Sortir</button><div id="fz"><i></i><b class="o"></b></div><button class="btn no" id="auto">Auto</button><button class="btn" id="mode">×1</button>
   <div id="ups">${Object.keys(UPN).map(k=>`<button class="up" data-k="${k}">${icon(UPN[k][1])}<small class="o"></small><b class="o"></b><u>${icon('bambou')}<span></span></u></button>`).join('')}</div>`);
   on($('#exit'),()=>{sfx('ui');
@@ -5297,7 +5297,7 @@ function hud(force){
   {const b=$('#b-renfort'),a=G.ally>0&&S.allyOn,n=S.allyS+(S.allyLeft>0?1:0),shut=S.max<RULES.allyFrom;cls(b,'lock',shut||flat);cls(b,'rest',!S.allyOn&&!n);cls(b,'on',!!S.allyOn);cls(b,'live',a);cls(b,'dot',frais('renfort',!S.allyOn&&n>0&&!shut&&!flat));set(b.querySelector('span'),shut?'Renfort':a?Math.ceil(G.ally)+' s':!S.allyOn?(n?'Renfort'+(n>1?' ×'+n:''):'Coupé'):n?'Renfort':clock((S.allyAt-Date.now())/1000))}
   marque('missions',giftReady()||DAILY.some((_,i)=>dayReady(i))||semPret());
   marque('pagode',false,S.max>=PAG.from&&(flatDps()*harmony()>PAG.need(pagDone(0)+3)&&pagDone(0)<PAG.top||YYS.some(t=>S.yy[t]&&S.yy[t]<PAG.max&&S.perle>=PAG.cost(S.yy[t])))?pagDone(0)+1:0);{const n=frais('rang',!SAI.on&&S.max>=7&&!G.guest&&!Object.keys(S.gT).length&&lenders().length>0);cls($('#b-menu'),'msg',mainS().max>=7&&(unreadAny()||spPret()>0));cls($('#b-rang'),'dot',mainS().max>=7&&(unreadAny()||spPret()>0||n))}marque('mine',false,S.max>=4&&S.mineN<RULES.mineDay?jour:0);{const a=S.autoUp&&autoUpOpen();cls($('#auto'),'no',!a);cls($('#auto'),'g',a)};cls($('#b-boost'),'on',boostAll());
-  marque('cuisine',S.max>=4&&freeDish()>0&&S.fish.length<PANS);marque('amis',false,isOpen('amis')&&S.amber>=RULES.petAmber);marque('chasse',false,S.max>=7&&!S.huntN?jour:0);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',frais('boost',!l.length?jour:0));cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length&&S.farm);cls(b,'fort',!l.length&&S.farm);const la=isOpen('boost'),vu=l.length>0||S.farm;b.style.display=G.mode==='stage'&&la&&vu?'':'none';$('#b-boostm').style.display=la&&!vu?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
+  marque('cuisine',S.max>=4&&freeDish()>0&&S.fish.length<PANS);marque('amis',false,isOpen('amis')&&S.amber>=RULES.petAmber);marque('chasse',false,S.max>=7&&!S.huntN?jour:0);{const b=$('#b-boost'),l=Object.keys(BOOST).filter(k=>boostOn(k)||x4On());cls(b,'dot',frais('boost',!l.length?jour:0));cls(b,'actif',l.length>0);cls(b,'or',l.length>2);cls(b,'appel',!l.length&&S.farm);cls(b,'fort',!l.length&&S.farm);b.style.display=G.mode==='stage'&&isOpen('boost')?'':'none';set(b.querySelector('span'),S.bou.x4p?'×4':x4On()?clock((S.bou.x4-Date.now())/1000):l.length?clock((Math.min(...l.map(k=>S.boost[k]))-Date.now())/1000):'Boost')}
   if(UI.sheet==='auto'&&$('#bta'))set($('#bta'),S.bou.autop?'Pour toujours':autoUpOpen()?clock((S.bou.autoT-Date.now())/1000):'Inactif');if(UI.sheet==='boost'&&BOU.on&&$('#btx'))set($('#btx'),S.bou.x4p?'Pour toujours':x4On()?clock((S.bou.x4-Date.now())/1000):'Inactif');if(UI.sheet==='boost')for(const k in BOOST)set($('#bt-'+k),boostOn(k)?clock((S.boost[k]-Date.now())/1000):'Inactif');
   if($('#ff')){const n=freeDish();set($('#ff span'),n?`Gratuit ×${n}`:clock(RULES.dishEvery-(Date.now()-S.fishAt)/1000));cls($('#ff'),'no',!n)}
   
@@ -5698,7 +5698,7 @@ const DECOUV=[
  ['boost','#b-boost','Les boosts','boost','Des bonus gratuits : lance les trois ensemble'],
  ['pagode','#b-pagode','La Pagode','pagode','Grimpe la Pagode, des armes uniques t\'y attendent'],
  ['amis','#b-skins','Les copains','amis','Un petit compagnon peut te suivre et t\'aider'],
- ['coupe','#b-rang','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
+ ['coupe','#b-coupe','Le classement','coupe','Regarde ta place parmi les autres joueurs'],
  ['renaissance','#b-renaissance','La renaissance','renaissance','Bloqué ? Regarde ce qu\'une renaissance t\'apporterait'],
  ['rang','#b-rang','Les amis et la guilde','rang','Ajoute un ami : son panda viendra t\'aider'],
  ['parrain','#b-rang','Maître et Disciple','rang','Invite un ami : ses progrès te rapportent du jade'],
@@ -5825,7 +5825,7 @@ function guide(){
   if(m&&m.sh)el.style.bottom=$('#sheet').offsetHeight-5*parseFloat(getComputedStyle(el).getPropertyValue('--k')||1)+'px';
   const gene=!!UI.grp||$('#modal').classList.contains('on')||!!UI.sheet&&!(m&&m.sh)||!UI.sheet&&el.classList.contains('feuille');cls(el,'cache',gene||!!(m&&m.sh)&&el.offsetTop+el.querySelector('.bul').offsetTop<(m.k.startsWith('a_')?0:$('#top').offsetTop+$('#top').offsetHeight-6));
   // Le bouton utile : il brille, et une flèche l'indique. S'il est rangé dans un groupe fermé, c'est le groupe qu'on montre
-  let c=m&&m.el?$(m.el==='#b-boost'&&!$('#b-boost').offsetWidth?'#b-boostm':m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
+  let c=m&&m.el?$(m.el):null;if(c&&!m.sh){const g=c.closest('.grp');if(g&&UI.grp!==g.id.slice(2))c=$('#b-'+g.id.slice(2))}
   if(m&&m.sh&&m.k==='a_coffre')c=$('#free');if(m&&m.sh&&m.k==='a_invoque')c=$('.big1');if(m&&m.sh&&m.k==='a_famille')c=$('.fam .btn');
   if(c&&c.offsetWidth&&PO.la){
     c.classList.add('hl');const a=$('#app').getBoundingClientRect(),r=c.getBoundingClientRect(),x=r.left+r.width/2-a.left;
@@ -6680,8 +6680,8 @@ async function loadLadder(k){
 }
 // La coupe de l'écran de jeu affiche ma place : elle est relue de temps en temps, sans ouvrir le classement
 const ladderTick=()=>{if(document.hidden)return;const o=UI.sheet==='rang'&&UI.ftab===1;if(o?UI.lad&&Date.now()-LAD.at>20000:isOpen('rang')&&Date.now()-LAD.at>(LAD.rk?300000:30000))loadLadder(o?undefined:0)};
-function cupHud(){$('#b-coupe').style.display='none';// en partie normale, le classement est un onglet d'Amis ; la saison rallume la coupe (saisonHud)
-  const e=$('#b-coupe .o');set(e,NET.state==='ok'&&LAD.rk?'#'+LAD.rk:'Top');cls($('#b-coupe'),'or',LAD.rk&&LAD.rk<4)}
+// Toujours visible avec la place du joueur : elle donne envie de monter (demande d'Alan, 2 janvier 2027)
+function cupHud(){$('#b-coupe').style.display=G.mode==='stage'&&isOpen('rang')?'':'none';const e=$('#b-coupe .o');set(e,NET.state==='ok'&&LAD.rk?'#'+LAD.rk:'Top');cls($('#b-coupe'),'or',LAD.rk&&LAD.rk<4)}
 function openCup(){if(UI.lad===undefined||UI.lad===2)UI.lad=1;UI.ftab=1;openSheet('rang');loadLadder()}
 const moveOf=r=>{const m=LAD.up[r.pid];return m&&Date.now()-m.at<60000?`<u class="${m.d>0?'plus':'moins'}">${m.d>0?'▲':'▼'}${Math.abs(m.d)}</u>`:''};
 const scoreOf=r=>UI.by?r.wave?`Vague ${r.wave}`:'Pas encore joué':`Étape ${stageName(r.stage)}`;
@@ -7324,7 +7324,7 @@ function relique(p){
 }
 // Où est passé quoi : sur demande, dans Infos, puis Astuces (Alan, 31 décembre 2026 : « un peu perdu depuis nos changements »)
 const OUQ=()=>[[saiVue()?'<i class="sai"></i>':'','Bouton Saison','En haut à droite. Le même bouton te ramène dans ta partie normale'],[icon('rang',46),'Menu, puis Amis','Classement, guilde et Titan'],[icon('missions',46),'Menu, puis Cadeaux','Missions, passe de combat et fête'],
- [icon('skins',46),'Équipe, à gauche','Skins, cuisine et copains'],[icon('combats',46),'Combats','La mine et le raid du jour en haut, le reste en dessous'],[icon('boost',46),'Boost','Dans le Menu, et à gauche quand un boss te résiste'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
+ [icon('skins',46),'Équipe, à gauche','Skins, cuisine et copains'],[icon('combats',46),'Combats','La mine et le raid du jour en haut, le reste en dessous'],[icon('boost',46),'Boost','La fusée, à gauche de l\'écran'],[icon('veille',46),'Réglages','Le mode veille'],[icon('infos',46),'Menu, puis Infos','Nouveautés, astuces et ce rappel']].filter(x=>x[0]);
 const ouModal=()=>modal(`<h2>Où est passé quoi ?</h2><div class="ouq">${OUQ().map(([i,t,d])=>`<div>${i==='<i class="sai"></i>'?`<i class="sai">${pandaPic('phenix',100)}</i>`:i}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`,[['C\'est clair !','g']]);
 // Première fois que la saison est ouverte pour ce joueur
 function saisonNeuf(){
@@ -8222,6 +8222,7 @@ const DISCORD='https://discord.gg/FAa6JX8dfH';
 const YT=id=>'https://youtube.com/shorts/'+id;
 // [version, date, icône, titre, texte]
 const NOUV=[
+ ['0.79','02/01','coupe','La fusée et la coupe sont de retour','La fusée du Boost reste à gauche de l\'écran, même éteinte, pour que tu penses à la lancer. Juste au-dessus, la coupe montre ta place au classement.'],
  ['0.78','02/01','etoile','Des sceaux à gagner en saison','En saison, chaque gardien battu donne 10 sceaux, jusqu\'à 3 fois par jour. Ils paient les étoiles de tes armes. Les gardiens que tu as déjà battus comptent aussi.'],
  ['0.77','02/01','duel','Le duel entre amis, en direct','Dans Combats, puis Duel, touche « Défier un ami » et invite un ami ou un membre de ta guilde. Il accepte, et vous jouez l\'un contre l\'autre, chacun sur son téléphone. Sans points ni ticket, avec une revanche en un toucher. Ouvrez tous les deux la dernière version du jeu.'],
  ['0.76','01/01','menu','Un écran plus simple','Skins, Cuisine et Copains sont réunis dans le bouton Équipe. Le classement est dans Amis. Dans Combats, tu vois tout de suite ce qu\'il te reste à faire aujourd\'hui. Les explications longues attendent derrière le bouton Comment ça marche.'],
@@ -8576,7 +8577,9 @@ Object.assign(EN,{
  "Équipe, à gauche": "Team, on the left",
  "Skins, cuisine et copains": "Skins, kitchen and buddies",
  "La mine et le raid du jour en haut, le reste en dessous": "Today's mine and raid on top, the rest below",
- "Dans le Menu, et à gauche quand un boss te résiste": "In the Menu, and on the left when a boss beats you",
+ "La fusée, à gauche de l'écran": "The rocket, on the left of the screen",
+ "La fusée et la coupe sont de retour": "The rocket and the cup are back",
+ "La fusée du Boost reste à gauche de l'écran, même éteinte, pour que tu penses à la lancer. Juste au-dessus, la coupe montre ta place au classement.": "The Boost rocket stays on the left of the screen, even when it is off, so you remember to start it. Just above, the cup shows your place on the leaderboard.",
  "Un écran plus simple": "A simpler screen",
  "Skins, Cuisine et Copains sont réunis dans le bouton Équipe. Le classement est dans Amis. Dans Combats, tu vois tout de suite ce qu'il te reste à faire aujourd'hui. Les explications longues attendent derrière le bouton Comment ça marche.": "Skins, Kitchen and Buddies now share the “Team” button. The leaderboard is in Friends. In Battles, you see at once what is left to do today. Long explanations wait behind “How it works”.",
 "Le palier des armes Yin et Yang suit toujours ta meilleure arme. Chaque niveau":"The tier of the Yin and Yang weapons always follows your best weapon. Each level","dégâts #. Les deux ensemble":"damage #. Both together","dégâts # pour toute la bande.":"damage # for the whole crew.",
