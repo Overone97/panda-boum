@@ -97,3 +97,7 @@ jobs:
           P
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Jeu.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/options.plist" -exportPath sortie -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$CLE_ID" -authenticationKeyIssuerID "$EMETTEUR" | tail -20
           rm -f "$RUNNER_TEMP/cle.p8"
+      - name: Garder l'appli signée si elle n'est pas envoyée
+        if: github.event_name == 'workflow_dispatch' && !inputs.envoyer
+        uses: actions/upload-artifact@v4
+        with: { name: app-store, path: sortie, retention-days: 14, if-no-files-found: ignore }
