@@ -1,0 +1,99 @@
+# Construit les versions des magasins. Lancée à la main, elle signe avec les secrets du dépôt (marche à suivre : appli/README.md).
+# Sur une proposition de changement, ou tant que les secrets manquent, elle construit sans signer : un simple essai.
+name: Applis des magasins
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Version affichée dans les magasins', default: '1.0.0' }
+      envoyer: { description: 'Envoyer la version iPhone à App Store Connect (TestFlight)', type: boolean, default: false }
+  pull_request:
+    paths: ['appli/**', '.github/workflows/magasins.yml']
+permissions: { contents: read }
+concurrency: { group: 'magasins-${{ github.ref }}', cancel-in-progress: true }
+env:
+  VERSION_APPLI: ${{ inputs.version || '1.0.0' }}
+  NUMERO: ${{ github.run_number }}
+  MAGASIN: '1'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Jeu dans l'appli
+        run: |
+          node tools/build.mjs
+          mkdir -p appli/www && SORTIE=1 OUT="$PWD/appli/www" node tools/site.mjs
+          cp -R docs/vendor docs/online-config.json appli/www/
+      - name: Paquet pour le Play Store
+        working-directory: appli
+        env:
+          CLE: ${{ secrets.ANDROID_CLE }}
+          CLE_MOT: ${{ secrets.ANDROID_MOT }}
+          CLE_ALIAS: ${{ secrets.ANDROID_ALIAS }}
+        run: |
+          if [ -n "$CLE" ]; then echo "$CLE" | base64 -d > "$RUNNER_TEMP/cle.p12"; export CLE_FICHIER="$RUNNER_TEMP/cle.p12"; else echo "::notice::Pas de clé : paquet non signé, refusé par le Play Store"; fi
+          mv android android-src
+          npm pkg delete dependencies
+          npm install --no-audit --no-fund @capacitor/core@8.7.2 @capacitor/android@8.7.2 @capacitor/cli@8.7.2
+          npx cap add android
+          node android-src/prepare.mjs
+          grep -i "sdkversion" android/variables.gradle
+          cd android && ./gradlew --no-daemon -q bundleRelease
+          mkdir -p "$GITHUB_WORKSPACE/sortie" && cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/sortie/BambooBrigade.aab"
+          ls -la "$GITHUB_WORKSPACE/sortie"; jarsigner -verify "$GITHUB_WORKSPACE/sortie/BambooBrigade.aab" | head -3
+      - uses: actions/upload-artifact@v4
+        with: { name: play-store, path: sortie, retention-days: 14 }
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Jeu dans l'appli
+        run: |
+          node tools/build.mjs
+          mkdir -p appli/www && SORTIE=1 OUT="$PWD/appli/www" node tools/site.mjs
+          cp -R docs/vendor docs/online-config.json appli/www/
+      - name: Projet iPhone
+        working-directory: appli
+        run: |
+          mv ios ios-src
+          npm pkg delete dependencies
+          npm install --no-audit --no-fund @capacitor/core@8.7.2 @capacitor/ios@8.7.2 @capacitor/cli@8.7.2
+          npx cap add ios
+          node ios-src/prepare.mjs
+      - name: Archive
+        working-directory: appli/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Jeu.xcarchive" CODE_SIGNING_ALLOWED=NO archive | tail -8
+          cd "$RUNNER_TEMP/Jeu.xcarchive/Products/Applications/App.app"
+          plutil -lint PrivacyInfo.xcprivacy
+          plutil -p Info.plist | grep -E "CFBundleShortVersionString|CFBundleVersion|DTSDKName|UIDeviceFamily|MinimumOSVersion|=> [12]$|\"(fr|en)\""
+      # Signature faite par Apple à distance : il faut une clé App Store Connect au rôle Admin
+      - name: Signer, et envoyer si demandé
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CLE: ${{ secrets.APPLE_CLE }}
+          CLE_ID: ${{ secrets.APPLE_CLE_ID }}
+          EMETTEUR: ${{ secrets.APPLE_EMETTEUR }}
+          EQUIPE: ${{ secrets.APPLE_EQUIPE }}
+          ENVOYER: ${{ inputs.envoyer }}
+        run: |
+          set -o pipefail
+          if [ -z "$CLE" ]; then echo "::notice::Pas de clé Apple : archive construite, non signée"; exit 0; fi
+          printf '%s\n' "$CLE" > "$RUNNER_TEMP/cle.p8"
+          D=export; [ "$ENVOYER" = true ] && D=upload
+          cat > "$RUNNER_TEMP/options.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>$D</string><key>teamID</key><string>$EQUIPE</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Jeu.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/options.plist" -exportPath sortie -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$CLE_ID" -authenticationKeyIssuerID "$EMETTEUR" | tail -20
+          rm -f "$RUNNER_TEMP/cle.p8"

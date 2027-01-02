@@ -1,4 +1,4 @@
-// Après « npx cap add ios » : icône, fond de lancement, portrait seul, et la barre « Annuler / Rétablir » coupée.
+// Après « npx cap add ios » : icône, fond de lancement, portrait seul, iPhone seul, fiche de confidentialité, et la barre « Annuler / Rétablir » coupée.
 import {readFileSync as R,writeFileSync as W,copyFileSync as C,readdirSync as D} from 'node:fs';
 const A='ios/App/App/',ed=(f,g)=>{const a=R(A+f,'utf8'),b=g(a);if(a===b)throw new Error('rien changé : '+f);W(A+f,b)};
 for(const d of ['AppIcon.appiconset','Splash.imageset'])for(const f of D(A+'Assets.xcassets/'+d))if(f.endsWith('.png'))C('ios-src/'+(d[0]==='A'?'icone':'fond')+'.png',A+`Assets.xcassets/${d}/${f}`);
@@ -15,4 +15,12 @@ class JeuViewController: CAPBridgeViewController {
     override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
 }
 `);
-ed('Info.plist',s=>s.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/,'$1<string>UIInterfaceOrientationPortrait</string>$2').replace(/<dict>/,'<dict>\n\t<key>ITSAppUsesNonExemptEncryption</key><false/>\n\t<key>UIRequiresFullScreen</key><true/>'));
+ed('Info.plist',s=>s.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/,'$1<string>UIInterfaceOrientationPortrait</string>$2').replace(/<dict>/,'<dict>\n\t<key>ITSAppUsesNonExemptEncryption</key><false/>\n\t<key>UIRequiresFullScreen</key><true/>\n\t<key>CFBundleLocalizations</key><array><string>fr</string><string>en</string></array>'));
+
+// iPhone seul (pas de captures iPad à fournir), et la fiche de confidentialité ajoutée au projet sur le modèle de capacitor.config.json
+C('ios-src/PrivacyInfo.xcprivacy',A+'PrivacyInfo.xcprivacy');
+{const P='ios/App/App.xcodeproj/project.pbxproj',a=R(P,'utf8'),l=a.split('\n'),m=l.filter(x=>x.includes('capacitor.config.json')),ids=[...new Set(m.join(' ').match(/\b[0-9A-F]{24}\b/g))];
+ if(m.length!==4||ids.length!==2)throw new Error('projet iPhone inattendu : '+m.length+' lignes, '+ids.length+' identifiants');
+ const neuf=x=>x.replaceAll('capacitor.config.json','PrivacyInfo.xcprivacy').replace('text.json','text.xml').replaceAll(ids[0],'BB00000000000000000000A1').replaceAll(ids[1],'BB00000000000000000000A2');
+ const b=l.flatMap(x=>m.includes(x)?[x,neuf(x)]:[x]).join('\n').replace(/TARGETED_DEVICE_FAMILY = "1,2"/g,'TARGETED_DEVICE_FAMILY = 1').replace(/MARKETING_VERSION = [^;]+/g,'MARKETING_VERSION = '+(process.env.VERSION_APPLI||'1.0.0')).replace(/CURRENT_PROJECT_VERSION = [^;]+/g,'CURRENT_PROJECT_VERSION = '+(process.env.NUMERO||1));
+ if(!/TARGETED_DEVICE_FAMILY = 1;/.test(b))throw new Error('réglage iPhone seul absent');W(P,b)}
