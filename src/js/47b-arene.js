@@ -53,27 +53,34 @@ const pvpFaute=(d,pow)=>!Array.isArray(d)||d.length!==PVP.deck||new Set(d).size!
 
 // ── Le duel ── A : le joueur (camp 0), D : l'adversaire (camp 1), {deck, pow, st}. ia : adresse du camp joué par le jeu, de 0 à 1, ou null
 // st, la façon de jouer relevée sur les vraies parties du joueur : am (goût des améliorations), me (fusions pareilles), v (vitesse)
-const pvpHas=B=>(B.gr=(B.gr*16807)%2147483647)/2147483647,pvpTire=(B,l)=>l[Math.floor(pvpHas(B)*l.length)];
+// Chaque camp a ses propres tirages : gi pour ses gestes, gr pour ses tirs, gb pour ses atouts. Un geste de l'un ne change donc jamais ce que l'autre va tirer
+const pvpDe=(o,k)=>(o[k]=(o[k]*16807)%2147483647)/2147483647,pvpHas=(B,m)=>pvpDe(B.c[m],'gr'),pvpTire=(B,l,m)=>l[Math.floor((m===undefined?pvpDe(B,'gr'):pvpDe(B.c[m],'gi'))*l.length)];
+// Une puissance au même résultat sur tous les téléphones : Math.pow peut différer d'un navigateur à l'autre, et deux amis doivent voir le même duel
+const pvpPui=(b,x)=>{let r=1,n=Math.floor(x);for(let i=0;i<n;i++)r*=b;return r*(1+(b-1)*(x-n))};
+// Les numéros : chacun les siens, pour que ceux d'un camp ne dépendent jamais de l'autre. B.o : l'ordre des camps, le même sur les deux téléphones d'un duel en direct
+const pvpNum=(B,m,k)=>{const c=B.c[m];return (B.o[m]+1)*1e6+k*3e5+(c.id[k]=(c.id[k]||0)+1)};
+// Un duel gardé avant la 0.77 reçoit ce qui lui manque
+function pvpRemet(B){B.g={...PVP,...B.g};if(!B.o)B.o=[0,1];B.c.forEach((c,m)=>{if(!c.gr){c.gr=1+(B.gr+m*7919)%2147483645;c.gi=1+(B.gr+m*104729+31)%2147483645}if(!c.gb)c.gb=1+(B.gr+m*15485863+77)%2147483645;if(!c.id)c.id=[B.id,B.id,B.id]});return B}
 function pvpNeuf(A,D,o={}){
   const g={...PVP,...(o.regle||{})};delete g.n;delete g.x;const gr=1+(o.graine===undefined?Math.floor(Math.random()*2e9):o.graine)%2147483645;
-  const B={g,gr,ge:(gr*48271)%2147483647,t:0,id:1,ev:[],nx:.5,bs:0,on:0,orb:null,pre:null,over:null,
-   c:[A,D].map((T,m)=>({deck:[...T.deck],pow:T.pow,ia:(o.ia||[null,.5])[m],st:{am:.5,me:.5,v:.5,...(T.st||{})},h:g.coeurs,b:g.b0,ni:0,u:Array(g.cases).fill(null),up:{},e:[],arr:[],j:0,ch:null,bouc:0,gel:0,the:0,foc:null,bon:{},choix:null,at:.6,
+  const gc=k=>1+(gr*(k+2)*69621)%2147483645,O=o.ordre||[0,1],B={g,gr,ge:(gr*48271)%2147483647,o:O,t:0,ev:[],nx:.5,bs:0,on:0,orb:null,pre:null,over:null,
+   c:[A,D].map((T,m)=>({deck:[...T.deck],pow:T.pow,gr:gc(O[m]),gi:gc(O[m]+2),gb:gc(O[m]+4),id:[],ia:(o.ia||[null,.5])[m],st:{am:.5,me:.5,v:.5,...(T.st||{})},h:g.coeurs,b:g.b0,ni:0,u:Array(g.cases).fill(null),up:{},e:[],arr:[],j:0,ch:null,bouc:0,gel:0,the:0,foc:null,bon:{},choix:null,at:.6,
     n:{k:0,or:0,i:0,f:0,fp:0,u:0,p:0,en:0,d:0,du:{}}}))};
-  for(const m of [0,1])pvpChoix(B,m);return B;
+  if(o.direct)B.di={k:0,pz:0,cw:0};for(const m of B.o)pvpChoix(B,m);return B;
 }
 const pvpPrixInv=(B,m)=>{const c=B.c[m];return Math.round((B.g.c0+c.ni*B.g.cp)*(c.bon.solde?.75:1))};
-const pvpPrixUp=(B,m,a)=>{const n=B.c[m].up[a]||0;return n>=B.g.upmax?null:Math.round(B.g.up0*Math.pow(B.g.upk,n))};
-const pvpVieN=B=>B.g.hp0*Math.pow(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)**2*B.g.ork:1);
-const pvpForce=(B,m,x)=>Math.pow(B.g.pal,x.n-1)*(1+B.g.upd*(B.c[m].up[x.a]||0));
+const pvpPrixUp=(B,m,a)=>{const n=B.c[m].up[a]||0;return n>=B.g.upmax?null:Math.round(B.g.up0*pvpPui(B.g.upk,n))};
+const pvpVieN=B=>B.g.hp0*pvpPui(B.g.hpk,B.t)*(B.t>B.g.orage?1+(B.t-B.g.orage)*(B.t-B.g.orage)*B.g.ork:1);
+const pvpForce=(B,m,x)=>pvpPui(B.g.pal,x.n-1)*(1+B.g.upd*(B.c[m].up[x.a]||0));
 // ── Gestes ──
 function pvpInv(B,m){
   const c=B.c[m],p=pvpPrixInv(B,m),L=c.u.map((x,i)=>x?-1:i).filter(i=>i>=0);if(B.over||c.choix||!L.length||c.b<p)return -1;
-  c.b-=p;c.ni++;c.n.i++;const i=pvpTire(B,L);c.u[i]={id:B.id++,a:pvpTire(B,c.deck),n:c.bon.chance&&pvpHas(B)<.25?2:1,cd:.25,heat:0,sur:null};B.ev.push({k:'inv',m,i});return i;
+  c.b-=p;c.ni++;c.n.i++;const i=pvpTire(B,L,m);c.u[i]={id:pvpNum(B,m,0),a:pvpTire(B,c.deck,m),n:c.bon.chance&&pvpDe(c,'gi')<.25?2:1,cd:.25,heat:0,sur:null};B.ev.push({k:'inv',m,i});return i;
 }
 const pvpPeut=(B,m,i,j)=>{const c=B.c[m],x=c.u[i],y=c.u[j];return i!==j&&!!x&&!!y&&x.n===y.n&&x.n<B.g.rang};
 // Deux pandas du même palier en donnent un plus fort. Même arme : on la garde. Armes différentes : surprise parmi les quatre
 function pvpFus(B,m,i,j){
-  if(B.over||!pvpPeut(B,m,i,j))return false;const c=B.c[m],x=c.u[i],y=c.u[j],pa=x.a===y.a;c.u[i]=null;c.u[j]={id:B.id++,a:pa?x.a:pvpTire(B,c.deck),n:x.n+1,cd:.15,heat:0,sur:null};
+  if(B.over||!pvpPeut(B,m,i,j))return false;const c=B.c[m],x=c.u[i],y=c.u[j],pa=x.a===y.a;c.u[i]=null;c.u[j]={id:pvpNum(B,m,0),a:pa?x.a:pvpTire(B,c.deck,m),n:x.n+1,cd:.15,heat:0,sur:null};
   c.n.f++;c.n.fp+=pa;c.j=Math.min(1,c.j+.05);if(c.bon.fusion)c.b+=5+4*x.n;B.ev.push({k:'fus',m,i:j,de:i,pa,n:x.n+1});return true;
 }
 function pvpUp(B,m,a){const c=B.c[m],p=pvpPrixUp(B,m,a);if(B.over||c.choix||!c.deck.includes(a)||p===null||c.b<p)return false;c.b-=p;c.up[a]=(c.up[a]||0)+1;c.n.u++;B.ev.push({k:'up',m,a,n:c.up[a]});return true}
@@ -82,7 +89,7 @@ function pvpLance(B,m){const c=B.c[m];if(c.j<1||c.ch||B.over)return false;c.j=0;
 // Le bambou doré tombe entre les deux châteaux : le premier qui le touche le garde
 function pvpOrbe(B,m){if(!B.orb||B.over)return false;const c=B.c[m],v=Math.round(B.g.orv+B.t*.5);B.orb=null;c.b+=v;c.n.or++;B.ev.push({k:'orbe',m,v});return true}
 function pvpChoix(B,m){
-  const c=B.c[m],L=Object.keys(PATOUT).filter(k=>!c.bon[k]||k==='pluie'),r=[];if(!B.t)L.splice(L.indexOf('coeur'),1);while(r.length<3){const k=pvpTire(B,L);if(!r.includes(k))r.push(k)}c.choix=r;B.ev.push({k:'choix',m});
+  const c=B.c[m],L=Object.keys(PATOUT).filter(k=>!c.bon[k]||k==='pluie'),r=[];if(!B.t)L.splice(L.indexOf('coeur'),1);while(r.length<3){const k=L[Math.floor(pvpDe(c,'gb')*L.length)];if(!r.includes(k))r.push(k)}c.choix=r;B.ev.push({k:'choix',m});
 }
 function pvpPrend(B,m,n){
   const c=B.c[m],k=c.choix&&c.choix[n];if(!k)return false;c.choix=null;c.bon[k]=(c.bon[k]||0)+1;
@@ -90,10 +97,10 @@ function pvpPrend(B,m,n){
 }
 // ── Ennemis ──
 function pvpNait(B,m,t,o={}){
-  const T=PENN[t]||PENN.n,c=B.c[m],h=Math.round(pvpVieN(B)*(o.h||T.h));const e={i:B.id++,t,s:o.s||0,v:B.g.sp*(o.v||T.v),hp:h,max:h,b:o.b===undefined?T.b:o.b,env:!!o.env,boss:!!o.boss,q:o.q||0,sl:0,fe:0,fd:0};c.e.push(e);return e;
+  const T=PENN[t]||PENN.n,c=B.c[m],h=Math.round(pvpVieN(B)*(o.h||T.h));const e={i:pvpNum(B,m,o.env?2:1),t,s:o.s||0,v:B.g.sp*(o.v||T.v),hp:h,max:h,b:o.b===undefined?T.b:o.b,env:!!o.env,boss:!!o.boss,q:o.q||0,sl:0,fe:0,fd:0};c.e.push(e);return e;
 }
 function pvpEnvoi(B,m,e,f=1){
-  const c=B.c[m],n=c.bon.double&&pvpHas(B)<.34?2:1;
+  const c=B.c[m],n=c.bon.double&&pvpHas(B,m)<.34?2:1;
   for(let k=0;k<n;k++){B.c[1-m].arr.push({t:e.t,d:B.g.vol+k*.25,h:(PENN[e.t]||PENN.n).h*(B.t>B.g.orage?B.g.envo:B.g.env)*f*(1+B.g.elan*(.45-Math.min(1,Math.max(0,e.s))))*(c.bon.dur?1.45:1),v:(PENN[e.t]||PENN.n).v*1.1*(c.bon.course?1.25:1)});c.n.en++}
   B.ev.push({k:'envoi',m,e:e.i,s:e.s,t:e.t,n});
 }
@@ -104,7 +111,7 @@ function pvpMort(B,m,e){
 }
 const pvpBossFin=(B,m)=>{if(!B.c[m].choix)pvpChoix(B,m)};
 function pvpMal(B,m,x,e,d){
-  if(!e||e.hp<=0)return;const c=B.c[m];let cr=false;if(x){if(e.boss&&c.bon.boss)d*=2;if(c.bon.crit&&x.a!=='jaderay'&&pvpHas(B)<.125){d*=3;cr=true}}
+  if(!e||e.hp<=0)return;const c=B.c[m];let cr=false;if(x){if(e.boss&&c.bon.boss)d*=2;if(c.bon.crit&&x.a!=='jaderay'&&pvpHas(B,m)<.125){d*=3;cr=true}}
   d=Math.min(e.hp,d);e.hp-=d;c.n.d+=d;if(x)c.n.du[x.a]=(c.n.du[x.a]||0)+d;B.ev.push({k:'mal',m,e:e.i,d,cr,a:x&&x.a});if(e.hp<=.01)pvpMort(B,m,e);
 }
 function pvpTir(B,m,x,i){
@@ -134,17 +141,17 @@ function pvpEffet(B,m,k){
 }
 // Le camp joué par le jeu : il fait les mêmes gestes qu'un doigt, l'un après l'autre. s : adresse, st : façon de jouer
 function pvpIA(B,m,s,dt){
-  const c=B.c[m];if(B.orb&&B.orb.v[m]===undefined)B.orb.v[m]=2.9-2.1*s+(pvpHas(B)-.5)*.9;if(B.orb&&B.orb.t>B.orb.v[m]){pvpOrbe(B,m);return}if((c.at-=dt)>0)return;const pre=c.e.reduce((a,e)=>Math.max(a,e.s),0),st=c.st;
-  c.at=(2.9-2.3*s)*(1.2-.4*st.v)*(.8+.4*pvpHas(B));
-  if(c.choix){let n=Math.floor(pvpHas(B)*3);if(st.at)for(const k of st.at)if(c.choix.includes(k)){n=c.choix.indexOf(k);break}pvpPrend(B,m,n);return}
+  const c=B.c[m];if(B.orb&&B.orb.v[m]===undefined)B.orb.v[m]=2.9-2.1*s+(pvpHas(B,m)-.5)*.9;if(B.orb&&B.orb.t>B.orb.v[m]){pvpOrbe(B,m);return}if((c.at-=dt)>0)return;const pre=c.e.reduce((a,e)=>Math.max(a,e.s),0),st=c.st;
+  c.at=(2.9-2.3*s)*(1.2-.4*st.v)*(.8+.4*pvpHas(B,m));
+  if(c.choix){let n=Math.floor(pvpHas(B,m)*3);if(st.at)for(const k of st.at)if(c.choix.includes(k)){n=c.choix.indexOf(k);break}pvpPrend(B,m,n);return}
   // Le pouvoir : au bon moment pour un bon joueur, au hasard pour un débutant
-  if(c.j>=1&&!c.ch){const q=c.e.length,bon=c.pow==='bouclier'?pre>.9:c.pow==='bombe'?q>=6||pre>.85:c.pow==='gel'?pre>.75:c.h<B.g.coeurs||q>=7;if(bon||pvpHas(B)<.16*(1-s)){pvpLance(B,m);return}}
+  if(c.j>=1&&!c.ch){const q=c.e.length,bon=c.pow==='bouclier'?pre>.9:c.pow==='bombe'?q>=6||pre>.85:c.pow==='gel'?pre>.75:c.h<B.g.coeurs||q>=7;if(bon||pvpHas(B,m)<.16*(1-s)){pvpLance(B,m);return}}
   const boss=c.e.find(e=>e.boss&&e.hp>0);if(s>.5&&boss&&c.foc!==boss.i&&pre<.6&&c.e.length<6){c.foc=boss.i;return}if(boss&&c.foc===boss.i&&pre>.8&&boss.s<pre)c.foc=null;
   const U=c.u.map((x,i)=>x&&{x,i}).filter(Boolean),li=c.u.length-U.length,pi=pvpPrixInv(B,m),val=a=>U.filter(q=>q.x.a===a).reduce((z,q)=>z+Math.pow(B.g.pal,q.x.n-1),0);
   // Fusionner : deux pareils de préférence, sinon quand la place manque
   const P=[];for(const a of U)for(const b of U)if(a.i<b.i&&a.x.n===b.x.n&&a.x.n<B.g.rang)P.push([a.i,b.i,a.x.a===b.x.a,a.x.n]);
   const pa=P.filter(p=>p[2]).sort((a,b)=>a[3]-b[3]);
-  const fus=()=>{const l=pa.length&&pvpHas(B)<.35+.65*Math.max(s,st.me)?pa:P;if(!l.length)return false;const p=l.sort((a,b)=>a[3]-b[3]||val(c.u[a[0]].a)-val(c.u[b[0]].a))[0];return pvpFus(B,m,p[0],p[1])};
+  const fus=()=>{const l=pa.length&&pvpHas(B,m)<.35+.65*Math.max(s,st.me)?pa:P;if(!l.length)return false;const p=l.sort((a,b)=>a[3]-b[3]||val(c.u[a[0]].a)-val(c.u[b[0]].a))[0];return pvpFus(B,m,p[0],p[1])};
   if(pa.length&&(li<=7-4*(1-st.me)||c.b<pi)&&fus())return;if(li<=(st.me>.6?0:1+Math.round(2*(1-st.me)))&&fus())return;
   // Améliorer l'arme la plus présente, selon le goût du joueur
   const best=c.deck.slice().sort((a,b)=>val(b)-val(a))[0],pu=pvpPrixUp(B,m,best),tot=c.deck.reduce((z,a)=>z+val(a),0);
@@ -153,17 +160,19 @@ function pvpIA(B,m,s,dt){
 }
 const pvpVague=B=>{const r=()=>(B.ge=(B.ge*16807)%2147483647)/2147483647,z=r();return B.t<7?'n':z<.5?'n':z<.68?'r':z<.84?'c':'g'};
 function pvpPas(B){
-  if(B.over)return;const dt=B.g.pas,g=B.g;
+  if(B.over)return;const dt=B.g.pas,g=B.g,D=B.di;
+  // En direct, le temps ne se fige jamais longtemps : sans réponse, le premier atout est pris. Puis un court décompte
+  if(D){D.k++;if(B.c.some(c=>c.choix)){D.cw+=dt;D.pz=B.t?.8:3;if(D.cw<(B.t?8:15))return;for(const m of B.o)if(B.c[m].choix)pvpPrend(B,m,0)}D.cw=0;if(D.pz>0){D.pz-=dt;return}}
   // Un atout à choisir arrête le temps pour tout le monde
-  for(const m of [0,1])if(B.c[m].choix&&B.c[m].ia!==null){B.c[m].at=0;pvpIA(B,m,B.c[m].ia,dt)}if(B.c.some(c=>c.choix))return;
+  for(const m of B.o)if(B.c[m].choix&&B.c[m].ia!==null){B.c[m].at=0;pvpIA(B,m,B.c[m].ia,dt)}if(B.c.some(c=>c.choix))return;
   const t0=B.t;B.t+=dt;
   // La même suite d'ennemis des deux côtés
-  if(B.t>=B.nx){const t=pvpVague(B);for(let k=0;k<(t==='g'?3:1);k++)for(const m of [0,1])pvpNait(B,m,t,{s:-k*.03});const q=Math.min(1,B.t/g.orage);B.nx=B.t+(g.ne+(g.ne2-g.ne)*q)*(t==='g'||t==='c'?1.25:1)}
-  if(B.bs<g.boss.length&&B.t>=g.boss[B.bs]){B.bs++;for(const m of [0,1])pvpNait(B,m,'b'+B.bs,{h:g.bhp,v:.5,b:45,boss:1,q:B.bs});B.ev.push({k:'boss',n:B.bs})}
+  if(B.t>=B.nx){const t=pvpVague(B);for(let k=0;k<(t==='g'?3:1);k++)for(const m of B.o)pvpNait(B,m,t,{s:-k*.03});const q=Math.min(1,B.t/g.orage);B.nx=B.t+(g.ne+(g.ne2-g.ne)*q)*(t==='g'||t==='c'?1.25:1)}
+  if(B.bs<g.boss.length&&B.t>=g.boss[B.bs]){B.bs++;for(const m of B.o)pvpNait(B,m,'b'+B.bs,{h:g.bhp,v:.5,b:45,boss:1,q:B.bs});B.ev.push({k:'boss',n:B.bs})}
   if(B.on<g.or.length&&B.t>=g.or[B.on]){B.on++;B.orb={t:0,x:pvpTire(B,[-1,-.5,0,.5,1]),v:{}};B.ev.push({k:'orbeNe'})}else if(B.orb&&(B.orb.t+=dt)>g.orT)B.orb=null;
   if(t0<g.orage&&B.t>=g.orage)B.ev.push({k:'orage'});
   const o=Math.round(B.t/dt)%2;
-  for(const m of [o,1-o]){
+  for(const m of [B.o[o],B.o[1-o]]){
     const c=B.c[m];if(c.ia!==null&&c.ia!==undefined)pvpIA(B,m,c.ia,dt);
     if(!c.ch){const a=c.j;c.j=Math.min(1,c.j+dt/g.jauge*(c.bon.charge?1.4:1));if(a<1&&c.j>=1)B.ev.push({k:'pret',m})}else if((c.ch.t-=dt)<=0){const k=c.ch.k;c.ch=null;pvpEffet(B,m,k)}
     c.b+=g.rev*dt;c.bouc=Math.max(0,c.bouc-dt);c.gel=Math.max(0,c.gel-dt);c.the=Math.max(0,c.the-dt);
@@ -184,3 +193,15 @@ function pvpPas(B){
 }
 // La façon de jouer d'un joueur, relevée sur son duel : elle guidera son double quand d'autres l'affronteront
 function pvpStyle(B,m=0){const n=B.c[m].n,a=(n.i+n.f+n.u)/Math.max(20,B.t);return {am:+Math.min(1,n.u/Math.max(4,n.i)*3).toFixed(2),me:+(n.f?n.fp/n.f:.5).toFixed(2),v:+clamp((a-.35)/.7,0,1).toFixed(2)}}
+// ── Les gestes datés d'un duel en direct ── [moment, geste, …]. Rien de ce qui vient de l'autre téléphone n'est cru sans contrôle
+function pvpActe(B,m,A){
+  const [,k,x,y]=A,ca=i=>Number.isInteger(i)&&i>=0&&i<B.g.cases;
+  if(k==='i')return pvpInv(B,m)>=0;if(k==='f')return ca(x)&&ca(y)&&pvpFus(B,m,x,y);if(k==='u')return typeof x==='string'&&pvpUp(B,m,x);if(k==='v')return pvpVise(B,m,x);
+  if(k==='p')return pvpLance(B,m);if(k==='o')return pvpOrbe(B,m);if(k==='c')return Number.isInteger(x)&&pvpPrend(B,m,x);
+  if(k==='q'&&!B.over){const h=[B.c[0].h,B.c[1].h];h[m]=0;B.over={win:m===1,nul:false,t:B.t,h,temps:false,parti:m};return true}return false;
+}
+// Avance S jusqu'au moment K avec les gestes des deux camps, L : [les miens, les siens], à partir de J. Toujours dans le même ordre des deux côtés
+function pvpVers(S,K,L,J,f){
+  while(S.di.k<K&&!S.over){for(const m of S.o)while(J[m]<L[m].length&&L[m][J[m]][0]<=S.di.k){const n=S.ev.length;pvpActe(S,m,L[m][J[m]++]);if(f)f(m,S.ev.slice(n),J[m])}pvpPas(S)}
+  return S;
+}

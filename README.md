@@ -35,6 +35,8 @@ Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami
 
 Bulle de message (v0.70) : `79b-bulle.js`, sur l'écran de jeu en partie normale et en saison ; nouveaux messages lus toutes les 30 secondes. Test : `BASE=<base> node tools/bulle.mjs`.
 
+Ajouter un ami (0.80) : `87-ajout.js`, un champ pour le pseudo ou le code. Le code ajoute tout de suite (`panda_add`), le pseudo envoie une demande (`panda_find`, migration 039 d'orbiluce, puis `panda_ask`). Le pseudo entier trouve tout vrai joueur ; un début de pseudo, seulement ceux qui participent au classement général. Même bouton dans la fiche du concepteur. Test : `BASE=<base> node tools/ajout.mjs`.
+
 ## Sons et musiques (v0.17)
 `tools/sons.py DOSSIER` prépare les enregistrements CC0 listés dans `src/snd/LICENCE.md` : bruitages dans `src/snd` (intégrés à la page), musiques en boucle dans `src/web/mus` (chargées à la première écoute, gardées par `sw.js`). `60-audio.js` les joue. Test : `node tools/audio.mjs`.
 
@@ -87,6 +89,7 @@ Force égale pour tous : l'avancée n'ouvre que du choix (armes et pouvoirs). On
 - Les étapes d'ouverture sont aussi dans la migration 037 du dépôt orbiluce (`panda_ar_deck`), et les points dans `panda_ar_gain` : changer les deux côtés ensemble.
 - Images : `art/chateaux.py`, puis `python3 art/emballe_un.py chateaux …`.
 - Essais : `tools/chateaux-doigts.mjs` (vrais touchers), `tools/chateaux-serveur.mjs` (vraie migration sur Postgres), `tools/chateaux-ecran.mjs` (captures), `tools/film-chateaux.mjs` (film).
+- Duel amical en direct (0.77) : `80c-direct.js`, migration 038 d'orbiluce (`panda_live`). Chaque téléphone calcule tout le duel ; seuls les gestes datés s'échangent, trois fois par seconde environ. Les règles de 47b doivent donc donner exactement le même résultat partout : pas de `Math.pow`, `Math.random` ou `Math.sin` dedans, tirages séparés par camp (`gi`, `gr`, `gb`), ordre des camps `B.o`. Les deux joueurs doivent avoir la même `VERSION`. Essais : `tools/direct-calcul.mjs` (42 duels avec retards, sans écran), `tools/chateaux-direct.mjs` (deux téléphones, vraie migration).
 - Le duel se joue dans le téléphone de l'attaquant. Le serveur choisit les adversaires, compte les tickets (5 en réserve, un toutes les 2 heures, jamais vendus), vérifie la bande et la durée, et compte les points ; il ne rejoue pas le duel. Un château défié pendant l'absence du joueur ne perd jamais de points.
 
 ## Pandas articulés, danses et décorations
@@ -100,10 +103,14 @@ Chaque panda est rendu en pièces (tête, corps, pieds, bras) sous une trentaine
 - `77-deco.js` : écran des décorations et cabine d'essai. `surToile(g, f)` dessine avec les fonctions du jeu sur un canvas ordinaire de la page.
 - Ne jamais retirer ni renommer un identifiant de `DECO` : les joueurs les possèdent.
 
+## Sceaux de saison (0.78)
+
+Les raids n'existent pas en saison : chaque gardien battu donne 10 sceaux (`SAIS.sceaux`), 3 par jour au plus, pour les étoiles des armes. Ceux battus avant la 0.78 sont payés une fois (`sceauxDus`, `S.sg`). La vie du gardien suit les étoiles. Mesuré avec `SCEAUX=10 node tools/saison.mjs` : 1 à 3 mondes de plus en 30 jours. Essai : `node tools/sceaux.mjs`.
+
 ## Écrans épurés (0.76)
 Accord d'Alan du 1er janvier 2027 : moins de boutons et moins de texte, aucun mode retiré.
 - `FOYER` : « Équipe » réunit Skins, Cuisine et Copains (bouton `#b-skins`). En saison, il reste « Skins ».
-- Boost : à gauche seulement si un boss résiste ou si un boost est actif, sinon dans le Menu (`#b-boostm`). Sceaux : classe `sceaux` du `#hud`.
+- Fusée du Boost et coupe avec la place du joueur : toujours visibles à gauche (demande d'Alan, 0.79). Sceaux : classe `sceaux` du `#hud`.
 - Combats : `reste()` affiche les essais du jour de la mine et du raid. Missions de la semaine des raids : dans Cadeaux.
 - Textes longs : `AIDE` et `aideBtn()` dans 70-ui.js. Un nouveau mode garde une image, un gain, un gros bouton, et met le reste là. Textes anglais : 89b-epure.js.
 - Essais : `node tools/onglets.mjs`, et `node tools/classement.mjs` avec la base d'essai.
