@@ -19,11 +19,11 @@ function reportMenu(p){
   modal('<h2 id="mwho"></h2>',[['Signaler ce nom','',async()=>{try{await rpc('flag_name',{p_id:p.pid});toast('Merci, c\'est noté')}catch(e){oops()}}],['Bloquer ce joueur','r',()=>blockAsk(p.pid)],['Fermer','']]);$('#mwho').textContent=p.name;
 }
 async function askFriend(pid){
-  try{
-    const r=await rpc('ask',{p_id:pid});sfx(r==='ok'||r==='envoye'?'win':'no');
+  let r;try{
+    r=await rpc('ask',{p_id:pid});sfx(r==='ok'||r==='envoye'?'win':'no');
     toast({ok:'Ami ajouté !',envoye:'Demande envoyée !',deja:'Vous êtes déjà amis',plein:'50 amis au maximum',fictifs:'10 amis fictifs au maximum : garde de la place pour les vrais !',trop:'Trop de demandes en attente',fiche:'Choisis d\'abord un nom'}[r]||'Ce joueur n\'est plus là');
     ASK.l=ASK.l.filter(a=>a.pid!==pid);NET.board=await rpc('board');
-  }catch(e){oops()}redrawNet();
+  }catch(e){oops()}redrawNet();return r;
 }
 const asksHtml=()=>ASK.l.length?`<h3>Demandes d'ami</h3>${ASK.l.map((a,i)=>`<div class="row ld"><div data-a="prof" data-v="${a.pid}"><b data-ask="${i}"></b>Force ${a.force}</div><div class="two"><button class="btn g" data-a="askyes" data-v="${a.pid}">Accepter</button><button class="btn" data-a="askno" data-v="${a.pid}">Refuser</button></div></div>`).join('')}`:'';
 function sparOver(o){

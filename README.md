@@ -35,6 +35,8 @@ Chaque ami prête son panda 15 minutes par jour (`S.gT` = temps utilisé par ami
 
 Bulle de message (v0.70) : `79b-bulle.js`, sur l'écran de jeu en partie normale et en saison ; nouveaux messages lus toutes les 30 secondes. Test : `BASE=<base> node tools/bulle.mjs`.
 
+Ajouter un ami (0.80) : `87-ajout.js`, un champ pour le pseudo ou le code. Le code ajoute tout de suite (`panda_add`), le pseudo envoie une demande (`panda_find`, migration 039 d'orbiluce, puis `panda_ask`). Le pseudo entier trouve tout vrai joueur ; un début de pseudo, seulement ceux qui participent au classement général. Même bouton dans la fiche du concepteur. Test : `BASE=<base> node tools/ajout.mjs`.
+
 ## Sons et musiques (v0.17)
 `tools/sons.py DOSSIER` prépare les enregistrements CC0 listés dans `src/snd/LICENCE.md` : bruitages dans `src/snd` (intégrés à la page), musiques en boucle dans `src/web/mus` (chargées à la première écoute, gardées par `sw.js`). `60-audio.js` les joue. Test : `node tools/audio.mjs`.
 
